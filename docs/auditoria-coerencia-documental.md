@@ -305,3 +305,34 @@ Foi criada matriz documental de perfis e permissões com princípio do menor pri
 ### Estado e próxima ação
 
 A documentação está mais consistente, mas a arquitetura ainda não deve ser declarada aprovada. Próximo passo: terminar a reconciliação documental dos requisitos, módulos, fluxos, arquitetura, decisões e políticas; depois apresentar uma arquitetura consolidada para aprovação explícita. Só após esse gate poderá começar a modelagem de dados documental. Base física, código e execução de testes continuam dependentes de autorizações próprias.
+
+## 21. Revisão cruzada dos requisitos, módulos, fluxos, arquitetura e proposta de dados
+
+**Âmbito:** inspeção estática de requisitos.md, modulos.md, fluxos-e-criterios-propostos.md, arquitetura-tecnica.md, banco-dados.md, decisoes-pendentes.md e das políticas específicas de conferência, divergências e permissões.
+
+### Achados corrigidos nesta passagem
+
+1. **Corte temporal duplicado como decisão ainda aberta:** os fluxos continham três modelos de corte apresentados como alternativas atuais, apesar da política específica mais recente já recomendar corte explícito, preservação do esperado histórico e aplicação do delta ao saldo corrente após revalidar movimentos posteriores. Os fluxos foram atualizados para indicar essa direção atual, mantendo claro que a aprovação arquitetural continua pendente.
+2. **Estados da conferência contraditórios:** modulos.md misturava “pendente/conforme/falta/sobra/encerrada” como se fossem estados do ciclo de vida. Foi harmonizado para referenciar a lista proposta da política específica. Conforme/Falta/Sobra são resultados da comparação; Rascunho, Em contagem, Submetida, Em revisão, Encerrada, Reaberta e Cancelada são estados candidatos.
+3. **Cancelamento da conferência:** o estado Cancelada constava dos fluxos, mas não da lista da política específica. Foi acrescentado à política com motivo, responsável, preservação do histórico e sem criar movimento de stock.
+4. **Autoaprovação:** a possibilidade de o conferente aprovar o próprio ajuste continua registada como recomendação condicional, não decisão aprovada. A arquitetura e o registo de pendências não devem presumir qualquer limite.
+5. **Proposta de dados:** a questão do corte foi reformulada para enfatizar a aplicação futura da política aprovada, o histórico submetido e o fecho/reabertura, sem escolher esquema físico ou tecnologia.
+6. **Persistência e implementação:** SQLite/Room e outras bibliotecas continuam propostas; Kotlin + Jetpack Compose são as escolhas técnicas registadas. Não foi criada base física, código, APK ou executado qualquer teste por esta revisão.
+
+### Pendências relevantes mantidas abertas
+
+- Aprovação explícita da arquitetura consolidada.
+- Permissões finais, condições/limites de autoaprovação e casos que exigem segunda aprovação.
+- Granularidade obrigatória de lotes, FEFO, validade ausente/expirada e limiar dos alertas.
+- Regras completas de cancelamento/reversão e movimentos dependentes.
+- Preços/moeda e CSV.
+- Equipamentos de scanner e âmbito da câmara.
+- Formato/destino/proteção/retenção/recuperação de backup.
+- Tratamento do relógio e fuso horário no uso offline.
+- Critérios de aceitação aprovados e ambiente/evidências de teste.
+
+### Resultado
+
+As contradições documentais identificadas nesta passagem foram corrigidas nos documentos citados e confirmadas por leitura posterior. Isto fecha apenas as correções documentais listadas; não fecha a auditoria global, não aprova a arquitetura e não constitui teste ou homologação.
+
+**Próximo passo:** rever a matriz consolidada da arquitetura com o proprietário; só após aprovação explícita avançar para o modelo de dados documental. Base física e código permanecem fora da autorização atual.
