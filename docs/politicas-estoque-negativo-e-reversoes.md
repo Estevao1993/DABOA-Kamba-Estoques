@@ -1,50 +1,65 @@
 # Propostas de política — estoque negativo, cancelamentos e correções
 
-**Estado:** proposta para revisão do proprietário; não aprovada.  
+**Estado:** política técnica selecionada e registada após delegação explícita do proprietário para escolher a alternativa mais coerente com o produto; sujeita a revisão futura, sem autorização de implementação.  
 **Finalidade:** explicitar decisões que afetam a integridade do estoque e o futuro modelo de dados.  
 **Limite:** este documento não autoriza implementação, criação de esquema físico, alteração de regras já aprovadas ou homologação.
 
 ## 1. Regras de leitura
 
 - As alternativas abaixo são opções de decisão, não requisitos aprovados.
-- Nenhuma alternativa é escolhida por omissão, conveniência técnica, silêncio ou commit.
-- Antes da modelagem documental definitiva, o proprietário deve decidir as políticas e os casos de exceção.
-- O estoque esperado deve continuar derivado das movimentações válidas; não deve existir ajuste silencioso para “corrigir” um saldo.
+- A política da secção 2.5 foi selecionada no âmbito da delegação explícita do proprietário; não foi escolhida por silêncio nem por conveniência técnica.
+- A decisão define a regra funcional candidata para consolidação documental; não autoriza código, esquema físico, APK ou testes de homologação.
+- O estoque esperado continua derivado das movimentações válidas; não pode existir ajuste silencioso para “corrigir” um saldo.
 
 ## 2. Política de estoque negativo
 
-### 2.1 Pergunta a decidir
+### 2.1 Decisão técnica selecionada
 
-O que o sistema deve fazer quando uma saída, perda, extravio ou transferência de origem faria o saldo disponível do produto/local ficar abaixo de zero?
+**Política diferenciada por operação: permitir saldo negativo em saídas operacionais que efetivamente ocorreram, com alerta e rastreabilidade; exigir saldo suficiente na origem para transferências normais.**
 
-### 2.2 Alternativas
+Esta escolha foi feita após o proprietário delegar explicitamente ao assistente a análise e seleção da política mais coerente com o DABOA Kamba Estoques. É uma decisão de política funcional/documental, não uma autorização de implementação. O proprietário mantém a possibilidade de rever a política posteriormente.
 
-| Opção | Comportamento proposto | Consequência / risco |
+### 2.2 Comportamento por tipo de operação
+
+| Operação | Regra selecionada | Salvaguarda |
 |---|---|---|
-| **A — Bloquear sempre** | Rejeitar a operação se o saldo disponível for insuficiente. Não registar movimento parcial. | Maior proteção do saldo; pode impedir registos legítimos quando o estoque físico está atrasado ou incorreto. |
-| **B — Permitir apenas com autorização explícita** | Bloquear por padrão; um perfil autorizado pode aprovar a exceção com motivo obrigatório e trilha de auditoria. | Flexibilidade controlada; exige definir quem autoriza, em que operações e como o saldo negativo aparece nos relatórios. |
-| **C — Permitir e sinalizar** | Aceitar a operação e apresentar saldo negativo/alerta, mantendo responsável e motivo conforme política a definir. | Registo operacional mais flexível; maior risco de saldo negativo persistente e de uso indevido. |
+| Saída/venda efetivamente ocorrida | Pode ser registada mesmo que produza saldo negativo. | Mostrar alerta claro, saldo anterior e resultante, operação, produto/local e responsável; preservar o movimento e o histórico. |
+| Perda, extravio ou desperdício efetivamente identificado | A ocorrência pode ser registada mesmo quando excede o saldo registado, produzindo saldo negativo quando aplicável. | Sinalizar insuficiência como divergência a investigar; não assumir que o saldo anterior representa a quantidade física real nem marcar a divergência como resolvida automaticamente. |
+| Transferência normal entre setores/locais | Exigir saldo suficiente na origem no momento de confirmação. | Se insuficiente, rejeitar a transferência normal sem débito nem crédito parcial. Qualquer futuro mecanismo de exceção exige decisão própria e autorização específica. |
+| Inventário/conferência | A contagem e a diferença não alteram automaticamente o saldo contabilístico. | Qualquer regularização deve ser uma operação separada, autorizada, justificada e auditada segundo política própria. |
+| Entrada posterior após saldo negativo | Registar a entrada normalmente e recalcular o saldo a partir dos movimentos válidos. | A entrada não apaga a origem, o alerta nem o histórico da divergência anterior. |
 
-**Recomendação técnica para discussão, não decisão:** A é a opção mais simples e conservadora para V1.0. A escolha depende da operação real do negócio e requer aprovação explícita.
+### 2.3 Exemplo de saída/venda
 
-### 2.3 Casos que a decisão deve cobrir
+Saldo registado: 10 unidades. Saída efetivamente ocorrida: 12 unidades. Saldo resultante: −2.
 
-- Saída/venda, perda, extravio e desperdício.
-- Transferência: o débito na origem não pode deixar um estado parcial; a entrada no destino e a saída da origem devem ser atómicas.
-- Concorrência: duas operações simultâneas não podem ambas consumir o mesmo saldo disponível.
-- Saldo por produto, setor/local e, se aprovado, lote.
-- Produto com saldo zero, saldo insuficiente, unidade fracionável e ajuste autorizado.
-- Mensagem de erro compreensível sem perder os dados ainda não confirmados.
+O sistema pode registar a operação e deve apresentar o saldo negativo como divergência entre o histórico registado e o saldo resultante. O número negativo não prova que existiam fisicamente unidades negativas; sinaliza que, segundo os movimentos registados, a operação ultrapassou o saldo anterior.
 
-### 2.4 Critérios de aceitação propostos
+### 2.4 Exemplo de transferência
 
-- **NEG-01:** dada uma operação que exceda o saldo, o resultado corresponde exatamente à política aprovada.
-- **NEG-02:** uma transferência rejeitada não deixa débito na origem nem crédito no destino.
-- **NEG-03:** duas operações concorrentes são serializadas/validadas de forma que não violem a política aprovada.
-- **NEG-04:** qualquer exceção autorizada, se a opção escolhida a permitir, regista autor, motivo, instante e referência à operação.
-- **NEG-05:** nenhuma rejeição ou exceção cria movimentos parciais ou altera o histórico silenciosamente.
+Setor A tem 3 unidades registadas e é solicitada uma transferência normal de 5 para o setor B. A transferência deve ser bloqueada por insuficiência na origem. Não se deve creditar o setor B nem debitar parcialmente o setor A. A divergência deve ser investigada e tratada pelo fluxo adequado antes da transferência normal.
 
-Estes critérios ainda não foram executados nem aprovados.
+A saída da origem e a entrada no destino continuam a ser **atómicas**: ou ambas são confirmadas, ou nenhuma é aplicada. A verificação de saldo suficiente deve ser segura perante operações concorrentes.
+
+### 2.5 Consequências e limites da decisão
+
+- Alertas de saldo negativo devem ser identificáveis e rastreáveis; não são apenas decoração visual.
+- O histórico da operação que originou a divergência deve ser preservado.
+- Uma entrada posterior que torne o saldo positivo não encerra automaticamente a investigação.
+- Não se deve inventar uma entrada, alterar a quantidade histórica ou apagar um movimento para eliminar o saldo negativo.
+- O tratamento de permissões, cancelamentos, reversões e ajustes continua sujeito às decisões próprias ainda pendentes.
+- A política não substitui as regras específicas que possam ser necessárias para produtos com lote/validade, nem decide unidades e precisão.
+- A regra aplica-se ao saldo calculado por produto e setor/local e, se a rastreabilidade por lote vier a ser aprovada, deverá ser harmonizada com essa granularidade antes da modelagem definitiva.
+
+### 2.6 Critérios de aceitação propostos para futura aprovação e teste
+
+- **NEG-01:** saída/venda, perda, extravio ou desperdício efetivamente ocorrido pode produzir saldo negativo conforme a política acima; o sistema mostra alerta e mantém a rastreabilidade da operação.
+- **NEG-02:** transferência normal com saldo insuficiente na origem é rejeitada sem débito na origem nem crédito no destino.
+- **NEG-03:** operações concorrentes não podem perder movimentos nem aplicar parcialmente uma transferência; a validação da origem ocorre de forma consistente no momento da confirmação.
+- **NEG-04:** o alerta identifica pelo menos produto, setor/local, saldo anterior, quantidade, saldo resultante, tipo de operação e responsável, conforme os dados disponíveis e os contratos a definir.
+- **NEG-05:** entrada posterior, contagem física ou consulta de relatório não apaga nem encerra automaticamente a divergência; nenhuma operação rejeitada ou aceite altera o histórico silenciosamente.
+
+Estes critérios foram alinhados à política selecionada, mas ainda não foram formalmente aprovados como plano de teste, executados ou homologados.
 
 ## 3. Cancelamento, reversão e correção de movimentações
 
@@ -87,22 +102,19 @@ Uma movimentação confirmada não deve desaparecer silenciosamente do históric
 
 Estes critérios ainda não foram executados nem aprovados.
 
-## 4. Decisões a registar
+## 4. Decisões e pendências remanescentes
 
-Antes de fechar a arquitetura e iniciar a modelagem documental definitiva, registar explicitamente:
-
-1. Política de estoque negativo: A, B, C ou regra delimitada por operação.
-2. Âmbito da autorização e perfis que podem aprovar exceções.
-3. Política de cancelamento antes da confirmação.
-4. Política de reversão após persistência: A, B ou C, com exceções descritas.
-5. Reversão integral/parcial e tratamento de movimentos posteriores.
-6. Efeitos sobre transferências, inventários, conferências, relatórios e auditoria.
-7. Critérios de aceitação finais e evidências necessárias para os testar.
+1. **Registado:** política diferenciada de saldo negativo conforme a secção 2. A transferência normal exige saldo suficiente na origem; saídas operacionais efetivamente ocorridas podem produzir saldo negativo com alerta e rastreabilidade.
+2. **Pendente:** perfis e permissões concretos, incluindo quem pode registar cada tipo de operação e autorizar ajustes.
+3. **Pendente:** política de cancelamento antes da confirmação.
+4. **Pendente:** política de reversão após persistência, integral/parcial e tratamento de movimentos posteriores.
+5. **Pendente:** efeitos formais das reversões em transferências, inventários, conferências, relatórios e auditoria.
+6. **Pendente:** transformar NEG/REV em critérios finais, aprovar plano de teste e recolher evidência quando a execução for autorizada.
 
 ## 5. Estado e próximo passo
 
-- **Documentado:** alternativas, riscos, casos-limite e critérios propostos.
-- **Não decidido:** todas as opções e permissões descritas neste documento.
-- **Não implementado por este documento:** código, banco de dados físico, esquema definitivo ou telas.
-- **Não testado/homologado:** todos os critérios NEG-* e REV-*.
-- **Próxima ação:** revisão explícita do proprietário e atualização coordenada de requisitos, arquitetura, decisões pendentes e fluxos antes de fechar a modelagem documental.
+- **DECIDIDO DOCUMENTALMENTE:** política diferenciada de saldo negativo, escolhida sob delegação explícita do proprietário; detalhes na secção 2.
+- **PENDENTE:** cancelamentos/reversões, permissões, ajustes e critérios finais de aceitação.
+- **NÃO IMPLEMENTADO:** código, base de dados física, esquema definitivo ou telas.
+- **NÃO TESTADO/HOMOLOGADO:** todos os critérios NEG-* e REV-*.
+- **Próxima ação:** alinhar requisitos, registo de decisões, fluxos e auditoria com a política selecionada; depois continuar a revisão das restantes decisões P0.
