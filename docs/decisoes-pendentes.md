@@ -233,3 +233,33 @@ Esta preferência não autoriza código, base de dados física, testes ou homolo
 6. Registar decisões aceites e manter como pendências explícitas as que o proprietário prefira adiar.
 
 **Limite:** este quadro é um parecer de engenharia e produto. Não aprova automaticamente qualquer regra de negócio, não cria esquema físico e não autoriza código, APK, execução de testes ou homologação.
+
+
+## L. Lista curta de decisões necessárias para fechar a arquitetura — 13 de outubro de 2026
+
+Esta lista reduz a revisão às escolhas que afetam integridade, autorização e estrutura dos dados. As recomendações abaixo são a posição técnica do assistente, apoiada na delegação de escolher opções coerentes com o projeto; **não substituem a aprovação explícita do proprietário quando indicada**.
+
+### L.1 Confirmar ou corrigir as recomendações P0
+
+1. **Unidades e precisão — recomendação:** inteiros para artigos contáveis; até três casas decimais para unidades mensuráveis; rejeitar precisão excedente sem arredondamento silencioso; conversões apenas quando explicitamente configuradas por produto. Só é necessária intervenção do proprietário se houver exceções reais do negócio.
+2. **Lotes, validade e FEFO — recomendação:** controlo por lote configurável por produto; FEFO como sugestão, nunca seleção silenciosa; bloquear saída/venda normal de lote vencido por defeito; alerta com antecedência configurável. O proprietário deve confirmar se existem produtos que obrigatoriamente exigem lote e se há exceções legais/operacionais para produtos vencidos.
+3. **Perfis, permissões e autoaprovação — recomendação:** menor privilégio; separar gestão de utilizadores de poderes críticos; não conceder ajuste, reversão ou restauro só por ser administrador. **Requer decisão explícita:** perfis reais, quem pode ajustar/reverter/restaurar e se o conferente pode aprovar o próprio ajuste simples. Não inventar limites numéricos; se não houver decisão de autoaprovação, manter separação de aprovação como padrão seguro.
+4. **Cancelamentos, ajustes e reversões — recomendação:** cancelar apenas antes da confirmação; depois de persistido, corrigir por evento compensatório auditável; transferências e respetivas reversões são atómicas; movimentos dependentes ou reversões parciais vão para revisão controlada. **Requer decisão explícita:** permitir reversão parcial e quem fecha a investigação de movimentos dependentes.
+5. **Conferência diária — recomendação:** corte temporal explícito; estados separados dos resultados conforme/falta/sobra; contagem não altera saldo; regularização separada com motivo e auditoria; recalcular sobre o saldo corrente após validar movimentos posteriores. **Requer decisão explícita:** quem submete/revê/encerra/reabre, se se pode encerrar com divergência aberta, granularidade por setor/produto/lote e regras para autoaprovação.
+6. **Relógio offline — recomendação:** preservar ordem interna estável e sinalizar saltos suspeitos; não aplicar ajuste automaticamente quando a sequência temporal relevante não é confiável. Confirmar apenas se existe requisito de auditoria temporal específico que altere esta direção.
+
+### L.2 Decisões que podem ficar adiadas sem bloquear a consolidação inicial
+
+- **Preços/moeda:** fora do núcleo até existir necessidade confirmada.
+- **CSV:** não incluir até confirmação; PDF e gráficos básicos permanecem âmbito preliminar.
+- **Câmara:** opcional/futura; o caminho inicial recomendado é leitor físico que introduz código como teclado. Modelos exatos podem ser decididos quando o equipamento estiver disponível.
+- **Backup/restauro:** pode continuar como requisito de segurança de alto nível; formato, destino, proteção/cifragem e retenção têm de estar decididos antes de implementar backup/restauro.
+- **Filtros e destino de relatórios:** podem ser detalhados na definição funcional dos relatórios, antes de implementar essa capacidade.
+- **minSdk/targetSdk e distribuição:** manter como referências provisórias até conhecer aparelhos reais e validar build/teste. Não declarar compatibilidade antes dessa evidência.
+- **Identidade visual:** pode ser fechada depois das invariantes e da arquitetura; não bloqueia a integridade do modelo de estoque.
+
+### L.3 Critério para sair da revisão e submeter a arquitetura
+
+A arquitetura só deve ser submetida como consolidada depois de: (a) registar respostas explícitas às decisões de negócio acima ou marcar cada uma como pendente com impacto conhecido; (b) alinhar requisitos, módulos, fluxos, políticas, matriz de permissões e arquitetura; (c) confirmar que nenhuma recomendação foi rotulada como aprovação. A submissão à aprovação arquitetural é um gate separado.
+
+**Estado atual:** lista preparada para revisão; arquitetura continua **EM ELABORAÇÃO**. Esta secção não autoriza modelo de dados documental, base física, código, telas finais, testes ou homologação.
