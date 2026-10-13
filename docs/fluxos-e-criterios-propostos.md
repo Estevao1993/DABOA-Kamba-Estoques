@@ -138,6 +138,42 @@ Estas alternativas são propostas, não recomendações aprovadas. O proprietár
 
 Não se deve criar uma política FEFO nem permitir/impedir movimentos com lote expirado por suposição.
 
+### 3.3 Fluxo candidato de lote e validade (sem política aprovada)
+
+Esta proposta descreve o ciclo operacional que precisa ser decidido antes de fechar os requisitos. Não determina que todos os produtos tenham lote, não escolhe FEFO e não define se movimentos com lote expirado são permitidos.
+
+1. **Configuração do produto:** identificar se o produto exige rastreabilidade por lote, caso essa configuração seja aprovada. Alterar essa configuração com histórico já existente exige regra de transição, não simples mudança silenciosa.
+2. **Registo de entrada:** quando o controlo por lote for aplicável, recolher o identificador do lote e os dados de validade/fabricação exigidos pela política aprovada. Dados ausentes devem produzir resultado explícito, nunca ser inventados.
+3. **Disponibilidade por local:** se houver vários lotes do mesmo produto no mesmo setor, o sistema deve conseguir distinguir as quantidades por lote, caso a granularidade por lote seja aprovada.
+4. **Saída:** selecionar o lote conforme a política de negócio aprovada. FEFO pode ser obrigatório, sugestão ou não fazer parte da V1.0; não presumir nenhuma destas opções.
+5. **Transferência:** se o produto for controlado por lote, definir se a transferência deve identificar o lote e preservar a sua identidade no destino. As duas pernas da transferência devem continuar atómicas.
+6. **Contagem física:** definir se a contagem de produtos controlados por lote ocorre por lote, por produto agregado ou em ambos os níveis, evitando somas duplicadas.
+7. **Alertas:** avaliar datas de validade em relação a um limiar aprovado. O alerta deve informar o risco sem alterar quantidades ou criar movimentações.
+8. **Produto vencido:** definir separadamente se o sistema apenas alerta, exige autorização para saída, bloqueia determinadas operações ou permite exceção auditada. Não inferir o comportamento apenas da data de validade.
+9. **Correções:** alterações de lote, validade ou quantidade já confirmadas devem manter histórico e autor, segundo a política de correção que vier a ser aprovada.
+
+#### Perguntas de aceitação para lotes e validades
+
+- O identificador do lote é único globalmente, por produto ou por fornecedor/fabricante?
+- Fabricação e validade são obrigatórias, opcionais ou condicionais? Qual o comportamento quando a embalagem não contém uma data?
+- Como representar um lote desconhecido ou legado sem fabricar um identificador que pareça real?
+- Pode haver dois lotes com o mesmo código para produtos diferentes?
+- A validade é inclusiva até ao fim da data local ou a regra usa instante e fuso horário? A regra deve ser simples e verificável.
+- Os alertas usam limiar global, por categoria ou por produto? Quem pode alterar esse limiar?
+- O que acontece com lotes expirados durante uma operação já iniciada?
+- Como impedir que mudar a categoria ou desligar a configuração de lote apague a rastreabilidade histórica?
+
+#### Testes candidatos adicionais
+
+- **LOT-01 — Identidade:** dois lotes do mesmo produto são apresentados e contabilizados separadamente quando a rastreabilidade por lote está ativa.
+- **LOT-02 — Transferência:** uma transferência de lote preserva a identidade e não deixa apenas uma das pernas registada.
+- **LOT-03 — Validade ausente/inválida:** o sistema segue a política aprovada e apresenta uma mensagem explícita; não inventa uma data.
+- **LOT-04 — Alerta:** a data e o limiar de teste produzem exatamente o estado de alerta esperado segundo a regra aprovada.
+- **LOT-05 — Vencimento:** operações sobre lote expirado seguem a política aprovada, incluindo eventuais permissões e auditoria.
+- **LOT-06 — Contagem:** a contagem por lote não duplica a quantidade agregada do produto.
+
+Estes testes são apenas propostas: não foram aprovados nem executados.
+ 
 ## 4. Critérios de aceitação propostos para fluxos críticos
 
 Os itens abaixo são modelos de teste a formalizar depois de aprovadas as regras. Ainda não foram executados.
