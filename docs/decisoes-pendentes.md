@@ -25,7 +25,7 @@
 | Versão mínima | minSdk 26 (Android 8.0) | Recomendação documental, sujeita a avaliação das dependências e testes em aparelhos/emuladores. |
 | Versão-alvo | targetSdk 36 como referência inicial | Deve ser confirmada quando o projeto Android for configurado e antes da distribuição. |
 | Leitura de códigos | Priorizar avaliação de leitor físico compatível; câmara opcional | Faltam modelos de equipamento e confirmação do âmbito da leitura por câmara. |
-| Relatórios | PDF na primeira definição; CSV só se confirmado | PDF consta dos requisitos preliminares; CSV não foi aprovado. |
+| Relatórios e gráficos | PDF e gráficos constam do âmbito funcional preliminar; CSV só se confirmado | PDF e gráficos são funcionalidades previstas, ainda não implementadas; conteúdo, filtros, permissões e exportação permanecem por definir; CSV não foi aprovado. |
 | Testes | Unidade, integração, persistência, concorrência, interface e acessibilidade | Os critérios finais e evidências ainda precisam de ser fixados. |
 
 ## C. Decisões de produto a confirmar pelo proprietário
@@ -183,7 +183,7 @@ Estas respostas não podem ser substituídas pela aprovação técnica da arquit
 6. Preços/moeda: confirmar se preços integram a V1.0.
 7. Leitura de códigos: confirmar equipamentos físicos prioritários e se a câmara integra a V1.0 ou fica opcional/futura.
 8. Backup/restauro: definir formato/versionamento, destino local, proteção, permissões, retenção, tratamento de cópia antiga e recuperação após falha.
-9. Relatórios: confirmar campos/filtros/permissões de PDF e se CSV integra a V1.0.
+9. Relatórios e gráficos: definir campos, filtros, visualizações, permissões e destino dos PDF/gráficos; confirmar separadamente se CSV integra a V1.0.
 10. Operação offline: definir tratamento de relógio incorreto, mudança de fuso e ordenação/confiabilidade temporal relevante para auditoria e conferências.
 11. Compatibilidade/distribuição: confirmar requisitos concretos de aparelhos e distribuição, ou aceitar que os parâmetros atuais são apenas referências para validação técnica.
 
