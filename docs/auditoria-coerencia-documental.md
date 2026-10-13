@@ -476,3 +476,18 @@ A direção agora registada é coerente, desde que os limites sejam respeitados.
 
 ### Resultado e limites
 Foram registadas reconciliações nos sete documentos enumerados. A confirmação por leitura posterior é o próximo controlo de qualidade desta passagem. Esta auditoria é documental: não houve compilação, execução de testes, criação de base física, código, APK ou homologação. A arquitetura continua **EM ELABORAÇÃO**; o modelo de dados documental só pode começar após a aprovação explícita do pacote arquitetural.
+
+
+## 29. Propostas concretas para as decisões operacionais restantes — 13 de outubro de 2026
+
+Para tornar a próxima revisão útil, a secção N de `docs/decisoes-pendentes.md` apresenta propostas concretas — ainda não aprovadas — sobre matriz de permissões, autoaprovação, conferências com divergências, granularidade, lotes/validades, movimentos dependentes, relatórios e backup/restauro.
+
+### Riscos prevenidos pelas propostas
+- Evitar que um administrador obtenha automaticamente todos os poderes críticos.
+- Evitar que uma divergência não investigada seja apresentada como resolvida só para encerrar o processo.
+- Preservar rastreabilidade por lote quando o produto assim o exigir, sem impor essa burocracia a todos os produtos.
+- Impedir reversões em cascata que alterem silenciosamente movimentos posteriores.
+- Evitar que permissões de consulta concedam automaticamente exportação de dados.
+- Impedir restauro parcial ou substituição da base atual por uma cópia incompatível/inválida.
+
+**Estado:** parecer do engenheiro registado para revisão; nenhuma destas propostas operacionais é considerada aprovada por silêncio. O pacote arquitetural ainda exige aprovação explícita; modelo de dados, base física, código e testes não estão autorizados por este aditamento.
