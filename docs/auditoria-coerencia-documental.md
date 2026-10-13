@@ -543,3 +543,16 @@ Foram inspecionados o README, requisitos, módulos, proposta de banco de dados, 
 
 ### Estado e limites
 Esta passagem alterou apenas documentação na branch `docs/reconciliacao-identidade-e-sequencia`. Não houve merge na `main`, modelo de dados, base física, código, compilação, testes executados, APK ou homologação. A arquitetura permanece **EM ELABORAÇÃO** e o gate do modelo de dados permanece fechado.
+
+
+## 32. Reconciliação de estado — permissões e conferência diária — 14 de outubro de 2026
+
+### Correções efetuadas
+1. A introdução de `docs/matriz-proposta-perfis-permissoes.md` distingue agora o princípio de menor privilégio — aceite como direção geral — da matriz concreta, ainda por aprovar. Também explicita que a autoaprovação do conferente não está autorizada por omissão.
+2. A introdução de `docs/politica-ciclo-vida-conferencia-diaria.md` distingue a direção geral aceite (corte temporal, contagem separada do ajuste e revalidação do saldo corrente) do ciclo operacional completo, ainda pendente de aprovação.
+
+### Resultado da reconciliação
+A aceitação geral não elimina decisões específicas. O pacote continua a exigir definição explícita de quem submete, revê, aprova ajustes, encerra e reabre; se é permitido encerrar com divergência não resolvida; a granularidade por produto/setor/lote; e as condições temporais para casos offline. Não foi introduzido qualquer perfil, limite ou exceção por suposição.
+
+### Limites
+Alterações exclusivamente documentais nesta branch. Não houve merge, modelagem de dados, criação de base física, código, compilação, execução de testes, APK ou homologação. O gate do modelo de dados permanece fechado até aprovação explícita da arquitetura consolidada.
