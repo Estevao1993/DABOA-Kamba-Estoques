@@ -419,3 +419,48 @@ Este documento serve para tornar as decisões explícitas e testáveis. Não sub
 - **NEG-06:** operações concorrentes não podem causar perda de movimentos, duplicação nem transferência parcial; o resultado respeita a política acima.
 
 Os cenários são candidatos a teste. Não foram executados, não demonstram implementação e precisam de ser incorporados no plano de testes aprovado antes da futura homologação.
+
+
+## 9. Fluxo candidato — resolver uma divergência de contagem com poucos passos
+
+**Estado:** recomendação documental selecionada sob delegação técnica do proprietário; sujeita ao gate de aprovação da arquitetura. Não implementada, testada ou homologada.
+
+### 9.1 Percurso simples
+
+1. O utilizador conta e regista o físico; o sistema mostra esperado, contado e diferença numa única vista.
+2. Se houver diferença, a ação principal é **Rever diferença**. O utilizador pode escolher um motivo curto de uma lista proposta; texto livre fica reservado a casos que realmente precisem de explicação.
+3. Se a contagem estiver errada, corrigir a contagem antes do ajuste. Se a diferença for confirmada, utilizador autorizado escolhe **Regularizar stock** e confirma o ajuste separado.
+4. O sistema regista referência à conferência, quantidade anterior, diferença, quantidade ajustada, motivo, responsável e instante. A regularização não apaga nem altera a contagem original silenciosamente.
+5. Após ajuste autorizado, o utilizador continua a operação normal sem repetir a conferência. A transferência volta a validar o saldo atual e só é confirmada se houver quantidade suficiente.
+
+### 9.2 Exemplo operacional
+
+Esperado = 11; físico = 13; diferença = +2. A contagem isolada mantém o saldo em 11. Depois de validação e autorização do ajuste +2, o saldo passa a 13. Uma transferência normal de 13 pode então ser confirmada, com débito na origem e crédito no destino na mesma transação. Se não houver ajuste autorizado, a transferência de 13 é rejeitada e não pode deixar movimentos parciais.
+
+### 9.3 Baixa burocracia com controlo
+
+- Usar escolhas curtas para motivos frequentes e permitir “motivo não identificado”; não obrigar a redigir um relatório longo em todos os casos.
+- Se o utilizador não tiver permissão, permitir guardar/encaminhar a divergência e indicar claramente quem pode regularizar; não pedir que repita a contagem.
+- Contagem e ajuste podem estar próximos no mesmo ecrã, mas são ações separadas e a contagem nunca gera ajuste automático.
+- Validar novamente o saldo imediatamente antes do ajuste e antes da transferência para tratar movimentos concorrentes.
+- Diferença sem causa conhecida pode ser regularizada apenas se a política de autorização aprovada o permitir, mantendo a investigação aberta; não inventar motivo nem fechar automaticamente o caso.
+- Não usar ajuste quantitativo para esconder produto, unidade ou lote incorreto.
+
+### 9.4 Critérios candidatos de aceitação
+
+| ID | Preparação e ação | Resultado esperado | Estado |
+|---|---|---|---|
+| DIF-01 | Esperado 11; contar 13 | Exibir +2; saldo permanece 11 | Proposto, não executado |
+| DIF-02 | Utilizador autorizado confirma ajuste +2 | Saldo 13; motivo, responsável, instante e referência auditáveis | Proposto, não executado |
+| DIF-03 | Utilizador sem permissão tenta ajustar | Saldo inalterado; divergência encaminhável para revisão | Proposto, não executado |
+| DIF-04 | Após ajuste válido, transferir 13 | Origem 0, destino +13; ambas as pernas atómicas | Proposto, não executado |
+| DIF-05 | Transferir 13 quando saldo reconhecido é 11 e não há ajuste válido | Transferência rejeitada sem movimento parcial | Proposto, não executado |
+| DIF-06 | Simular falha na transferência | Não existe estado parcial entre origem e destino | Proposto, não executado |
+| DIF-07 | Corrigir contagem submetida ou ajuste confirmado | Histórico preservado; correção rastreável | Proposto, não executado |
+| DIF-08 | Registar entrada posterior a uma divergência | A entrada não fecha automaticamente a investigação anterior | Proposto, não executado |
+
+### 9.5 Decisões ainda abertas
+
+Perfis e limites de autorização; necessidade de segunda aprovação; lista final de motivos; quando exigir observação; reversão de ajuste; reabertura; corte temporal e movimentos durante a contagem; regras por lote/unidade; tratamento de concorrência. A recomendação de reduzir passos não elimina estas decisões.
+
+**Referência principal:** política proposta de resolução de divergências de inventário. Nenhum esquema físico ou código é autorizado por esta secção.
