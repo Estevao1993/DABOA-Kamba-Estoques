@@ -205,3 +205,33 @@ A camada de aplicação/domínio deverá tratar o corte temporal e a conferênci
 
 ## Requisito transversal — perfis e permissões
 A arquitetura deve verificar autorização no ponto de confirmação da operação protegida, não apenas ocultar controlos na interface. A administração de utilizadores não concede automaticamente permissão para ajustes, reversões ou restauro. A matriz de perfis é proposta e aguarda decisão do proprietário; mecanismo de autenticação, recuperação de acesso e armazenamento de credenciais permanecem por definir. Ver [matriz proposta de perfis e permissões](matriz-proposta-perfis-permissoes.md).
+
+## 13. Matriz consolidada de estado — revisão documental de 13 de outubro de 2026
+
+Esta matriz distingue escolhas registadas, recomendações de arquitetura e decisões funcionais ainda por aprovar. A inclusão nesta matriz não equivale a autorização de código, base física, testes ou homologação.
+
+| Área | Direção atual | Estado e gate |
+|---|---|---|
+| Plataforma | Android nativo, Kotlin e Jetpack Compose | Kotlin/Compose registados como decididos; não prova de aplicação funcional. |
+| Operação | Offline-first e dados persistentes localmente | Requisito central; persistência concreta ainda por aprovar. |
+| Persistência | SQLite local + Room | Proposta, não aprovada; nenhuma base física ou esquema definitivo criado nesta etapa. |
+| Arquitetura interna | Apresentação, aplicação, domínio e dados; UI sem cálculo de saldo/SQL | Proposta a consolidar antes do modelo documental. |
+| Movimentações | Histórico rastreável; transferência atómica; contagem não ajusta stock | Invariantes funcionais documentadas; implementação/testes pendentes. |
+| Saldo negativo | Saídas/perdas reais podem produzir saldo negativo com alerta; transferência normal exige saldo suficiente | Decisão base registada documentalmente; critérios NEG-* e alinhamento final pendentes. |
+| Conferência | Corte explícito, esperado histórico preservado, movimentos posteriores mantidos, ajuste por delta ao saldo corrente revalidado | Política proposta atualizada; aguarda aprovação arquitetural e testes futuros. |
+| Estados de conferência | Rascunho, Em contagem, Submetida, Em revisão, Encerrada, Reaberta, Cancelada | Proposta harmonizada nos documentos; aprovação funcional pendente. Conforme/Falta/Sobra são resultados da comparação, não estados do ciclo de vida. |
+| Ajuste pelo conferente | Autoaprovação limitada possível apenas se expressamente autorizada e com condições definidas | Pendente de decisão do proprietário; nenhum limite numérico assumido. |
+| Unidades/precisão | Unidade-base explícita; inteiros para contáveis; até 3 casas decimais para mensuráveis; sem arredondamento silencioso | Política proposta; aprovação final e precisão especial pendentes. |
+| Lotes/validades | Rastreabilidade, FEFO, vencidos e limiares precisam de regras claras | Decisões de negócio pendentes. |
+| Utilizadores/permissões | Menor privilégio; administração não concede automaticamente permissão crítica | Matriz proposta; perfis, limites e recuperação de acesso pendentes. |
+| Relatórios | PDF no âmbito preliminar; CSV não confirmado | Detalhes de conteúdo, exportação e permissões pendentes. |
+| Backup/restauro | Operações locais verificadas, sem restauro parcial | Contrato preliminar; formato, destino, proteção, retenção e recuperação pendentes. |
+| Dispositivos de leitura | Leitor físico a avaliar; câmara opcional | Equipamentos e âmbito V1.0 pendentes. |
+| Compatibilidade/distribuição | minSdk 26 recomendado; targetSdk 36 como referência; APK direto previsto | Recomendações a validar em build/dispositivos; não aprovação final de publicação. |
+| Testes | Unidade, integração, persistência, concorrência, UI/acessibilidade e aceitação | Critérios propostos; nenhum teste executado nesta revisão documental. |
+
+### Gate seguinte
+
+A revisão cruzada identificou e corrigiu referências antigas sobre o corte temporal e sobre os estados da conferência. A arquitetura continua **EM ELABORAÇÃO**. Antes de iniciar o modelo de dados documental, devem ser revistos e aprovados explicitamente: arquitetura e persistência; políticas funcionais; granularidade de lotes; permissões e autoaprovação; cancelamentos/reversões; backup/restauro; relatórios; leitura de códigos; compatibilidade e plano de testes.
+
+Nenhuma base física, código de aplicação ou APK é autorizado por esta secção. A revisão efetuada é documental e estática; não demonstra compilação, execução ou homologação.
