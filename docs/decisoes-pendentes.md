@@ -127,3 +127,6 @@ A recomendação documental é distinguir cancelamento antes da confirmação, a
 
 ## E. Conferência diária — ciclo de vida e corte temporal
 Recomendação documental: cada conferência fixa um corte temporal explícito; os movimentos posteriores permanecem válidos e não alteram retroativamente o esperado do corte. Antes de um ajuste, revalidar os movimentos posteriores e aplicar o delta ao saldo corrente, nunca substituir o saldo atual pelo físico contado no corte. Proposta de estados: rascunho, em contagem, submetida, em revisão, encerrada e reaberta com motivo/auditoria. Permanecem pendentes perfis, dupla aprovação, encerramento com diferenças abertas, reabertura e granularidade por lote. Ver [política de ciclo de vida da conferência diária](politica-ciclo-vida-conferencia-diaria.md).
+
+## F. Perfis e permissões — matriz candidata
+Foi criada uma matriz mínima de perfis candidatos (Operador, Supervisor/Responsável, Administrador) segundo o princípio do menor privilégio. Ser administrador não concede automaticamente permissão para ajustar estoque, reverter movimentos ou restaurar backup. A matriz não está aprovada; o proprietário precisa confirmar perfis, limites operacionais, dupla aprovação, exportação e recuperação de acesso. Ver [matriz proposta de perfis e permissões](matriz-proposta-perfis-permissoes.md).
