@@ -6,6 +6,7 @@
 - Autenticação local, utilizadores com papéis/permissões, mudança de palavra-passe e saída segura.
 - Dashboard com produtos, estoque, estoque baixo, vencidos e movimentações do dia.
 - Cadastro e pesquisa de categorias, setores e produtos (código interno, código de barras, nome, categoria, unidade, estoque mínimo e observações). **Preços aparecem apenas como ponto a confirmar**: não devem ser tratados como requisito aprovado enquanto o proprietário não confirmar se são necessários no âmbito V1.0.
+- **Correção de cadastro:** prever edição controlada de dados de produtos inseridos com erro, validação de identificadores duplicados e preservação do histórico. Alterações sensíveis (especialmente unidade de medida), desativação e eliminação continuam sujeitas a regras e permissões a aprovar; a edição não pode alterar movimentos ou saldo silenciosamente. Ver o fluxo candidato em [fluxos funcionais e critérios propostos](fluxos-e-criterios-propostos.md), ainda não aprovado.
 - Estoque inicial com quantidade, data e responsável.
 - Entradas e saídas com produto, setor, quantidade, motivo, data e responsável.
 - Transferências entre setores; perdas, extravios e desperdícios com classificação, motivo e registo.
