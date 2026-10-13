@@ -395,3 +395,27 @@ Não registar palavras-passe, dados reais de clientes ou base operacional no rep
 - **Não autorizado por este documento:** código, esquema físico, migrações, telas finais ou homologação.
 
 Este documento serve para tornar as decisões explícitas e testáveis. Não substitui aprovação do proprietário nem transforma proposta em requisito aprovado.
+
+
+## 5. Aditamento — política de saldo negativo selecionada documentalmente
+
+**Estado:** regra funcional selecionada sob delegação explícita do proprietário para análise e escolha técnica; ainda sujeita à revisão cruzada da arquitetura. Não constitui autorização de implementação nem homologação.
+
+### Regra por operação
+
+- **Saída/venda efetivamente ocorrida:** pode ser registada mesmo que produza saldo negativo; deve gerar alerta identificável e preservar o movimento e o responsável.
+- **Perda, extravio ou desperdício efetivamente identificado:** a ocorrência pode ser registada mesmo quando excede o saldo registado; o resultado negativo deve ser apresentado como divergência a investigar, sem inferir automaticamente a causa.
+- **Transferência normal:** exige saldo suficiente na origem no momento da confirmação. Se insuficiente, rejeitar sem débito ou crédito parcial. A saída e a entrada permanecem atómicas, inclusive sob concorrência.
+- **Inventário/conferência:** regista quantidade física e diferença, sem ajustar automaticamente o saldo. Uma regularização exige procedimento separado, autorização, motivo e auditoria.
+- **Entrada posterior:** pode alterar o saldo calculado, mas não apaga a origem nem encerra automaticamente o alerta/divergência anterior.
+
+### Cenários verificáveis candidatos
+
+- **NEG-01:** saldo registado 10; saída efetiva 12; operação registada conforme a regra, saldo resultante −2 e alerta rastreável.
+- **NEG-02:** saldo registado 4; perda/extravio declarado 6; ocorrência registada com saldo resultante −2 e indicação de divergência a investigar, sem afirmar que a quantidade física anterior era 4 ou 6.
+- **NEG-03:** origem com 3 unidades; transferência normal de 5; operação rejeitada e ambos os saldos permanecem inalterados.
+- **NEG-04:** após saldo negativo, entrada posterior torna o saldo positivo; o histórico e a referência à divergência permanecem consultáveis.
+- **NEG-05:** contagem física diferente do esperado não altera o saldo contabilístico sem ajuste separado autorizado.
+- **NEG-06:** operações concorrentes não podem causar perda de movimentos, duplicação nem transferência parcial; o resultado respeita a política acima.
+
+Os cenários são candidatos a teste. Não foram executados, não demonstram implementação e precisam de ser incorporados no plano de testes aprovado antes da futura homologação.
