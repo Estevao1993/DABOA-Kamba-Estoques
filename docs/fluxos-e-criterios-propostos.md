@@ -226,6 +226,50 @@ Não escolher automaticamente cifragem, destino, retenção, compatibilidade ou 
 
 Os testes BACKUP-* são propostas; não foram aprovados nem executados. A execução exige regras aprovadas, ambiente de teste identificado e evidência verificável.
 
+### 3.5 Fluxo candidato — corrigir um produto cadastrado com erro
+
+Esta proposta responde à necessidade de corrigir um produto introduzido com dados errados. É um fluxo de revisão, ainda não aprovado, e não autoriza implementação nem define o esquema de dados.
+
+#### Fluxo candidato de edição
+
+1. O utilizador abre o produto existente e escolhe **Editar produto**.
+2. O sistema apresenta os dados atuais e identifica os campos que podem ser alterados segundo a matriz de permissões aprovada.
+3. Antes de guardar, valida campos obrigatórios, formato e unicidade dos identificadores aplicáveis, como código interno e código de barras.
+4. O sistema apresenta uma revisão das alterações; o utilizador confirma ou cancela.
+5. Após confirmação, a alteração fica persistida e auditável, com utilizador, instante, campos alterados e resultado, respeitando a política de privacidade que vier a ser aprovada.
+6. A edição cadastral não cria, elimina nem altera automaticamente movimentos ou saldo. O histórico anterior continua ligado ao mesmo registo lógico do produto.
+
+#### Salvaguardas propostas
+
+- **Produto sem movimentos:** permitir correções cadastrais comuns; remoção definitiva, se vier a ser permitida, exige regra separada e verificação de referências.
+- **Produto com movimentos, inventários ou transferências:** preservar o histórico e as referências; não apagar nem substituir o produto por outro de forma que faça perder a rastreabilidade.
+- **Nome ou descrição:** correção normal, sujeita a permissão e auditoria.
+- **Código interno ou código de barras:** validar duplicações e efeitos sobre pesquisa/leitura antes de guardar.
+- **Categoria ou setor associado:** avaliar referências e relatórios históricos; não reclassificar saldos ou operações passadas silenciosamente.
+- **Unidade de medida:** tratar como alteração sensível. Não converter nem reinterpretar quantidades históricas automaticamente; exigir procedimento específico e autorização a definir.
+- **Produto duplicado ou criado por engano:** distinguir correção cadastral, eventual desativação e eventual eliminação. Se houver referências, a opção segura proposta é impedir eliminação destrutiva e encaminhar para tratamento controlado.
+- **Desativação:** se aprovada, deve impedir novos usos conforme regra definida, sem esconder o produto do histórico ou alterar movimentos existentes.
+
+#### Decisões ainda necessárias
+
+- Quais campos podem ser alterados por cada perfil e quais exigem autorização reforçada?
+- Que alterações são bloqueadas depois da primeira movimentação?
+- A unidade pode ser corrigida por conversão formal ou apenas mediante procedimento controlado?
+- Como identificar e resolver produtos duplicados sem fundir históricos incompatíveis?
+- Deve existir desativação? Em que condições? A eliminação definitiva será proibida, limitada a registos sem referências ou tratada de outra forma?
+- Que detalhe de auditoria será guardado e quem pode consultar esse histórico?
+
+#### Critérios de aceitação candidatos
+
+- **PROD-01 — Correção simples:** corrigir o nome de um produto e confirmar que o saldo e as movimentações permanecem inalterados.
+- **PROD-02 — Identificador duplicado:** tentar guardar um código já usado; o sistema deve rejeitar ou encaminhar segundo regra aprovada, sem modificar dados existentes.
+- **PROD-03 — Produto com histórico:** tentar editar um produto que tenha movimentos; preservar identidade, referências e histórico.
+- **PROD-04 — Unidade sensível:** tentar alterar a unidade após movimentos; aplicar a política aprovada e impedir reinterpretação silenciosa de quantidades.
+- **PROD-05 — Produto criado por engano:** testar edição, desativação ou eventual eliminação conforme política aprovada, verificando referências e auditoria.
+- **PROD-06 — Permissões e auditoria:** perfil sem autorização não consegue efetuar alteração protegida; alterações autorizadas deixam a evidência definida.
+
+Os critérios PROD-* são propostas, não foram aprovados nem executados. A funcionalidade não está comprovada como implementada.
+
 ## 4. Critérios de aceitação propostos para fluxos críticos
 
 Os itens abaixo são modelos de teste a formalizar depois de aprovadas as regras. Ainda não foram executados.
