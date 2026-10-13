@@ -44,7 +44,7 @@ Os documentos de apoio são propostas não aprovadas. Os critérios neles descri
 4. **Unidades e quantidades:** aceitar quantidades fracionárias? Quais exemplos reais de unidades e precisão precisam de suporte?
 5. **Saldo negativo — DECIDIDO DOCUMENTALMENTE:** política diferenciada por operação. Saídas/vendas e ocorrências efetivas de perda, extravio ou desperdício podem produzir saldo negativo, com alerta e rastreabilidade; transferências normais exigem saldo suficiente na origem; inventário/conferência não ajustam automaticamente o saldo. A política foi selecionada pelo assistente no âmbito da delegação explícita do proprietário e está descrita em `politicas-estoque-negativo-e-reversoes.md`. Critérios NEG-* ainda não foram executados nem homologados.
 6. **Lotes e validades:** todos os produtos podem ter lotes? Que antecedência deve gerar alertas de vencimento?
-7. **Conferência diária:** quem abre e encerra a conferência, em que momento se fixa o saldo esperado, como tratar movimentos durante a contagem e quem pode reabrir/corrigir? Ver o fluxo proposto.
+7. **Conferência diária:** aprovar a proposta de corte explícito e imutável com aplicação do delta ao saldo corrente após revalidar movimentos posteriores; decidir quem abre/submete/revê/encerra/reabre, escopo por setor/produto/lote, encerramento com divergência e tratamento de relógio/fuso horário em operação offline. Ver a política de ciclo de vida e os fluxos atualizados.
 8. **Backup/restauro:** permitir escolher um ficheiro local? Exigir palavra-passe/cifragem? Como tratar restauração de uma cópia antiga?
 9. **Correções e anulações:** definir cancelamento antes da confirmação, reversão após persistência, reversão integral/parcial, permissões e efeitos de movimentos posteriores. Ver alternativas e critérios REV-* no documento de políticas.
 10. **Identidade visual:** rever logo, slogan, cores, tipografia e mensagens institucionais em conjunto antes de aprovar.
@@ -64,7 +64,7 @@ Para evitar tentar fechar todas as escolhas de uma só vez, as pendências são 
 | Saldo negativo (decisão 5) | **Decidido documentalmente:** regra diferenciada por operação; ver documento de políticas. | A regra base está selecionada; continuam pendentes permissões, alinhamento cruzado e testes. |
 | Cancelamentos/reversões (decisão 9) | Como distinguir cancelamento antes da confirmação de reversão após persistência e que política usar para movimentos dependentes? | Afeta o histórico, o cálculo do saldo e as referências entre movimentos. |
 | Lotes/validades (decisão 6) | Que produtos exigem rastreio por lote e que antecedência gera alerta? | Afeta a granularidade do saldo e a rastreabilidade. FEFO e operações com lotes expirados também precisam de regra explícita. |
-| Conferência diária (decisão 7) | Qual corte temporal usar e quem pode submeter, rever, encerrar e reabrir? | Afeta o significado do saldo esperado e o histórico da conferência. |
+| Conferência diária (decisão 7) | Aprovar a proposta de corte explícito, delta sobre saldo corrente e movimentos posteriores; definir perfis, escopo, encerramento/reabertura e tratamento temporal offline. | Afeta o significado do saldo esperado, o histórico e a segurança dos ajustes. |
 | Perfis/permissões (decisão 3) | Quais perfis existem e que operações cada um pode executar? | Afeta autorização para movimentar, ajustar, corrigir, reverter, exportar e restaurar. |
 | Correção de produtos (decisão 13) | Que campos podem ser editados, como tratar unidade/código/duplicados e se existe desativação? | Afeta identidade, referências históricas, validação e auditoria. |
 
@@ -87,7 +87,7 @@ O proprietário pode responder pelo número e pela escolha, e pode deixar qualqu
 ## E. Sequência recomendada
 
 1. **Concluído nesta passagem:** selecionar e registar documentalmente a política diferenciada de saldo negativo sob delegação explícita do proprietário.
-2. Alinhar requisitos, fluxos e auditoria com a política, preservando como pendentes os detalhes não decididos.
+2. Concluído nesta revisão documental: alinhar requisitos, módulos, fluxos, política de conferência e proposta de dados ao corte temporal/delta; aprovação arquitetural, perfis e detalhes operacionais continuam pendentes.
 3. Rever as restantes decisões P0, começando por unidades/precisão e depois cancelamentos/reversões, lotes/validades, conferência diária, permissões e correção de produtos.
 4. Submeter a arquitetura consolidada para aprovação explícita.
 5. Só depois da aprovação, iniciar o modelo de dados documental.
