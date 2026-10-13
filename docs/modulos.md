@@ -1,0 +1,39 @@
+# Módulos funcionais — V1.0
+
+**Estado:** inventário funcional, não indicação de implementação. Agrupamentos de menu e módulos podem diferir.
+
+1. Login e sessão local.
+2. Utilizadores e permissões.
+3. Dashboard.
+4. Categorias.
+5. Produtos.
+6. Setores/localizações.
+7. Estoque inicial.
+8. Entradas.
+9. Saídas.
+10. Transferências.
+11. Perdas e extravios (classificações distintas, sem dupla contagem).
+12. Desperdícios.
+13. Lotes, validades e alertas.
+14. Estoque esperado e consulta de saldos.
+15. Inventário físico e ajustes autorizados.
+16. Conferência diária.
+17. Consulta geral, por categoria e código.
+18. Consulta por setor.
+19. Leitor de código de barras.
+20. Relatórios PDF.
+21. Gráficos.
+22. Auditoria.
+23. Backup e restauração.
+24. Configurações.
+
+**Nota de contagem:** a apresentação anterior usou “22 módulos” com Login/Utilizadores, Perdas/Extravios e algumas consultas agrupados. Esta lista desdobra responsabilidades para inspeção; não acrescenta funcionalidades novas nem altera o âmbito. A taxonomia final de menu será aprovada nos mockups.
+
+## Fluxo principal
+Login → Dashboard → cadastro mestre → estoque inicial → movimentações → consulta/inventário/conferência → relatórios/auditoria.
+
+## Conferência diária
+Data, setor, produto, saldo de abertura/corte, entradas, transferências recebidas/enviadas, saídas, perdas, extravios, desperdícios, esperado, físico, diferença, responsável e observação. Estados propostos: pendente, conforme, falta, sobra, encerrada; definir transições na arquitetura.
+
+## Dependências
+Cadastro mestre precede movimentações; estoque e movimentações precedem inventário/conferência; auditoria técnica acompanha as operações desde a fundação, embora a interface de consulta seja posterior.
