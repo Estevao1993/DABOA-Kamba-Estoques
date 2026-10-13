@@ -130,3 +130,9 @@ Recomendação documental: cada conferência fixa um corte temporal explícito; 
 
 ## F. Perfis e permissões — matriz candidata
 Foi criada uma matriz mínima de perfis candidatos (Operador, Supervisor/Responsável, Administrador) segundo o princípio do menor privilégio. Ser administrador não concede automaticamente permissão para ajustar estoque, reverter movimentos ou restaurar backup. A matriz não está aprovada; o proprietário precisa confirmar perfis, limites operacionais, dupla aprovação, exportação e recuperação de acesso. Ver [matriz proposta de perfis e permissões](matriz-proposta-perfis-permissoes.md).
+
+## H. Autoaprovação limitada do ajuste pelo conferente
+
+Foi registada como **recomendação para decisão do proprietário**, não como regra aprovada, a possibilidade de o conferente autorizar o próprio ajuste em divergências simples, apenas mediante permissão explícita e condições/limites previamente definidos. Sem essa decisão, não se presume autoaprovação. Divergências fora das condições, suspeitas ou recorrentes devem ser encaminhadas para outra pessoa autorizada conforme a política final. A auditoria deve distinguir contagem e aprovação, mesmo quando a mesma pessoa desempenha ambos os papéis.
+
+**Pendências concretas:** (1) permitir ou não autoaprovação limitada; (2) definir condições e limites sem os inventar; (3) definir casos que exigem segunda aprovação; (4) definir se recorrência/suspeita bloqueia autoaprovação. A matriz de perfis e a política de conferência foram atualizadas para refletir esta recomendação condicional. Nenhuma implementação, teste ou homologação ocorreu.
