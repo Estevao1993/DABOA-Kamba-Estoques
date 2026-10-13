@@ -33,7 +33,7 @@
 Login → Dashboard → cadastro mestre → estoque inicial → movimentações → consulta/inventário/conferência → relatórios/auditoria.
 
 ## Conferência diária
-Data, setor, produto, saldo de abertura/corte, entradas, transferências recebidas/enviadas, saídas, perdas, extravios, desperdícios, esperado, físico, diferença, responsável e observação. Estados propostos: pendente, conforme, falta, sobra, encerrada; definir transições na arquitetura.
+Data, setor, produto, saldo de abertura/corte, entradas, transferências recebidas/enviadas, saídas, perdas, extravios, desperdícios, esperado, físico, diferença, responsável e observação. Estados propostos: pendente, conforme, falta, sobra e encerrada. Os estados ainda não estão aprovados; as transições, condições de fecho, permissões, reabertura/cancelamento e efeitos de auditoria devem ser especificados num fluxo funcional próprio e confrontados com a arquitetura antes da aprovação do modelo de dados.
 
 ## Dependências
 Cadastro mestre precede movimentações; estoque e movimentações precedem inventário/conferência; auditoria técnica acompanha as operações desde a fundação, embora a interface de consulta seja posterior.
