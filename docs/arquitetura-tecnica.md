@@ -235,3 +235,23 @@ Esta matriz distingue escolhas registadas, recomendações de arquitetura e deci
 A revisão cruzada identificou e corrigiu referências antigas sobre o corte temporal e sobre os estados da conferência. A arquitetura continua **EM ELABORAÇÃO**. Antes de iniciar o modelo de dados documental, devem ser revistos e aprovados explicitamente: arquitetura e persistência; políticas funcionais; granularidade de lotes; permissões e autoaprovação; cancelamentos/reversões; backup/restauro; relatórios; leitura de códigos; compatibilidade e plano de testes.
 
 Nenhuma base física, código de aplicação ou APK é autorizado por esta secção. A revisão efetuada é documental e estática; não demonstra compilação, execução ou homologação.
+
+
+## 15. Aditamento de reconciliação — aceitação das recomendações gerais (13 de outubro de 2026)
+
+O proprietário aceitou as recomendações gerais registadas na secção M de `docs/decisoes-pendentes.md`. Para leitura desta arquitetura, essas direções deixam de ser apenas sugestões sem resposta, mas **não equivalem à aprovação do pacote arquitetural completo**.
+
+### Direções funcionais aceites documentalmente
+- Unidade-base explícita; inteiros para artigos contáveis; até três casas decimais para unidades mensuráveis; sem arredondamento silencioso; conversões configuradas por produto.
+- Rastreio de lote configurável por produto; FEFO como sugestão e sem seleção silenciosa; bloqueio padrão de saída/venda normal de lote vencido; alerta com antecedência configurável.
+- Menor privilégio; poderes críticos explícitos; sem autoaprovação presumida.
+- Cancelamento antes da confirmação e evento compensatório auditável depois da persistência; reversão parcial não permitida por omissão; transferências e reversões atómicas.
+- Conferência com corte explícito e ajuste separado por delta revalidado sobre o saldo corrente; incerteza temporal encaminhada para revisão.
+- Política diferenciada de saldo negativo e alerta persistente conforme os documentos de política.
+- Leitor físico como caminho inicial, câmara opcional/futura; PDF e gráficos básicos no âmbito preliminar; CSV e preços/moeda adiados.
+- Backup/restauro local e offline como requisito, com contrato detalhado por fechar antes da implementação.
+
+### Pendências que bloqueiam a aprovação final
+A matriz concreta de permissões; autoaprovação e segunda aprovação; fecho/reabertura e encerramento com divergências; produtos que exigem lote obrigatório, prazos e exceções para vencidos; movimentos dependentes e fecho da investigação; granularidade por setor/produto/lote; filtros/permissões/destino dos relatórios; formato, proteção, destino e retenção do backup; eventuais necessidades reais de precisão superior; e validação da arquitetura técnica proposta.
+
+SQLite/Room, camadas detalhadas, Coroutines/StateFlow, Navigation Compose, parâmetros de SDK e distribuição continuam sujeitos à revisão e aprovação técnica indicadas neste documento. Esta reconciliação não cria modelo de dados, base física, código, testes ou APK e não declara qualquer funcionalidade implementada ou homologada.
