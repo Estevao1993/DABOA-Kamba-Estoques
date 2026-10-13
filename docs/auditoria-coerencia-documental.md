@@ -164,3 +164,14 @@ Foi acrescentada em `docs/fluxos-e-criterios-propostos.md` uma tabela de estados
 - **Evidência:** inspeção estática dos documentos e confirmação do commit. Não foram executados testes, código ou APK.
 
 A modelagem de dados e a implementação continuam fora do escopo desta atualização e sujeitas às aprovações/autorização próprias.
+
+
+## 10. Acompanhamento — fluxo candidato de lotes e validade
+
+O documento `docs/fluxos-e-criterios-propostos.md` foi ampliado com um fluxo candidato para configuração de rastreabilidade, entrada, saldo por lote/local, saída, transferência, contagem, alertas, produto vencido e correções. Foram explicitadas perguntas de aceitação e seis testes candidatos LOT-01 a LOT-06.
+
+- **A-03 — estado:** mais detalhado, ainda aberto. A obrigatoriedade e granularidade dos lotes, FEFO, datas obrigatórias, limiar dos alertas e comportamento de operações sobre lotes expirados continuam sem decisão do proprietário.
+- **Integridade mantida:** não inventar dados de lote/validade; não apagar histórico ao mudar configuração; transferências permanecem atómicas; alertas não alteram quantidades.
+- **Validação:** atualização documental confirmada por leitura do ficheiro. Os testes LOT-* não foram executados; não existe evidência de implementação.
+
+A secção é proposta de trabalho, não política aprovada nem autorização de modelagem física ou código.
