@@ -222,7 +222,7 @@ Esta matriz distingue escolhas registadas, recomendações de arquitetura e deci
 | Estados de conferência | Rascunho, Em contagem, Submetida, Em revisão, Encerrada, Reaberta, Cancelada | Proposta harmonizada nos documentos; aprovação funcional pendente. Conforme/Falta/Sobra são resultados da comparação, não estados do ciclo de vida. |
 | Ajuste pelo conferente | Autoaprovação limitada possível apenas se expressamente autorizada e com condições definidas | Pendente de decisão do proprietário; nenhum limite numérico assumido. |
 | Unidades/precisão | Unidade-base explícita; inteiros para contáveis; até 3 casas decimais para mensuráveis; sem arredondamento silencioso | Política proposta; aprovação final e precisão especial pendentes. |
-| Lotes/validades | Rastreabilidade, FEFO, vencidos e limiares precisam de regras claras | Decisões de negócio pendentes. |
+| Lotes/validades | Direção geral aceite: rastreio configurável por produto, FEFO como sugestão, bloqueio padrão de saída/venda normal de lote vencido e alerta configurável | Detalhes de negócio pendentes: produtos com lote obrigatório, prazos, validade desconhecida e exceções autorizadas; não implementado. |
 | Utilizadores/permissões | Menor privilégio; administração não concede automaticamente permissão crítica | Matriz proposta; perfis, limites e recuperação de acesso pendentes. |
 | Relatórios e gráficos | PDF e gráficos no âmbito funcional preliminar; CSV não confirmado | Conteúdo, visualizações, filtros, permissões e destino pendentes; PDF/gráficos ainda não implementados. |
 | Backup/restauro | Operações locais verificadas, sem restauro parcial | Contrato preliminar; formato, destino, proteção, retenção e recuperação pendentes. |
