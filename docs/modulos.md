@@ -6,7 +6,7 @@
 2. Utilizadores e permissões.
 3. Dashboard.
 4. Categorias.
-5. Produtos.
+5. Produtos (cadastro, edição controlada, validação de identificadores e tratamento de registos inseridos com erro, conforme política a aprovar).
 6. Setores/localizações.
 7. Estoque inicial.
 8. Entradas.
