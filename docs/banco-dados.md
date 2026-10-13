@@ -37,3 +37,6 @@
 - Estrutura de índices, migrações e estratégia de backup.
 
 **Não guardar a base de dados operacional no repositório.** O documento não autoriza a criação física do esquema.
+
+## Nota de modelagem pendente — unidades e precisão
+A modelagem futura deverá representar quantidade e unidade de forma inequívoca e suportar cálculo decimal exato. A política funcional proposta aceita inteiros para itens contáveis e até três casas decimais para unidades mensuráveis; precisão superior deve ser rejeitada sem arredondamento silencioso. Conversões exigem configuração explícita por produto. **Esta nota não seleciona tipo SQL, tipo de coluna, estratégia de armazenamento, Room, SQLite ou migração.** Essas decisões permanecem para a etapa de arquitetura/modelagem aprovada. Ver [política de unidades e precisão](politica-unidades-e-precisao.md).
