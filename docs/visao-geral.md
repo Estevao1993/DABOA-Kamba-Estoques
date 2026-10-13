@@ -3,7 +3,7 @@
 **Estado:** especificação inicial para inspeção; não constitui homologação técnica.
 
 ## Produto
-Aplicativo Android instalável para gestão profissional de estoque, com funcionamento integralmente offline nas funções principais e base de dados SQLite local.
+Aplicativo Android instalável para gestão profissional de estoque, com funcionamento offline nas funções essenciais e persistência local no dispositivo. A tecnologia concreta de armazenamento será confirmada após a consolidação da arquitetura e a aprovação do modelo de dados.
 
 ## Público-alvo
 Farmácias, restaurantes, bares, esplanadas, hotéis, lojas e armazéns.
