@@ -142,6 +142,7 @@ Esta secção apresenta opções de trabalho para acelerar a revisão. Não fech
 - **Recomendação:** backup iniciado explicitamente por utilizador autorizado, com validação de integridade e indicação clara da data/versão; restauro deve exigir confirmação antes de substituir dados e falhar sem deixar o conjunto de dados parcialmente restaurado.
 - **Recomendação:** não depender de conta na nuvem ou serviço remoto para backup essencial.
 - **Pendente:** destino permitido (ficheiro local escolhido pelo utilizador ou outro mecanismo local), proteção/cifragem, política de retenção, tratamento de conflitos e procedimento de recuperação após falha.
+- **Gate de implementação:** a Fase 1 pode preparar o contrato, mas não implementar backup/restauro antes de serem aprovados a persistência e o formato, metadados/versionamento, destino, integridade/proteção, permissões, retenção e recuperação após falha. Os testes BACKUP-* permanecem propostas até existir ambiente autorizado e evidência.
 
 ### 8.4 Relatórios
 - **Recomendação:** começar pela exportação PDF, constante dos requisitos preliminares; CSV só deve ser incluído após confirmação do âmbito e das necessidades de utilização.
