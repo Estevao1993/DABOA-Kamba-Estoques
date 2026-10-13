@@ -446,3 +446,33 @@ A aceitação das recomendações gerais não define por si só a matriz operaci
 ### Resultado e próximo gate
 
 A aceitação foi registada nos documentos de decisões pendentes e nesta auditoria. O alinhamento final dos documentos específicos com este registo continua a ser trabalho documental a realizar; esta entrada não afirma que essa reconciliação já esteja concluída. A arquitetura permanece **EM ELABORAÇÃO** até a consolidação e aprovação explícita. Nenhum modelo de dados, base física, código, APK, teste, compilação ou homologação é autorizado por esta aceitação.
+
+
+## 28. Auditoria cruzada após aceitação explícita — 13 de outubro de 2026
+
+### Âmbito
+Leitura estática e reconciliação de `politica-unidades-e-precisao.md`, `politica-ajustes-cancelamentos-reversoes.md`, `politica-ciclo-vida-conferencia-diaria.md`, `matriz-proposta-perfis-permissoes.md`, `arquitetura-tecnica.md`, `fluxos-e-criterios-propostos.md` e `requisitos.md`, após a aceitação explícita das recomendações gerais pelo proprietário.
+
+### Divergências de estado identificadas e tratadas
+1. Alguns documentos específicos ainda apresentavam a direção geral como mera recomendação sem resposta, embora o proprietário já a tivesse aceite. Foram acrescentados aditamentos explícitos para registar a aceitação e esclarecer que ela não equivale à aprovação final da arquitetura.
+2. A política de reversões não refletia de forma suficientemente destacada a recomendação aceite de não permitir reversão parcial por omissão. Foi acrescentado esse padrão, mantendo exceções futuras sujeitas a definição própria.
+3. A matriz de permissões mantinha a autoaprovação como pergunta aberta sem indicar o padrão seguro provisório. Foi esclarecido que a autoaprovação não está autorizada por omissão e que, até decisão explícita, se deve separar contagem e aprovação.
+4. Os fluxos funcionais ainda continham perguntas genéricas sobre FEFO, tratamento de produto vencido, unidades e corte temporal que podiam ser lidas como se a direção geral ainda não tivesse sido escolhida. O aditamento identifica a direção aceite e separa-a das decisões operacionais concretas que continuam abertas.
+5. Os requisitos e a arquitetura precisavam de distinguir melhor a aceitação das recomendações gerais da aprovação do pacote técnico. Foram atualizados para preservar esse gate.
+
+### Parecer de engenharia
+A direção agora registada é coerente, desde que os limites sejam respeitados. Os riscos ainda mais relevantes são: exigir precisão superior à prevista sem identificar o caso antes da modelagem; permitir exceções não auditadas para produtos vencidos; atribuir poderes críticos em excesso ou autoaprovação sem condições; ajustar a partir de contagem antiga sem revalidar movimentos posteriores; fechar automaticamente divergências após entrada posterior; e implementar backup sem contrato de integridade/recuperação.
+
+### Pendências reais que permanecem
+- Matriz operacional de perfis/permissões e responsáveis por submeter, rever, encerrar e reabrir conferências.
+- Política de encerramento com divergências abertas e critérios de reabertura.
+- Produtos com lote obrigatório, prazos de alerta e exceções para produtos vencidos.
+- Tratamento de movimentos dependentes, reversões excecionais e autoridade para fechar investigação.
+- Granularidade de conferência por setor/produto/lote.
+- Filtros, conteúdo, permissões e destino de relatórios.
+- Formato, destino, proteção, retenção e recuperação de backup/restauro.
+- Exceções reais de precisão superior a três casas decimais.
+- Aprovação explícita da arquitetura técnica, incluindo as propostas de persistência e bibliotecas.
+
+### Resultado e limites
+Foram registadas reconciliações nos sete documentos enumerados. A confirmação por leitura posterior é o próximo controlo de qualidade desta passagem. Esta auditoria é documental: não houve compilação, execução de testes, criação de base física, código, APK ou homologação. A arquitetura continua **EM ELABORAÇÃO**; o modelo de dados documental só pode começar após a aprovação explícita do pacote arquitetural.
