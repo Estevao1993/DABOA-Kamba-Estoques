@@ -50,6 +50,7 @@ Os documentos de apoio são propostas não aprovadas. Os critérios neles descri
 10. **Identidade visual:** rever logo, slogan, cores, tipografia e mensagens institucionais em conjunto antes de aprovar.
 11. **Compatibilidade:** qual a versão Android mais antiga que é importante suportar, se houver uma exigência concreta além da recomendação técnica?
 12. **Distribuição:** confirmar APK direto na primeira fase e avaliar Google Play apenas numa fase posterior.
+13. **Correção de produtos:** definir campos editáveis, alterações sensíveis (unidade/categoria/código), validação de duplicados, permissões, desativação e limites para eliminação de produtos com histórico. A edição não deve alterar saldo ou movimentos silenciosamente; ver a proposta PROD-* nos fluxos.
 
 ## D. Sequência recomendada
 
