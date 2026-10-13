@@ -377,7 +377,7 @@ Não registar palavras-passe, dados reais de clientes ou base operacional no rep
 
 ## 6. Ordem recomendada para resolver pendências
 
-1. Confirmar política de saldo negativo e regras de reversão/anulação.
+1. Aplicar a política de saldo negativo selecionada documentalmente e definir regras de reversão/anulação.
 2. Escolher o modelo de conferência diária e responder ao exemplo cronológico.
 3. Definir a aplicabilidade de lotes e a política de validade/FEFO.
 4. Aprovar perfis/permissões e respetiva matriz de operações.
@@ -397,7 +397,7 @@ Não registar palavras-passe, dados reais de clientes ou base operacional no rep
 Este documento serve para tornar as decisões explícitas e testáveis. Não substitui aprovação do proprietário nem transforma proposta em requisito aprovado.
 
 
-## 5. Aditamento — política de saldo negativo selecionada documentalmente
+## 8. Aditamento — política de saldo negativo selecionada documentalmente
 
 **Estado:** regra funcional selecionada sob delegação explícita do proprietário para análise e escolha técnica; ainda sujeita à revisão cruzada da arquitetura. Não constitui autorização de implementação nem homologação.
 
