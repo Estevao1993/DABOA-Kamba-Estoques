@@ -336,3 +336,21 @@ A documentação está mais consistente, mas a arquitetura ainda não deve ser d
 As contradições documentais identificadas nesta passagem foram corrigidas nos documentos citados e confirmadas por leitura posterior. Isto fecha apenas as correções documentais listadas; não fecha a auditoria global, não aprova a arquitetura e não constitui teste ou homologação.
 
 **Próximo passo:** rever a matriz consolidada da arquitetura com o proprietário; só após aprovação explícita avançar para o modelo de dados documental. Base física e código permanecem fora da autorização atual.
+
+
+## 22. Pacote explícito de revisão e aprovação da arquitetura — 13 de outubro de 2026
+
+**Documento atualizado:** `docs/decisoes-pendentes.md`, nova secção I.
+
+Foi preparado um pacote de revisão com quatro partes: (1) direções técnicas que exigem confirmação explícita; (2) invariantes de domínio que devem permanecer protegidos; (3) decisões funcionais prioritárias que não podem ser inferidas da aprovação técnica; (4) campos para registar o resultado da revisão e a autorização — ou não — para iniciar a modelagem de dados documental.
+
+O pacote torna explícito que Kotlin + Jetpack Compose estão registados como decisões, enquanto SQLite/Room, camadas detalhadas, Coroutines/StateFlow, Navigation Compose e parâmetros de SDK continuam sujeitos à confirmação indicada no documento. Também preserva as pendências de unidades/precisão, cancelamentos/reversões, lotes/validades, ciclo de vida da conferência, perfis e autoaprovação, preços/moeda, scanners, backup/restauro, PDF/CSV, relógio offline e compatibilidade.
+
+### Resultado desta passagem
+
+- **Concluído:** preparação documental do pacote de revisão/aprovação; alteração registada no GitHub.
+- **Pendente:** leitura e decisão explícita do proprietário sobre os itens apresentados.
+- **Não autorizado por esta passagem:** modelo de dados definitivo, base física, código, telas finais, execução de testes ou homologação.
+- **Conclusão da auditoria:** a documentação foi organizada para permitir uma revisão estruturada, mas a arquitetura **não está aprovada** e a modelagem de dados ainda não deve começar até que as decisões necessárias sejam registadas.
+
+Esta atualização é evidência de organização documental, não de validação técnica por compilação ou execução.
