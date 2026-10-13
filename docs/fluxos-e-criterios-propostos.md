@@ -1,0 +1,175 @@
+# Propostas de fluxos funcionais e critérios de aceitação — DABOA Kamba Estoques v1.0
+
+**Estado:** proposta de trabalho para revisão do proprietário; não aprovada.  
+**Finalidade:** tornar explícitas as perguntas funcionais que afetam a conferência diária, a rastreabilidade por lote e os testes de aceitação, antes da modelagem documental de dados.  
+**Limite:** este documento não aprova políticas de estoque, perfis, esquema de dados, tecnologia de persistência, código ou telas finais.
+
+## 1. Regras de leitura deste documento
+
+- **Proposta:** alternativa sugerida para discussão, não decisão tomada.
+- **Pendente do proprietário:** exige resposta explícita antes de fechar o requisito.
+- **Critério proposto:** exemplo verificável a transformar em critério oficial após revisão e aprovação.
+- Nenhuma opção fica aprovada pelo facto de estar escrita neste documento ou de ter sido registada num commit.
+
+## 2. Fluxo proposto — conferência diária
+
+### 2.1 Objetivo
+
+Permitir comparar o estoque esperado com a contagem física para um setor/local e período definidos, guardar responsável e observações e manter histórico auditável. A conferência não altera automaticamente o estoque contabilizado.
+
+### 2.2 Etapas candidatas
+
+1. **Preparação:** utilizador autorizado escolhe data/período e setor/local; o sistema verifica se existe uma conferência compatível aberta ou encerrada.
+2. **Definição do corte:** antes de contar, deve ficar explícito o instante a partir do qual os movimentos entram no cálculo. O comportamento exato depende da decisão sobre movimentos ocorridos durante a contagem.
+3. **Cálculo do esperado:** apresentar o saldo esperado segundo movimentos válidos até ao corte definido, sem contar duas vezes transferências, perdas, extravios ou desperdícios.
+4. **Contagem física:** registar quantidade contada por produto e, quando aplicável, por lote; guardar responsável e observação.
+5. **Comparação:** calcular diferença = físico − esperado e classificar conforme, falta ou sobra, caso estas classificações sejam aprovadas.
+6. **Revisão:** mostrar divergências, respetiva origem e observações; não criar movimento nem ajuste automático.
+7. **Encerramento:** apenas utilizador autorizado pode encerrar segundo condições a definir; o encerramento preserva o resultado, o corte, o responsável e o histórico.
+8. **Correção posterior:** se for necessário corrigir ou reabrir, exigir permissão, motivo e trilho de auditoria. O método exato permanece pendente.
+
+### 2.3 Decisões necessárias antes de fechar o fluxo
+
+1. **Corte temporal:** o saldo esperado é fixado ao abrir a conferência, ao iniciar a contagem, ou num instante escolhido explicitamente?
+2. **Movimentos durante a contagem:** ficam bloqueados no setor, continuam a ser registados e são reconciliados, ou a conferência usa um corte imutável e deixa movimentos posteriores fora dela? Esta é uma decisão funcional; não escolher automaticamente.
+3. **Escopo:** a conferência é por setor inteiro, por seleção de produtos, por lote, ou admite mais de um modo?
+4. **Encerramento:** basta concluir a contagem ou é necessária revisão/aprovação por outro perfil?
+5. **Reabertura:** quem pode reabrir e que consequência tem sobre resultados e auditoria?
+6. **Diferenças:** registam-se apenas para análise ou podem originar uma proposta de ajuste separada, sempre com autorização?
+7. **Duplicidade:** qual a regra para impedir duas conferências incompatíveis para o mesmo setor e corte?
+
+### 2.4 Exemplo cronológico para validar
+
+- 08:00 — saldo de referência do setor é calculado conforme a política de corte aprovada.
+- 08:10 — começa a contagem física de um produto.
+- 08:12 — é registada uma entrada ou saída do mesmo produto.
+- 08:20 — a contagem é submetida.
+
+**Pergunta de aceitação:** o resultado às 08:20 deve comparar a contagem com o saldo às 08:00, recalcular até às 08:20, ou aplicar outra regra explícita? A resposta deve ser definida e testada antes da modelagem. Este exemplo não impõe uma das opções.
+
+## 3. Proposta de política funcional para lotes
+
+Os requisitos incluem lotes, fabricação, validade e alertas, mas a obrigatoriedade da rastreabilidade por lote ainda não foi decidida.
+
+### Alternativas para revisão
+
+- **Alternativa L1 — lotes obrigatórios para todos os produtos:** cada saldo e movimento identifica um lote. Pode aumentar o rigor, mas cria trabalho adicional para artigos que não usam lote na operação real.
+- **Alternativa L2 — rastreabilidade configurável por produto:** o produto é marcado como sujeito ou não a controlo por lote; para produtos sujeitos, operações relevantes exigem lote válido. Exige regras explícitas para ativação, desativação e dados existentes.
+- **Alternativa L3 — lotes apenas para categorias selecionadas:** a obrigatoriedade deriva de regras de categoria. Exige definir exceções e como evitar que alterações de categoria contornem a rastreabilidade.
+
+Estas alternativas são propostas, não recomendações aprovadas. O proprietário deve escolher a política de negócio; depois, o modelo documental especificará relações e restrições.
+
+### Perguntas complementares
+
+1. Um produto pode ter vários lotes simultaneamente no mesmo setor?
+2. Uma transferência de produto sujeito a lote deve indicar o lote de origem e preservar a identidade do lote no destino?
+3. A contagem física de produtos sujeitos a lote deve ser discriminada por lote?
+4. Como tratar produto sem lote conhecido, lote expirado ou lote cuja validade está ausente?
+5. FEFO (usar primeiro o lote que vence primeiro) é obrigatório, apenas uma sugestão visual ou fica fora da V1.0?
+6. Qual a antecedência dos alertas de vencimento? Pode variar por produto/categoria?
+
+Não se deve criar uma política FEFO nem permitir/impedir movimentos com lote expirado por suposição.
+
+## 4. Critérios de aceitação propostos para fluxos críticos
+
+Os itens abaixo são modelos de teste a formalizar depois de aprovadas as regras. Ainda não foram executados.
+
+### T-01 — Transferência atómica
+
+- **Preparação:** origem e destino existem; quantidade e política de saldo são válidas.
+- **Ação:** transferir uma quantidade definida entre setores.
+- **Resultado esperado:** débito da origem e crédito do destino aparecem juntos; o total global permanece constante.
+- **Falha a simular:** provocar falha entre as operações internas.
+- **Aceitação:** não pode persistir apenas o débito ou apenas o crédito; o histórico deve permitir identificar a operação e o seu resultado.
+
+### T-02 — Concorrência no saldo
+
+- **Preparação:** saldo conhecido e duas operações concorrentes que tentariam consumir a mesma disponibilidade.
+- **Ação:** executar ambas em concorrência.
+- **Resultado esperado:** o resultado respeita a política de saldo aprovada e as operações não podem observar/confirmar um estado inconsistente.
+- **Aceitação:** teste automatizado repetível com resultado e evidência registados; não basta presumir que uma transação é suficiente.
+
+### T-03 — Inventário sem ajuste automático
+
+- **Preparação:** saldo esperado conhecido.
+- **Ação:** introduzir uma contagem física diferente.
+- **Resultado esperado:** diferença fica registada e visível; o saldo esperado não muda apenas por causa da contagem.
+- **Aceitação:** verificar estado persistido antes e depois da contagem; qualquer ajuste posterior é uma operação separada, autorizada e auditada.
+
+### T-04 — Corte temporal da conferência
+
+- **Preparação:** saldo inicial conhecido e uma movimentação antes e outra depois do corte escolhido.
+- **Ação:** abrir, contar e submeter a conferência segundo o fluxo aprovado.
+- **Resultado esperado:** somente movimentos elegíveis segundo a política de corte afetam o esperado.
+- **Aceitação:** os valores apresentados e persistidos coincidem com os casos de teste acordados; o corte fica identificável no histórico.
+
+### T-05 — Persistência local
+
+- **Preparação:** criar dados de teste e registar uma operação válida.
+- **Ação:** encerrar a aplicação e abri-la novamente.
+- **Resultado esperado:** dados e histórico confirmados continuam disponíveis e coerentes.
+- **Aceitação:** repetir em dispositivo/emulador identificado, sem depender de rede.
+
+### T-06 — Backup inválido
+
+- **Preparação:** base local válida e cópia de teste corrompida/incompatível.
+- **Ação:** tentar restaurar a cópia inválida.
+- **Resultado esperado:** restauro é recusado; os dados locais válidos não ficam destruídos nem parcialmente substituídos.
+- **Aceitação:** verificar dados antes/depois, mensagem de erro e registo da falha.
+
+### T-07 — Permissões
+
+- **Preparação:** utilizadores de cada perfil que vier a ser aprovado.
+- **Ação:** tentar operações permitidas e proibidas, incluindo ajuste, anulação, exportação e restauração.
+- **Resultado esperado:** cada operação segue a matriz aprovada; tentativas recusadas não alteram dados.
+- **Aceitação:** teste por operação e perfil, com evidência do resultado e da auditoria exigida.
+
+### T-08 — Leitura de código
+
+- **Preparação:** código válido, inválido e duplicado, usando os equipamentos efetivamente aprovados.
+- **Ação:** ler o código em cada fluxo abrangido.
+- **Resultado esperado:** a leitura preenche uma captura pendente e não regista movimento sem validação e confirmação explícitas.
+- **Aceitação:** provar o comportamento com os equipamentos/formatos definidos e testar cancelamento e duplicação.
+
+### T-09 — Operação sem rede
+
+- **Preparação:** dados locais necessários já disponíveis.
+- **Ação:** desligar a rede e executar operações essenciais do âmbito aprovado.
+- **Resultado esperado:** fluxos essenciais continuam disponíveis; erros locais são explícitos e não são apresentados como sucesso.
+- **Aceitação:** registar dispositivo, versão instalada, operações tentadas e resultado.
+
+## 5. Modelo mínimo de evidência por teste
+
+Para cada teste de aceitação, guardar:
+
+- identificador e versão do requisito/fluxo;
+- versão do código/build e dispositivo/emulador;
+- pré-condições e dados de teste não sensíveis;
+- passos reproduzíveis;
+- resultado esperado e resultado observado;
+- logs/capturas/relatório apropriados, sem segredos nem dados pessoais desnecessários;
+- aprovação ou reprovação, responsável e data;
+- defeitos abertos e decisão de reteste.
+
+Não registar palavras-passe, dados reais de clientes ou base operacional no repositório.
+
+## 6. Ordem recomendada para resolver pendências
+
+1. Confirmar política de saldo negativo e regras de reversão/anulação.
+2. Escolher o modelo de conferência diária e responder ao exemplo cronológico.
+3. Definir a aplicabilidade de lotes e a política de validade/FEFO.
+4. Aprovar perfis/permissões e respetiva matriz de operações.
+5. Definir a política de backup/restauro compatível com o formato persistido e os requisitos de integridade.
+6. Confirmar unidades/precisão, leitor físico/câmara, preços, CSV, versão mínima e distribuição.
+7. Atualizar requisitos, arquitetura, módulos e roadmap com formulações consistentes.
+8. Repetir auditoria cruzada e submeter a arquitetura à aprovação explícita do proprietário.
+9. Só depois, iniciar o modelo de dados documental. A implementação de código e a criação de base física continuam a exigir autorização própria.
+
+## 7. Estado e limites
+
+- **Documentado:** propostas de fluxo, alternativas de política de lote e modelos de critérios de aceitação.
+- **Pendente:** decisões do proprietário e revisão dos fluxos.
+- **Não executado:** testes descritos neste documento.
+- **Não autorizado por este documento:** código, esquema físico, migrações, telas finais ou homologação.
+
+Este documento serve para tornar as decisões explícitas e testáveis. Não substitui aprovação do proprietário nem transforma proposta em requisito aprovado.
