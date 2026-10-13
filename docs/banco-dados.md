@@ -33,7 +33,7 @@
 - Saldos por setor e por lote; critérios de FEFO e expiração.
 - Política de saldo negativo, cancelamentos, exclusões e ajustes.
 - Papéis, autorização e política de recuperação de credenciais.
-- Instante/corte e fecho da conferência diária.
+- Aplicação no modelo do corte temporal, movimentos posteriores, versões submetidas e fecho/reabertura da conferência, conforme a política funcional que vier a ser aprovada.
 - Estrutura de índices, migrações e estratégia de backup.
 
 **Não guardar a base de dados operacional no repositório.** O documento não autoriza a criação física do esquema.
