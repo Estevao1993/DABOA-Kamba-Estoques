@@ -28,25 +28,27 @@ Permitir comparar o estoque esperado com a contagem física para um setor/local 
 7. **Encerramento:** apenas utilizador autorizado pode encerrar segundo condições a definir; o encerramento preserva o resultado, o corte, o responsável e o histórico.
 8. **Correção posterior:** se for necessário corrigir ou reabrir, exigir permissão, motivo e trilho de auditoria. O método exato permanece pendente.
 
-### 2.3 Decisões necessárias antes de fechar o fluxo
+### 2.3 Decisões ainda necessárias antes de fechar o fluxo
 
-1. **Corte temporal:** o saldo esperado é fixado ao abrir a conferência, ao iniciar a contagem, ou num instante escolhido explicitamente?
-2. **Movimentos durante a contagem:** ficam bloqueados no setor, continuam a ser registados e são reconciliados, ou a conferência usa um corte imutável e deixa movimentos posteriores fora dela? Esta é uma decisão funcional; não escolher automaticamente.
-3. **Escopo:** a conferência é por setor inteiro, por seleção de produtos, por lote, ou admite mais de um modo?
-4. **Encerramento:** basta concluir a contagem ou é necessária revisão/aprovação por outro perfil?
-5. **Reabertura:** quem pode reabrir e que consequência tem sobre resultados e auditoria?
-6. **Diferenças:** registam-se apenas para análise ou podem originar uma proposta de ajuste separada, sempre com autorização?
-7. **Duplicidade:** qual a regra para impedir duas conferências incompatíveis para o mesmo setor e corte?
+A direção funcional proposta para o corte temporal está descrita na [política de ciclo de vida da conferência diária](politica-ciclo-vida-conferencia-diaria.md): cada conferência preserva um corte explícito e imutável; movimentos posteriores continuam a ser registados e não alteram retroativamente o esperado histórico; qualquer ajuste validado aplica o delta ao saldo corrente depois de revalidar os movimentos posteriores. Esta direção ainda aguarda aprovação no gate da arquitetura e não está implementada.
 
-### 2.4 Modelos possíveis para o corte temporal (comparação, sem decisão)
+Permanecem decisões de produto/controlo:
+1. **Âmbito:** conferência por setor inteiro, seleção de produtos, por lote ou mais de um modo.
+2. **Encerramento:** quando é obrigatória revisão por outro perfil e se pode encerrar com divergência pendente.
+3. **Reabertura:** quem pode reabrir, em que prazo/condições e como manter o histórico.
+4. **Autoaprovação:** se o conferente pode autorizar o próprio ajuste simples, sob que condições/limites e quando exige segunda aprovação.
+5. **Duplicidade:** regra para impedir conferências incompatíveis para o mesmo setor e corte.
+6. **Relógio offline:** tratamento de relógio/fuso horário incorreto e movimentos cujo instante não possa ser confiado.
 
-Para tornar a decisão concreta, ficam registados três modelos possíveis. Nenhum está aprovado.
+### 2.4 Direção temporal recomendada — proposta atual
 
-- **Modelo C1 — corte fixado na abertura:** o esperado fica associado ao instante de abertura da conferência e não é recalculado para essa conferência. Movimentos posteriores continuam a ser registados normalmente, mas o fluxo deve explicar como são tratados na comparação e no relatório.
-- **Modelo C2 — corte fixado no início da contagem:** o esperado é capturado quando o responsável inicia a contagem. Movimentos anteriores entram no cálculo; movimentos posteriores exigem regra explícita para não comparar momentos diferentes.
-- **Modelo C3 — corte escolhido explicitamente:** o utilizador autorizado define um instante de referência, e o sistema calcula o esperado a partir dos movimentos válidos até esse instante. O sistema deve guardar esse instante e impedir que uma alteração posterior o mude silenciosamente.
+A comparação de alternativas abaixo foi substituída pela recomendação mais recente da política específica, para evitar que três opções antigas pareçam igualmente atuais.
 
-**Ponto comum aos três modelos:** o instante de corte, o responsável e os movimentos elegíveis precisam de ser identificáveis no histórico. Nenhum modelo autoriza ajustar automaticamente o saldo contabilístico a partir da diferença física.
+- A conferência deve guardar um instante de corte explícito e o saldo esperado calculado até esse corte.
+- O corte não é alterado silenciosamente depois de iniciada a contagem.
+- Movimentos posteriores ao corte continuam válidos e não alteram retroativamente o esperado histórico.
+- A contagem física deve guardar o instante/âmbito observado quando tecnicamente confiável. Se a sequência temporal não puder ser determinada com segurança, não se inventa uma reconciliação: o ajuste automático fica bloqueado para revisão.
+- Antes de confirmar ajuste, revalidam-se movimentos posteriores e aplica-se o delta aprovado ao saldo corrente. Esta direção é uma proposta para aprovação arquitetural, não uma regra implementada.
 
 #### Exemplo numérico para comparar os modelos
 
@@ -74,14 +76,14 @@ A tabela não escolhe um resultado. Mostra que a mesma sequência de eventos pod
 5. A conferência fica apenas como evidência histórica ou pode gerar uma proposta separada de ajuste, sujeita a autorização?
 6. Qual o perfil que pode definir o corte, submeter, rever, encerrar ou reabrir?
 
-### 2.5 Exemplo cronológico para validar
+### 2.5 Exemplo cronológico de aceitação da proposta
 
-- 08:00 — saldo de referência do setor é calculado conforme a política de corte aprovada.
-- 08:10 — começa a contagem física de um produto.
-- 08:12 — é registada uma entrada ou saída do mesmo produto.
-- 08:20 — a contagem é submetida.
+- 08:00 — corte registado; esperado 11.
+- 08:10 — contagem física regista 13; diferença inicial +2.
+- 08:12 — ocorre e é registada uma saída real de 1; o saldo corrente passa a 10.
+- 08:20 — a conferência é submetida para revisão.
 
-**Pergunta de aceitação:** o resultado às 08:20 deve comparar a contagem com o saldo às 08:00, recalcular até às 08:20, ou aplicar outra regra explícita? A resposta deve ser definida e testada antes da modelagem. Este exemplo não impõe uma das opções.
+Pela política proposta, o esperado histórico no corte continua a ser 11 e a contagem original continua a ser 13. Se a diferença +2 for confirmada e o ajuste autorizado, o ajuste é aplicado ao saldo corrente 10, produzindo saldo 12. O sistema nunca substitui o saldo por 13 nem apaga a saída. Se o sistema não puder determinar com confiança a sequência ou o delta, bloqueia a regularização automática e encaminha para revisão. Este é um cenário candidato de aceitação; não foi executado nem homologado.
 
 ### 2.6 Ciclo de vida proposto da conferência diária (estados e transições)
 
