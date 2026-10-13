@@ -15,6 +15,7 @@ Estados propostos:
 4. **Em revisão:** existem diferenças, dados inválidos ou casos que exigem autorização.
 5. **Encerrada:** revisão concluída; diferenças resolvidas ou formalmente deixadas pendentes conforme permissão/política aprovada.
 6. **Reaberta:** estado excecional, com motivo, autor e instante; mantém o histórico anterior.
+7. **Cancelada:** estado terminal proposto para uma conferência que não prossegue; exige motivo e responsável, não apaga a contagem nem os eventos já registados e não cria ajuste contabilístico.
 
 A conferência pode terminar sem diferenças. Uma diferença não deve ser escondida para permitir o encerramento. Se a política de negócio não permitir encerrar com divergência pendente, a conferência fica em revisão.
 
@@ -45,7 +46,8 @@ Para reduzir burocracia, a mesma pessoa poderá contar e rever divergências peq
 
 ## 5. Correções, encerramento e reabertura
 
-- Antes da submissão, permitir editar o rascunho.
+- Antes da submissão, permitir editar ou cancelar o rascunho, registando o motivo quando aplicável; cancelar a conferência não cria movimento de estoque.
+- Após início/submissão, eventual cancelamento deve seguir permissão e motivo explícitos, preservando o histórico e sem apagar movimentos ou ajustes já confirmados.
 - Depois da submissão, preservar a versão submetida; correções devem registar valor anterior, valor novo, motivo, autor e instante.
 - Encerrar só quando os campos obrigatórios e a revisão definida estiverem completos. Divergências podem ficar pendentes se a política aprovada permitir; devem permanecer visíveis e rastreáveis.
 - Reabrir exige permissão e motivo, preservando encerramento e histórico anteriores.
