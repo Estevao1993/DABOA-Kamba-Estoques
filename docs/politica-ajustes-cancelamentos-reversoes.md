@@ -79,3 +79,17 @@ Esta proposta deve ser lida em conjunto com:
 - [Política de unidades e precisão](politica-unidades-e-precisao.md).
 
 Não aprova tecnologia de persistência, tabelas, esquema físico, telas finais, implementação ou homologação. O próximo passo é a auditoria cruzada desta política com requisitos, decisões pendentes, fluxos, banco de dados e arquitetura.
+
+
+## 8. Aditamento — direção aceite e limites pendentes (13 de outubro de 2026)
+
+O proprietário aceitou a direção geral recomendada:
+- cancelar apenas enquanto a operação ainda não foi confirmada;
+- após persistência, corrigir por evento compensatório auditável, sem apagar o original;
+- manter transferências e reversões de transferência atómicas;
+- encaminhar movimentos dependentes e pedidos excecionais para revisão controlada;
+- **não permitir reversão parcial por omissão na V1.0**. Se houver necessidade real de reversão parcial, definir política e critérios próprios antes de a disponibilizar.
+
+Continuam por definir, antes da capacidade correspondente, as permissões para iniciar/aprovar/fechar a revisão, o tratamento de cada tipo de movimento dependente e a interação com lotes e conferências. A aceitação da direção geral não resolve automaticamente esses casos.
+
+**Estado atualizado:** direção geral aceite documentalmente; política operacional completa e arquitetura ainda dependem de consolidação e aprovação. Sem implementação, testes ou homologação.
