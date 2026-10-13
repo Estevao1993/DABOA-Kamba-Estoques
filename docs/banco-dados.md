@@ -28,7 +28,8 @@
 
 ## Questões a decidir antes de criar tabelas
 - UI/ponte nativa e biblioteca de acesso SQLite.
-- Tipos e precisão de quantidades e preços; unidade de medida.
+- Tipos e precisão de quantidades e unidades de medida.
+- **Preços:** decidir primeiro se pertencem ao âmbito funcional da V1.0; só depois definir tipos e precisão, caso sejam aprovados.
 - Saldos por setor e por lote; critérios de FEFO e expiração.
 - Política de saldo negativo, cancelamentos, exclusões e ajustes.
 - Papéis, autorização e política de recuperação de credenciais.
