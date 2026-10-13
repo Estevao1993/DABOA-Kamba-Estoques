@@ -30,10 +30,10 @@ Por produto e setor, no período e com corte temporal definido:
 - Definir política de quantidades decimais, unidade, arredondamento, lotes, alterações/exclusões e estoque inicial antes do esquema final.
 
 ## Não funcionais
-- APK Android real, operação 100% offline, dados privados persistentes no dispositivo.
+- APK Android real; funções essenciais 100% offline, sem dependência obrigatória de internet para a operação normal; dados persistentes no dispositivo.
 - Interface responsiva para smartphone, acessível e de baixo atrito.
 - Separação entre UI, domínio e dados; validação, erros tratados e testes.
-- Operações críticas transacionais; migrações SQLite versionadas.
+- Operações críticas transacionais; migrações versionadas do armazenamento local, conforme a tecnologia que vier a ser aprovada.
 - Credenciais armazenadas com derivação de chave e sal, nunca em texto simples.
 - Backup/restauração seguros, com proteção contra substituição de dados válidos por cópia inválida.
 - Sem dados reais, palavras-passe ou ficheiro de base operacional no GitHub.
