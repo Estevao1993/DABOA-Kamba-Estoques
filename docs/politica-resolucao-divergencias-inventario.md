@@ -63,7 +63,7 @@ Quando a operação for urgente e o ajuste ainda não estiver autorizado, a tran
 - Quando uma divergência simples pode ser autorizada no próprio turno e quando exige segunda aprovação.
 - Lista final de motivos, exigência de observação e limites de valor/quantidade.
 - Reabertura de conferência e reversão de ajuste.
-- Corte temporal e tratamento de movimentos durante a contagem.
+- Aprovação arquitetural do corte temporal e tratamento de movimentos durante a contagem; a proposta atual está descrita na [política de ciclo de vida da conferência diária](politica-ciclo-vida-conferencia-diaria.md) e prevê preservar o corte e aplicar eventual ajuste ao saldo corrente após revalidar movimentos posteriores.
 - Regras por lote/unidade e concorrência.
 
 ## 8. Limites
