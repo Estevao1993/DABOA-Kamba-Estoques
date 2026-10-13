@@ -28,6 +28,7 @@ Destinado a farmácias, restaurantes, bares, esplanadas, hotéis, lojas e armaz�
 - [Registo de decisões pendentes — revisão do proprietário](docs/decisoes-pendentes.md)
 - [Auditoria cruzada de coerência documental — revisão preliminar](docs/auditoria-coerencia-documental.md)
 - [Propostas de fluxos funcionais e critérios de aceitação — pendente de revisão](docs/fluxos-e-criterios-propostos.md)
+- [Políticas propostas — estoque negativo, cancelamentos e reversões — pendente de revisão](docs/politicas-estoque-negativo-e-reversoes.md)
 
 ## Governação
 Proprietário aprova visão, decisões e aceitação. ChatGPT propõe arquitetura, documentação, implementação e revisão; GitHub Copilot auxilia sob revisão. GitHub mantém histórico do código e Termux apoia o desenvolvimento e os testes. Nenhum requisito planeado deve ser apresentado como implementado ou homologado.
