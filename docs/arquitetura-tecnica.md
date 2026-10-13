@@ -202,3 +202,6 @@ A arquitetura deverá garantir que a unidade-base do produto seja respeitada nos
 
 ## Integração arquitetural — conferência diária
 A camada de aplicação/domínio deverá tratar o corte temporal e a conferência como processo rastreável. Movimentos posteriores ao corte não podem alterar retroativamente o esperado; ajustes devem ser validados contra a sequência posterior e aplicar delta ao saldo corrente, sem sobrescrever o saldo com uma contagem antiga. Se a sequência de movimentos ou o tempo não for confiável, a operação deve parar e ser encaminhada para revisão. Estados, permissões e modelo persistido permanecem por aprovar. Ver [política de ciclo de vida da conferência diária](politica-ciclo-vida-conferencia-diaria.md).
+
+## Requisito transversal — perfis e permissões
+A arquitetura deve verificar autorização no ponto de confirmação da operação protegida, não apenas ocultar controlos na interface. A administração de utilizadores não concede automaticamente permissão para ajustes, reversões ou restauro. A matriz de perfis é proposta e aguarda decisão do proprietário; mecanismo de autenticação, recuperação de acesso e armazenamento de credenciais permanecem por definir. Ver [matriz proposta de perfis e permissões](matriz-proposta-perfis-permissoes.md).
