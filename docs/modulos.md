@@ -37,3 +37,8 @@ Data, setor, produto, saldo de abertura/corte, entradas, transferências recebid
 
 ## Dependências
 Cadastro mestre precede movimentações; estoque e movimentações precedem inventário/conferência; auditoria técnica acompanha as operações desde a fundação, embora a interface de consulta seja posterior.
+
+
+## Resolução prática de divergências — proposta documental
+
+No módulo de Inventário/Conferência, apresentar esperado, físico e diferença de forma imediata e permitir encaminhar a divergência para revisão. Se um utilizador autorizado validar a causa/quantidade, disponibilizar a ação separada **Regularizar stock**, com motivo curto e registo de auditoria. O fluxo deve minimizar passos e texto obrigatório, sem ajuste automático. Exemplo: 11 esperadas, 13 contadas → diferença +2; após ajuste autorizado +2, a transferência de 13 pode prosseguir se o saldo permanecer suficiente. Sem ajuste válido, não permitir que a transferência normal ultrapasse o saldo reconhecido. Ver o documento docs/politica-resolucao-divergencias-inventario.md; proposta não implementada nem homologada.
