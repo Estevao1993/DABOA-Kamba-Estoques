@@ -206,3 +206,30 @@ O proprietário pediu um parecer antes de fechar a decisão e escolheu como pref
 **Estado:** preferência escolhida para orientar a consolidação documental; não marcar ainda como aprovação funcional definitiva. Antes de fechar, alinhar: (1) quais dados aparecem no alerta; (2) quem pode registar a análise/encaminhamento; (3) quando a pendência pode ser considerada tratada; (4) como evitar encerramento automático apenas porque o saldo voltou a ser positivo. Não inventar limites nem acrescentar autorização superior para cada operação real.
 
 Esta preferência não autoriza código, base de dados física, testes ou homologação. A proposta será integrada na revisão cruzada e apresentada no pacote consolidado de arquitetura para decisão explícita.
+
+
+## K. Parecer técnico consolidado para decisões funcionais remanescentes — proposta, não aprovação
+
+**Objetivo:** reduzir decisões dispersas e apresentar padrões recomendados para a V1.0, priorizando simplicidade operacional, controlo proporcional ao risco e funcionamento offline. Estas recomendações não se tornam decisões definitivas sem a revisão/aprovação exigida no gate da arquitetura.
+
+| Tema | Recomendação técnica para revisão | Porquê / limite |
+|---|---|---|
+| Lotes e validades | Tornar o rastreio por lote configurável por produto; exigir lote/validade quando o produto ou operação estiver marcado como sujeito a controlo. Para produtos com validade, priorizar FEFO (vence primeiro, sai primeiro) na sugestão, sem escolher silenciosamente um lote diferente do confirmado pelo utilizador. | Evita obrigar artigos não perecíveis a carregar dados desnecessários, sem perder controlo onde importa. Definir tratamento de validade ausente, vencida e alertas antes do modelo de dados. |
+| Produto vencido | Por defeito, impedir saída/venda normal de lote vencido e explicar o motivo; qualquer exceção operacional deve ser explicitamente autorizada e auditada, se o negócio decidir permiti-la. | Evita venda acidental de produto vencido. A exceção não fica ativa por omissão. |
+| Preços e moeda | Manter preços/custos fora do núcleo da V1.0 até haver necessidade de negócio confirmada; não inventar moeda, cálculo de margem ou precisão monetária. | O foco inicial é controlo físico de estoque; evita ampliar escopo e modelo sem necessidade demonstrada. |
+| Backup/restauro | Backup local iniciado pelo utilizador autorizado, com versão, data, validação de integridade e resultado explícito. Restauro exige confirmação reforçada e verificação completa antes de substituir dados; falha não pode deixar restauro parcial. Não depender de nuvem. | Simples e offline-first, preservando recuperabilidade. Formato, proteção/cifragem, destino e retenção precisam de decisão antes da implementação. |
+| Scanner | Dar prioridade a leitores físicos que enviam o código como entrada de teclado e terminam com Enter; câmara é alternativa opcional. Código lido preenche uma sessão de captura e nunca confirma movimento contabilístico sozinho. | Reduz dependências e cobre equipamentos comuns; mantém a confirmação e validação de negócio separadas da leitura. |
+| Relatórios | Incluir PDF e gráficos básicos no âmbito preliminar; começar por entradas, saídas, transferências, perdas/desperdícios e stock por categoria/período. CSV fica fora até confirmação. | Entrega valor sem multiplicar formatos. Filtros, permissões, destino e conteúdo final continuam por definir. |
+| Relógio offline | Registar instante local e preservar uma ordem interna estável dos eventos; detetar saltos/alterações suspeitas do relógio. Se a sequência temporal necessária à conferência não for fiável, bloquear o ajuste automático e encaminhar para revisão. | Sem servidor/Internet não se pode presumir hora absoluta inviolável; é mais seguro detetar incerteza do que inventar ordem. A estratégia concreta exige revisão técnica. |
+| Compatibilidade | Definir a versão mínima após confirmar os aparelhos reais; compilar e testar em pelo menos um aparelho-alvo antes de declarar compatibilidade. | Evita prometer compatibilidade só com base em configuração teórica do SDK. |
+
+### Prioridade para fechar a arquitetura
+
+1. Confirmar a política de lotes/validades e tratamento de produto vencido.
+2. Fechar perfis, permissões, autoaprovação e condições de segunda aprovação.
+3. Aprovar cancelamentos/reversões e o tratamento de movimentos dependentes.
+4. Definir contrato de backup/restauro e regras de relógio offline.
+5. Confirmar âmbito de scanner, relatórios/gráficos, preços/moeda e compatibilidade.
+6. Registar decisões aceites e manter como pendências explícitas as que o proprietário prefira adiar.
+
+**Limite:** este quadro é um parecer de engenharia e produto. Não aprova automaticamente qualquer regra de negócio, não cria esquema físico e não autoriza código, APK, execução de testes ou homologação.
