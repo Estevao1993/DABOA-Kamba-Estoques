@@ -1,6 +1,6 @@
 # Política proposta — ciclo de vida da conferência diária
 
-**Estado:** proposta para consolidação da arquitetura; não implementada, testada ou homologada. Não aprova esquema físico nem código.
+**Estado por assunto:** a direção geral do corte temporal, da separação entre contagem e ajuste e da revalidação do saldo corrente foi aceite documentalmente; o ciclo operacional completo continua por aprovar. Perfis, encerramento com divergências, reabertura, granularidade e regras temporais concretas permanecem pendentes. Não implementada, testada ou homologada; não aprova esquema físico nem código.
 
 ## 1. Objetivo
 
