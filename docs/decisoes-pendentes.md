@@ -46,7 +46,7 @@ Os documentos de apoio são propostas não aprovadas. Os critérios neles descri
 6. **Lotes e validades:** todos os produtos podem ter lotes? Que antecedência deve gerar alertas de vencimento?
 7. **Conferência diária:** aprovar a proposta de corte explícito e imutável com aplicação do delta ao saldo corrente após revalidar movimentos posteriores; decidir quem abre/submete/revê/encerra/reabre, escopo por setor/produto/lote, encerramento com divergência e tratamento de relógio/fuso horário em operação offline. Ver a política de ciclo de vida e os fluxos atualizados.
 8. **Backup/restauro:** permitir escolher um ficheiro local? Exigir palavra-passe/cifragem? Como tratar restauração de uma cópia antiga?
-9. **Correções e anulações:** definir cancelamento antes da confirmação, reversão após persistência, reversão integral/parcial, permissões e efeitos de movimentos posteriores. Ver alternativas e critérios REV-* no documento de políticas.
+9. **Correções e anulações:** a direção geral de cancelar antes da confirmação e usar evento compensatório auditável após persistência foi aceite; reversão parcial não é permitida por omissão. Falta fechar permissões, movimentos dependentes/posteriores, efeitos em conferências/lotes/relatórios e qualquer exceção futura. Ver critérios REV-* no documento de políticas.
 10. **Identidade visual:** rever logo, slogan, cores, tipografia e mensagens institucionais em conjunto antes de aprovar.
 11. **Compatibilidade:** qual a versão Android mais antiga que é importante suportar, se houver uma exigência concreta além da recomendação técnica?
 12. **Distribuição:** confirmar APK direto na primeira fase e avaliar Google Play apenas numa fase posterior.
