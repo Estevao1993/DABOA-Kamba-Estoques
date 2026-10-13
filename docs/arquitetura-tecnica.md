@@ -155,6 +155,7 @@ Esta secção apresenta opções de trabalho para acelerar a revisão. Não fech
 
 ## 9. Pendências para concluir a arquitetura
 
+A revisão das políticas de estoque negativo, cancelamentos e reversões está detalhada em [documento de políticas propostas](politicas-estoque-negativo-e-reversoes.md). As alternativas e critérios NEG-* / REV-* permanecem pendentes de decisão e não foram testados.
 1. Consolidar autenticação, perfis e permissões com os requisitos funcionais.
 2. Definir o âmbito de leitores físicos e leitura por câmara.
 3. Definir política de cópia de segurança e restauro.
@@ -164,6 +165,8 @@ Esta secção apresenta opções de trabalho para acelerar a revisão. Não fech
 7. Rever coerência com os documentos de requisitos, módulos e roadmap.
 8. Registar explicitamente quais propostas ficam decididas e quais permanecem abertas.
 9. Confirmar com o proprietário se preços integram o cadastro de produtos e se CSV é necessário na V1.0.
+10. Fechar a política de estoque negativo, incluindo exceções e permissões, conforme decisão explícita do proprietário.
+11. Fechar a política de cancelamento/reversão, incluindo movimentos dependentes, transferências e efeitos em inventários e relatórios.
 
 Estas pendências não devem ser fechadas por suposição. Quando dependerem de uma decisão de produto, será apresentada uma recomendação fundamentada ao proprietário.
 
