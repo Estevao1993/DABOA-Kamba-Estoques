@@ -1,0 +1,30 @@
+# Visão geral — DABOA Kamba Estoques v1.0
+
+**Estado:** especificação inicial para inspeção; não constitui homologação técnica.
+
+## Produto
+Aplicativo Android instalável para gestão profissional de estoque, com funcionamento integralmente offline nas funções principais e base de dados SQLite local.
+
+## Público-alvo
+Farmácias, restaurantes, bares, esplanadas, hotéis, lojas e armazéns.
+
+## Proposta de valor
+Gestão rápida e fiável de produtos, categorias, setores, entradas, saídas, transferências, perdas, extravios, desperdícios, lotes e validades; conferência diária e inventário físico; consultas, relatórios, gráficos e auditoria.
+
+## Experiência pretendida
+Identidade DABOA Kamba Estoques; interface empresarial moderna, verde-escuro e dourado discreto, legível e adequada a smartphone Android. Fluxos curtos, validações claras e acesso rápido por código de barras.
+
+## Princípios não negociáveis
+1. Sem dependência de internet, API, servidor, Firebase ou sincronização para a operação normal.
+2. Persistência real no dispositivo; backup/restauração locais.
+3. Estoque calculado por produto e setor/local, com origem de dados auditável.
+4. Transferência com débito e crédito atômicos; não pode criar ou perder quantidade global.
+5. Diferença física não altera automaticamente a quantidade contabilizada.
+6. Acesso por utilizador e permissões, com rastreabilidade das operações relevantes.
+7. Projeto independente do projeto antigo; reutilização somente após avaliação e aprovação.
+
+## Limites da V1
+Não implementar nesta versão módulos completos de clientes, fornecedores, compras, vendas, caixa, faturação, contas a pagar/receber, multiempresa, sincronização online, IA, web ou desktop. Motivos de entrada/saída podem referir compra ou venda sem constituir módulos comerciais.
+
+## Processo de aprovação
+Repositório → documentação → primeiro commit documental → arquitetura e modelo de dados → fluxos e mockups → implementação gradual → testes e homologação. Propostas técnicas não equivalem a decisões aprovadas.
