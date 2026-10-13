@@ -111,7 +111,7 @@ Os detalhes e exceções serão formalizados nos requisitos, contratos e modelo 
 
 A arquitetura deverá permitir testar regras de domínio e casos de uso sem depender dos ecrãs. Conforme aplicável, os testes deverão abranger:
 - validação de entradas e saídas;
-- bloqueio de estoque negativo, se essa regra for confirmada;
+- aplicação da política diferenciada de saldo negativo já selecionada documentalmente: saídas/perdas reais podem produzir saldo negativo com alerta e rastreabilidade; transferências normais exigem saldo suficiente;
 - atomicidade de transferências, incluindo falhas e concorrência;
 - diferenças de inventário sem ajuste automático;
 - permissões e auditoria;
@@ -134,9 +134,9 @@ Esta secção apresenta opções de trabalho para acelerar a revisão. Não fech
 
 ### 8.2 Autenticação, papéis e auditoria
 - **Recomendação:** definir uma matriz explícita de permissões por operação antes de desenhar tabelas ou ecrãs.
-- **Possíveis perfis para avaliação:** administrador/proprietário, operador e consulta. São exemplos de análise, não papéis aprovados.
+- **Perfis candidatos alinhados com a matriz atual:** Operador, Supervisor/Responsável e Administrador. São propostas, não papéis aprovados.
 - **Recomendação:** manter registos de auditoria resistentes a alterações silenciosas, incluindo ator, ação, instante, alvo e justificação quando aplicável.
-- **Pendente:** criação inicial do administrador, recuperação de acesso, bloqueio de sessão, alteração de permissões e possibilidade de anular/corrigir operações.
+- **Pendente:** criação inicial do administrador, recuperação de acesso, bloqueio de sessão, alteração de permissões e possibilidade de anular/corrigir operações. A autoaprovação do próprio ajuste pelo conferente é apenas uma recomendação condicional: requer decisão explícita, permissão própria e limites definidos; até lá, não se presume autorizada.
 
 ### 8.3 Backup e restauro
 - **Recomendação:** backup iniciado explicitamente por utilizador autorizado, com validação de integridade e indicação clara da data/versão; restauro deve exigir confirmação antes de substituir dados e falhar sem deixar o conjunto de dados parcialmente restaurado.
@@ -156,7 +156,7 @@ Esta secção apresenta opções de trabalho para acelerar a revisão. Não fech
 
 ## 9. Pendências para concluir a arquitetura
 
-A revisão das políticas de estoque negativo, cancelamentos e reversões está detalhada em [documento de políticas propostas](politicas-estoque-negativo-e-reversoes.md). As alternativas e critérios NEG-* / REV-* permanecem pendentes de decisão e não foram testados.
+A política diferenciada de saldo negativo foi selecionada documentalmente e está descrita em [política de estoque negativo e reversões](politicas-estoque-negativo-e-reversoes.md). A decisão base não está pendente; continuam pendentes o alinhamento final com permissões/reversões e a execução autorizada dos critérios NEG-*. A política de ajustes, cancelamentos e reversões continua proposta e os critérios AJR/CAN/REV não foram testados.
 1. Consolidar autenticação, perfis e permissões com os requisitos funcionais.
 2. Definir o âmbito de leitores físicos e leitura por câmara.
 3. Definir política de cópia de segurança e restauro.
@@ -166,7 +166,7 @@ A revisão das políticas de estoque negativo, cancelamentos e reversões está 
 7. Rever coerência com os documentos de requisitos, módulos e roadmap.
 8. Registar explicitamente quais propostas ficam decididas e quais permanecem abertas.
 9. Confirmar com o proprietário se preços integram o cadastro de produtos e se CSV é necessário na V1.0.
-10. Fechar a política de estoque negativo, incluindo exceções e permissões, conforme decisão explícita do proprietário.
+10. Alinhar a política diferenciada de saldo negativo já selecionada com permissões, ajustes/reversões e critérios de aceitação; os critérios NEG-* permanecem não executados.
 11. Fechar a política de cancelamento/reversão, incluindo movimentos dependentes, transferências e efeitos em inventários e relatórios.
 
 Estas pendências não devem ser fechadas por suposição. Quando dependerem de uma decisão de produto, será apresentada uma recomendação fundamentada ao proprietário.
