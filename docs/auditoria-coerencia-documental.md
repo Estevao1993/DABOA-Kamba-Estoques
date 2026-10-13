@@ -391,3 +391,14 @@ Esta passagem corrige uma omissão de rastreio documental sobre gráficos e conf
 
 ### Próximo passo
 Continuar a análise das decisões funcionais remanescentes — especialmente lotes/validade/FEFO, preços/moeda, backup/restauro, scanner, relógio offline e compatibilidade — e preparar um quadro conciso das decisões que realmente exigem resposta do proprietário, sem reabrir regras já coerentes documentalmente.
+
+
+## 25. Parecer consolidado — recomendações para decisões funcionais remanescentes
+
+Foi acrescentado à secção K de `docs/decisoes-pendentes.md` um quadro de recomendações para lotes/validade, produtos vencidos, preços/moeda, backup/restauro, scanner, relatórios/gráficos, relógio offline e compatibilidade.
+
+O quadro prioriza configurações por produto onde isso evita burocracia, bloqueios claros para riscos relevantes, leitor físico por entrada de teclado como caminho inicial, câmara opcional, PDF/gráficos básicos e operações essenciais offline. Também explicita que não se deve confiar cegamente no relógio do aparelho nem executar ajustes automáticos quando a ordem temporal é incerta.
+
+**Estado:** parecer proposto para revisão, não aprovação de negócio. As decisões sobre lotes/validade, permissões, cancelamentos/reversões, backup, preços e restantes temas continuam a depender do gate de arquitetura. Não houve implementação, compilação, execução ou homologação.
+
+**Próximo passo:** usar este quadro para revisão focada das decisões P0 e depois apresentar ao proprietário uma lista curta de aprovações necessárias, distinguindo escolhas recomendadas de questões que podem ser adiadas sem comprometer a integridade do estoque.
