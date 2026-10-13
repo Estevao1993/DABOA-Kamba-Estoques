@@ -12,7 +12,7 @@ Farmácias, restaurantes, bares, esplanadas, hotéis, lojas e armazéns.
 Gestão rápida e fiável de produtos, categorias, setores, entradas, saídas, transferências, perdas, extravios, desperdícios, lotes e validades; conferência diária e inventário físico; consultas, relatórios, gráficos e auditoria.
 
 ## Experiência pretendida
-Identidade DABOA Kamba Estoques; interface empresarial moderna, verde-escuro e dourado discreto, legível e adequada a smartphone Android. Fluxos curtos, validações claras e acesso rápido por código de barras.
+Identidade DABOA Kamba Estoques; interface empresarial moderna, legível e adequada a smartphone Android. Verde-escuro e dourado discreto foram explorados como direção visual preliminar, mas **não constituem uma paleta aprovada**. Logo, slogan, cores, tipografia, ícones e mensagens institucionais aguardam revisão conjunta e aprovação do proprietário. Fluxos curtos, validações claras e acesso rápido por código de barras são objetivos de experiência, não funcionalidades já comprovadas.
 
 ## Princípios não negociáveis
 1. Sem dependência de internet, API, servidor, Firebase ou sincronização para a operação normal.
@@ -24,7 +24,7 @@ Identidade DABOA Kamba Estoques; interface empresarial moderna, verde-escuro e d
 7. Projeto independente do projeto antigo; reutilização somente após avaliação e aprovação.
 
 ## Limites da V1
-Não implementar nesta versão módulos completos de clientes, fornecedores, compras, vendas, caixa, faturação, contas a pagar/receber, multiempresa, sincronização online, IA, web ou desktop. Motivos de entrada/saída podem referir compra ou venda sem constituir módulos comerciais.
+Não implementar nesta versão módulos completos de clientes, fornecedores, compras, vendas, caixa, faturação, contas a pagar/receber, multiempresa, sincronização online, IA, web ou desktop. Motivos de entrada/saída podem referir compra ou venda sem constituir módulos comerciais. A inclusão de preços no cadastro de produtos continua pendente de confirmação; exportação CSV também não está aprovada como requisito.
 
 ## Processo de aprovação
 Repositório → documentação → primeiro commit documental → arquitetura e modelo de dados → fluxos e mockups → implementação gradual → testes e homologação. Propostas técnicas não equivalem a decisões aprovadas.
