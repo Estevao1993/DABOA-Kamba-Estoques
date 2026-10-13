@@ -79,7 +79,7 @@ A API 26 procura equilibrar o suporte a aparelhos antigos com a manutenção de 
 | Leitores físicos | Integração Android conforme equipamentos e contratos identificados | Pendente de levantamento |
 | Utilizadores e permissões | Perfis e operações protegidas | Pendente de definição funcional |
 | Backup e restauro | Política local, validação e tratamento de falhas | Pendente |
-| Relatórios | PDF/CSV local, se confirmado nos requisitos | Pendente de consolidação |
+| Relatórios | PDF consta dos requisitos preliminares; CSV não está confirmado | PDF a consolidar; CSV pendente de confirmação |
 | Migrações de dados | Estratégia de evolução segura do esquema | Pendente |
 | Testes | Unidade, integração, persistência, concorrência e aceitação | Critérios finais pendentes |
 
@@ -104,7 +104,7 @@ Os detalhes e exceções serão formalizados nos requisitos, contratos e modelo 
 - Definir autenticação, perfis e permissões antes de implementar fluxos protegidos.
 - Definir proteção de dados locais, credenciais e cópias de segurança; armazenamento local, por si só, não elimina riscos.
 - A cópia de segurança e a restauração devem validar o ficheiro, tratar erros e prevenir substituição acidental.
-- Relatórios PDF/CSV, se confirmados no âmbito funcional, devem ser gerados localmente sempre que possível e não podem alterar o estoque.
+- Relatórios PDF, constantes dos requisitos preliminares, devem ser gerados localmente sempre que possível e não podem alterar o estoque. A inclusão de CSV continua pendente de confirmação.
 - A estratégia de exportação deve esclarecer quais dados são exportados, quem pode fazê-lo e como os ficheiros são protegidos.
 
 ## 7. Qualidade e testes previstos
@@ -144,7 +144,7 @@ Esta secção apresenta opções de trabalho para acelerar a revisão. Não fech
 - **Pendente:** destino permitido (ficheiro local escolhido pelo utilizador ou outro mecanismo local), proteção/cifragem, política de retenção, tratamento de conflitos e procedimento de recuperação após falha.
 
 ### 8.4 Relatórios
-- **Recomendação:** começar pela exportação PDF exigida nos requisitos; CSV só deve ser incluído após confirmação do âmbito e das necessidades de utilização.
+- **Recomendação:** começar pela exportação PDF, constante dos requisitos preliminares; CSV só deve ser incluído após confirmação do âmbito e das necessidades de utilização.
 - **Controlo obrigatório:** gerar relatórios a partir de dados persistidos, identificar período e filtros usados, respeitar permissões e nunca modificar movimentações ou saldos.
 - **Pendente:** campos por relatório, filtros, acesso à exportação, destino dos ficheiros e eventual proteção de dados sensíveis.
 
@@ -163,6 +163,7 @@ Esta secção apresenta opções de trabalho para acelerar a revisão. Não fech
 6. Fixar estratégia de testes e critérios de aceitação.
 7. Rever coerência com os documentos de requisitos, módulos e roadmap.
 8. Registar explicitamente quais propostas ficam decididas e quais permanecem abertas.
+9. Confirmar com o proprietário se preços integram o cadastro de produtos e se CSV é necessário na V1.0.
 
 Estas pendências não devem ser fechadas por suposição. Quando dependerem de uma decisão de produto, será apresentada uma recomendação fundamentada ao proprietário.
 
