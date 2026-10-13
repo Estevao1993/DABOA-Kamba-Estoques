@@ -1,0 +1,84 @@
+# Política proposta — ciclo de vida da conferência diária
+
+**Estado:** proposta para consolidação da arquitetura; não implementada, testada ou homologada. Não aprova esquema físico nem código.
+
+## 1. Objetivo
+
+Definir um ciclo simples e rastreável para conferência diária sem obrigar o armazém a parar todas as operações, e sem comparar uma contagem física com um saldo de um momento diferente.
+
+## 2. Ciclo de vida recomendado
+
+Estados propostos:
+1. **Rascunho:** conferência criada, ainda sem submissão.
+2. **Em contagem:** linhas/produtos estão a ser contados.
+3. **Submetida:** contagens registadas; alterações passam a exigir correção rastreável.
+4. **Em revisão:** existem diferenças, dados inválidos ou casos que exigem autorização.
+5. **Encerrada:** revisão concluída; diferenças resolvidas ou formalmente deixadas pendentes conforme permissão/política aprovada.
+6. **Reaberta:** estado excecional, com motivo, autor e instante; mantém o histórico anterior.
+
+A conferência pode terminar sem diferenças. Uma diferença não deve ser escondida para permitir o encerramento. Se a política de negócio não permitir encerrar com divergência pendente, a conferência fica em revisão.
+
+## 3. Corte temporal e movimentos durante a contagem
+
+**Recomendação:** cada conferência deve ter um instante de corte explícito e inequívoco. O saldo esperado é calculado a partir dos movimentos válidos até esse corte. A contagem física deve referir-se à quantidade observada no instante registado para a linha.
+
+Não bloquear globalmente o armazém como regra padrão. Se houver movimentos depois do corte ou durante a contagem:
+- esses movimentos continuam registados normalmente;
+- não alteram retroativamente o saldo esperado no corte;
+- a diferença da contagem é calculada contra o esperado do corte;
+- antes de confirmar um ajuste, o sistema revalida movimentos posteriores e aplica o delta validado ao saldo corrente, não substitui o saldo corrente pela quantidade contada;
+- a interface deve avisar quando movimentos posteriores tornam a contagem desatualizada ou impedem calcular o ajuste com segurança.
+
+Exemplo: saldo no corte 11, físico contado 13, diferença +2. Depois do corte ocorre uma saída real de 1; o saldo corrente passa a 10. Se o ajuste +2 for validado, o saldo corrente passa a 12 — não a 13 — porque a saída posterior continua válida. A transferência posterior deve ser validada contra o saldo corrente no momento da confirmação.
+
+Se não for possível identificar de forma confiável o corte, a sequência de movimentos ou o delta aplicável, bloquear a regularização automática e encaminhar para revisão; não adivinhar nem substituir o saldo corrente.
+
+## 4. Permissões — matriz candidata
+
+Os nomes abaixo são funções propostas, não contas nem perfis já aprovados:
+- **Operador:** iniciar/contar e submeter conferência; consultar resultado próprio conforme configuração.
+- **Revisor:** analisar diferença, corrigir uma contagem submetida com trilho de auditoria e encaminhar casos.
+- **Responsável autorizado:** confirmar ajuste de stock e encerrar/reabrir conferência conforme limites autorizados.
+- **Administrador:** gerir utilizadores/configurações e executar operações administrativas explicitamente permitidas; não recebe automaticamente autorização para apagar histórico.
+
+Para reduzir burocracia, a mesma pessoa poderá contar e rever divergências pequenas apenas se o proprietário aprovar essa regra. Como recomendação de controlo, ajustes devem sempre exigir permissão explícita; segunda aprovação por limite permanece pendente até se definir o limite e o risco operacional. A interface deve explicar o que o utilizador pode fazer a seguir quando não tem permissão.
+
+## 5. Correções, encerramento e reabertura
+
+- Antes da submissão, permitir editar o rascunho.
+- Depois da submissão, preservar a versão submetida; correções devem registar valor anterior, valor novo, motivo, autor e instante.
+- Encerrar só quando os campos obrigatórios e a revisão definida estiverem completos. Divergências podem ficar pendentes se a política aprovada permitir; devem permanecer visíveis e rastreáveis.
+- Reabrir exige permissão e motivo, preservando encerramento e histórico anteriores.
+- Uma entrada posterior ou saldo positivo não encerra automaticamente uma divergência antiga.
+- A conferência não cria ajuste automaticamente; o ajuste é um evento separado.
+- Uma contagem repetida não deve apagar silenciosamente a contagem anterior.
+
+## 6. Critérios candidatos
+
+- **CONF-01:** cada conferência tem corte explícito e saldo esperado calculável nesse corte.
+- **CONF-02:** movimentos após o corte não alteram retroativamente o esperado histórico.
+- **CONF-03:** ajuste validado aplica o delta ao saldo corrente, considerando movimentos posteriores; nunca substitui o saldo corrente pelo físico contado no corte.
+- **CONF-04:** se a sequência temporal ou o cálculo do delta não for confiável, não se confirma ajuste automático.
+- **CONF-05:** submissão congela a versão submetida; correções posteriores são rastreáveis.
+- **CONF-06:** reabertura exige permissão e motivo, sem apagar o encerramento anterior.
+- **CONF-07:** utilizador sem permissão não consegue ajustar nem encerrar operação protegida.
+- **CONF-08:** conferência e ajuste são eventos separados.
+- **CONF-09:** diferenças pendentes permanecem visíveis e não são fechadas por entrada posterior.
+- **CONF-10:** duas operações concorrentes não podem aplicar ajuste/transferência parcial nem usar saldo obsoleto sem revalidação.
+
+Os critérios não foram executados nem homologados.
+
+## 7. Decisões de negócio ainda pendentes
+
+- Aprovação dos perfis e permissões concretos.
+- Se a mesma pessoa pode contar e autorizar um ajuste simples.
+- Se há limites de quantidade/valor que exigem segunda aprovação.
+- Se conferências podem ser encerradas com divergências não resolvidas.
+- Prazo/condição para reabertura e retenção do histórico.
+- Se a V1.0 exige contagem por produto, setor, lote ou combinação destes.
+- Tratamento específico de produtos/unidades e movimentos sem instante confiável.
+- Fuso horário, relógio do dispositivo e política de correção temporal em operação offline.
+
+## 8. Limites
+
+Esta política é uma proposta de processo e não define tabelas, colunas, tipos SQL, Room/SQLite, migrações ou implementação. Deve ser reconciliada com as políticas de divergência, ajustes/reversões, saldo negativo, unidades e arquitetura técnica antes da aprovação.
