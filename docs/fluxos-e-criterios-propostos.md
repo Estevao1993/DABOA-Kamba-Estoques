@@ -83,6 +83,38 @@ A tabela não escolhe um resultado. Mostra que a mesma sequência de eventos pod
 
 **Pergunta de aceitação:** o resultado às 08:20 deve comparar a contagem com o saldo às 08:00, recalcular até às 08:20, ou aplicar outra regra explícita? A resposta deve ser definida e testada antes da modelagem. Este exemplo não impõe uma das opções.
 
+### 2.6 Ciclo de vida proposto da conferência diária (estados e transições)
+
+Esta secção descreve um modelo funcional candidato para revisão. Os nomes e transições abaixo **não estão aprovados** e não devem ser tratados como estados definitivos do banco de dados.
+
+| Estado candidato | Significado | Transição possível | Salvaguarda proposta |
+|---|---|---|---|
+| **Rascunho** | A conferência foi preparada, mas a contagem ainda não foi iniciada. | Iniciar contagem ou cancelar rascunho. | Não afeta o saldo nem cria movimentos contabilísticos. |
+| **Em contagem** | O responsável está a registar quantidades físicas. | Submeter para revisão ou abandonar segundo regra a definir. | Guardar responsável, âmbito e referência temporal conforme política aprovada. |
+| **Submetida** | A contagem foi enviada para verificação. | Aprovar/encerrar ou devolver para correção, conforme permissões. | Preservar valores submetidos e registar alterações posteriores como eventos auditáveis. |
+| **Em revisão** | Um perfil autorizado verifica divergências e observações. | Encerrar ou devolver para correção. | A revisão não pode alterar silenciosamente a contagem nem ajustar o estoque. |
+| **Encerrada** | O resultado da conferência fica formalmente fechado. | Reabertura excecional, se vier a ser aprovada. | Preservar o resultado original, o corte temporal, os responsáveis e o histórico. |
+| **Cancelada** | A conferência não prossegue. | Estado terminal proposto. | Guardar motivo e responsável; não apagar registos históricos sem regra aprovada. |
+
+#### Transições que exigem definição explícita
+
+- Quem pode criar, iniciar, submeter, rever, encerrar, cancelar ou reabrir.
+- Se a revisão por outro utilizador é obrigatória ou depende do tipo de conferência.
+- Se é possível retomar um rascunho noutro dia e qual o efeito sobre o corte temporal.
+- Se uma conferência submetida pode ser devolvida e como as correções preservam o valor anteriormente submetido.
+- Em que condições uma conferência encerrada pode ser reaberta, quem autoriza e como fica registada a relação entre versões.
+- Se pode existir mais de uma conferência para o mesmo setor/período e como evitar duplicações ou sobreposição ambígua.
+- Como tratar ausência de contagem de um produto: zero explícito, não contado, ou exceção pendente. Estes significados não devem ser confundidos.
+
+#### Invariantes funcionais propostos
+
+1. A conferência regista evidência da contagem; não é, por si só, uma movimentação de estoque.
+2. Diferença física não altera automaticamente o saldo esperado.
+3. Correções após submissão devem preservar a evidência anterior e registar autor, instante e motivo.
+4. Encerramento não elimina o corte temporal, os valores comparados, as divergências ou a trilha de auditoria.
+5. Qualquer ajuste de estoque deve ser uma operação separada, com autorização e auditoria, segundo política ainda por aprovar.
+6. A mesma conferência não pode ser encerrada duas vezes nem gerar efeitos contabilísticos duplicados por repetição de pedido.
+
 ## 3. Proposta de política funcional para lotes
 
 Os requisitos incluem lotes, fabricação, validade e alertas, mas a obrigatoriedade da rastreabilidade por lote ainda não foi decidida.
