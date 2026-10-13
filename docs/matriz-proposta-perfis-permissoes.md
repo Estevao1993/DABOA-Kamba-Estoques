@@ -65,3 +65,16 @@ Esta matriz não define ainda o mecanismo de autenticação, armazenamento de cr
 - [Política de ajustes, cancelamentos e reversões](politica-ajustes-cancelamentos-reversoes.md).
 - [Política de ciclo de vida da conferência diária](politica-ciclo-vida-conferencia-diaria.md).
 - [Política de resolução de divergências de inventário](politica-resolucao-divergencias-inventario.md).
+
+## 7. Autoaprovação limitada do ajuste pelo próprio conferente
+
+**Recomendação adicionada para decisão do proprietário — ainda não aprovada nem ativada:** o próprio conferente poderá autorizar um ajuste simples somente se tiver uma permissão específica de autoaprovação e se a operação cumprir limites e condições definidos previamente. A contagem, por si só, nunca concede essa permissão.
+
+- Até os limites e condições serem explicitamente definidos e aprovados, a matriz não presume autoaprovação.
+- Para divergências fora dos limites, suspeitas, recorrentes ou que exijam controlo reforçado, deve ser exigida revisão por outra pessoa autorizada conforme a política aprovada.
+- O sistema deve registar separadamente quem contou e quem aprovou; se for a mesma pessoa, deve registar ambos os papéis/eventos sem ocultar a acumulação de funções.
+- A falta de permissão deve permitir submeter/encaminhar a divergência sem repetir a contagem.
+- Ser administrador não concede automaticamente autoaprovação.
+- A verificação da permissão e dos limites deve ocorrer novamente no momento da confirmação, juntamente com a revalidação do saldo corrente.
+
+**Decisões do proprietário ainda necessárias:** confirmar se admite autoaprovação limitada, definir as condições e limites, e identificar os casos que exigem segunda aprovação. Não se propõe um limite numérico sem dados operacionais. Esta regra não altera o princípio de que contagem e ajuste são eventos separados.
