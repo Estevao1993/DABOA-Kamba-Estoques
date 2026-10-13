@@ -375,3 +375,19 @@ A opção 2 é a recomendação técnica mais equilibrada entre simplicidade ope
 - **Próximo passo:** continuar a reconciliação das políticas de unidades/precisão, ajustes/cancelamentos/reversões, permissões e conferência diária; depois fazer auditoria cruzada e apresentar o pacote consolidado de arquitetura para aprovação explícita.
 
 A atualização não transforma a preferência em aprovação definitiva nem autoriza implementação.
+
+
+## 24. Auditoria cruzada — unidades, conferência, permissões e relatórios/gráficos
+
+### Verificações documentais realizadas
+- **Unidades e precisão:** a política, os fluxos e a integração arquitetural convergem para unidade-base explícita, inteiros para produtos contáveis, até três casas decimais para unidades mensuráveis, rejeição de precisão excedente e conversões explícitas. Permanecem abertas precisão especial e requisitos reais por produto.
+- **Conferência diária:** a política preserva o saldo esperado no corte, considera movimentos posteriores e exige revalidação antes do ajuste; contagem e ajuste permanecem eventos separados. Perfis, relógio offline e condições de encerramento continuam pendentes.
+- **Ajustes e reversões:** os documentos mantêm o princípio de não apagar movimentos confirmados silenciosamente, separar ajuste de contagem e manter transferência/reversão de transferência atómica. Permissões, reversões parciais e movimentos dependentes ainda exigem decisão.
+- **Permissões:** a matriz usa menor privilégio e não concede poderes críticos automaticamente ao administrador. Perfis finais, recuperação de acesso, autoaprovação e limites de segunda aprovação continuam sem decisão.
+- **Relatórios e gráficos:** os requisitos e a lista de módulos já incluem relatórios PDF e gráficos, mas a matriz arquitetural e o registo de pendências resumiam o tema apenas como PDF/CSV. A inconsistência foi corrigida: PDF e gráficos são previstos no âmbito funcional preliminar; CSV continua separado e não confirmado. Conteúdo, filtros, permissões e destino permanecem por definir.
+
+### Resultado
+Esta passagem corrige uma omissão de rastreio documental sobre gráficos e confirma alinhamento conceptual das políticas examinadas. Não é aprovação funcional/arquitetural e não demonstra compilação, execução ou testes. A arquitetura permanece **EM ELABORAÇÃO**; modelo de dados, base física e código continuam dependentes dos gates e autorizações aplicáveis.
+
+### Próximo passo
+Continuar a análise das decisões funcionais remanescentes — especialmente lotes/validade/FEFO, preços/moeda, backup/restauro, scanner, relógio offline e compatibilidade — e preparar um quadro conciso das decisões que realmente exigem resposta do proprietário, sem reabrir regras já coerentes documentalmente.
