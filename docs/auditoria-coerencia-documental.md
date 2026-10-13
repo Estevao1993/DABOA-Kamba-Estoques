@@ -187,3 +187,15 @@ Foi acrescentada em `docs/fluxos-e-criterios-propostos.md` uma proposta de fluxo
 - **Validação:** atualização documental apenas. Nenhum backup/restauro real, teste automatizado, base física ou APK foi executado/criado por esta alteração.
 
 O contrato permanece proposta de trabalho, não política aprovada nem autorização de implementação.
+
+
+## 12. Acompanhamento — critérios de aceitação mais reproduzíveis
+
+O documento `docs/fluxos-e-criterios-propostos.md` recebeu uma tabela complementar com dados ilustrativos de teste, resultados observáveis e evidência mínima para T-01 a T-09. Foram explicitados, entre outros, os valores de exemplo para transferência (30 na origem, 4 no destino, transferência de 10), contagem física (esperado 40, contado 37) e concorrência (saldo 10, duas saídas concorrentes de 7). Estes valores são fixtures de teste, não políticas ou limites aprovados.
+
+- **A-05 — estado:** melhor estruturado documentalmente, ainda aberto. Os critérios agora indicam o que observar e que evidência recolher, mas dependem de políticas de negócio aprovadas, ambiente identificado e execução autorizada.
+- **Saldo negativo:** o resultado do cenário concorrente permanece condicionado à política que o proprietário aprovar; o exemplo não escolhe bloqueio ou exceção.
+- **Evidência:** foi definido que cada execução deve ser registada como APROVADO, REPROVADO ou BLOQUEADO, com motivo; “não executado” não é aprovação. Em testes de atomicidade, concorrência e restauro, deve-se verificar o estado persistido e o histórico, não apenas a interface.
+- **Validação:** leitura estática dos documentos e confirmação das alterações no GitHub. Não foram executados testes, compilação, APK ou validação em dispositivo.
+
+A-05 permanece aberto até existirem critérios aprovados e resultados reais reproduzíveis. Esta atualização não aprova a arquitetura nem autoriza modelagem física ou código.
