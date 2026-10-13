@@ -67,3 +67,14 @@ Cada produto deve apresentar uma unidade-base explícita. Quantidades de itens c
 
 ## Ajustes, cancelamentos e reversões — referência normativa proposta
 Cancelar um rascunho não cria movimento. Após confirmação, movimentos e ajustes não podem ser apagados ou alterados silenciosamente; correções devem preservar ligação ao original, motivo, responsável e instante. A contagem não altera saldo automaticamente. Ajustes autorizados são eventos separados, ligados à conferência; transferências continuam atómicas e exigem saldo suficiente na origem. Reversões com movimentos dependentes exigem revisão controlada. A política detalhada continua proposta e não implementada: [política de ajustes, cancelamentos e reversões](politica-ajustes-cancelamentos-reversoes.md).
+
+
+## 11. Aditamento de estado dos requisitos — 13 de outubro de 2026
+
+O proprietário aceitou as direções gerais de engenharia registadas em `docs/decisoes-pendentes.md`, secção M. Este aditamento clarifica o estado dos requisitos e prevalece sobre formulações anteriores que descrevam essas direções gerais como ainda sem resposta.
+
+**Direções aceites documentalmente:** unidades/precisão inicial (com exceções reais a identificar); lotes configuráveis por produto, FEFO como sugestão, bloqueio padrão de saída/venda normal de lote vencido e alertas configuráveis; menor privilégio sem autoaprovação presumida; cancelamento pré-confirmação e reversão compensatória após persistência; conferência com corte explícito e regularização separada sobre saldo corrente; política diferenciada de saldo negativo; leitor físico como caminho inicial e câmara opcional; PDF/gráficos básicos no âmbito preliminar; preços/moeda e CSV adiados; backup/restauro local/offline com contrato detalhado antes da implementação.
+
+**Continuam pendentes:** matriz operacional final de permissões; ciclo de fecho/reabertura da conferência; regras de divergências não resolvidas; produtos que exigem lote obrigatório e exceções de produto vencido; movimentos dependentes e autoridade de fecho da investigação; granularidade por setor/produto/lote; filtros/permissões/destino de relatórios; formato/proteção/destino/retenção do backup; exceções reais de precisão superior; e aprovação da arquitetura técnica.
+
+**Estado:** requisitos ainda em consolidação preliminar; esta aceitação não significa implementação, teste, homologação ou autorização para criar modelo/base física ou código.
