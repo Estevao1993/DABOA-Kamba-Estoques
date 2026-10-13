@@ -79,7 +79,7 @@ A API 26 procura equilibrar o suporte a aparelhos antigos com a manutenção de 
 | Leitores físicos | Integração Android conforme equipamentos e contratos identificados | Pendente de levantamento |
 | Utilizadores e permissões | Perfis e operações protegidas | Pendente de definição funcional |
 | Backup e restauro | Política local, validação e tratamento de falhas | Pendente |
-| Relatórios | PDF consta dos requisitos preliminares; CSV não está confirmado | PDF a consolidar; CSV pendente de confirmação |
+| Relatórios e gráficos | PDF e gráficos constam dos requisitos funcionais preliminares; CSV não está confirmado | PDF e gráficos previstos, mas não implementados; conteúdo, filtros, permissões e destino pendentes; CSV depende de confirmação |
 | Migrações de dados | Estratégia de evolução segura do esquema | Pendente |
 | Testes | Unidade, integração, persistência, concorrência e aceitação | Critérios finais pendentes |
 
@@ -104,7 +104,7 @@ Os detalhes e exceções serão formalizados nos requisitos, contratos e modelo 
 - Definir autenticação, perfis e permissões antes de implementar fluxos protegidos.
 - Definir proteção de dados locais, credenciais e cópias de segurança; armazenamento local, por si só, não elimina riscos.
 - A cópia de segurança e a restauração devem validar o ficheiro, tratar erros e prevenir substituição acidental.
-- Relatórios PDF, constantes dos requisitos preliminares, devem ser gerados localmente sempre que possível e não podem alterar o estoque. A inclusão de CSV continua pendente de confirmação.
+- Relatórios PDF e gráficos, constantes dos requisitos funcionais preliminares, devem ser produzidos a partir dos dados persistidos, sempre que possível localmente, e nunca alterar o estoque. Conteúdo, filtros, permissões e destino precisam de definição. A inclusão de CSV continua pendente de confirmação.
 - A estratégia de exportação deve esclarecer quais dados são exportados, quem pode fazê-lo e como os ficheiros são protegidos.
 
 ## 7. Qualidade e testes previstos
@@ -145,7 +145,7 @@ Esta secção apresenta opções de trabalho para acelerar a revisão. Não fech
 - **Gate de implementação:** a Fase 1 pode preparar o contrato, mas não implementar backup/restauro antes de serem aprovados a persistência e o formato, metadados/versionamento, destino, integridade/proteção, permissões, retenção e recuperação após falha. Os testes BACKUP-* permanecem propostas até existir ambiente autorizado e evidência.
 
 ### 8.4 Relatórios
-- **Recomendação:** começar pela exportação PDF, constante dos requisitos preliminares; CSV só deve ser incluído após confirmação do âmbito e das necessidades de utilização.
+- **Recomendação:** priorizar relatórios PDF e gráficos previstos nos requisitos preliminares; definir as visualizações e filtros com foco nas entradas, saídas, transferências, perdas, desperdícios, movimentação e estoque por categoria. CSV só deve ser incluído após confirmação do âmbito e das necessidades de utilização.
 - **Controlo obrigatório:** gerar relatórios a partir de dados persistidos, identificar período e filtros usados, respeitar permissões e nunca modificar movimentações ou saldos.
 - **Pendente:** campos por relatório, filtros, acesso à exportação, destino dos ficheiros e eventual proteção de dados sensíveis.
 
@@ -224,7 +224,7 @@ Esta matriz distingue escolhas registadas, recomendações de arquitetura e deci
 | Unidades/precisão | Unidade-base explícita; inteiros para contáveis; até 3 casas decimais para mensuráveis; sem arredondamento silencioso | Política proposta; aprovação final e precisão especial pendentes. |
 | Lotes/validades | Rastreabilidade, FEFO, vencidos e limiares precisam de regras claras | Decisões de negócio pendentes. |
 | Utilizadores/permissões | Menor privilégio; administração não concede automaticamente permissão crítica | Matriz proposta; perfis, limites e recuperação de acesso pendentes. |
-| Relatórios | PDF no âmbito preliminar; CSV não confirmado | Detalhes de conteúdo, exportação e permissões pendentes. |
+| Relatórios e gráficos | PDF e gráficos no âmbito funcional preliminar; CSV não confirmado | Conteúdo, visualizações, filtros, permissões e destino pendentes; PDF/gráficos ainda não implementados. |
 | Backup/restauro | Operações locais verificadas, sem restauro parcial | Contrato preliminar; formato, destino, proteção, retenção e recuperação pendentes. |
 | Dispositivos de leitura | Leitor físico a avaliar; câmara opcional | Equipamentos e âmbito V1.0 pendentes. |
 | Compatibilidade/distribuição | minSdk 26 recomendado; targetSdk 36 como referência; APK direto previsto | Recomendações a validar em build/dispositivos; não aprovação final de publicação. |
