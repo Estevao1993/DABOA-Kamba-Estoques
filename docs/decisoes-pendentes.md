@@ -136,3 +136,62 @@ Foi criada uma matriz mínima de perfis candidatos (Operador, Supervisor/Respons
 Foi registada como **recomendação para decisão do proprietário**, não como regra aprovada, a possibilidade de o conferente autorizar o próprio ajuste em divergências simples, apenas mediante permissão explícita e condições/limites previamente definidos. Sem essa decisão, não se presume autoaprovação. Divergências fora das condições, suspeitas ou recorrentes devem ser encaminhadas para outra pessoa autorizada conforme a política final. A auditoria deve distinguir contagem e aprovação, mesmo quando a mesma pessoa desempenha ambos os papéis.
 
 **Pendências concretas:** (1) permitir ou não autoaprovação limitada; (2) definir condições e limites sem os inventar; (3) definir casos que exigem segunda aprovação; (4) definir se recorrência/suspeita bloqueia autoaprovação. A matriz de perfis e a política de conferência foram atualizadas para refletir esta recomendação condicional. Nenhuma implementação, teste ou homologação ocorreu.
+
+
+## I. Pacote de revisão e aprovação da arquitetura
+
+**Objetivo:** permitir ao proprietário rever a arquitetura numa passagem estruturada. Marcar um item como aprovado exige manifestação explícita; nenhuma opção fica aprovada por estar recomendada, documentada ou não contestada.
+
+### I.1 Direção técnica para decisão explícita
+
+| Item | Direção submetida à revisão | Confirmação do proprietário |
+|---|---|---|
+| Plataforma e linguagem | Android nativo, Kotlin e Jetpack Compose | Kotlin/Compose já estão registados como decididos; confirmar que se mantêm como base da V1.0. |
+| Organização interna | Camadas de apresentação, aplicação, domínio e dados; regras e saldo fora da UI | ☐ Aprovar ☐ Alterar |
+| Persistência | SQLite local com Room | ☐ Aprovar ☐ Alterar — ainda não aprovado. |
+| Trabalho assíncrono/estado | Coroutines e StateFlow | ☐ Aprovar ☐ Alterar |
+| Navegação | Navigation Compose | ☐ Aprovar ☐ Alterar |
+| Compatibilidade | minSdk 26 recomendado; targetSdk 36 como referência inicial | ☐ Aceitar para validação técnica ☐ Rever |
+| Distribuição | APK direto primeiro; Google Play apenas em fase posterior | ☐ Aprovar direção ☐ Rever |
+| Testes | Unidade, integração/persistência, transações/concorrência, interface/acessibilidade e aceitação | ☐ Aprovar estratégia-base ☐ Rever |
+
+A confirmação de uma direção não comprova compatibilidade, compilação, execução nem homologação. Dependências e parâmetros finais devem ser verificados no ambiente autorizado.
+
+### I.2 Regras de domínio que devem permanecer protegidas
+
+- Operação essencial offline, sem dependência obrigatória de internet/servidor.
+- Transferência normal atómica e com saldo suficiente na origem.
+- Saídas e ocorrências reais de perda/extravio/desperdício podem produzir saldo negativo com alerta e rastreabilidade, conforme política já selecionada documentalmente.
+- Contagem física/inventário não altera o saldo por si só.
+- Ajustes exigem ação separada autorizada, justificação e auditoria.
+- Movimentos confirmados não desaparecem silenciosamente; cancelamentos e reversões preservam histórico.
+- Scanner apenas captura dados para validação e confirmação; não autoriza nem regista movimento por si só.
+- Conferência com corte explícito; movimentos posteriores não reescrevem o esperado histórico; qualquer ajuste usa delta revalidado sobre o saldo corrente.
+- Permissões são verificadas no ponto de confirmação da operação protegida; ser administrador não concede automaticamente poderes críticos.
+
+**Qualquer alteração a estas regras deve ser explicitamente discutida e aprovada; a revisão técnica não as modifica por inferência.**
+
+### I.3 Decisões funcionais prioritárias antes do modelo de dados
+
+Estas respostas não podem ser substituídas pela aprovação técnica da arquitetura:
+
+1. Unidades e precisão: confirmar a proposta de inteiros para itens contáveis, até três casas decimais para unidades mensuráveis e rejeição de precisão excedente sem arredondamento silencioso; declarar se existem exceções reais.
+2. Cancelamentos, ajustes e reversões: aprovar a distinção entre cancelamento antes da confirmação, ajuste autorizado e reversão compensatória; definir tratamento de movimentos dependentes e transferências.
+3. Lotes e validades: definir se o rastreio por lote é obrigatório por produto ou configurável, como tratar lote/validade desconhecidos ou expirados, regra FEFO e antecedência dos alertas.
+4. Conferência diária: confirmar corte temporal, estados/transições, âmbito da conferência, permissões, encerramento com diferenças e reabertura.
+5. Perfis e permissões: aprovar perfis e autorizações por operação; decidir expressamente sobre autoaprovação limitada pelo conferente, condições, limites e casos de segunda aprovação. Não assumir valores numéricos.
+6. Preços/moeda: confirmar se preços integram a V1.0.
+7. Leitura de códigos: confirmar equipamentos físicos prioritários e se a câmara integra a V1.0 ou fica opcional/futura.
+8. Backup/restauro: definir formato/versionamento, destino local, proteção, permissões, retenção, tratamento de cópia antiga e recuperação após falha.
+9. Relatórios: confirmar campos/filtros/permissões de PDF e se CSV integra a V1.0.
+10. Operação offline: definir tratamento de relógio incorreto, mudança de fuso e ordenação/confiabilidade temporal relevante para auditoria e conferências.
+11. Compatibilidade/distribuição: confirmar requisitos concretos de aparelhos e distribuição, ou aceitar que os parâmetros atuais são apenas referências para validação técnica.
+
+### I.4 Resultado da revisão — preencher sem inferências
+
+- Arquitetura técnica: ☐ Aprovada ☐ Aprovada com alterações registadas ☐ Devolver para revisão
+- Decisões funcionais prioritárias acima: ☐ Resolvidas ☐ Parcialmente resolvidas (listar) ☐ Por resolver
+- Autorização para iniciar modelo de dados documental: ☐ Sim, após registar todas as decisões necessárias ☐ Não
+- Observações/alterações exigidas pelo proprietário: registar na próxima atualização deste documento antes de alterar o estado.
+
+**Estado atual deste pacote:** preparado para revisão; ainda não aprovado pelo proprietário. A aprovação da arquitetura não autoriza base física, código, telas finais, execução de testes ou homologação. Esses passos continuam sujeitos aos seus próprios gates e autorizações.
