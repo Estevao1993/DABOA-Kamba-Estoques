@@ -15,7 +15,7 @@
 - **Fase 10 — Relatórios:** estoque, movimentos, inventário, conferência, vencidos e próximos do vencimento; PDF.
 - **Fase 11 — Gráficos:** entradas, saídas, transferências, perdas, desperdícios, mais movimentados e estoque por categoria.
 - **Fase 12 — Auditoria:** interface de consulta e filtros sobre registos produzidos desde a fundação.
-- **Fase 13 — Acabamento e homologação:** logo, ícones, tema verde/dourado, mensagens, desempenho, testes integrados e APK.
+- **Fase 13 — Acabamento e homologação:** identidade visual aprovada pelo proprietário (logo, ícones, paleta e mensagens institucionais), desempenho, testes integrados e APK. Nenhuma cor, logo ou mensagem institucional fica aprovada apenas por constar neste roadmap.
 
 ## Gates de cada fase
 1. Requisitos e fluxos revistos pelo proprietário.
