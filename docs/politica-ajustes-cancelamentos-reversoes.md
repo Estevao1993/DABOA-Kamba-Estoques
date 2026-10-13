@@ -1,6 +1,6 @@
 # Política proposta — ajustes, cancelamentos e reversões
 
-**Estado:** proposta técnica documental para consolidação da arquitetura; não implementada, testada ou homologada. Não autoriza código nem base de dados física.
+**Estado por assunto:** direção geral aceite documentalmente para cancelar antes da confirmação e usar evento compensatório auditável após persistência; transferências e reversões de transferência atómicas; reversão parcial não permitida por omissão. Os detalhes operacionais e efeitos sobre movimentos dependentes continuam pendentes. Não implementada, testada ou homologada; não autoriza código nem base de dados física.
 
 ## 1. Objetivo
 
@@ -66,8 +66,8 @@ Os critérios são propostas e não foram executados.
 - Perfis concretos autorizados a submeter, rever e confirmar ajustes e reversões.
 - Se ajustes acima de um limite exigem segunda aprovação; o limite e a unidade desse limite.
 - Se e quando uma divergência fica encerrada ou continua sob investigação depois do ajuste.
-- Como tratar reversões quando já existem movimentos posteriores, inventários fechados ou lotes afetados.
-- Se haverá exceções de reversão parcial.
+- Como tratar reversões quando já existem movimentos posteriores, inventários fechados ou lotes afetados, incluindo quem autoriza e encerra a revisão.
+- Qualquer exceção futura à regra de não permitir reversão parcial por omissão; não fica ativada sem decisão e critérios próprios.
 - Corte temporal, reabertura e tratamento de movimentos durante a conferência diária.
 - Regras específicas de lotes/validade e unidades de medida.
 
