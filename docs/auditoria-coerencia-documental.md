@@ -241,3 +241,20 @@ A documentação está alinhada nos princípios gerais, mas **a arquitetura aind
 5. Repetir a leitura cruzada e apresentar a arquitetura consolidada para aprovação explícita. Só depois dessa aprovação se inicia o modelo de dados documental; banco físico e código continuam sujeitos a autorização própria.
 
 **Limites:** inspeção documental estática. Não houve compilação, teste de aplicação, criação de banco físico/APK, teste de backup/restauro real ou homologação. Nenhum critério PROD-* ou BACKUP-* foi executado.
+
+
+## 14. Acompanhamento — política de saldo negativo selecionada sob delegação explícita
+
+O proprietário delegou explicitamente ao assistente a análise e a seleção da política de saldo negativo mais coerente com o produto, pedindo explicação antes de a decisão ser registada. Após análise dos riscos e das operações, foi selecionada e documentada uma política diferenciada:
+
+- saídas/vendas efetivamente ocorridas podem produzir saldo negativo, com alerta e rastreabilidade;
+- perdas, extravios e desperdícios efetivamente identificados podem ser registados mesmo quando excedem o saldo registado, assinalando a divergência para investigação;
+- transferências normais exigem saldo suficiente na origem e mantêm atomicidade;
+- inventário/conferência não ajustam automaticamente o saldo;
+- entradas posteriores não apagam o histórico nem encerram automaticamente a divergência.
+
+**Estado de A-01:** a escolha funcional base foi registada documentalmente e deixou de estar pendente como escolha entre A/B/C. O achado não pode ser considerado totalmente fechado: continuam necessários alinhamento com a arquitetura consolidada, definição de permissões e políticas de reversão/ajuste, finalização dos critérios e execução de testes autorizados. A-01 passa a **parcialmente tratado — decisão documental registada; validação técnica/testes pendentes**.
+
+**Coerência e limites:** requisitos, registo de decisões, documento de políticas e fluxos foram alinhados para refletir a mesma regra. Isto é uma revisão documental estática. Não foram alterados código ou base física; não foram executados testes, compilação ou APK; nenhum critério NEG-* foi testado ou homologado. O saldo negativo não deve ser interpretado como prova de existência física negativa, mas como resultado do histórico registado que exige atenção operacional.
+
+**Próxima ação:** reler os quatro documentos alterados, confirmar que a política aparece de forma coerente e continuar com a próxima decisão P0: unidades e precisão das quantidades. A implementação permanece sujeita a autorização própria.
