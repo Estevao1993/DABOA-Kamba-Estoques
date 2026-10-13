@@ -122,7 +122,38 @@ A arquitetura deverá permitir testar regras de domínio e casos de uso sem depe
 
 A lista final e os critérios de aceitação serão definidos depois de estabilizados os requisitos e o modelo de dados. A existência de testes planeados não significa que foram executados.
 
-## 8. Pendências para concluir a arquitetura
+## 8. Recomendações técnicas para revisão — NÃO APROVADAS
+
+Esta secção apresenta opções de trabalho para acelerar a revisão. Não fecha decisões de produto nem autoriza implementação.
+
+### 8.1 Leitores de códigos
+- **Recomendação:** tratar primeiro leitores físicos que enviam o código como entrada de teclado (keyboard wedge), desde que o equipamento real seja compatível e o fluxo consiga distinguir a leitura de entrada manual.
+- **Recomendação:** manter leitura por câmara como caminho opcional, condicionado à confirmação do proprietário, avaliação de acessibilidade e testes de desempenho.
+- **Controlo obrigatório:** qualquer leitura apenas preenche uma captura pendente; nunca confirma nem regista uma movimentação por si só.
+- **Pendente:** modelos/equipamentos prioritários, formato dos códigos, comportamento de Enter/CRLF, tratamento de leituras duplicadas e fluxo de confirmação.
+
+### 8.2 Autenticação, papéis e auditoria
+- **Recomendação:** definir uma matriz explícita de permissões por operação antes de desenhar tabelas ou ecrãs.
+- **Possíveis perfis para avaliação:** administrador/proprietário, operador e consulta. São exemplos de análise, não papéis aprovados.
+- **Recomendação:** manter registos de auditoria resistentes a alterações silenciosas, incluindo ator, ação, instante, alvo e justificação quando aplicável.
+- **Pendente:** criação inicial do administrador, recuperação de acesso, bloqueio de sessão, alteração de permissões e possibilidade de anular/corrigir operações.
+
+### 8.3 Backup e restauro
+- **Recomendação:** backup iniciado explicitamente por utilizador autorizado, com validação de integridade e indicação clara da data/versão; restauro deve exigir confirmação antes de substituir dados e falhar sem deixar o conjunto de dados parcialmente restaurado.
+- **Recomendação:** não depender de conta na nuvem ou serviço remoto para backup essencial.
+- **Pendente:** destino permitido (ficheiro local escolhido pelo utilizador ou outro mecanismo local), proteção/cifragem, política de retenção, tratamento de conflitos e procedimento de recuperação após falha.
+
+### 8.4 Relatórios
+- **Recomendação:** começar pela exportação PDF exigida nos requisitos; CSV só deve ser incluído após confirmação do âmbito e das necessidades de utilização.
+- **Controlo obrigatório:** gerar relatórios a partir de dados persistidos, identificar período e filtros usados, respeitar permissões e nunca modificar movimentações ou saldos.
+- **Pendente:** campos por relatório, filtros, acesso à exportação, destino dos ficheiros e eventual proteção de dados sensíveis.
+
+### 8.5 Estratégia de testes e aceitação
+- **Recomendação:** separar testes unitários do domínio, testes de integração/persistência, testes de transação/concorrência e testes de interface/acessibilidade.
+- **Critérios mínimos propostos:** transferências sem estado parcial perante falha; nenhuma alteração de estoque por mera contagem; dados preservados após fechar/reabrir; backup inválido recusado sem destruir dados válidos; falhas visíveis ao utilizador; funções essenciais operacionais sem rede.
+- **Pendente:** ferramenta/ambiente de execução, conjunto de dispositivos/emuladores, valores-limite, evidências a guardar e quem aprova cada resultado.
+
+## 9. Pendências para concluir a arquitetura
 
 1. Consolidar autenticação, perfis e permissões com os requisitos funcionais.
 2. Definir o âmbito de leitores físicos e leitura por câmara.
@@ -135,7 +166,7 @@ A lista final e os critérios de aceitação serão definidos depois de estabili
 
 Estas pendências não devem ser fechadas por suposição. Quando dependerem de uma decisão de produto, será apresentada uma recomendação fundamentada ao proprietário.
 
-## 9. Critérios de conclusão da etapa de arquitetura
+## 10. Critérios de conclusão da etapa de arquitetura
 
 A etapa de arquitetura só poderá ser considerada concluída quando:
 - as decisões tecnológicas aprovadas estiverem distinguidas das propostas e das pendências;
@@ -146,7 +177,7 @@ A etapa de arquitetura só poderá ser considerada concluída quando:
 
 A revisão documental, por si só, não demonstra que a aplicação compila, funciona ou foi homologada em aparelhos reais.
 
-## 10. Limites de autorização
+## 11. Limites de autorização
 
 A autorização atual cobre a elaboração e consolidação documental da arquitetura técnica. **Não autoriza**:
 - implementação de código;
@@ -154,7 +185,7 @@ A autorização atual cobre a elaboração e consolidação documental da arquit
 - desenvolvimento das telas finais;
 - declaração de funcionalidades como implementadas, testadas ou homologadas sem evidências.
 
-## 11. Transição prevista
+## 12. Transição prevista
 
 **Etapa atual:** consolidação da arquitetura técnica.  
 **Próxima etapa, apenas após revisão e aprovação da arquitetura:** elaboração do modelo de dados.  
