@@ -1,0 +1,38 @@
+# Banco de dados — proposta documental (NÃO IMPLEMENTADA)
+
+**Nome previsto:** `daboa_kamba_estoques.db`  
+**Motor:** SQLite local, em armazenamento privado da aplicação Android.  
+**Estado:** entidades e invariantes preliminares; sem SQL aprovado, migração ou ficheiro de base criado.
+
+## Entidades candidatas
+- `usuarios`, `papeis` / permissões e sessões (definir política).
+- `categorias`, `setores`, `produtos`.
+- `lotes` e informações de fabricação/validade por produto.
+- `estoques_iniciais` com produto, setor, quantidade, data e responsável.
+- `movimentacoes` com tipo, produto, setor, quantidade, instante, motivo, responsável e referência.
+- `transferencias` com origem, destino, produto, quantidade e ligação às movimentações.
+- `inventarios`, `inventario_itens`.
+- `conferencias`, `conferencia_itens`.
+- `ajustes` autorizados e rastreáveis.
+- `auditoria` com ator, ação, entidade/referência e instante.
+- Metadados de versão, configurações e backup conforme desenho final.
+
+## Invariantes
+1. Quantidade nunca deve ser interpretada sem produto, unidade e setor; lote quando aplicável.
+2. Transferência é uma única operação transacional: subtrai na origem e soma no destino; o total global mantém-se.
+3. Movimentações não devem ser apagadas silenciosamente; reversões/correções exigem trilho de auditoria.
+4. Conferência/inventário comparam quantidades, não executam ajuste automático.
+5. Evitar dupla contagem entre saídas, perdas, extravios e desperdícios.
+6. Integridade referencial, validação de quantidades e versionamento de esquema.
+7. Operações de backup e restauração devem considerar transações pendentes e integridade.
+
+## Questões a decidir antes de criar tabelas
+- UI/ponte nativa e biblioteca de acesso SQLite.
+- Tipos e precisão de quantidades e preços; unidade de medida.
+- Saldos por setor e por lote; critérios de FEFO e expiração.
+- Política de saldo negativo, cancelamentos, exclusões e ajustes.
+- Papéis, autorização e política de recuperação de credenciais.
+- Instante/corte e fecho da conferência diária.
+- Estrutura de índices, migrações e estratégia de backup.
+
+**Não guardar a base de dados operacional no repositório.** O documento não autoriza a criação física do esquema.
