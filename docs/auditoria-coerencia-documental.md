@@ -140,3 +140,16 @@ Este aditamento complementa a inspeção anterior; não substitui as conclusões
 A documentação ganhou detalhe operacional para conferência diária, lotes, saldo negativo, cancelamentos/reversões e testes. **Não há base para fechar A-01 a A-05 neste momento.** A-01, A-02 e A-03 estão mais explícitos; A-04 continua dependente de decisões e contratos; A-05 tem modelos de teste, mas não evidência de execução. A arquitetura continua em elaboração e aguarda revisão/aprovação explícita do proprietário.
 
 **Limites mantidos:** esta é uma atualização de auditoria documental estática. Não foram executados código ou testes, não foi criada base física nem APK, e não se autoriza implementação ou homologação.
+
+
+## 8. Acompanhamento — aprofundamento do corte da conferência diária
+
+**Documento revisto:** `docs/fluxos-e-criterios-propostos.md`.
+
+Foi acrescentada uma comparação documental de três modelos possíveis para o corte temporal da conferência: corte na abertura, corte no início da contagem e corte escolhido explicitamente. Incluiu-se um exemplo numérico (saldo esperado de 100, saída de 5 durante a contagem e contagem física de 95) para demonstrar que diferentes políticas podem produzir resultados diferentes.
+
+- **A-02 — estado:** mais bem especificado, ainda aberto. A comparação torna consequências e perguntas explícitas, mas não escolhe o modelo, não resolve movimentos retroativos/atrasados, rascunhos, permissões, encerramento ou reabertura. É necessária decisão explícita do proprietário e posterior atualização coerente dos documentos afetados.
+- **Integridade:** o documento continua a afirmar que a conferência não altera automaticamente o estoque contabilístico. Qualquer ajuste futuro deverá ser um procedimento separado, formalmente definido, autorizado e auditável.
+- **Validação:** inspeção documental apenas. Nenhum teste foi executado e não há evidência de implementação.
+
+Este aprofundamento não altera o estado de aprovação da arquitetura nem autoriza modelagem física ou código.
