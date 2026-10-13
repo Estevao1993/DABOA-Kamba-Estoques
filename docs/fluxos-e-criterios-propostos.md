@@ -309,7 +309,6 @@ Esta secção melhora a verificabilidade dos testes sem aprovar políticas de ne
 | T-07 Permissões | Matriz aprovada com pelo menos uma operação permitida e uma proibida por perfil. | Operação proibida é recusada sem alteração de dados; permitida segue as condições aprovadas. | Perfil, ação, decisão, estado antes/depois e evento de auditoria esperado. |
 | T-08 Leitura de código | Códigos de teste válidos, inválidos e repetidos nos dispositivos/formas de entrada aprovados. | Leitura cria captura pendente; não cria movimento contabilístico antes da validação e confirmação exigidas. | Código sintético, dispositivo, sequência de ações e prova do estado antes da confirmação. |
 | T-09 Sem rede | Dados de teste locais disponíveis; conectividade desligada. | Operações essenciais incluídas no âmbito aprovado concluem localmente ou falham com mensagem explícita; nunca reportam sucesso falso. | Estado da rede, lista de operações, versão/dispositivo e resultados. |
-| T-06 / BACKUP-03 | Dados atuais conhecidos e cópia corrompida ou incompatível. | Cópia inválida recusada e dados atuais preservados integralmente. | Comparação de dados e histórico antes/depois, resultado e logs. |
 
 **Regra para resultados:** cada execução deve terminar em **APROVADO**, **REPROVADO** ou **BLOQUEADO**, com motivo. “Não executado” não equivale a aprovado. Um teste bloqueado por política ainda não decidida deve indicar a decisão em falta, sem inventar o resultado esperado.
 
