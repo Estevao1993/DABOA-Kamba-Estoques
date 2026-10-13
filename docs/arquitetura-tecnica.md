@@ -78,8 +78,8 @@ A API 26 procura equilibrar o suporte a aparelhos antigos com a manutenção de 
 | Leitura por câmara | CameraX ou alternativa compatível | Pendente de confirmação de âmbito |
 | Leitores físicos | Integração Android conforme equipamentos e contratos identificados | Pendente de levantamento |
 | Utilizadores e permissões | Perfis e operações protegidas | Pendente de definição funcional |
-| Backup e restauro | Política local, validação e tratamento de falhas | Pendente |
-| Relatórios e gráficos | PDF e gráficos constam dos requisitos funcionais preliminares; CSV não está confirmado | PDF e gráficos previstos, mas não implementados; conteúdo, filtros, permissões e destino pendentes; CSV depende de confirmação |
+| Backup e restauro | Requisito local/offline; validação de integridade e falha sem restauro parcial | Direção geral aceite; contrato (formato, versão, destino, proteção, permissões, retenção e recuperação) pendente |
+| Relatórios e gráficos | PDF e gráficos básicos no âmbito preliminar; CSV fora até confirmação | Direção de âmbito aceite; conteúdo, filtros, permissões, proteção e destino pendentes; não implementados |
 | Migrações de dados | Estratégia de evolução segura do esquema | Pendente |
 | Testes | Unidade, integração, persistência, concorrência e aceitação | Critérios finais pendentes |
 
