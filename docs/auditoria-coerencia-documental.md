@@ -119,3 +119,24 @@ A recomendação técnica não substitui a decisão do proprietário. O silênci
 Esta auditoria é documental e estática. Não executou código, não compilou APK, não testou dispositivos, não validou desempenho ou persistência real e não homologa funcionalidades. Não autoriza código, esquema físico, telas finais ou alteração de decisões de produto.
 
 **Conclusão:** a documentação está relativamente coerente quanto ao âmbito, às tecnologias já escolhidas e aos invariantes centrais, mas a arquitetura ainda não está pronta para aprovação final. Os achados A-01 a A-05 devem ser tratados ou explicitamente aceites como pendências pelo proprietário antes da transição para a modelagem de dados.
+
+
+## 7. Aditamento de acompanhamento — 13 de outubro de 2026
+
+**Documentos adicionais inspecionados:** `docs/fluxos-e-criterios-propostos.md` e `docs/politicas-estoque-negativo-e-reversoes.md`, além da versão atualizada de `docs/requisitos.md`.
+
+Este aditamento complementa a inspeção anterior; não substitui as conclusões nem transforma propostas em decisões aprovadas.
+
+### Estado dos achados após a leitura adicional
+
+- **A-01 — Saldo negativo e reversões: parcialmente tratado documentalmente.** A versão atualizada dos requisitos declara explicitamente que a política continua pendente. O documento de políticas apresenta alternativas, riscos e critérios NEG/REV. Não existe decisão do proprietário nem teste executado; portanto, o achado permanece aberto para decisão.
+- **A-02 — Conferência diária: detalhado, mas não resolvido.** O documento de fluxos descreve etapas candidatas e um exemplo cronológico com movimento durante a contagem. Corte temporal, tratamento de movimentos durante a contagem, fecho, reabertura e permissões continuam pendentes.
+- **A-03 — Lotes e granularidade do saldo: alternativas documentadas.** Foram registadas três alternativas de aplicabilidade dos lotes e perguntas complementares sobre transferências, contagens, validade e FEFO. Nenhuma alternativa foi aprovada; o achado permanece aberto.
+- **A-04 — Backup/restauro: permanece aberto.** A leitura adicional não resolve destino, proteção, retenção, compatibilidade de versões ou política de recuperação. A implementação deve continuar dependente dos contratos de persistência e integridade aprovados.
+- **A-05 — Critérios de aceitação: melhor estruturados, ainda não aprovados nem executados.** Os documentos agora incluem cenários propostos T-01 a T-09 e NEG/REV, com resultados esperados e evidências. Ainda é necessário aprovar as políticas subjacentes, fechar pré-condições e valores de teste e executar os testes numa fase autorizada.
+
+### Conclusão atualizada
+
+A documentação ganhou detalhe operacional para conferência diária, lotes, saldo negativo, cancelamentos/reversões e testes. **Não há base para fechar A-01 a A-05 neste momento.** A-01, A-02 e A-03 estão mais explícitos; A-04 continua dependente de decisões e contratos; A-05 tem modelos de teste, mas não evidência de execução. A arquitetura continua em elaboração e aguarda revisão/aprovação explícita do proprietário.
+
+**Limites mantidos:** esta é uma atualização de auditoria documental estática. Não foram executados código ou testes, não foi criada base física nem APK, e não se autoriza implementação ou homologação.
