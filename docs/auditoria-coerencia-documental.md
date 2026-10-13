@@ -1,0 +1,121 @@
+# Auditoria cruzada de coerência documental — DABOA Kamba Estoques v1.0
+
+**Data da inspeção:** 13 de outubro de 2026  
+**Estado:** revisão documental preliminar concluída; não é aprovação da arquitetura nem homologação do produto.  
+**Âmbito inspecionado:** README, visão geral, requisitos, módulos, proposta de banco de dados, arquitetura técnica, registo de decisões pendentes, roadmap e identidade institucional.  
+**Método:** leitura dos conteúdos presentes na branch principal e confronto de decisões, invariantes, estados de aprovação, dependências e limites de autorização.
+
+## 1. Resultado executivo
+
+- **Contradições críticas confirmadas nesta leitura:** nenhuma identificada.
+- **Pontos que exigem alinhamento antes de fechar a arquitetura:** identificados abaixo.
+- **Decisões de produto ainda abertas:** continuam abertas; esta auditoria não as decide.
+- **Implementação, base física e homologação:** não avaliadas nem autorizadas por este documento.
+
+A ausência de contradições críticas nesta inspeção documental não significa que os requisitos estejam completos, que a arquitetura esteja aprovada ou que a aplicação exista/funcione.
+
+## 2. Coerências confirmadas por inspeção documental
+
+1. **Plataforma:** os documentos convergem em Android nativo, Kotlin e Jetpack Compose. Kotlin e Compose aparecem como decisões registadas; as restantes bibliotecas continuam propostas.
+2. **Operação offline:** README, visão, requisitos e arquitetura afirmam que as funções essenciais não devem depender de internet, servidor ou nuvem.
+3. **Armazenamento:** README, visão, arquitetura e proposta de banco de dados não apresentam SQLite/Room como aprovados definitivamente. A criação do esquema físico permanece bloqueada até às aprovações necessárias.
+4. **Integridade do estoque:** a transferência é descrita como atómica; o inventário/conferência não pode alterar silenciosamente o estoque; os ajustes exigem autorização e rastreabilidade.
+5. **Scanner:** os documentos tratam a leitura como captura sujeita a validação/confirmação, não como autorização para registar automaticamente uma movimentação.
+6. **Preços e CSV:** ambos permanecem pendentes de confirmação do proprietário; não devem ser tratados como requisitos aprovados.
+7. **Identidade visual:** logo, slogan, paleta, tipografia e mensagens institucionais permanecem sujeitos à revisão e aprovação do proprietário.
+8. **Estado do produto:** os documentos distinguem planeamento documental de implementação, testes e homologação; não apresentam o conteúdo do roadmap como prova de execução.
+
+## 3. Achados que precisam de tratamento
+
+### A-01 — Política de saldo negativo com força normativa desigual
+
+**Severidade:** alta — resolver antes de aprovar os fluxos de movimentação e o modelo de dados.
+
+- docs/requisitos.md diz que a transferência deve ser atómica e “não permitir saldo negativo na origem, conforme política a aprovar”.
+- docs/arquitetura-tecnica.md condiciona o teste de bloqueio de estoque negativo à confirmação dessa regra.
+- docs/decisoes-pendentes.md pede ao proprietário que confirme se todas as saídas acima do saldo devem ser bloqueadas e se haverá exceções.
+
+**Problema:** os textos não deixam inteiramente claro se o bloqueio de saldo negativo já é uma regra aprovada ou ainda uma decisão de produto. A ressalva “conforme política a aprovar” não elimina totalmente a diferença de força normativa entre os documentos.
+
+**Tratamento recomendado:** manter a política como pendente até decisão explícita do proprietário; depois atualizar requisitos, arquitetura, fluxos de entrada/saída/transferência e critérios de teste com a mesma formulação. Esta auditoria não escolhe a política.
+
+### A-02 — Conferência diária: corte temporal e ciclo de vida ainda insuficientemente definidos
+
+**Severidade:** alta — resolver antes da aprovação do modelo de dados.
+
+- docs/modulos.md lista saldo de abertura/corte, esperado, físico, diferença e estados propostos, mas afirma que os estados e transições não estão aprovados.
+- docs/requisitos.md usa um período e corte temporal definidos como pressuposto da fórmula.
+- docs/arquitetura-tecnica.md remete os detalhes da conferência para contratos e modelo de dados.
+
+**Questões por resolver:** instante de corte; inclusão/exclusão de movimentos ocorridos durante a contagem; abertura e fecho; tratamento de operações atrasadas; reabertura/correção; responsável e permissões; efeito de diferenças; auditoria.
+
+**Tratamento recomendado:** elaborar um fluxo funcional com exemplos cronológicos e resultados esperados, revisto pelo proprietário, antes de modelar tabelas e relações.
+
+### A-03 — Granularidade do saldo e dos lotes
+
+**Severidade:** alta — resolver antes de fechar o modelo de dados.
+
+- A fórmula e a consulta de estoque trabalham por produto e setor/local.
+- A proposta de banco de dados mantém em aberto os saldos por setor e por lote, bem como critérios FEFO/expiração.
+- Requisitos incluem lotes, fabricação, validade e alertas.
+
+**Risco:** sem decidir se a rastreabilidade por lote é obrigatória para todos os produtos ou apenas para produtos configurados para lote, podem surgir saldos, transferências e contagens incompatíveis.
+
+**Tratamento recomendado:** definir a regra funcional de aplicabilidade dos lotes e como entradas, saídas, transferências e inventário identificam o lote, sem assumir agora um esquema físico.
+
+### A-04 — Backup/restauro previsto cedo no roadmap, mas dependências ainda abertas
+
+**Severidade:** média — alinhar planeamento antes da implementação da Fase 1.
+
+- O roadmap inclui backup/restauro na Fase 1 — Fundação.
+- Arquitetura e registo de decisões mantêm destino, proteção/cifragem, retenção, restauração de cópias antigas e recuperação de falhas como pendentes.
+- O documento de banco de dados ainda não define tecnologia nem esquema definitivos.
+
+**Risco:** implementar backup antes de estabilizar o formato persistido, as regras de integridade e a recuperação pode criar retrabalho ou uma falsa garantia de segurança.
+
+**Tratamento recomendado:** manter a necessidade de backup no âmbito, mas tratar a implementação como dependente de contrato de dados, integridade, versionamento e política de restauração aprovados.
+
+### A-05 — Critérios de aceitação ainda não são verificáveis o suficiente
+
+**Severidade:** média — resolver antes da homologação de cada fluxo.
+
+A arquitetura enumera categorias adequadas de testes, mas ambiente, dispositivos, valores-limite, evidências e responsáveis pela aceitação continuam pendentes.
+
+**Tratamento recomendado:** para cada fluxo crítico, registar pré-condições, ação, resultado esperado, invariantes, cenário de falha e evidência verificável. Dar prioridade a transferência atómica, concorrência, persistência após reinício, conferência sem ajuste automático, permissões e restauração segura.
+
+## 4. Decisões que não devem ser presumidas
+
+Continuam dependentes de confirmação do proprietário, entre outras:
+
+- preços no cadastro;
+- leitores físicos prioritários e leitura por câmara;
+- perfis e permissões;
+- unidades e quantidades fracionárias;
+- política de saldo negativo;
+- aplicabilidade de lotes e antecedência dos alertas;
+- corte, fecho e reabertura da conferência diária;
+- destino e proteção de backup/restauro;
+- anulação/correção por reversão auditada;
+- identidade visual e conteúdo institucional;
+- versão mínima Android e canais de distribuição;
+- inclusão de CSV.
+
+A recomendação técnica não substitui a decisão do proprietário. O silêncio, a documentação ou um commit não equivalem a aprovação.
+
+## 5. Sequência de trabalho recomendada
+
+1. Obter as decisões prioritárias do proprietário sem inferir respostas.
+2. Resolver A-01 e elaborar o fluxo da conferência diária (A-02).
+3. Definir a regra funcional de lotes/saldos (A-03).
+4. Ajustar o planeamento de backup às dependências reais (A-04).
+5. Converter os testes críticos em critérios verificáveis (A-05).
+6. Atualizar os documentos afetados e repetir a leitura cruzada.
+7. Apresentar a arquitetura consolidada ao proprietário para aprovação explícita.
+8. Só depois da aprovação, iniciar a modelagem documental de dados.
+9. Manter base física e código sujeitos a autorização própria.
+
+## 6. Limites desta auditoria
+
+Esta auditoria é documental e estática. Não executou código, não compilou APK, não testou dispositivos, não validou desempenho ou persistência real e não homologa funcionalidades. Não autoriza código, esquema físico, telas finais ou alteração de decisões de produto.
+
+**Conclusão:** a documentação está relativamente coerente quanto ao âmbito, às tecnologias já escolhidas e aos invariantes centrais, mas a arquitetura ainda não está pronta para aprovação final. Os achados A-01 a A-05 devem ser tratados ou explicitamente aceites como pendências pelo proprietário antes da transição para a modelagem de dados.
