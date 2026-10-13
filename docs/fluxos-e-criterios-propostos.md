@@ -294,6 +294,29 @@ Os itens abaixo são modelos de teste a formalizar depois de aprovadas as regras
 - **Resultado esperado:** fluxos essenciais continuam disponíveis; erros locais são explícitos e não são apresentados como sucesso.
 - **Aceitação:** registar dispositivo, versão instalada, operações tentadas e resultado.
 
+### 4.1 Tornar os critérios repetíveis — dados de teste e resultados observáveis
+
+Esta secção melhora a verificabilidade dos testes sem aprovar políticas de negócio. Os valores são **fixtures ilustrativos de teste**, não limites de produto nem regras de saldo. Antes da execução, o responsável deve registar a versão do requisito aprovado, ambiente, dados efetivamente usados e política aplicável.
+
+| Teste | Preparação ilustrativa | Resultado observável exigido | Evidência mínima |
+|---|---|---|---|
+| T-01 Transferência atómica | Origem com 30 unidades; destino com 4; transferir 10. | Se concluir: origem 20, destino 14 e total 34. Se falhar a operação, não pode ficar só uma perna confirmada. | Valores antes/depois, identificador da transferência, histórico e resultado da falha simulada. |
+| T-02 Concorrência | Saldo de teste 10; duas saídas concorrentes de 7. | Resultado conforme a política de saldo negativo aprovada; sem saldo/estado inconsistente, dupla confirmação indevida ou histórico parcial. | Política aplicada, resultados de ambas as operações, saldo final, registos e repetição do teste. |
+| T-03 Inventário sem ajuste | Esperado 40; contagem física 37. | Diferença apresentada = −3; o saldo contabilístico continua 40 até existir ajuste separado e autorizado. | Valores esperados/físicos/diferença e saldo contabilístico antes/depois. |
+| T-04 Corte temporal | Esperado 100 no corte; movimento de saída 5 depois do corte; contagem física 95. | Resultado calculado estritamente conforme o modelo de corte aprovado; corte e movimentos elegíveis identificáveis. | Instantes, movimentos incluídos/excluídos, esperado calculado e diferença. |
+| T-05 Persistência local | Criar produto de teste e uma operação confirmada com identificador conhecido. | Após fechar e reabrir a aplicação, os dados e o histórico correspondem ao estado confirmado. | Versão instalada, dispositivo/emulador, identificadores e comparação antes/depois do reinício. |
+| T-06 Restauro inválido | Estado local de referência com registos identificáveis; cópia deliberadamente corrompida. | Restauro recusado; estado local permanece igual ao estado de referência, sem substituição parcial. | Contagens/identificadores antes/depois, mensagem, logs e estado da cópia. |
+| T-07 Permissões | Matriz aprovada com pelo menos uma operação permitida e uma proibida por perfil. | Operação proibida é recusada sem alteração de dados; permitida segue as condições aprovadas. | Perfil, ação, decisão, estado antes/depois e evento de auditoria esperado. |
+| T-08 Leitura de código | Códigos de teste válidos, inválidos e repetidos nos dispositivos/formas de entrada aprovados. | Leitura cria captura pendente; não cria movimento contabilístico antes da validação e confirmação exigidas. | Código sintético, dispositivo, sequência de ações e prova do estado antes da confirmação. |
+| T-09 Sem rede | Dados de teste locais disponíveis; conectividade desligada. | Operações essenciais incluídas no âmbito aprovado concluem localmente ou falham com mensagem explícita; nunca reportam sucesso falso. | Estado da rede, lista de operações, versão/dispositivo e resultados. |
+| T-06 / BACKUP-03 | Dados atuais conhecidos e cópia corrompida ou incompatível. | Cópia inválida recusada e dados atuais preservados integralmente. | Comparação de dados e histórico antes/depois, resultado e logs. |
+
+**Regra para resultados:** cada execução deve terminar em **APROVADO**, **REPROVADO** ou **BLOQUEADO**, com motivo. “Não executado” não equivale a aprovado. Um teste bloqueado por política ainda não decidida deve indicar a decisão em falta, sem inventar o resultado esperado.
+
+**Regra para falhas:** para testes de atomicidade, concorrência e restauro, verificar não só a mensagem da interface, mas também o estado persistido e o histórico. Captura de ecrã isolada não comprova integridade dos dados.
+
+**Limite:** esta tabela torna os exemplos mais reproduzíveis, mas os critérios só se tornam oficiais após aprovação das políticas relevantes. Nenhum teste foi executado por esta alteração.
+
 ## 5. Modelo mínimo de evidência por teste
 
 Para cada teste de aceitação, guardar:
