@@ -464,3 +464,7 @@ Esperado = 11; físico = 13; diferença = +2. A contagem isolada mantém o saldo
 Perfis e limites de autorização; necessidade de segunda aprovação; lista final de motivos; quando exigir observação; reversão de ajuste; reabertura; corte temporal e movimentos durante a contagem; regras por lote/unidade; tratamento de concorrência. A recomendação de reduzir passos não elimina estas decisões.
 
 **Referência principal:** política proposta de resolução de divergências de inventário. Nenhum esquema físico ou código é autorizado por esta secção.
+
+## 10. Unidade-base, precisão e conversões
+
+A proposta de política exige que toda quantidade seja interpretada com a unidade-base do produto. Itens contáveis aceitam apenas inteiros; unidades mensuráveis aceitam até três casas decimais. Valores com precisão superior são rejeitados, sem arredondamento silencioso. Conversões como caixa para unidades só podem ocorrer quando explicitamente configuradas e validadas para o produto. Unidade-base não pode ser alterada como edição comum após movimentos. Os critérios UM-01..UM-08 permanecem propostas, ainda não executadas nem homologadas. A política não define tipos físicos de armazenamento. Ver [política de unidades e precisão](politica-unidades-e-precisao.md).
