@@ -118,3 +118,6 @@ Este registo não aprova tecnologia de persistência definitiva, entidades/tabel
 3. Fechar cancelamentos/reversões, lotes/validades, corte e ciclo de vida da conferência diária e perfis/permissões.
 4. Repetir a leitura cruzada e apresentar a arquitetura consolidada para aprovação explícita.
 5. Só depois da aprovação, iniciar a modelagem de dados documental; base física e código continuam sujeitos a autorização própria.
+
+## C. Unidade de medida e precisão — decisão proposta a validar
+A política recomendada estabelece unidade-base explícita por produto, quantidades inteiras para itens contáveis, até três casas decimais para unidades mensuráveis, rejeição de precisão excedente sem arredondamento silencioso e conversões apenas quando configuradas por produto. Permanecem por confirmar a necessidade de precisão superior a três casas decimais, conversões especiais do negócio e o tratamento futuro de preços/moeda. Esta política não aprova SQLite/Room, tipo de coluna, esquema físico ou implementação. Referência: [política de unidades e precisão](politica-unidades-e-precisao.md).
