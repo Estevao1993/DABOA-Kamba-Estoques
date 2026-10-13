@@ -1,0 +1,59 @@
+# Registo de decisões técnicas pendentes — DABOA Kamba Estoques v1.0
+
+**Estado:** instrumento de revisão; não constitui aprovação de qualquer opção.
+**Finalidade:** concentrar as decisões que precisam de revisão do proprietário antes de fechar a arquitetura e iniciar a modelagem de dados.
+**Regra:** recomendações abaixo são sugestões para discussão. Silêncio, presença no documento ou commit no GitHub não equivalem a aprovação.
+
+## A. Decisões técnicas já registadas
+
+| Tema | Estado | Observação |
+|---|---|---|
+| Aplicação Android nativa | Registado como decidido | Não é PWA nem aplicação WebView como interface principal. |
+| Linguagem Kotlin | Decidido | Registado na arquitetura técnica. |
+| Interface Jetpack Compose | Decidido | Registado na arquitetura técnica. |
+| Operação essencial offline | Requisito central | Sem dependência obrigatória de internet, servidor ou nuvem. |
+| Integridade das movimentações | Invariante | Transferências atómicas; inventário não ajusta estoque automaticamente. |
+
+## B. Recomendações técnicas ainda não aprovadas
+
+| Tema | Recomendação para avaliar | Por que precisa de validação |
+|---|---|---|
+| Armazenamento | SQLite local com Room | É compatível com Android nativo e persistência local, mas ainda não foi aprovado como tecnologia definitiva. |
+| Camadas | Apresentação, aplicação, domínio e dados | Ajuda a isolar regras de estoque da interface e da persistência. |
+| Estado e tarefas | StateFlow e Coroutines | Proposta para estado observável e trabalho assíncrono; confirmar no desenho final. |
+| Navegação | Navigation Compose | Proposta para navegação nativa; ainda não aprovada como dependência final. |
+| Versão mínima | minSdk 26 (Android 8.0) | Recomendação documental, sujeita a avaliação das dependências e testes em aparelhos/emuladores. |
+| Versão-alvo | targetSdk 36 como referência inicial | Deve ser confirmada quando o projeto Android for configurado e antes da distribuição. |
+| Leitura de códigos | Priorizar avaliação de leitor físico compatível; câmara opcional | Faltam modelos de equipamento e confirmação do âmbito da leitura por câmara. |
+| Relatórios | PDF na primeira definição; CSV só se confirmado | PDF consta dos requisitos preliminares; CSV não foi aprovado. |
+| Testes | Unidade, integração, persistência, concorrência, interface e acessibilidade | Os critérios finais e evidências ainda precisam de ser fixados. |
+
+## C. Decisões de produto a confirmar pelo proprietário
+
+Estas decisões afetam os requisitos e/ou o modelo de dados. Não devem ser fechadas apenas por recomendação técnica.
+
+1. **Preços no cadastro de produtos:** incluir preços na V1.0 ou manter o cadastro centrado em identificação e estoque?
+2. **Leitores de códigos:** quais leitores físicos serão prioritários? A leitura pela câmara deve fazer parte da V1.0 ou ficar opcional/futura?
+3. **Perfis e permissões:** quais tipos de utilizador existirão e quem pode criar, alterar, anular, ajustar, exportar e restaurar dados?
+4. **Unidades e quantidades:** aceitar quantidades fracionárias? Quais exemplos reais de unidades e precisão precisam de suporte?
+5. **Saldo negativo:** bloquear todas as saídas que excedam o saldo disponível? Há exceções que o proprietário deseja permitir?
+6. **Lotes e validades:** todos os produtos podem ter lotes? Que antecedência deve gerar alertas de vencimento?
+7. **Conferência diária:** quem abre e encerra a conferência, em que momento se fixa o saldo esperado e quem pode reabrir/corrigir?
+8. **Backup/restauro:** permitir escolher um ficheiro local? Exigir palavra-passe/cifragem? Como tratar restauração de uma cópia antiga?
+9. **Correções e anulações:** permitir anular operações por reversão auditada, sem apagar silenciosamente o histórico?
+10. **Identidade visual:** rever logo, slogan, cores, tipografia e mensagens institucionais em conjunto antes de aprovar.
+11. **Compatibilidade:** qual a versão Android mais antiga que é importante suportar, se houver uma exigência concreta além da recomendação técnica?
+12. **Distribuição:** confirmar APK direto na primeira fase e avaliar Google Play apenas numa fase posterior.
+
+## D. Sequência recomendada
+
+1. Rever esta lista e responder às decisões de produto que forem prioritárias.
+2. Atualizar requisitos e arquitetura apenas com decisões efetivamente confirmadas.
+3. Rever os fluxos funcionais afetados, especialmente movimentos, transferências, inventário e conferência.
+4. Submeter a arquitetura consolidada para aprovação explícita.
+5. Só depois da aprovação, iniciar o modelo de dados documental.
+6. Banco físico e código continuam dependentes de autorização própria.
+
+## E. Limites atuais
+
+Este registo não aprova tecnologia de persistência definitiva, entidades/tabelas, esquema SQL, telas finais ou implementação de código. Também não declara qualquer funcionalidade como implementada, testada ou homologada.
