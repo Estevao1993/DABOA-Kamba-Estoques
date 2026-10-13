@@ -287,3 +287,21 @@ Foi criada proposta específica com corte temporal, estados, regras de submissã
 
 ## 19. Perfis e permissões — matriz candidata
 Foi criada matriz documental de perfis e permissões com princípio do menor privilégio, validação no momento da confirmação e separação entre administração de utilizadores e permissões críticas de ajuste, reversão e restauro. Os perfis e permissões permanecem por aprovar pelo proprietário; PERM-01..PERM-06 não foram executados. A matriz não implementa autenticação nem autoriza esquema físico ou código. Referência: [matriz proposta de perfis e permissões](matriz-proposta-perfis-permissoes.md).
+
+## 20. Revisão cruzada — autoaprovação, corte temporal e estado real do projeto
+
+**Âmbito:** leitura documental estática das decisões pendentes, arquitetura técnica, política de ciclo de vida da conferência, matriz de perfis/permissões, política de ajustes/cancelamentos/reversões, política de unidades/precisão e proposta de banco de dados.
+
+### Achados
+
+- **A-02 — conferência diária:** a regra de corte temporal e de aplicar o delta validado ao saldo corrente está documentada de forma coerente na política específica. Movimentos posteriores continuam válidos; se a sequência temporal não for confiável, a regularização automática deve ser bloqueada e encaminhada para revisão. A-02 permanece aberto até decisões finais sobre perfis, reabertura, fecho com divergências, granularidade por lote e validação/testes.
+- **A-07 — autoaprovação do conferente:** a possibilidade de a mesma pessoa contar e aprovar um ajuste simples foi documentada como recomendação condicional, não como decisão aprovada. Falta decisão explícita do proprietário sobre permitir essa modalidade, condições/limites e casos que exigem segunda aprovação. Não existe limite numérico assumido.
+- **Precisão de quantidades:** a política propõe inteiros para itens contáveis, até três casas decimais para unidades mensuráveis e rejeição sem arredondamento silencioso. O banco de dados apenas remete para representação decimal exata e não seleciona tipo SQL, tabelas ou tecnologia definitiva. A política continua sujeita à aprovação arquitetural.
+- **Ajuste versus saldo atual:** a regra “ajustar o saldo corrente, não substituir pela contagem antiga” é compatível com o exemplo de saldo 11, contagem 13 e saída posterior de 1: após ajuste autorizado +2, saldo corrente 10 passa a 12. O exemplo em que o ajuste +2 leva o saldo a 13 pressupõe que não houve movimentos posteriores relevantes; os dois exemplos só são coerentes se o corte temporal e a sequência de movimentos forem explícitos.
+- **Arquitetura e persistência:** Kotlin + Jetpack Compose estão registados como decisões. SQLite/Room, camadas detalhadas, StateFlow, Navigation Compose e parâmetros de SDK continuam propostas/recomendações, não aprovação final. Não há base física ou código criado por esta revisão.
+- **Outras decisões de produto abertas:** preços/moeda e âmbito CSV; modelos de leitores e câmara; granularidade/obrigatoriedade de lotes, FEFO e limiares de validade; papéis e permissões finais; backup/restauro; compatibilidade e distribuição.
+- **Validação:** esta passagem é inspeção documental. Não foram executados testes, compilação, testes em dispositivo, criação de base física/APK ou homologação.
+
+### Estado e próxima ação
+
+A documentação está mais consistente, mas a arquitetura ainda não deve ser declarada aprovada. Próximo passo: terminar a reconciliação documental dos requisitos, módulos, fluxos, arquitetura, decisões e políticas; depois apresentar uma arquitetura consolidada para aprovação explícita. Só após esse gate poderá começar a modelagem de dados documental. Base física, código e execução de testes continuam dependentes de autorizações próprias.
