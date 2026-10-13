@@ -217,7 +217,7 @@ Esta matriz distingue escolhas registadas, recomendações de arquitetura e deci
 | Persistência | SQLite local + Room | Proposta, não aprovada; nenhuma base física ou esquema definitivo criado nesta etapa. |
 | Arquitetura interna | Apresentação, aplicação, domínio e dados; UI sem cálculo de saldo/SQL | Proposta a consolidar antes do modelo documental. |
 | Movimentações | Histórico rastreável; transferência atómica; contagem não ajusta stock | Invariantes funcionais documentadas; implementação/testes pendentes. |
-| Saldo negativo | Saídas/perdas reais podem produzir saldo negativo com alerta; transferência normal exige saldo suficiente | Decisão base registada documentalmente; critérios NEG-* e alinhamento final pendentes. |
+| Saldo negativo | Saídas/perdas reais podem produzir saldo negativo; alertar e destacar o produto no painel até análise; operações não relacionadas continuam; transferência normal exige saldo suficiente | Regra base registada; a experiência do alerta é preferência em revisão, não aprovação funcional definitiva; critérios NEG-* e permissões pendentes. |
 | Conferência | Corte explícito, esperado histórico preservado, movimentos posteriores mantidos, ajuste por delta ao saldo corrente revalidado | Política proposta atualizada; aguarda aprovação arquitetural e testes futuros. |
 | Estados de conferência | Rascunho, Em contagem, Submetida, Em revisão, Encerrada, Reaberta, Cancelada | Proposta harmonizada nos documentos; aprovação funcional pendente. Conforme/Falta/Sobra são resultados da comparação, não estados do ciclo de vida. |
 | Ajuste pelo conferente | Autoaprovação limitada possível apenas se expressamente autorizada e com condições definidas | Pendente de decisão do proprietário; nenhum limite numérico assumido. |
