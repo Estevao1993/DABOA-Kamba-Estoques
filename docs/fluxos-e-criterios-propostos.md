@@ -38,7 +38,43 @@ Permitir comparar o estoque esperado com a contagem física para um setor/local 
 6. **Diferenças:** registam-se apenas para análise ou podem originar uma proposta de ajuste separada, sempre com autorização?
 7. **Duplicidade:** qual a regra para impedir duas conferências incompatíveis para o mesmo setor e corte?
 
-### 2.4 Exemplo cronológico para validar
+### 2.4 Modelos possíveis para o corte temporal (comparação, sem decisão)
+
+Para tornar a decisão concreta, ficam registados três modelos possíveis. Nenhum está aprovado.
+
+- **Modelo C1 — corte fixado na abertura:** o esperado fica associado ao instante de abertura da conferência e não é recalculado para essa conferência. Movimentos posteriores continuam a ser registados normalmente, mas o fluxo deve explicar como são tratados na comparação e no relatório.
+- **Modelo C2 — corte fixado no início da contagem:** o esperado é capturado quando o responsável inicia a contagem. Movimentos anteriores entram no cálculo; movimentos posteriores exigem regra explícita para não comparar momentos diferentes.
+- **Modelo C3 — corte escolhido explicitamente:** o utilizador autorizado define um instante de referência, e o sistema calcula o esperado a partir dos movimentos válidos até esse instante. O sistema deve guardar esse instante e impedir que uma alteração posterior o mude silenciosamente.
+
+**Ponto comum aos três modelos:** o instante de corte, o responsável e os movimentos elegíveis precisam de ser identificáveis no histórico. Nenhum modelo autoriza ajustar automaticamente o saldo contabilístico a partir da diferença física.
+
+#### Exemplo numérico para comparar os modelos
+
+- Às 08:00, o esperado é 100 unidades.
+- Às 08:10, o responsável começa a contar.
+- Às 08:12, é registada uma saída válida de 5 unidades.
+- Às 08:20, a contagem física submetida é 95 unidades.
+
+Resultados ilustrativos, sujeitos à regra que vier a ser aprovada:
+
+| Tratamento da conferência | Esperado comparado | Diferença físico − esperado | Observação |
+|---|---:|---:|---|
+| Manter o corte das 08:00 | 100 | −5 | A saída posterior ao corte não altera o esperado desta conferência. |
+| Recalcular o esperado até às 08:20 | 95 | 0 | Só é correto se a contagem física representar o mesmo âmbito temporal e a política aprovada permitir esse recálculo. |
+| Aplicar outra reconciliação formal | A definir | A definir | Exige regra verificável, sem alterar o histórico ou o saldo silenciosamente. |
+
+A tabela não escolhe um resultado. Mostra que a mesma sequência de eventos pode produzir conclusões diferentes conforme a política temporal.
+
+#### Regras que a decisão deve esclarecer
+
+1. O corte é imutável depois de iniciada a contagem?
+2. Uma conferência pode ser guardada como rascunho e retomada noutro momento? Se sim, o corte mantém-se?
+3. Como tratar movimentos registados depois do corte, mas com hora operacional anterior, se esse caso for permitido?
+4. Como evitar que o responsável conte uma unidade antes de uma saída e outra unidade depois da mesma saída, sem saber qual o instante de referência?
+5. A conferência fica apenas como evidência histórica ou pode gerar uma proposta separada de ajuste, sujeita a autorização?
+6. Qual o perfil que pode definir o corte, submeter, rever, encerrar ou reabrir?
+
+### 2.5 Exemplo cronológico para validar
 
 - 08:00 — saldo de referência do setor é calculado conforme a política de corte aprovada.
 - 08:10 — começa a contagem física de um produto.
