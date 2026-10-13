@@ -5,7 +5,7 @@
 ## Funcionais
 - Autenticação local, utilizadores com papéis/permissões, mudança de palavra-passe e saída segura.
 - Dashboard com produtos, estoque, estoque baixo, vencidos e movimentações do dia.
-- Cadastro e pesquisa de categorias, setores e produtos (código interno, código de barras, nome, categoria, unidade, preços, estoque mínimo, observações).
+- Cadastro e pesquisa de categorias, setores e produtos (código interno, código de barras, nome, categoria, unidade, estoque mínimo e observações). **Preços aparecem apenas como ponto a confirmar**: não devem ser tratados como requisito aprovado enquanto o proprietário não confirmar se são necessários no âmbito V1.0.
 - Estoque inicial com quantidade, data e responsável.
 - Entradas e saídas com produto, setor, quantidade, motivo, data e responsável.
 - Transferências entre setores; perdas, extravios e desperdícios com classificação, motivo e registo.
@@ -43,7 +43,7 @@ Por produto e setor, no período e com corte temporal definido:
 - **Registado na arquitetura técnica:** aplicação Android nativa com Kotlin + Jetpack Compose.
 - **Recomendação técnica registada, validação pendente:** `minSdk = 26`; a compatibilidade efetiva depende das dependências, compilação e testes.
 - **Propostas ainda não definitivamente aprovadas:** SQLite como armazenamento local, Room como camada de persistência e restantes bibliotecas de apoio, conforme a matriz em `docs/arquitetura-tecnica.md`.
-- **Pendentes de definição funcional/técnica:** papéis e permissões; granularidade de lotes e setores; política de ajustes; limiar de alerta de validade; fluxos e equipamentos de scanner; política de backup/restauro; migrações; proteção/exportação de relatórios; critérios de teste e aceitação.
+- **Pendentes de definição funcional/técnica:** papéis e permissões; granularidade de lotes e setores; política de ajustes; limiar de alerta de validade; fluxos e equipamentos de scanner; política de backup/restauro; migrações; proteção/exportação de relatórios; critérios de teste e aceitação; necessidade de preços no cadastro de produtos.
 - A política de quantidades decimais, unidades, arredondamento, cancelamentos, alterações/exclusões e estoque inicial deverá ser definida antes de aprovar o modelo de dados.
 
 Nenhuma proposta pendente deve ser tomada como aprovação tácita. Este documento descreve requisitos preliminares; não prova que qualquer funcionalidade esteja implementada, testada ou homologada.
