@@ -298,3 +298,53 @@ Estes pontos não impedem registar a aceitação das direções gerais, mas deve
 As recomendações são coerentes como base prudente para o projeto, desde que os limites acima sejam preservados. Os principais riscos a vigiar são: precisão insuficiente para algum produto especial; tratar uma sugestão FEFO como seleção automática; permissões excessivas ou autoaprovação sem controlo; ajuste baseado numa contagem antiga; e saldo negativo que fique esquecido após uma entrada posterior. As regras aceites foram formuladas precisamente para evitar esses riscos, mas ainda exigirão testes de aceitação e validação em equipamento real.
 
 **Estado após esta aceitação:** recomendações gerais aceites documentalmente; arquitetura ainda **EM ELABORAÇÃO** e não aprovada como pacote final. Esta manifestação não autoriza modelo de dados, base física, código, telas finais, compilação, execução de testes, APK ou homologação. Cada capacidade continua sujeita às decisões operacionais específicas acima e aos gates próprios.
+
+
+## N. Parecer do engenheiro sobre as decisões operacionais ainda abertas — 13 de outubro de 2026
+
+**Estado:** propostas para revisão do proprietário; não são decisões aprovadas nem autorização de implementação. O objetivo é evitar que a arquitetura chegue ao gate final com perguntas vagas.
+
+1. **Matriz de permissões — proposta**
+   - Operador: consultar e registar operações correntes permitidas; contar produtos; não aprovar o próprio ajuste por omissão; não reverter movimentos confirmados nem restaurar cópias.
+   - Supervisor/Responsável: rever divergências, aprovar ajustes e reversões permitidas, submeter/encerrar conferências dentro das regras e encaminhar casos suspeitos.
+   - Administrador: gerir utilizadores, configurações e acesso; poderes de negócio críticos continuam a exigir permissões explícitas, não apenas o título de administrador.
+   - Restauro: apenas utilizador expressamente autorizado, com reautenticação/confirmacão reforçada, validação integral da cópia e registo auditável. Não presumir que o administrador tem essa permissão.
+   - Não definir limites monetários/quantitativos sem dados operacionais. Se o negócio exigir limites, recolher exemplos reais e aprová-los antes de os configurar.
+
+2. **Autoaprovação e segunda aprovação — proposta**
+   - V1.0 começa sem autoaprovação do próprio conferente.
+   - Exigir segunda pessoa autorizada para casos suspeitos/recorrentes, reversões com movimentos dependentes, exceções a bloqueios de produto vencido e restauros.
+   - Qualquer exceção futura deve ter condições explícitas, auditáveis e testadas; não inventar um limite numérico.
+
+3. **Conferência com divergências abertas — proposta**
+   - Não permitir que uma conferência com diferença não investigada apareça como simplesmente “conforme” ou “resolvida”.
+   - Permitir encerramento operacional apenas como **“encerrada com pendência”**, por perfil autorizado, com motivo/responsável e alerta persistente; se a aplicação não suportar esse estado distinto, manter em revisão.
+   - Reabertura apenas com permissão explícita, motivo e preservação da versão anterior/corte original.
+
+4. **Granularidade da conferência — proposta**
+   - Unidade mínima: produto por setor/local.
+   - Para produtos configurados com rastreio obrigatório por lote, contar e reconciliar por lote; não misturar lotes num total que esconda diferenças de validade ou rastreabilidade.
+   - Não exigir granularidade por lote a produtos que não estejam configurados para controlo por lote.
+
+5. **Lotes, vencidos e alertas — proposta**
+   - A obrigatoriedade de lote deve ser configurável por produto e aplicada de modo consistente a entradas, saídas, transferências e contagens desse produto.
+   - Produto/lote vencido: bloquear saída/venda normal; permitir registar uma ocorrência específica de desperdício/perda por vencimento. Exceção à saída normal só após decisão operacional/legal explícita, autorização e auditoria.
+   - Antecedência do alerta configurável por produto/categoria ou regra global ajustável; não escolher já um número de dias sem conhecer os produtos e a rotina do armazém.
+
+6. **Movimentos dependentes e reversão — proposta**
+   - Não apagar nem reverter automaticamente em cascata movimentos posteriores.
+   - Se uma reversão alterar pressupostos de transferências, vendas, lotes ou conferências posteriores, bloquear a confirmação automática e encaminhar para revisão por supervisor autorizado.
+   - Reversão parcial fica desativada por omissão; cada exceção exige regra e testes específicos.
+
+7. **Relatórios — proposta**
+   - Filtros iniciais: período/corte, setor/local, produto, categoria, tipo de movimento e responsável, conforme aplicabilidade.
+   - Aplicar permissões de leitura/exportação separadamente; a capacidade de consultar stock não deve conceder automaticamente exportação de dados sensíveis.
+   - PDF e gráficos básicos permanecem no âmbito preliminar; CSV continua fora até aprovação.
+
+8. **Backup/restauro — proposta**
+   - Backup local iniciado por utilizador autorizado; incluir versão/formato, data, integridade verificável e resultado explícito.
+   - Antes de restaurar, validar a cópia inteira e compatibilidade; falha deve deixar a base atual intacta. Exigir confirmação reforçada e, se viável, criar uma cópia de segurança da situação atual antes da substituição.
+   - Proteção/cifragem, gestão de palavra-passe, destino e retenção devem ser escolhidos considerando que perder a palavra-passe pode tornar a cópia irrecuperável. Não implementar até o contrato estar aprovado.
+
+### Critério para estas propostas
+O proprietário pode aceitar, alterar ou manter cada item pendente. Se ficar pendente, a capacidade dependente não deve ser modelada como se a decisão estivesse tomada. Estas propostas procuram reduzir riscos sem inventar limites de negócio.
