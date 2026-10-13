@@ -26,7 +26,7 @@ Por produto e setor, no período e com corte temporal definido:
 **Diferença = Físico − Esperado.** Zero = conforme; negativo = falta; positivo = sobra.
 
 - Categorias de saída devem impedir dupla contagem entre saída, perda, extravio e desperdício.
-- Transferência deve ser atômica e não permitir saldo negativo na origem, conforme política a aprovar.
+- **Política de saldo negativo registada documentalmente:** saídas/vendas e ocorrências efetivas de perda, extravio ou desperdício podem produzir saldo negativo com alerta e rastreabilidade; transferências normais exigem saldo suficiente na origem. A saída e entrada de uma transferência são atómicas. A contagem física não ajusta automaticamente o saldo. Ver `politicas-estoque-negativo-e-reversoes.md`. Esta política ainda precisa de alinhamento na arquitetura consolidada e de critérios/testes aprovados; não representa implementação.
 - Conferência e inventário registam diferenças sem ajuste silencioso. Ajuste exige permissão, justificação e auditoria.
 - Definir política de quantidades decimais, unidade, arredondamento, lotes, alterações/exclusões e estoque inicial antes do esquema final.
 
@@ -47,7 +47,7 @@ Por produto e setor, no período e com corte temporal definido:
 - **Pendentes de definição funcional/técnica:** papéis e permissões; granularidade de lotes e setores; política de ajustes; limiar de alerta de validade; fluxos e equipamentos de scanner; política de backup/restauro; migrações; proteção/exportação de relatórios; critérios de teste e aceitação; necessidade de preços no cadastro de produtos.
 - A política de quantidades decimais, unidades, arredondamento, cancelamentos, alterações/exclusões e estoque inicial deverá ser definida antes de aprovar o modelo de dados.
 
-- **Estoque negativo:** continua uma política pendente; não assumir bloqueio universal nem exceções até decisão explícita do proprietário. As alternativas e critérios propostos estão em [políticas de estoque negativo, cancelamentos e reversões](politicas-estoque-negativo-e-reversoes.md).
+- **Estoque negativo — decisão documental registada:** foi selecionada uma política diferenciada por operação sob delegação explícita do proprietário: saídas/vendas e ocorrências efetivas de perda, extravio ou desperdício podem produzir saldo negativo com alerta e rastreabilidade; transferências normais exigem saldo suficiente na origem. A contagem não ajusta automaticamente o saldo. Ver [políticas de estoque negativo, cancelamentos e reversões](politicas-estoque-negativo-e-reversoes.md). Permissões, critérios finais e testes continuam pendentes; não há implementação comprovada.
 - **Movimentos confirmados:** a política de cancelamento/reversão ainda precisa de aprovação, incluindo tratamento de movimentos dependentes e transferências. A proposta recomenda não apagar silenciosamente o histórico, mas isso não substitui a definição formal das regras e permissões.
 - **Conferência diária e lotes:** consultar também [fluxos funcionais e critérios propostos](fluxos-e-criterios-propostos.md); os fluxos e testes aí descritos continuam por aprovar e executar.
 
