@@ -1,0 +1,31 @@
+# Roadmap — DABOA Kamba Estoques v1.0
+
+**Estado:** plano de desenvolvimento; marcas de planeamento não significam código concluído.
+
+- **Fase 0 — Planeamento:** visão, âmbito, documentação, decisões e repositório.
+- **Fase 1 — Fundação:** Login, utilizadores, Dashboard básico, SQLite, configurações e backup; mecanismo de auditoria desde o início.
+- **Fase 2 — Cadastro mestre:** categorias, setores e produtos.
+- **Fase 3 — Movimentação básica:** estoque inicial, entradas e saídas.
+- **Fase 4 — Controlo avançado:** transferências atômicas, perdas, extravios e desperdícios.
+- **Fase 5 — Validade:** lotes, fabricação, validade e alertas.
+- **Fase 6 — Inventário:** contagem física, diferenças e ajustes autorizados.
+- **Fase 7 — Conferência diária:** cálculo por período/setor, observações, responsável, fecho e histórico.
+- **Fase 8 — Consulta e pesquisa:** geral, setor, categoria, código e código de barras.
+- **Fase 9 — Scanner:** consulta, entrada, saída e inventário.
+- **Fase 10 — Relatórios:** estoque, movimentos, inventário, conferência, vencidos e próximos do vencimento; PDF.
+- **Fase 11 — Gráficos:** entradas, saídas, transferências, perdas, desperdícios, mais movimentados e estoque por categoria.
+- **Fase 12 — Auditoria:** interface de consulta e filtros sobre registos produzidos desde a fundação.
+- **Fase 13 — Acabamento e homologação:** logo, ícones, tema verde/dourado, mensagens, desempenho, testes integrados e APK.
+
+## Gates de cada fase
+1. Requisitos e fluxos revistos pelo proprietário.
+2. Estratégia técnica e ficheiros afetados explicitados antes do código.
+3. Implementação incremental em branch, com commits pequenos.
+4. Revisão, testes e evidência de persistência/offline quando aplicável.
+5. Aprovação antes de integrar ou declarar concluído.
+
+## Estado inicial
+Repositório criado e acessível; documentação inicial em preparação. Nenhuma funcionalidade implementada ou homologada neste marco documental.
+
+## Próxima decisão após documentação
+Aprovar arquitetura, modelagem relacional, fluxos e mockups antes de criar o banco físico e o primeiro código.
