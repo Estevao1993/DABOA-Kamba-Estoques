@@ -258,3 +258,19 @@ Este aditamento atualiza o estado anterior de A-01 descrito nos registos histór
 **Coerência e limites:** requisitos, registo de decisões, documento de políticas, fluxos e auditoria foram alinhados para refletir a mesma regra. Isto é uma revisão documental estática. Não foram alterados código ou base física; não foram executados testes, compilação ou APK; nenhum critério NEG-* foi testado ou homologado. O saldo negativo não deve ser interpretado como prova de existência física negativa, mas como resultado do histórico registado que exige atenção operacional.
 
 **Próxima ação:** reler os cinco documentos alterados, confirmar que a política aparece de forma coerente e continuar com a próxima decisão P0: unidades e precisão das quantidades. A implementação permanece sujeita a autorização própria.
+
+
+## 15. Acompanhamento — resolução prática e de baixa burocracia das divergências de inventário
+
+Após o cenário apresentado pelo proprietário (saldo no sistema 11, contagem física 13 e intenção de transferir 13), foi registada uma política candidata para tornar a resolução prática no local de trabalho sem permitir alteração silenciosa do saldo.
+
+- O sistema apresenta esperado, contado e diferença (+2 no exemplo).
+- A contagem não altera o saldo automaticamente.
+- A regularização é uma ação separada, próxima da contagem no percurso de utilização, com motivo curto selecionável, responsável, instante e referência à conferência.
+- Após ajuste autorizado +2, o saldo reconhecido é 13; a transferência de 13 é permitida apenas se o saldo continuar suficiente e a operação atómica for bem-sucedida.
+- Sem ajuste válido, a transferência normal de 13 é rejeitada sem movimento parcial.
+- O desenho procura evitar formulários longos e repetição de trabalho; utilizadores sem permissão podem encaminhar a divergência para revisão. Perfis, motivos finais, dupla aprovação, reversões e regras de reabertura continuam pendentes.
+
+**Estado:** direção funcional documentada sob delegação técnica; não implementada, testada ou homologada. Critérios DIF-01 a DIF-08 foram propostos, não executados. A-02 continua aberto devido a decisões de corte temporal, movimentos durante a contagem, encerramento/reabertura e permissões; esta adição não o fecha.
+
+**Próxima ação:** continuar a revisão P0, começando por unidades e precisão, e depois alinhar políticas de ajuste/reversão com a arquitetura consolidada. Nenhum esquema físico ou código foi criado ou autorizado por esta atualização.
