@@ -153,3 +153,14 @@ Foi acrescentada uma comparação documental de três modelos possíveis para o 
 - **Validação:** inspeção documental apenas. Nenhum teste foi executado e não há evidência de implementação.
 
 Este aprofundamento não altera o estado de aprovação da arquitetura nem autoriza modelagem física ou código.
+
+
+## 9. Acompanhamento — ciclo de vida da conferência diária
+
+Foi acrescentada em `docs/fluxos-e-criterios-propostos.md` uma tabela de estados candidatos (rascunho, em contagem, submetida, em revisão, encerrada e cancelada), transições possíveis, salvaguardas, invariantes e perguntas de permissão/duplicidade/retoma.
+
+- **A-02 — estado:** mais detalhado documentalmente, ainda aberto. O ciclo de vida é uma proposta e não uma máquina de estados aprovada. Faltam decisões sobre perfis, revisão obrigatória, corte ao retomar rascunhos, devolução para correção, reabertura e conferências sobrepostas.
+- **Integridade mantida:** contagem não é movimentação; divergência não altera automaticamente o saldo; correções devem preservar histórico; ajustes, se aprovados, serão operações separadas.
+- **Evidência:** inspeção estática dos documentos e confirmação do commit. Não foram executados testes, código ou APK.
+
+A modelagem de dados e a implementação continuam fora do escopo desta atualização e sujeitas às aprovações/autorização próprias.
