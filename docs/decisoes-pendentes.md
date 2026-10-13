@@ -52,7 +52,39 @@ Os documentos de apoio são propostas não aprovadas. Os critérios neles descri
 12. **Distribuição:** confirmar APK direto na primeira fase e avaliar Google Play apenas numa fase posterior.
 13. **Correção de produtos:** definir campos editáveis, alterações sensíveis (unidade/categoria/código), validação de duplicados, permissões, desativação e limites para eliminação de produtos com histórico. A edição não deve alterar saldo ou movimentos silenciosamente; ver a proposta PROD-* nos fluxos.
 
-## D. Sequência recomendada
+## D. Priorização para revisão — proposta de sequência, não decisão
+
+Para evitar tentar fechar todas as escolhas de uma só vez, as pendências são agrupadas pelo impacto e pelo momento em que precisam de resposta. Esta priorização organiza o trabalho; **não aprova opções nem altera o âmbito por si só**.
+
+### P0 — Resolver antes de fechar o modelo de dados documental
+
+| Tema | Pergunta concreta | Por que é prioritário |
+|---|---|---|
+| Unidades e precisão (decisão 4) | Que unidades e quantidades fracionárias reais devem ser suportadas? | Afeta a interpretação de todas as quantidades e os saldos. |
+| Saldo negativo (decisão 5) | A, B ou C do documento de políticas, ou uma regra delimitada por operação? | Afeta validação de saídas, perdas, transferências e concorrência. |
+| Cancelamentos/reversões (decisão 9) | Como distinguir cancelamento antes da confirmação de reversão após persistência e que política usar para movimentos dependentes? | Afeta o histórico, o cálculo do saldo e as referências entre movimentos. |
+| Lotes/validades (decisão 6) | Que produtos exigem rastreio por lote e que antecedência gera alerta? | Afeta a granularidade do saldo e a rastreabilidade. FEFO e operações com lotes expirados também precisam de regra explícita. |
+| Conferência diária (decisão 7) | Qual corte temporal usar e quem pode submeter, rever, encerrar e reabrir? | Afeta o significado do saldo esperado e o histórico da conferência. |
+| Perfis/permissões (decisão 3) | Quais perfis existem e que operações cada um pode executar? | Afeta autorização para movimentar, ajustar, corrigir, reverter, exportar e restaurar. |
+| Correção de produtos (decisão 13) | Que campos podem ser editados, como tratar unidade/código/duplicados e se existe desativação? | Afeta identidade, referências históricas, validação e auditoria. |
+
+### P1 — Resolver antes de implementar cada capacidade dependente
+
+| Tema | Quando é necessário |
+|---|---|
+| Persistência e backup/restauro (decisão 8) | Antes de implementar cópias: aprovar tecnologia/formato persistido, versão, destino, integridade/proteção, permissões, retenção e recuperação. |
+| Leitores (decisão 2) | Antes de fechar os contratos de captura e testes com equipamento real. |
+| Preços e CSV (decisões 1 e recomendação de relatórios) | Antes de fechar os campos do cadastro e o âmbito final de relatórios V1.0. |
+| Compatibilidade Android e distribuição (decisões 11 e 12) | Antes de fixar configuração de build, validar aparelhos e preparar distribuição. |
+| Identidade visual (decisão 10) | Antes dos mockups finais e acabamento visual; não bloqueia por si só a definição das invariantes do estoque. |
+
+### Como responder às decisões prioritárias
+
+O proprietário pode responder pelo número e pela escolha, e pode deixar qualquer item explicitamente **PENDENTE**. Não é necessário decidir todos os itens de uma vez. Para as escolhas de negócio, apresentaremos a consequência prática antes de registar a decisão. Se uma opção não estiver clara, não será inferida.
+
+**Importante:** uma decisão pode ser registada como escolhida sem que a funcionalidade esteja implementada. A implementação, o banco físico e os testes continuam sujeitos aos seus próprios gates e autorizações.
+
+## F. Sequência recomendada
 
 1. Rever esta lista e responder às decisões de produto que forem prioritárias.
 2. Atualizar requisitos e arquitetura apenas com decisões efetivamente confirmadas.
@@ -61,6 +93,6 @@ Os documentos de apoio são propostas não aprovadas. Os critérios neles descri
 5. Só depois da aprovação, iniciar o modelo de dados documental.
 6. Banco físico e código continuam dependentes de autorização própria.
 
-## E. Limites atuais
+## G. Limites atuais
 
 Este registo não aprova tecnologia de persistência definitiva, entidades/tabelas, esquema SQL, telas finais ou implementação de código. Também não declara qualquer funcionalidade como implementada, testada ou homologada.
