@@ -1,8 +1,8 @@
 # Banco de dados — proposta documental (NÃO IMPLEMENTADA)
 
-**Nome previsto:** `daboa_kamba_estoques.db`  
-**Motor:** SQLite local, em armazenamento privado da aplicação Android.  
-**Estado:** entidades e invariantes preliminares; sem SQL aprovado, migração ou ficheiro de base criado.
+**Nome de ficheiro candidato (apenas se SQLite for aprovado):** `daboa_kamba_estoques.db`  
+**Tecnologia de armazenamento:** SQLite local é uma proposta ainda não aprovada; Room também permanece como proposta de camada de persistência.  
+**Estado:** entidades e invariantes preliminares; sem tecnologia de persistência definitivamente aprovada, SQL aprovado, migração ou ficheiro de base criado.
 
 ## Entidades candidatas
 - `usuarios`, `papeis` / permissões e sessões (definir política).
