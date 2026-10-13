@@ -174,6 +174,58 @@ Esta proposta descreve o ciclo operacional que precisa ser decidido antes de fec
 
 Estes testes são apenas propostas: não foram aprovados nem executados.
  
+### 3.4 Contrato funcional candidato para backup e restauro (sem política aprovada)
+
+Esta secção descreve salvaguardas funcionais propostas para proteger os dados locais. Não escolhe formato, destino, cifragem, retenção ou tecnologia de persistência. A cópia de segurança não substitui a aprovação do modelo de dados, da estratégia de versionamento nem dos procedimentos de recuperação.
+
+#### Fluxo candidato de backup
+
+1. **Pedido explícito:** um utilizador autorizado inicia a operação. Não criar nem exportar cópias silenciosamente.
+2. **Verificação de permissão e estado:** confirmar autorização e que a origem está num estado consistente para produzir a cópia.
+3. **Captura consistente:** obter uma cópia coerente dos dados e metadados relacionados, sem incluir uma operação pela metade nem misturar estados incompatíveis.
+4. **Identificação:** associar à cópia metadados suficientes para identificar versão do formato, versão lógica dos dados, instante de criação e resultado da verificação. O conjunto exato de metadados ainda precisa de ser aprovado.
+5. **Integridade:** verificar que a cópia produzida pode ser lida e que a verificação de integridade definida pela política foi concluída.
+6. **Destino:** usar apenas um destino permitido pela política aprovada. Destino interno, armazenamento externo, seleção pelo utilizador e outras opções continuam em aberto.
+7. **Conclusão:** comunicar sucesso apenas depois da verificação; em falha ou interrupção, comunicar claramente que a cópia não foi confirmada. Não substituir uma cópia válida anterior por um artefacto incompleto.
+
+#### Fluxo candidato de restauro
+
+1. **Seleção:** o utilizador autorizado escolhe explicitamente a cópia a restaurar.
+2. **Verificação preliminar:** validar legibilidade, formato, integridade, versão e compatibilidade com a versão da aplicação/dados. Uma cópia inválida não deve avançar para substituição dos dados ativos.
+3. **Resumo antes da ação:** apresentar os metadados identificáveis e avisar que o restauro pode substituir dados atuais. Não prometer recuperar dados que não estejam na cópia.
+4. **Confirmação explícita:** exigir confirmação antes de qualquer operação destrutiva.
+5. **Proteção do estado atual:** definir um mecanismo aprovado de proteção/recuperação dos dados atuais antes de efetivar a substituição. A política concreta ainda está pendente.
+6. **Aplicação controlada:** efetuar o restauro como uma operação indivisível do ponto de vista funcional, sem deixar a aplicação num estado parcialmente restaurado.
+7. **Verificação posterior:** validar a integridade dos dados restaurados e a consistência das relações/regras aplicáveis antes de declarar sucesso.
+8. **Falha:** se a operação falhar, não deixar uma mistura parcial de dados antigos e restaurados; aplicar o procedimento de recuperação aprovado e apresentar resultado claro.
+9. **Auditoria:** registar, segundo a política de permissões e privacidade aprovada, quem solicitou a operação, quando, o resultado e a identificação da cópia, sem guardar palavras-passe ou segredos no registo.
+
+#### Decisões que continuam pendentes
+
+- Destinos permitidos e possibilidade de exportar/importar cópias através de ficheiro.
+- Formato, identificação, checksum ou outro mecanismo de integridade.
+- Cifragem, gestão de chaves/palavras-passe e proteção de dados sensíveis.
+- Retenção, quantidade de cópias e regra para evitar substituir a última cópia válida.
+- Permissões para criar, exportar, restaurar e eliminar cópias.
+- Compatibilidade entre versões, migração de cópias antigas e versões não suportadas.
+- Tratamento de operações em curso, ficheiros grandes, falta de espaço e interrupção do processo.
+- Se o restauro deve preservar ou substituir configurações, contas, auditoria e dados criados depois da cópia.
+- Como validar a recuperação sem expor dados reais e qual a evidência exigida para aceitar o procedimento.
+
+Não escolher automaticamente cifragem, destino, retenção, compatibilidade ou permissões. A solução final deve ser coerente com a arquitetura e o formato de persistência que vierem a ser aprovados.
+
+#### Testes candidatos de backup/restauro
+
+- **BACKUP-01 — Cópia consistente:** criar uma cópia após operações confirmadas e verificar que os dados relacionados correspondem a um estado consistente.
+- **BACKUP-02 — Interrupção:** interromper a criação de uma cópia; a operação não deve anunciar sucesso nem substituir uma cópia válida por um resultado incompleto.
+- **BACKUP-03 — Cópia corrompida:** tentar restaurar um ficheiro corrompido; a operação deve ser recusada antes de danificar os dados atuais.
+- **BACKUP-04 — Versão incompatível:** tentar restaurar uma cópia de formato/versão não suportado; recusar ou seguir apenas um procedimento de compatibilidade explicitamente aprovado, nunca migrar silenciosamente.
+- **BACKUP-05 — Restauro completo:** restaurar uma cópia válida em ambiente de teste e comparar os dados e relações abrangidos com o estado de referência, incluindo histórico definido no contrato.
+- **BACKUP-06 — Falha durante restauro:** simular falha durante a operação; confirmar que não fica um estado parcialmente restaurado e que o procedimento de recuperação funciona.
+- **BACKUP-07 — Permissões e modo offline:** confirmar que perfis não autorizados não podem executar operações protegidas e que o fluxo aprovado funciona sem depender de rede.
+
+Os testes BACKUP-* são propostas; não foram aprovados nem executados. A execução exige regras aprovadas, ambiente de teste identificado e evidência verificável.
+
 ## 4. Critérios de aceitação propostos para fluxos críticos
 
 Os itens abaixo são modelos de teste a formalizar depois de aprovadas as regras. Ainda não foram executados.
