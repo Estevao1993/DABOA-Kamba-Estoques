@@ -46,4 +46,8 @@ Por produto e setor, no período e com corte temporal definido:
 - **Pendentes de definição funcional/técnica:** papéis e permissões; granularidade de lotes e setores; política de ajustes; limiar de alerta de validade; fluxos e equipamentos de scanner; política de backup/restauro; migrações; proteção/exportação de relatórios; critérios de teste e aceitação; necessidade de preços no cadastro de produtos.
 - A política de quantidades decimais, unidades, arredondamento, cancelamentos, alterações/exclusões e estoque inicial deverá ser definida antes de aprovar o modelo de dados.
 
+- **Estoque negativo:** continua uma política pendente; não assumir bloqueio universal nem exceções até decisão explícita do proprietário. As alternativas e critérios propostos estão em [políticas de estoque negativo, cancelamentos e reversões](politicas-estoque-negativo-e-reversoes.md).
+- **Movimentos confirmados:** a política de cancelamento/reversão ainda precisa de aprovação, incluindo tratamento de movimentos dependentes e transferências. A proposta recomenda não apagar silenciosamente o histórico, mas isso não substitui a definição formal das regras e permissões.
+- **Conferência diária e lotes:** consultar também [fluxos funcionais e critérios propostos](fluxos-e-criterios-propostos.md); os fluxos e testes aí descritos continuam por aprovar e executar.
+
 Nenhuma proposta pendente deve ser tomada como aprovação tácita. Este documento descreve requisitos preliminares; não prova que qualquer funcionalidade esteja implementada, testada ou homologada.
