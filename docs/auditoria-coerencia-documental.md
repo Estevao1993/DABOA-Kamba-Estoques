@@ -274,3 +274,7 @@ Após o cenário apresentado pelo proprietário (saldo no sistema 11, contagem f
 **Estado:** direção funcional documentada sob delegação técnica; não implementada, testada ou homologada. Critérios DIF-01 a DIF-08 foram propostos, não executados. A-02 continua aberto devido a decisões de corte temporal, movimentos durante a contagem, encerramento/reabertura e permissões; esta adição não o fecha.
 
 **Próxima ação:** continuar a revisão P0, começando por unidades e precisão, e depois alinhar políticas de ajuste/reversão com a arquitetura consolidada. Nenhum esquema físico ou código foi criado ou autorizado por esta atualização.
+
+## 16. Unidade de medida e precisão — inspeção documental
+
+A política específica de unidades e precisão foi criada e lida de volta. Esta atualização alinha requisitos, decisões pendentes e critérios propostos: unidade-base explícita; inteiros para itens contáveis; até três casas decimais para unidades mensuráveis; rejeição de precisão excedente sem arredondamento silencioso; conversões somente se configuradas e validadas por produto. A regra continua proposta e sujeita à aprovação da arquitetura. Não foram aprovados tipo de coluna, SQLite/Room, esquema físico ou código. Não foram executados testes UM-01..UM-08. Permanecem por confirmar eventual necessidade de precisão superior e conversões específicas do negócio. Referência: [política de unidades e precisão](politica-unidades-e-precisao.md).
