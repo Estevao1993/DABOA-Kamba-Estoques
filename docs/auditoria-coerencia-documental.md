@@ -491,3 +491,24 @@ Para tornar a próxima revisão útil, a secção N de `docs/decisoes-pendentes.
 - Impedir restauro parcial ou substituição da base atual por uma cópia incompatível/inválida.
 
 **Estado:** parecer do engenheiro registado para revisão; nenhuma destas propostas operacionais é considerada aprovada por silêncio. O pacote arquitetural ainda exige aprovação explícita; modelo de dados, base física, código e testes não estão autorizados por este aditamento.
+
+
+## 30. Auditoria de continuidade e estado documental — 14 de outubro de 2026
+
+### Âmbito
+Leitura estática da branch `docs/reconciliacao-identidade-e-sequencia`, com foco na identidade institucional, sequência de trabalho e estado das decisões aceites.
+
+### Resultado da inspeção
+1. **Identidade existente:** o proprietário informou que o logótipo e o slogan já estão preparados e serão enviados quando necessários. A identidade institucional e a visão geral foram corrigidas nesta branch para não os classificar como elementos que precisam de ser criados. Os ficheiros/texto exatos ainda não estão incorporados; cores, tipografia, ícones e restante conteúdo institucional continuam por validar.
+2. **Sequência:** o roadmap e a visão geral foram alinhados com a sequência acordada: consolidação documental → arquitetura e decisões → fluxos/maquetes → aprovação explícita → modelo de dados documental → estrutura técnica → implementação autorizada → testes e homologação.
+3. **Aceitação não é aprovação arquitetural:** os aditamentos das secções M e 27–28 registam a aceitação das recomendações gerais. Isso não aprova o pacote arquitetural nem resolve automaticamente decisões operacionais específicas.
+4. **Detalhes ainda pendentes:** permissões por operação; responsáveis por submeter/rever/encerrar/reabrir conferências; encerramento com divergências; regras para lotes e validade desconhecida/vencida; movimentos dependentes e reversões parciais; exceções reais de precisão; contrato de backup/restauro; campos, filtros, permissões e destino dos relatórios.
+5. **Registos históricos:** secções anteriores desta auditoria descrevem o estado no momento em que foram escritas. Devem ser lidas em conjunto com os aditamentos posteriores, não como substitutos do estado atual.
+
+### Parecer do engenheiro
+A documentação tem uma base funcional significativa, mas ainda não está pronta para iniciar o modelo de dados: a arquitetura não foi aprovada e algumas decisões pendentes podem alterar permissões, granularidade dos lotes, ciclo de conferência e recuperação de dados. Avançar antes de resolver ou delimitar essas escolhas criaria risco de retrabalho.
+
+### Estado e limites
+- **Concluído nesta branch:** correção documental da identidade e da sequência; registo desta passagem de auditoria.
+- **Ainda por fazer:** reconciliação detalhada dos estados de aprovação entre documentos e revisão final do pacote arquitetural.
+- **Não realizado:** merge na `main`, modelo/base física, código, compilação, testes executados, APK ou homologação.
