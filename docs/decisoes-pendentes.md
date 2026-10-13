@@ -84,7 +84,7 @@ O proprietário pode responder pelo número e pela escolha, e pode deixar qualqu
 
 **Importante:** uma decisão pode ser registada como escolhida sem que a funcionalidade esteja implementada. A implementação, o banco físico e os testes continuam sujeitos aos seus próprios gates e autorizações.
 
-## F. Sequência recomendada
+## E. Sequência recomendada
 
 1. Rever esta lista e responder às decisões de produto que forem prioritárias.
 2. Atualizar requisitos e arquitetura apenas com decisões efetivamente confirmadas.
@@ -93,6 +93,6 @@ O proprietário pode responder pelo número e pela escolha, e pode deixar qualqu
 5. Só depois da aprovação, iniciar o modelo de dados documental.
 6. Banco físico e código continuam dependentes de autorização própria.
 
-## G. Limites atuais
+## F. Limites atuais
 
 Este registo não aprova tecnologia de persistência definitiva, entidades/tabelas, esquema SQL, telas finais ou implementação de código. Também não declara qualquer funcionalidade como implementada, testada ou homologada.
