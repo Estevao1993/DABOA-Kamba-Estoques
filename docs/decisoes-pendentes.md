@@ -195,3 +195,14 @@ Estas respostas não podem ser substituídas pela aprovação técnica da arquit
 - Observações/alterações exigidas pelo proprietário: registar na próxima atualização deste documento antes de alterar o estado.
 
 **Estado atual deste pacote:** preparado para revisão; ainda não aprovado pelo proprietário. A aprovação da arquitetura não autoriza base física, código, telas finais, execução de testes ou homologação. Esses passos continuam sujeitos aos seus próprios gates e autorizações.
+
+
+## J. Tratamento do alerta de saldo negativo — preferência a consolidar
+
+O proprietário pediu um parecer antes de fechar a decisão e escolheu como preferência operacional a **opção 2**: permitir que as operações não relacionadas continuem e destacar o produto com saldo negativo no painel até a divergência ser analisada.
+
+**Parecer técnico:** esta é a melhor das alternativas apresentadas para o objetivo de manter o sistema simples e profissional, sem deixar a divergência passar despercebida. O alerta não deve bloquear globalmente o trabalho, e uma entrada posterior não deve apagar automaticamente a pendência. As regras normais de cada operação continuam válidas — em particular, transferência normal exige saldo suficiente na origem.
+
+**Estado:** preferência escolhida para orientar a consolidação documental; não marcar ainda como aprovação funcional definitiva. Antes de fechar, alinhar: (1) quais dados aparecem no alerta; (2) quem pode registar a análise/encaminhamento; (3) quando a pendência pode ser considerada tratada; (4) como evitar encerramento automático apenas porque o saldo voltou a ser positivo. Não inventar limites nem acrescentar autorização superior para cada operação real.
+
+Esta preferência não autoriza código, base de dados física, testes ou homologação. A proposta será integrada na revisão cruzada e apresentada no pacote consolidado de arquitetura para decisão explícita.
