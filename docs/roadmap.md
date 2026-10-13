@@ -3,7 +3,7 @@
 **Estado:** plano de desenvolvimento; marcas de planeamento não significam código concluído.
 
 - **Fase 0 — Planeamento:** visão, âmbito, documentação, decisões e repositório.
-- **Fase 1 — Fundação (planeada):** Login, utilizadores, Dashboard básico, persistência local (SQLite é proposta ainda não aprovada), configurações e backup; mecanismo de auditoria desde o início.
+- **Fase 1 — Fundação (planeada):** Login, utilizadores, Dashboard básico, persistência local (SQLite é proposta ainda não aprovada), configurações e preparação do contrato de backup/restauro; mecanismo de auditoria desde o início. **A implementação efetiva de backup/restauro fica condicionada à aprovação da tecnologia/formato persistido, versionamento, destino, proteção, permissões e procedimento de recuperação; não deve ser tratada como requisito pronto para execução nesta fase.**
 - **Fase 2 — Cadastro mestre:** categorias, setores e produtos.
 - **Fase 3 — Movimentação básica:** estoque inicial, entradas e saídas.
 - **Fase 4 — Controlo avançado:** transferências atômicas, perdas, extravios e desperdícios.
