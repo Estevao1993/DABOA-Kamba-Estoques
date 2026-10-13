@@ -54,3 +54,12 @@ Todos os critérios são propostas, não executados, testados ou homologados.
 Esta proposta não aprova SQLite, Room, tipos de coluna, tabelas, migrações ou código. Antes de fechar a arquitetura, confirmar se existem produtos reais que exigem precisão superior a três casas decimais, unidades específicas por setor, embalagens fracionáveis e requisitos regulatórios específicos. Preços, moedas e respetiva precisão permanecem decisão separada.
 
 **Princípio:** unidade explícita, quantidade previsível, conversão declarada e nenhum arredondamento escondido.
+
+
+## 10. Aditamento — aceitação da direção geral (13 de outubro de 2026)
+
+O proprietário aceitou a recomendação geral: unidade-base explícita; inteiros para itens contáveis; até três casas decimais para unidades mensuráveis; rejeição de precisão excedente sem arredondamento silencioso; conversões apenas quando configuradas e validadas por produto.
+
+**Estado atualizado:** direção funcional aceite documentalmente, sujeita à aprovação do pacote arquitetural. Não é aprovação de tipo de armazenamento nem autorização de implementação.
+
+**Risco/pendência preservada:** antes de fechar o modelo de dados, confirmar se existe produto real, requisito regulatório ou processo de medição que exija precisão superior a três casas decimais. Se existir, o caso deve ser analisado explicitamente; não se arredonda nem se altera a regra em silêncio. A representação futura deverá preservar aritmética decimal exata.
