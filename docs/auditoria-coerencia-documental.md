@@ -234,9 +234,10 @@ A documentação está alinhada nos princípios gerais, mas **a arquitetura aind
 
 ### Próxima sequência de trabalho
 
-1. Consolidar o contrato de backup/restauro com as dependências de persistência, integridade, versionamento e recuperação, sem escolher silenciosamente destino, cifragem ou retenção.
-2. Incorporar no registo de decisões pendentes as perguntas novas sobre edição/desativação de produtos.
-3. Fazer uma última leitura cruzada depois dos alinhamentos e apresentar ao proprietário o pacote de arquitetura com decisões aprovadas, propostas e pendências claramente separadas.
-4. Só após aprovação explícita da arquitetura, iniciar o modelo de dados documental. Banco físico e código continuam sujeitos a autorização própria.
+1. **Concluído documentalmente:** registar a proposta de correção de produtos nos fluxos, requisitos e módulos, e acrescentar as decisões correspondentes ao registo de pendências. PROD-* continuam não aprovados e não executados.
+2. **Concluído documentalmente:** explicitar no roadmap e na arquitetura que a implementação de backup/restauro depende da aprovação de persistência, formato/versionamento, integridade/proteção, destino, permissões e recuperação.
+3. **Concluído documentalmente:** agrupar as decisões pendentes em P0 — antes de fechar o modelo de dados — e P1 — antes de implementar as capacidades dependentes. A priorização organiza a revisão, mas não escolhe as respostas.
+4. **Próxima ação:** rever com o proprietário as decisões P0 e atualizar os documentos apenas após respostas explícitas; itens sem resposta permanecem pendentes.
+5. Repetir a leitura cruzada e apresentar a arquitetura consolidada para aprovação explícita. Só depois dessa aprovação se inicia o modelo de dados documental; banco físico e código continuam sujeitos a autorização própria.
 
 **Limites:** inspeção documental estática. Não houve compilação, teste de aplicação, criação de banco físico/APK, teste de backup/restauro real ou homologação. Nenhum critério PROD-* ou BACKUP-* foi executado.
