@@ -565,3 +565,12 @@ A política de ajustes/cancelamentos/reversões e a política de saldo negativo 
 Continuam pendentes as permissões de aprovação, o tratamento de movimentos posteriores/dependentes, os efeitos sobre conferências, lotes e relatórios, a prevenção de repetição e a autoridade que encerra uma investigação. Qualquer exceção à regra de reversão parcial exigirá decisão explícita e critérios próprios.
 
 Apenas documentação foi alterada nesta branch. Não houve merge, modelo de dados, base física, código, compilação, testes executados, APK ou homologação. Próxima auditoria: contrato de backup/restauro e relatórios.
+
+
+## 34. Auditoria de backup/restauro e relatórios — 14 de outubro de 2026
+
+A revisão da arquitetura, dos requisitos, das decisões pendentes e dos fluxos confirma coerência na direção geral: backup/restauro deve ser local/offline, iniciado por pessoa autorizada, com versão e integridade verificáveis e sem deixar restauro parcial; PDF e gráficos básicos estão no âmbito preliminar, enquanto CSV e preços/moeda permanecem fora até confirmação.
+
+Foram alinhadas as matrizes de estado em `docs/arquitetura-tecnica.md` e a pendência de cancelamentos/reversões em `docs/decisoes-pendentes.md`. Permanecem por definir o formato e versão da cópia, destino, proteção/cifragem, permissões, retenção e recuperação após falha; para relatórios, campos, filtros, permissões de exportação, proteção e destino dos ficheiros. Nenhum destes detalhes foi presumido.
+
+Estado: alterações exclusivamente documentais na branch de trabalho. Não houve merge, modelo de dados, base física, código, compilação, testes executados, APK ou homologação. O próximo passo é consolidar o pacote arquitetural e preparar a revisão formal do proprietário, sem iniciar ainda o modelo de dados.
