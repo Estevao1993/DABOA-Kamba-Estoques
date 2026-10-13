@@ -402,3 +402,21 @@ O quadro prioriza configurações por produto onde isso evita burocracia, bloque
 **Estado:** parecer proposto para revisão, não aprovação de negócio. As decisões sobre lotes/validade, permissões, cancelamentos/reversões, backup, preços e restantes temas continuam a depender do gate de arquitetura. Não houve implementação, compilação, execução ou homologação.
 
 **Próximo passo:** usar este quadro para revisão focada das decisões P0 e depois apresentar ao proprietário uma lista curta de aprovações necessárias, distinguindo escolhas recomendadas de questões que podem ser adiadas sem comprometer a integridade do estoque.
+
+
+## 26. Lista curta de aprovações — priorização e limites
+
+A secção L de `docs/decisoes-pendentes.md` foi preparada para separar decisões que exigem resposta de negócio das escolhas técnicas que podem permanecer provisórias.
+
+### Decisões que exigem confirmação explícita
+- Perfis reais e permissões para ajustar, reverter, restaurar e encerrar conferências; autoaprovação do conferente e casos de segunda aprovação.
+- Tratamento de lote obrigatório, produto vencido e eventuais exceções operacionais.
+- Cancelamento pré-confirmação versus reversão compensatória, reversão parcial e tratamento de movimentos dependentes.
+- Ciclo de vida da conferência diária: quem submete/revê/encerra/reabre, fecho com divergências e granularidade.
+- Exceções reais de unidades/precisão, se existirem, e requisitos temporais especiais para operação offline.
+
+### Decisões tecnicamente adiáveis, com limites
+Preços/moeda, CSV, câmara, identidade visual e detalhes finais de compatibilidade podem ser adiados. O contrato de backup/restauro e os filtros/permissões de relatórios devem, contudo, estar fechados antes de implementar essas capacidades; compatibilidade só poderá ser declarada após evidência em aparelhos-alvo.
+
+### Estado
+A lista reduz a carga de revisão e não muda qualquer regra por inferência. A arquitetura permanece **EM ELABORAÇÃO** até aprovação explícita. Nenhum modelo de dados foi iniciado nesta passagem; não houve alterações de código/base física, testes, compilação, APK ou homologação.
