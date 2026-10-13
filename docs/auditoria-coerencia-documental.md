@@ -354,3 +354,24 @@ O pacote torna explícito que Kotlin + Jetpack Compose estão registados como de
 - **Conclusão da auditoria:** a documentação foi organizada para permitir uma revisão estruturada, mas a arquitetura **não está aprovada** e a modelagem de dados ainda não deve começar até que as decisões necessárias sejam registadas.
 
 Esta atualização é evidência de organização documental, não de validação técnica por compilação ou execução.
+
+
+## 23. Parecer e alinhamento documental — alerta de saldo negativo
+
+**Pedido do proprietário:** confirmar se a opção 2 — permitir que operações não relacionadas continuem e destacar o produto com saldo negativo no painel até a divergência ser analisada — é a melhor experiência para a V1.0, e continuar o trabalho após o parecer.
+
+### Parecer
+A opção 2 é a recomendação técnica mais equilibrada entre simplicidade operacional, visibilidade do problema e rastreabilidade. Evita transformar uma divergência num bloqueio global, mas não a oculta. Uma entrada posterior que torne o saldo positivo não deve encerrar automaticamente a pendência; os controlos próprios de cada operação continuam em vigor.
+
+### Alterações documentais desta passagem
+- A política de estoque negativo e reversões passou a descrever o comportamento proposto do alerta, sem declarar a sub-regra definitivamente aprovada.
+- O registo de decisões pendentes passou a identificar a opção 2 como preferência a consolidar e listar os pontos que ainda precisam de definição.
+- A matriz da arquitetura e os requisitos foram alinhados para não confundirem a regra base de saldo negativo com a aprovação final do ciclo de vida do alerta.
+
+### Estado e limites
+- **Concluído:** parecer técnico e alinhamento documental estático.
+- **Pendente:** decisão formal sobre os dados do alerta, quem regista a análise, quando a pendência pode ser encerrada e casos de escalonamento.
+- **Não realizado:** código, base de dados física, testes, compilação, execução em aparelho ou homologação.
+- **Próximo passo:** continuar a reconciliação das políticas de unidades/precisão, ajustes/cancelamentos/reversões, permissões e conferência diária; depois fazer auditoria cruzada e apresentar o pacote consolidado de arquitetura para aprovação explícita.
+
+A atualização não transforma a preferência em aprovação definitiva nem autoriza implementação.
