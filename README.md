@@ -1,12 +1,12 @@
 # DABOA Kamba Estoques v1.0
 
-Sistema profissional de gestão de estoque para Android, com funcionamento **100% offline** e persistência local em SQLite.
+Sistema profissional de gestão de estoque para Android, com funcionamento **offline-first** e persistência local prevista. SQLite é a proposta atual de armazenamento, ainda sujeita à consolidação e aprovação da arquitetura.
 
 ## Visão
 Destinado a farmácias, restaurantes, bares, esplanadas, hotéis, lojas e armazéns. O objetivo é controlar produtos, setores, movimentações, validades, inventários e conferências diárias com rastreabilidade e interface empresarial intuitiva.
 
 ## Estado
-**Fase 0 — documentação inicial em elaboração.** Este repositório ainda não contém código de aplicação, banco de dados executável ou APK. A arquitetura e os contratos técnicos serão submetidos à aprovação do proprietário antes da implementação.
+**Estado documental:** arquitetura e requisitos em consolidação. Este repositório não contém código de aplicação, banco de dados executável ou APK neste marco documental. A arquitetura e os contratos técnicos serão submetidos à revisão e aprovação do proprietário antes da implementação.
 
 ## Princípios
 - APK Android instalável; funções essenciais independentes de internet, servidores e serviços na nuvem.
