@@ -471,3 +471,6 @@ A proposta de política exige que toda quantidade seja interpretada com a unidad
 
 ## 11. Ajustes, cancelamentos e reversões
 Distinguir: (a) cancelamento de rascunho sem movimento contabilístico; (b) ajuste autorizado, separado da contagem e ligado à conferência; (c) reversão compensatória de movimento confirmado, sem apagar o original. Transferência e reversão de transferência são atómicas. Movimentos posteriores dependentes não devem ser corrigidos automaticamente; encaminhar para revisão. Os critérios AJR-01..AJR-04, CAN-01 e REV-01..REV-05 são propostas, não testes executados. Ver [política de ajustes, cancelamentos e reversões](politica-ajustes-cancelamentos-reversoes.md).
+
+## 12. Conferência diária — corte temporal e ciclo de vida
+A proposta define corte temporal explícito, estados rastreáveis e preservação de versões submetidas. Movimentos após o corte não reescrevem o saldo esperado histórico. Antes de regularizar diferença, revalidar movimentos posteriores e aplicar o delta validado ao saldo corrente; se a sequência temporal não for confiável, bloquear a regularização automática e encaminhar para revisão. Reabertura exige permissão, motivo e histórico preservado. Os critérios CONF-01..CONF-10 são propostas, não executados. Ver [política de ciclo de vida da conferência diária](politica-ciclo-vida-conferencia-diaria.md).
