@@ -556,3 +556,12 @@ A aceitação geral não elimina decisões específicas. O pacote continua a exi
 
 ### Limites
 Alterações exclusivamente documentais nesta branch. Não houve merge, modelagem de dados, criação de base física, código, compilação, execução de testes, APK ou homologação. O gate do modelo de dados permanece fechado até aprovação explícita da arquitetura consolidada.
+
+
+## 33. Reconciliação de cancelamentos e reversões — 14 de outubro de 2026
+
+A política de ajustes/cancelamentos/reversões e a política de saldo negativo foram atualizadas para separar direções gerais aceites dos detalhes ainda pendentes. A direção geral registada é: cancelar antes da confirmação sem criar movimento; depois da persistência, corrigir por evento compensatório auditável; manter transferências e reversões de transferência atómicas; não permitir reversão parcial por omissão.
+
+Continuam pendentes as permissões de aprovação, o tratamento de movimentos posteriores/dependentes, os efeitos sobre conferências, lotes e relatórios, a prevenção de repetição e a autoridade que encerra uma investigação. Qualquer exceção à regra de reversão parcial exigirá decisão explícita e critérios próprios.
+
+Apenas documentação foi alterada nesta branch. Não houve merge, modelo de dados, base física, código, compilação, testes executados, APK ou homologação. Próxima auditoria: contrato de backup/restauro e relatórios.
