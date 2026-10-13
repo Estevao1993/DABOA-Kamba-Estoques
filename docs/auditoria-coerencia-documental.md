@@ -420,3 +420,29 @@ Preços/moeda, CSV, câmara, identidade visual e detalhes finais de compatibilid
 
 ### Estado
 A lista reduz a carga de revisão e não muda qualquer regra por inferência. A arquitetura permanece **EM ELABORAÇÃO** até aprovação explícita. Nenhum modelo de dados foi iniciado nesta passagem; não houve alterações de código/base física, testes, compilação, APK ou homologação.
+
+
+## 27. Registo de aceitação das recomendações e parecer crítico — 13 de outubro de 2026
+
+O proprietário aceitou explicitamente as recomendações de engenharia e pediu que riscos ou decisões potencialmente prejudiciais fossem apontados sem hesitação.
+
+### Aceitação registada
+
+A direção geral foi aceite para: precisão explícita sem arredondamento silencioso; lotes configuráveis por produto e FEFO apenas como sugestão; bloqueio padrão de saídas/vendas normais de lotes vencidos; menor privilégio sem poderes críticos automáticos para administradores; cancelamento pré-confirmação e reversão compensatória após persistência; transferências e reversões atómicas; conferência com corte explícito e regularização separada sobre o saldo corrente; deteção de incerteza temporal offline; alertas persistentes para divergências de saldo negativo; leitor físico como caminho inicial; câmara opcional; PDF e gráficos básicos como âmbito preliminar; CSV e preços/moeda adiados; backup/restauro local e offline, cujo contrato detalhado deve ser fechado antes da implementação.
+
+### Limites preservados
+
+A aceitação das recomendações gerais não define por si só a matriz operacional final. Continuam por decidir antes das capacidades correspondentes: permissões específicas e responsáveis por submeter/rever/encerrar/reabrir conferências; autoaprovação (não autorizada por omissão); encerramento com divergências abertas; produtos que exigem lote obrigatório e prazos de alerta; exceções para produtos vencidos; tratamento de movimentos dependentes e reversões parciais; granularidade por setor/produto/lote; filtros, permissões e destino de relatórios; formato, destino, proteção e retenção do backup; e casos reais que necessitem de mais de três casas decimais.
+
+### Parecer de engenharia — riscos a manter visíveis
+
+1. **Precisão:** três casas decimais são uma base razoável, não uma verdade universal; qualquer produto que exija mais precisão deve ser identificado antes da modelagem, sem arredondamento silencioso.
+2. **Produtos vencidos:** o bloqueio padrão reduz risco operacional; qualquer exceção deve ser deliberada, autorizada e auditada, não um atalho automático.
+3. **Permissões:** conceder ao administrador todos os poderes críticos ou permitir autoaprovação por conveniência criaria risco de fraude/erro; a separação de aprovação mantém-se como padrão até decisão explícita.
+4. **Conferência:** substituir o saldo corrente pela contagem de um corte anterior poderia apagar o efeito de movimentos legítimos posteriores; o delta deve ser revalidado sobre o saldo corrente.
+5. **Saldo negativo:** uma entrada posterior não prova que a causa da divergência foi investigada; o alerta/pêndencia não deve encerrar automaticamente.
+6. **Backup/restauro:** um ficheiro válido não basta; integridade, versão, autorização e prevenção de restauro parcial precisam de critérios antes de implementar.
+
+### Resultado e próximo gate
+
+A aceitação foi registada nos documentos de decisões pendentes e nesta auditoria. O alinhamento final dos documentos específicos com este registo continua a ser trabalho documental a realizar; esta entrada não afirma que essa reconciliação já esteja concluída. A arquitetura permanece **EM ELABORAÇÃO** até a consolidação e aprovação explícita. Nenhum modelo de dados, base física, código, APK, teste, compilação ou homologação é autorizado por esta aceitação.
