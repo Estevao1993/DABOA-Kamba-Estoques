@@ -20,7 +20,7 @@ Permitir comparar o estoque esperado com a contagem física para um setor/local 
 ### 2.2 Etapas candidatas
 
 1. **Preparação:** utilizador autorizado escolhe data/período e setor/local; o sistema verifica se existe uma conferência compatível aberta ou encerrada.
-2. **Definição do corte:** antes de contar, deve ficar explícito o instante a partir do qual os movimentos entram no cálculo. O comportamento exato depende da decisão sobre movimentos ocorridos durante a contagem.
+2. **Definição do corte:** antes de contar, registar o instante explícito de referência e o esperado calculado até esse momento, conforme a proposta da [política de ciclo de vida da conferência diária](politica-ciclo-vida-conferencia-diaria.md). Movimentos posteriores continuam registados e não alteram retroativamente o esperado histórico; a política aguarda aprovação arquitetural.
 3. **Cálculo do esperado:** apresentar o saldo esperado segundo movimentos válidos até ao corte definido, sem contar duas vezes transferências, perdas, extravios ou desperdícios.
 4. **Contagem física:** registar quantidade contada por produto e, quando aplicável, por lote; guardar responsável e observação.
 5. **Comparação:** calcular diferença = físico − esperado e classificar conforme, falta ou sobra, caso estas classificações sejam aprovadas.
@@ -96,7 +96,7 @@ Esta secção descreve um modelo funcional candidato para revisão. Os nomes e t
 | **Submetida** | A contagem foi enviada para verificação. | Aprovar/encerrar ou devolver para correção, conforme permissões. | Preservar valores submetidos e registar alterações posteriores como eventos auditáveis. |
 | **Em revisão** | Um perfil autorizado verifica divergências e observações. | Encerrar ou devolver para correção. | A revisão não pode alterar silenciosamente a contagem nem ajustar o estoque. |
 | **Encerrada** | O resultado da conferência fica formalmente fechado. | Reabertura excecional, se vier a ser aprovada. | Preservar o resultado original, o corte temporal, os responsáveis e o histórico. |
-| **Cancelada** | A conferência não prossegue. | Estado terminal proposto. | Guardar motivo e responsável; não apagar registos históricos sem regra aprovada. |
+| **Cancelada** | A conferência não prossegue. | Estado terminal proposto. | Guardar motivo e responsável; não apagar registos históricos nem criar movimento contabilístico. |
 
 #### Transições que exigem definição explícita
 
