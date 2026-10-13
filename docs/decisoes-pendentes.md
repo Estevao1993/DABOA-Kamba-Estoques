@@ -263,3 +263,38 @@ Esta lista reduz a revisão às escolhas que afetam integridade, autorização e
 A arquitetura só deve ser submetida como consolidada depois de: (a) registar respostas explícitas às decisões de negócio acima ou marcar cada uma como pendente com impacto conhecido; (b) alinhar requisitos, módulos, fluxos, políticas, matriz de permissões e arquitetura; (c) confirmar que nenhuma recomendação foi rotulada como aprovação. A submissão à aprovação arquitetural é um gate separado.
 
 **Estado atual:** lista preparada para revisão; arquitetura continua **EM ELABORAÇÃO**. Esta secção não autoriza modelo de dados documental, base física, código, telas finais, testes ou homologação.
+
+
+## M. Registo de aceitação das recomendações de engenharia — 13 de outubro de 2026
+
+**Manifestação explícita do proprietário:** “Aceito as recomendações”, com pedido expresso para que o engenheiro aponte sem receio qualquer escolha que possa causar problemas futuros.
+
+### M.1 Recomendações aceites como direção funcional/técnica
+
+1. **Unidades e precisão:** unidade-base explícita por produto; inteiros para artigos contáveis; até três casas decimais para unidades mensuráveis; rejeitar precisão excedente sem arredondamento silencioso; conversões apenas quando configuradas e validadas por produto. Se surgir um caso real que exija maior precisão, deve ser analisado antes da modelagem — não se deve arredondar nem alterar a regra silenciosamente.
+2. **Lotes, validade e FEFO:** rastreio configurável por produto; FEFO como sugestão, nunca seleção silenciosa; bloquear saída/venda normal de lote vencido por defeito; alertas com antecedência configurável. As exceções devem ser explícitas, autorizadas e auditáveis. A lista concreta de produtos sujeitos a lote obrigatório e os prazos de alerta serão configurados/confirmados antes de implementar esses fluxos.
+3. **Menor privilégio:** separar administração de utilizadores de permissões críticas; ser administrador não concede automaticamente poderes de ajuste, reversão ou restauro. Não inventar limites numéricos nem presumir autoaprovação. Até decisão operacional mais específica, usar separação entre quem conta e quem aprova como padrão seguro; casos de autoaprovação não ficam autorizados por este registo.
+4. **Cancelamentos e reversões:** cancelar antes da confirmação; após persistência, corrigir por evento compensatório auditável; transferência e reversão de transferência atómicas; movimentos dependentes e pedidos de reversão parcial encaminhados para revisão controlada, sem processamento automático.
+5. **Conferência diária:** corte temporal explícito; separar estado do ciclo de vida do resultado da contagem; a contagem nunca altera o saldo; regularização separada, autorizada, justificada e auditável; antes de ajustar, revalidar movimentos posteriores e aplicar delta ao saldo corrente, nunca substituir o saldo atual por uma contagem antiga.
+6. **Relógio offline:** manter ordenação interna estável e sinalizar alterações suspeitas; se a sequência temporal relevante não for fiável, bloquear a regularização automática e encaminhar para revisão.
+7. **Saldo negativo e alertas:** manter a política diferenciada já registada: saídas/vendas e ocorrências reais de perda/extravio/desperdício podem gerar saldo negativo com alerta e rastreabilidade; transferências normais exigem saldo suficiente na origem; contagem não ajusta saldo. Uma entrada posterior que torne o saldo positivo não encerra automaticamente a pendência de divergência.
+
+### M.2 Recomendações de âmbito aceites
+
+- **Núcleo da V1.0:** preços/moeda ficam adiados até necessidade confirmada; CSV não é incluído por enquanto; PDF e gráficos básicos permanecem no âmbito preliminar.
+- **Scanner:** priorizar leitor físico que introduza o código como entrada de teclado; câmara permanece opcional/futura. A leitura apenas captura o código e nunca confirma uma movimentação.
+- **Backup/restauro:** requisito local e offline, iniciado por utilizador autorizado, com verificação de integridade e sem restauro parcial. Formato, destino, proteção/cifragem, retenção e recuperação têm de ser definidos antes de implementar.
+- **Compatibilidade/distribuição:** não declarar compatibilidade sem testar em aparelho-alvo; SDK e distribuição mantêm-se provisórios até essa validação.
+- **Identidade visual:** pode ser concluída depois de protegidas as regras de domínio e consolidada a arquitetura.
+
+### M.3 O que esta aceitação NÃO fecha
+
+Continuam pendentes, por dependerem de contexto operacional concreto: (a) matriz final de permissões para cada operação e quem submete/revê/encerra/reabre conferências; (b) possibilidade de encerrar conferência com divergência aberta e regras de reabertura; (c) produtos que exigem lote obrigatório, prazos de alerta e eventuais exceções autorizadas para produto vencido; (d) resolução de movimentos dependentes e autoridade para fechar a investigação; (e) granularidade de conferência por setor/produto/lote; (f) campos, filtros, permissões e destino final dos relatórios; (g) contrato completo de backup/restauro; (h) exceções reais que exijam precisão superior a três casas decimais.
+
+Estes pontos não impedem registar a aceitação das direções gerais, mas devem ser resolvidos antes de modelar ou implementar a capacidade correspondente. Não serão preenchidos por suposição.
+
+### M.4 Parecer crítico do engenheiro
+
+As recomendações são coerentes como base prudente para o projeto, desde que os limites acima sejam preservados. Os principais riscos a vigiar são: precisão insuficiente para algum produto especial; tratar uma sugestão FEFO como seleção automática; permissões excessivas ou autoaprovação sem controlo; ajuste baseado numa contagem antiga; e saldo negativo que fique esquecido após uma entrada posterior. As regras aceites foram formuladas precisamente para evitar esses riscos, mas ainda exigirão testes de aceitação e validação em equipamento real.
+
+**Estado após esta aceitação:** recomendações gerais aceites documentalmente; arquitetura ainda **EM ELABORAÇÃO** e não aprovada como pacote final. Esta manifestação não autoriza modelo de dados, base física, código, telas finais, compilação, execução de testes, APK ou homologação. Cada capacidade continua sujeita às decisões operacionais específicas acima e aos gates próprios.
