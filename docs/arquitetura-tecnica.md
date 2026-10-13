@@ -124,7 +124,19 @@ A arquitetura técnica não está finalizada. Ainda será necessário definir e 
 
 As decisões devem ser tomadas com base nos requisitos e nas restrições reais do produto, sem assumir funcionalidades não aprovadas.
 
-## 9. Limites de autorização
+## 9. Compatibilidade Android — recomendação técnica registada
+
+### Versão mínima proposta para a V1
+
+- **Recomendação:** `minSdk = 26` (Android 8.0).
+- **Fundamentação:** procura um equilíbrio entre o objetivo de abranger aparelhos antigos e a utilização de bibliotecas Android modernas. Jetpack Compose admite níveis de API inferiores; a compatibilidade final, porém, depende do conjunto concreto de dependências e funcionalidades. Room e as restantes bibliotecas deverão ser fixadas e verificadas antes da implementação.
+- **Limite da evidência:** esta é uma decisão de arquitetura documentada, não prova de execução em aparelhos reais. A compatibilidade efetiva continuará sujeita a compilação, testes automatizados e testes em dispositivos/emuladores representativos.
+- **Versão-alvo inicial de referência:** `targetSdk = 36` (Android 16), a confirmar no momento de configurar o projeto e rever antes de cada publicação. A versão-alvo não é a versão mínima.
+- **Distribuição:** o primeiro canal previsto é APK direto; a futura publicação na Google Play deverá cumprir os requisitos vigentes no momento da submissão.
+
+A recomendação de API 26 privilegia uma base antiga, mas ainda tecnicamente razoável para manutenção. Não se promete suporte universal a todos os dispositivos Android 8.0: leitores, câmaras, desempenho, fabricante e dependências terão de ser verificados.
+
+## 10. Limites de autorização
 
 A autorização atual cobre a elaboração da arquitetura técnica. **Não autoriza**:
 
