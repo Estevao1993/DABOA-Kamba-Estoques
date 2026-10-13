@@ -61,6 +61,20 @@ A saída da origem e a entrada no destino continuam a ser **atómicas**: ou amba
 
 Estes critérios foram alinhados à política selecionada, mas ainda não foram formalmente aprovados como plano de teste, executados ou homologados.
 
+
+### 2.7 Tratamento operacional do alerta — preferência em revisão
+
+**Parecer técnico:** a alternativa de menor atrito e melhor equilíbrio para a V1.0 é permitir que as operações não relacionadas continuem e destacar no painel o produto com saldo negativo até que a divergência seja analisada. O alerta deve ser visível e rastreável, não um bloqueio geral do trabalho.
+
+Comportamento proposto:
+- Quando uma operação real produzir saldo negativo, criar/atualizar uma pendência visível no painel associada ao produto e ao setor/local afetado.
+- Mostrar, sempre que os dados estiverem disponíveis, saldo anterior, quantidade movimentada, saldo resultante, tipo de operação, responsável e instante.
+- Não bloquear outras operações só porque existe uma pendência de saldo negativo; continuam a aplicar-se os controlos próprios de cada operação, incluindo saldo suficiente para transferências normais.
+- A pendência não desaparece só porque uma entrada posterior torna o saldo positivo. Deve permanecer rastreável até ser explicitamente analisada/encaminhada conforme o fluxo que vier a ser aprovado.
+- Para evitar burocracia, esta proposta não exige autorização superior para cada saída real nem um relatório longo em cada ocorrência. A necessidade de observação, quem pode marcar a análise como concluída e os casos de escalonamento permanecem por definir na política de permissões.
+
+**Estado desta sub-regra:** recomendação técnica apoiada pelo proprietário para continuidade do trabalho; ainda não registada como aprovação funcional definitiva. Deve ser consolidada com permissões, critérios de aceitação e ciclo de vida dos alertas antes da aprovação da arquitetura. Nenhum código ou teste foi autorizado por esta alteração.
+
 ## 3. Cancelamento, reversão e correção de movimentações
 
 ### 3.1 Princípio de rastreabilidade proposto
