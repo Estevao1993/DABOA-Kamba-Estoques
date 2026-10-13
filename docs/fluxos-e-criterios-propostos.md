@@ -476,3 +476,22 @@ Distinguir: (a) cancelamento de rascunho sem movimento contabilístico; (b) ajus
 
 ## 12. Conferência diária — corte temporal e ciclo de vida
 A proposta define corte temporal explícito, estados rastreáveis e preservação de versões submetidas. Movimentos após o corte não reescrevem o saldo esperado histórico. Antes de regularizar diferença, revalidar movimentos posteriores e aplicar o delta validado ao saldo corrente; se a sequência temporal não for confiável, bloquear a regularização automática e encaminhar para revisão. Reabertura exige permissão, motivo e histórico preservado. Os critérios CONF-01..CONF-10 são propostas, não executados. Ver [política de ciclo de vida da conferência diária](politica-ciclo-vida-conferencia-diaria.md).
+
+
+## 13. Aditamento de reconciliação após aceitação do proprietário — 13 de outubro de 2026
+
+O proprietário aceitou as recomendações gerais de engenharia. Este aditamento prevalece sobre passagens anteriores deste documento que apresentem essas mesmas direções gerais como ainda sem resposta; não transforma os critérios candidatos em critérios aprovados ou executados.
+
+### Direções aceites documentalmente
+- **Unidades:** unidade-base explícita; inteiros para itens contáveis; até três casas decimais para mensuráveis; rejeitar precisão excedente sem arredondamento; conversões explícitas por produto.
+- **Lotes/validade:** controlo configurável por produto; FEFO como sugestão, sem seleção automática silenciosa; bloquear saída/venda normal de lote vencido por defeito; antecedência do alerta configurável.
+- **Permissões:** menor privilégio; nenhuma autoaprovação presumida; poderes críticos explícitos; administração de utilizadores não concede automaticamente poderes de ajuste, reversão ou restauro.
+- **Cancelamentos/reversões:** cancelar antes da confirmação; após persistência usar evento compensatório auditável; reversão parcial não permitida por omissão; transferência/reversão de transferência atómica; casos dependentes encaminhados para revisão controlada.
+- **Conferência:** corte temporal explícito; contagem sem ajuste automático; regularização separada por delta revalidado sobre o saldo corrente; incerteza temporal bloqueia regularização automática.
+- **Saldo negativo:** operações reais abrangidas pela política podem produzir saldo negativo com alerta rastreável; transferências normais exigem saldo suficiente; entrada posterior não encerra automaticamente a divergência.
+- **Âmbito preliminar:** leitor físico como caminho inicial e câmara opcional; PDF e gráficos básicos previstos; CSV e preços/moeda adiados; backup/restauro local e offline, com contrato por definir antes da implementação.
+
+### Questões ainda abertas e critérios não executados
+Os detalhes de permissões, responsáveis pelo ciclo de conferência, encerramento com divergências, granularidade obrigatória de lotes, exceções para produtos vencidos, prazos de alerta, movimentos dependentes, filtros e destino de relatórios, contrato de backup/restauro e exceções de precisão continuam a exigir definição antes da capacidade correspondente. Os critérios listados neste documento continuam **propostos e não executados**; não são evidência de teste nem homologação.
+
+Esta reconciliação é documental. Não aprova esquema de dados, persistência definitiva, código, telas finais, compilação, testes, APK ou homologação.
