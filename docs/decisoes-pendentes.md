@@ -1,8 +1,8 @@
 # Registo de decisões técnicas pendentes — DABOA Kamba Estoques v1.0
 
-**Estado:** instrumento de revisão; não constitui aprovação de qualquer opção.
-**Finalidade:** concentrar as decisões que precisam de revisão do proprietário antes de fechar a arquitetura e iniciar a modelagem de dados.
-**Regra:** recomendações abaixo são sugestões para discussão. Silêncio, presença no documento ou commit no GitHub não equivalem a aprovação.
+**Estado:** instrumento de acompanhamento de decisões e pendências; algumas escolhas técnicas podem ser registadas sob delegação explícita do proprietário.
+**Finalidade:** concentrar as decisões que precisam de revisão antes de fechar a arquitetura e iniciar a modelagem de dados.
+**Regra:** nenhuma decisão é inferida por silêncio. A política de saldo negativo foi selecionada documentalmente após delegação explícita do proprietário; isso não autoriza implementação.
 
 ## A. Decisões técnicas já registadas
 
@@ -42,7 +42,7 @@ Os documentos de apoio são propostas não aprovadas. Os critérios neles descri
 2. **Leitores de códigos:** quais leitores físicos serão prioritários? A leitura pela câmara deve fazer parte da V1.0 ou ficar opcional/futura?
 3. **Perfis e permissões:** quais tipos de utilizador existirão e quem pode criar, alterar, anular, ajustar, exportar e restaurar dados?
 4. **Unidades e quantidades:** aceitar quantidades fracionárias? Quais exemplos reais de unidades e precisão precisam de suporte?
-5. **Saldo negativo:** escolher e delimitar a política — bloquear sempre, permitir exceção mediante autorização ou permitir com sinalização. Ver alternativas e critérios NEG-* no documento de políticas.
+5. **Saldo negativo — DECIDIDO DOCUMENTALMENTE:** política diferenciada por operação. Saídas/vendas e ocorrências efetivas de perda, extravio ou desperdício podem produzir saldo negativo, com alerta e rastreabilidade; transferências normais exigem saldo suficiente na origem; inventário/conferência não ajustam automaticamente o saldo. A política foi selecionada pelo assistente no âmbito da delegação explícita do proprietário e está descrita em `politicas-estoque-negativo-e-reversoes.md`. Critérios NEG-* ainda não foram executados nem homologados.
 6. **Lotes e validades:** todos os produtos podem ter lotes? Que antecedência deve gerar alertas de vencimento?
 7. **Conferência diária:** quem abre e encerra a conferência, em que momento se fixa o saldo esperado, como tratar movimentos durante a contagem e quem pode reabrir/corrigir? Ver o fluxo proposto.
 8. **Backup/restauro:** permitir escolher um ficheiro local? Exigir palavra-passe/cifragem? Como tratar restauração de uma cópia antiga?
@@ -61,7 +61,7 @@ Para evitar tentar fechar todas as escolhas de uma só vez, as pendências são 
 | Tema | Pergunta concreta | Por que é prioritário |
 |---|---|---|
 | Unidades e precisão (decisão 4) | Que unidades e quantidades fracionárias reais devem ser suportadas? | Afeta a interpretação de todas as quantidades e os saldos. |
-| Saldo negativo (decisão 5) | A, B ou C do documento de políticas, ou uma regra delimitada por operação? | Afeta validação de saídas, perdas, transferências e concorrência. |
+| Saldo negativo (decisão 5) | **Decidido documentalmente:** regra diferenciada por operação; ver documento de políticas. | A regra base está selecionada; continuam pendentes permissões, alinhamento cruzado e testes. |
 | Cancelamentos/reversões (decisão 9) | Como distinguir cancelamento antes da confirmação de reversão após persistência e que política usar para movimentos dependentes? | Afeta o histórico, o cálculo do saldo e as referências entre movimentos. |
 | Lotes/validades (decisão 6) | Que produtos exigem rastreio por lote e que antecedência gera alerta? | Afeta a granularidade do saldo e a rastreabilidade. FEFO e operações com lotes expirados também precisam de regra explícita. |
 | Conferência diária (decisão 7) | Qual corte temporal usar e quem pode submeter, rever, encerrar e reabrir? | Afeta o significado do saldo esperado e o histórico da conferência. |
@@ -86,12 +86,12 @@ O proprietário pode responder pelo número e pela escolha, e pode deixar qualqu
 
 ## E. Sequência recomendada
 
-1. Rever esta lista e responder às decisões de produto que forem prioritárias.
-2. Atualizar requisitos e arquitetura apenas com decisões efetivamente confirmadas.
-3. Rever os fluxos funcionais afetados, especialmente movimentos, transferências, inventário e conferência.
+1. **Concluído nesta passagem:** selecionar e registar documentalmente a política diferenciada de saldo negativo sob delegação explícita do proprietário.
+2. Alinhar requisitos, fluxos e auditoria com a política, preservando como pendentes os detalhes não decididos.
+3. Rever as restantes decisões P0, começando por unidades/precisão e depois cancelamentos/reversões, lotes/validades, conferência diária, permissões e correção de produtos.
 4. Submeter a arquitetura consolidada para aprovação explícita.
 5. Só depois da aprovação, iniciar o modelo de dados documental.
-6. Banco físico e código continuam dependentes de autorização própria.
+6. Banco físico, código, execução de testes e homologação continuam dependentes de gates/autorização próprios.
 
 ## F. Limites atuais
 
