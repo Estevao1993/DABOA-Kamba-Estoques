@@ -1,14 +1,15 @@
 # Propostas de política — estoque negativo, cancelamentos e correções
 
-**Estado:** política técnica selecionada e registada após delegação explícita do proprietário para escolher a alternativa mais coerente com o produto; sujeita a revisão futura, sem autorização de implementação.  
+**Estado por assunto:** a política diferenciada de saldo negativo da secção 2 está selecionada e registada após delegação explícita do proprietário; o tratamento operacional do alerta (secção 2.7) continua como recomendação a consolidar; cancelamentos, reversões e correções (secção 3) continuam em proposta e não estão decididos integralmente. Nada neste documento autoriza implementação.  
 **Finalidade:** explicitar decisões que afetam a integridade do estoque e o futuro modelo de dados.  
 **Limite:** este documento não autoriza implementação, criação de esquema físico, alteração de regras já aprovadas ou homologação.
 
 ## 1. Regras de leitura
 
-- As alternativas abaixo são opções de decisão, não requisitos aprovados.
-- A política da secção 2.5 foi selecionada no âmbito da delegação explícita do proprietário; não foi escolhida por silêncio nem por conveniência técnica.
-- A decisão define a regra funcional candidata para consolidação documental; não autoriza código, esquema físico, APK ou testes de homologação.
+- A política diferenciada de saldo negativo da secção 2 foi selecionada no âmbito da delegação explícita do proprietário; não foi escolhida por silêncio nem por conveniência técnica.
+- A preferência operacional do alerta na secção 2.7 ainda precisa de consolidação com permissões e ciclo de vida das pendências.
+- As alternativas de cancelamento/reversão da secção 3 são propostas para decisão; não se deve ler a seleção da política de saldo negativo como aprovação dessas alternativas.
+- Nenhuma destas decisões autoriza código, esquema físico, APK ou testes de homologação.
 - O estoque esperado continua derivado das movimentações válidas; não pode existir ajuste silencioso para “corrigir” um saldo.
 
 ## 2. Política de estoque negativo
