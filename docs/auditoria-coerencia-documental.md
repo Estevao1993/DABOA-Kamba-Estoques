@@ -175,3 +175,15 @@ O documento `docs/fluxos-e-criterios-propostos.md` foi ampliado com um fluxo can
 - **Validação:** atualização documental confirmada por leitura do ficheiro. Os testes LOT-* não foram executados; não existe evidência de implementação.
 
 A secção é proposta de trabalho, não política aprovada nem autorização de modelagem física ou código.
+
+
+## 11. Acompanhamento — contrato candidato de backup e restauro
+
+Foi acrescentada em `docs/fluxos-e-criterios-propostos.md` uma proposta de fluxo de backup e restauro: pedido autorizado, captura consistente, metadados, verificação de integridade, confirmação explícita antes do restauro, prevenção de substituição parcial, verificação posterior e registo auditável. Foram registadas decisões ainda abertas e testes candidatos BACKUP-01 a BACKUP-07.
+
+- **A-04 — estado:** melhor especificado documentalmente, ainda aberto. O contrato explicita salvaguardas e dependências, mas não escolhe destino, formato, cifragem, gestão de chaves, retenção, permissões, compatibilidade entre versões ou política de recuperação.
+- **A-05 — estado:** ampliado com cenários de backup/restauro mais verificáveis, ainda sem aprovação nem execução. Os testes exigem ambiente identificado, cópias de teste e evidência dos dados antes/depois.
+- **Integridade:** cópia incompleta não deve ser declarada bem-sucedida; restauro inválido não deve destruir os dados atuais; falha não deve deixar estado parcialmente restaurado. A estratégia concreta depende de arquitetura e persistência aprovadas.
+- **Validação:** atualização documental apenas. Nenhum backup/restauro real, teste automatizado, base física ou APK foi executado/criado por esta alteração.
+
+O contrato permanece proposta de trabalho, não política aprovada nem autorização de implementação.
