@@ -512,3 +512,34 @@ A documentação tem uma base funcional significativa, mas ainda não está pron
 - **Concluído nesta branch:** correção documental da identidade e da sequência; registo desta passagem de auditoria.
 - **Ainda por fazer:** reconciliação detalhada dos estados de aprovação entre documentos e revisão final do pacote arquitetural.
 - **Não realizado:** merge na `main`, modelo/base física, código, compilação, testes executados, APK ou homologação.
+
+
+## 31. Auditoria cruzada de estado e decisões — 14 de outubro de 2026
+
+### Documentos revistos nesta passagem
+Foram inspecionados o README, requisitos, módulos, proposta de banco de dados, arquitetura técnica, decisões pendentes, fluxos e critérios, matriz de perfis/permissões e políticas de unidades/precisão, divergências, conferência diária, ajustes/reversões e saldo negativo.
+
+### Correções efetuadas nesta passagem
+1. **Separação entre decisão e proposta:** em `docs/politicas-estoque-negativo-e-reversoes.md`, o estado inicial podia ser interpretado como se a seleção da política de saldo negativo também tivesse aprovado cancelamentos e reversões. O texto foi corrigido para distinguir: (a) política base de saldo negativo selecionada documentalmente; (b) tratamento operacional do alerta ainda a consolidar; (c) cancelamentos/reversões ainda em proposta.
+2. **Lotes e validades:** a matriz da arquitetura foi alinhada com a aceitação geral já registada: rastreio configurável por produto, FEFO como sugestão, bloqueio padrão de saída/venda normal de lote vencido e alertas configuráveis. Permanecem pendentes os detalhes operacionais, incluindo produtos com lote obrigatório, prazos, validade desconhecida e exceções autorizadas.
+
+### Estado cruzado confirmado
+- **Coerente:** Android nativo/Kotlin/Compose e operação offline são direções registadas; SQLite/Room e as bibliotecas específicas continuam propostas até aprovação arquitetural.
+- **Coerente:** a contagem não altera o saldo automaticamente; regularização é separada, autorizada e auditável; transferências normais exigem saldo suficiente na origem e são atómicas.
+- **Coerente:** unidade-base explícita, precisão inicial e conversões configuradas foram aceites como direção funcional, sem aprovação do esquema físico e com exceções de precisão ainda por verificar.
+- **Coerente com ressalva:** conferência com corte temporal explícito, preservação de movimentos posteriores e ajuste por delta ao saldo corrente constituem a direção aceite; ciclo completo, permissões, fecho com divergência e reabertura continuam por fechar.
+- **Coerente com ressalva:** reversão compensatória após persistência e proibição de reversão parcial por omissão são direções aceites; efeitos sobre movimentos dependentes e permissões continuam pendentes.
+- **Sem prova de execução:** os critérios NEG-*, REV-*, DIF-* e UM-* são critérios documentais candidatos; não foram executados nem homologados nesta auditoria.
+
+### Pendências que ainda bloqueiam o próximo gate
+1. Consolidar a matriz operacional de permissões e a separação entre contar, submeter, aprovar ajustes, encerrar e reabrir conferências.
+2. Fechar o tratamento de conferências com divergências abertas e as condições de reabertura.
+3. Definir produtos que exigem lote obrigatório, prazos de alerta, validade desconhecida e exceções a produto vencido.
+4. Definir o tratamento de movimentos dependentes e a autoridade para concluir investigações de saldo negativo.
+5. Consolidar filtros, campos, permissões e destino dos relatórios.
+6. Fechar o contrato de backup/restauro: formato, proteção, destino, retenção, validação de versão/integridade e recuperação segura.
+7. Rever as exceções reais de unidade/precisão e confirmar o alcance da leitura física/câmara.
+8. Submeter o pacote de arquitetura consolidado a aprovação explícita. Só depois poderá começar o modelo de dados documental.
+
+### Estado e limites
+Esta passagem alterou apenas documentação na branch `docs/reconciliacao-identidade-e-sequencia`. Não houve merge na `main`, modelo de dados, base física, código, compilação, testes executados, APK ou homologação. A arquitetura permanece **EM ELABORAÇÃO** e o gate do modelo de dados permanece fechado.
