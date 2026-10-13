@@ -33,7 +33,7 @@
 Login → Dashboard → cadastro mestre → estoque inicial → movimentações → consulta/inventário/conferência → relatórios/auditoria.
 
 ## Conferência diária
-Data, setor, produto, corte temporal, saldo esperado, entradas, transferências recebidas/enviadas, saídas, perdas, extravios, desperdícios, físico, diferença, responsável e observação. Para evitar duas listas concorrentes, o ciclo de vida candidato é o da [política específica de conferência diária](politica-ciclo-vida-conferencia-diaria.md): Rascunho, Em contagem, Submetida, Em revisão, Encerrada e Reaberta. “Conforme”, “Falta” e “Sobra” são resultados/classificações da comparação, não estados do ciclo de vida. Os estados continuam propostos e sujeitos a aprovação no gate da arquitetura; regras de fecho, reabertura, permissões e auditoria permanecem pendentes.
+Data, setor, produto, corte temporal, saldo esperado, entradas, transferências recebidas/enviadas, saídas, perdas, extravios, desperdícios, físico, diferença, responsável e observação. Para evitar duas listas concorrentes, o ciclo de vida candidato é o da [política específica de conferência diária](politica-ciclo-vida-conferencia-diaria.md): Rascunho, Em contagem, Submetida, Em revisão, Encerrada, Reaberta e Cancelada. “Conforme”, “Falta” e “Sobra” são resultados/classificações da comparação, não estados do ciclo de vida. Os estados continuam propostos e sujeitos a aprovação no gate da arquitetura; regras de fecho, reabertura, permissões e auditoria permanecem pendentes.
 
 ## Dependências
 Cadastro mestre precede movimentações; estoque e movimentações precedem inventário/conferência; auditoria técnica acompanha as operações desde a fundação, embora a interface de consulta seja posterior.
