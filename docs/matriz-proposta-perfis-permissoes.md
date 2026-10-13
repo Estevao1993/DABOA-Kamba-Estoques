@@ -78,3 +78,14 @@ Esta matriz não define ainda o mecanismo de autenticação, armazenamento de cr
 - A verificação da permissão e dos limites deve ocorrer novamente no momento da confirmação, juntamente com a revalidação do saldo corrente.
 
 **Decisões do proprietário ainda necessárias:** confirmar se admite autoaprovação limitada, definir as condições e limites, e identificar os casos que exigem segunda aprovação. Não se propõe um limite numérico sem dados operacionais. Esta regra não altera o princípio de que contagem e ajuste são eventos separados.
+
+
+## 8. Aditamento — princípio de autorização após aceitação do proprietário (13 de outubro de 2026)
+
+O proprietário aceitou a recomendação de menor privilégio e de não conceder automaticamente poderes críticos ao administrador. A direção aceite exige permissões explícitas para ajustes, reversões e restauros; gerir utilizadores não equivale automaticamente a executar essas operações.
+
+**Regra de segurança provisória:** autoaprovação do ajuste pelo próprio conferente não está autorizada por omissão. Até decisão operacional explícita e definição de condições verificáveis, deve existir separação entre contagem e aprovação. Não se inventam limites numéricos.
+
+**Ainda pendente:** perfis finais e matriz por ação; quem submete/revê/encerra/reabre conferências; responsáveis por fechar investigação de movimentos dependentes; casos de segunda aprovação e recuperação de acesso. Esta aceitação não cria contas nem ativa permissões.
+
+**Estado atualizado:** princípio de menor privilégio aceite documentalmente; matriz operacional completa ainda por aprovar.
