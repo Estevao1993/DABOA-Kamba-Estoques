@@ -302,7 +302,7 @@ As recomendações são coerentes como base prudente para o projeto, desde que o
 
 ## N. Parecer do engenheiro sobre as decisões operacionais ainda abertas — 13 de outubro de 2026
 
-**Estado:** propostas para revisão do proprietário; não são decisões aprovadas nem autorização de implementação. O objetivo é evitar que a arquitetura chegue ao gate final com perguntas vagas.
+**Estado:** direção geral aceite pelo proprietário como base de trabalho; os detalhes operacionais enumerados continuam sujeitos a confirmação quando alterarem permissões, exceções ou comportamento do produto. Esta aceitação não aprova o pacote arquitetural nem autoriza implementação. O objetivo é evitar que a arquitetura chegue ao gate final com perguntas vagas.
 
 1. **Matriz de permissões — proposta**
    - Operador: consultar e registar operações correntes permitidas; contar produtos; não aprovar o próprio ajuste por omissão; não reverter movimentos confirmados nem restaurar cópias.
@@ -347,4 +347,4 @@ As recomendações são coerentes como base prudente para o projeto, desde que o
    - Proteção/cifragem, gestão de palavra-passe, destino e retenção devem ser escolhidos considerando que perder a palavra-passe pode tornar a cópia irrecuperável. Não implementar até o contrato estar aprovado.
 
 ### Critério para estas propostas
-O proprietário pode aceitar, alterar ou manter cada item pendente. Se ficar pendente, a capacidade dependente não deve ser modelada como se a decisão estivesse tomada. Estas propostas procuram reduzir riscos sem inventar limites de negócio.
+O proprietário aceitou a direção geral destas recomendações. Os detalhes operacionais podem ser confirmados, alterados ou mantidos explicitamente pendentes; se ficarem pendentes, a capacidade dependente não deve ser modelada como se a decisão estivesse tomada. Estas recomendações procuram reduzir riscos sem inventar limites de negócio.
