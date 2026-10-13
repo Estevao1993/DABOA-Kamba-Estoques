@@ -96,3 +96,25 @@ O proprietário pode responder pelo número e pela escolha, e pode deixar qualqu
 ## F. Limites atuais
 
 Este registo não aprova tecnologia de persistência definitiva, entidades/tabelas, esquema SQL, telas finais ou implementação de código. Também não declara qualquer funcionalidade como implementada, testada ou homologada.
+
+
+## G. Nova decisão documental — resolução de divergências de inventário
+
+**Decisão selecionada sob delegação técnica explícita do proprietário:** adotar como direção funcional um fluxo de baixa burocracia, com contagem e regularização separadas, mas próximas no percurso do utilizador.
+
+- Mostrar esperado, físico e diferença imediatamente.
+- Permitir motivo curto selecionável e encaminhamento para revisão, evitando texto longo obrigatório em todos os casos.
+- A contagem nunca altera o saldo por si só. Um utilizador autorizado confirma a ação separada **Regularizar stock**.
+- Exemplo: sistema 11, físico 13, diferença +2. Após ajuste autorizado +2, o saldo reconhecido passa a 13 e a transferência de 13 pode prosseguir se o saldo continuar suficiente. Sem ajuste válido, a transferência normal de 13 é rejeitada sem movimento parcial.
+- A regularização guarda referência à conferência, quantidade anterior/diferença/ajuste, motivo, responsável e instante. A correção de um evento confirmado preserva o histórico.
+- A baixa burocracia é objetivo de UX, não dispensa autorização nem atomicidade.
+
+**Estado:** direção funcional documentada; os detalhes de negócio e permissões ainda não estão todos fechados, e nada está implementado, testado ou homologado. Ver docs/politica-resolucao-divergencias-inventario.md e a secção 9 de docs/fluxos-e-criterios-propostos.md.
+
+### Próxima sequência atualizada
+
+1. Reconciliar a política de saldo negativo com a política de divergências/ajustes e manter explícitas as dependências ainda abertas.
+2. Decidir unidades e precisão das quantidades.
+3. Fechar cancelamentos/reversões, lotes/validades, corte e ciclo de vida da conferência diária e perfis/permissões.
+4. Repetir a leitura cruzada e apresentar a arquitetura consolidada para aprovação explícita.
+5. Só depois da aprovação, iniciar a modelagem de dados documental; base física e código continuam sujeitos a autorização própria.
