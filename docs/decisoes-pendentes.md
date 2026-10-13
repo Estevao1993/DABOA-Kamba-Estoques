@@ -32,15 +32,21 @@
 
 Estas decisões afetam os requisitos e/ou o modelo de dados. Não devem ser fechadas apenas por recomendação técnica.
 
+**Documentos de apoio para revisão:**
+- [Propostas de fluxos funcionais e critérios de aceitação](fluxos-e-criterios-propostos.md) — conferência diária, lotes e critérios de teste.
+- [Políticas propostas — estoque negativo, cancelamentos e reversões](politicas-estoque-negativo-e-reversoes.md) — alternativas, riscos e critérios NEG-* / REV-*.
+
+Os documentos de apoio são propostas não aprovadas. Os critérios neles descritos não foram executados nem homologados.
+
 1. **Preços no cadastro de produtos:** incluir preços na V1.0 ou manter o cadastro centrado em identificação e estoque?
 2. **Leitores de códigos:** quais leitores físicos serão prioritários? A leitura pela câmara deve fazer parte da V1.0 ou ficar opcional/futura?
 3. **Perfis e permissões:** quais tipos de utilizador existirão e quem pode criar, alterar, anular, ajustar, exportar e restaurar dados?
 4. **Unidades e quantidades:** aceitar quantidades fracionárias? Quais exemplos reais de unidades e precisão precisam de suporte?
-5. **Saldo negativo:** bloquear todas as saídas que excedam o saldo disponível? Há exceções que o proprietário deseja permitir?
+5. **Saldo negativo:** escolher e delimitar a política — bloquear sempre, permitir exceção mediante autorização ou permitir com sinalização. Ver alternativas e critérios NEG-* no documento de políticas.
 6. **Lotes e validades:** todos os produtos podem ter lotes? Que antecedência deve gerar alertas de vencimento?
-7. **Conferência diária:** quem abre e encerra a conferência, em que momento se fixa o saldo esperado e quem pode reabrir/corrigir?
+7. **Conferência diária:** quem abre e encerra a conferência, em que momento se fixa o saldo esperado, como tratar movimentos durante a contagem e quem pode reabrir/corrigir? Ver o fluxo proposto.
 8. **Backup/restauro:** permitir escolher um ficheiro local? Exigir palavra-passe/cifragem? Como tratar restauração de uma cópia antiga?
-9. **Correções e anulações:** permitir anular operações por reversão auditada, sem apagar silenciosamente o histórico?
+9. **Correções e anulações:** definir cancelamento antes da confirmação, reversão após persistência, reversão integral/parcial, permissões e efeitos de movimentos posteriores. Ver alternativas e critérios REV-* no documento de políticas.
 10. **Identidade visual:** rever logo, slogan, cores, tipografia e mensagens institucionais em conjunto antes de aprovar.
 11. **Compatibilidade:** qual a versão Android mais antiga que é importante suportar, se houver uma exigência concreta além da recomendação técnica?
 12. **Distribuição:** confirmar APK direto na primeira fase e avaliar Google Play apenas numa fase posterior.
