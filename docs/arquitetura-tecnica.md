@@ -1,150 +1,162 @@
 # Arquitetura Técnica — DABOA Kamba Estoques v1.0
 
 **Estado do documento:** Em elaboração  
-**Decisão registada:** UI nativa Android com Kotlin + Jetpack Compose  
-**Âmbito desta decisão:** escolha da tecnologia de interface  
-**Não significa:** autorização para implementar código, criar a base de dados definitiva ou desenvolver telas finais.
+**Decisão registada:** aplicação Android nativa com Kotlin + Jetpack Compose  
+**Âmbito:** consolidar as decisões técnicas antes do modelo de dados  
+**Limite:** este documento não autoriza implementação de código, criação da base de dados definitiva ou desenvolvimento de telas finais.
 
 ## 1. Objetivo
 
 Definir a arquitetura técnica do DABOA Kamba Estoques v1.0 antes de iniciar a implementação. A aplicação deverá ser instalável em Android, funcionar offline, guardar os dados localmente e preservar a integridade das movimentações de estoque, dos inventários e dos registos de auditoria.
 
-## 2. Decisão aprovada: interface Android nativa
+## 2. Decisões técnicas registadas
 
-Após análise das opções, fica registada a escolha de **Kotlin + Jetpack Compose** para a interface nativa Android.
+### 2.1 Interface e linguagem
 
-### Fundamentação
+Fica registada a escolha de **Kotlin + Jetpack Compose** para a aplicação Android nativa.
 
+Fundamentação:
 - Integração direta com o ecossistema Android.
 - Adequação a uma aplicação offline-first com armazenamento local.
-- Integração natural com permissões, ciclo de vida, acessibilidade e componentes Android.
-- Menor necessidade de uma ponte JavaScript–Android para executar funções nativas.
-- Possibilidade de integrar leitores físicos de códigos de barras e, se aprovado posteriormente, leitura por câmara.
+- Integração com permissões, ciclo de vida e acessibilidade.
+- Possibilidade de integrar leitores físicos e, se confirmado no âmbito, leitura por câmara.
+- Separação entre interface, casos de uso, regras de domínio e persistência.
 
-Esta decisão substitui a opção de usar uma interface principal em HTML/CSS/JavaScript dentro de WebView para a versão 1.0. WebView não é considerada inerentemente insegura; simplesmente não apresenta, neste momento, vantagens suficientes para justificar a complexidade adicional de uma ponte entre JavaScript e código nativo.
+Esta decisão substitui a opção de usar HTML/CSS/JavaScript numa WebView como interface principal da versão 1.0. WebView não é considerada inerentemente insegura; neste projeto, não apresenta vantagem suficiente para justificar uma ponte adicional entre JavaScript e código nativo.
 
-## 3. Arquitetura proposta
+### 2.2 Compatibilidade e distribuição — recomendação registada
 
-A arquitetura será organizada por responsabilidades, evitando colocar regras de negócio nos ecrãs.
+- **Versão mínima recomendada:** `minSdk = 26` (Android 8.0).
+- **Versão-alvo inicial de referência:** `targetSdk = 36` (Android 16), a rever ao configurar o projeto e antes de publicar.
+- **Primeiro canal de distribuição previsto:** APK direto.
+- **Canal futuro previsto:** Google Play, sujeito aos requisitos vigentes no momento da publicação.
+
+A API 26 procura equilibrar o suporte a aparelhos antigos com a manutenção de uma aplicação baseada em bibliotecas Android modernas. Isto é uma recomendação documental, não prova de compatibilidade real. A seleção final deverá ser confirmada com as dependências efetivas, compilação, testes e dispositivos/emuladores representativos. Não se promete suporte universal a todos os aparelhos Android 8.0.
+
+## 3. Arquitetura proposta por responsabilidades
 
 ### 3.1 Apresentação
-
-- Kotlin + Jetpack Compose.
-- Ecrãs, componentes visuais, navegação e apresentação de estados.
+- Kotlin + Jetpack Compose para ecrãs e componentes visuais.
 - ViewModels para coordenar o estado da interface.
 - StateFlow para expor estados observáveis.
-- A camada de apresentação não deverá executar SQL nem calcular diretamente o estoque.
+- Navegação separada das regras de negócio.
+- A apresentação não executa SQL nem calcula diretamente o estoque.
 
 ### 3.2 Aplicação
-
-- Casos de uso para operações como registar entrada, saída, transferência, perda, inventário e conferência diária.
-- Coordenação das operações e validação do fluxo de aplicação.
-- Não deverá depender de componentes visuais.
+- Casos de uso para entrada, saída, transferência, perda, inventário e conferência diária.
+- Coordenação de operações e dos fluxos de validação.
+- Sem dependência de componentes visuais.
 
 ### 3.3 Domínio
-
 - Entidades e regras centrais do estoque.
-- Cálculo do estoque esperado a partir das movimentações registadas.
+- Cálculo do estoque esperado a partir de movimentações válidas.
 - Regras de transferência, inventário, diferenças, validades e autorizações.
 - Regras independentes da interface e da persistência, sempre que tecnicamente viável.
 
 ### 3.4 Dados e persistência
-
-- SQLite local como tecnologia de armazenamento.
-- Room como camada de persistência proposta para Android.
+- SQLite local como tecnologia de armazenamento proposta.
+- Room como camada de persistência Android proposta.
 - Repositórios para separar os casos de uso dos detalhes de armazenamento.
-- Operações de estoque que exijam atomicidade deverão ocorrer em transações de base de dados.
+- Operações que exijam atomicidade deverão ocorrer em transações de base de dados.
 
-**Nota:** nenhuma base de dados definitiva, tabela, SQL ou versão de esquema foi aprovada ou criada por este documento. O modelo de dados será definido numa etapa própria.
+**Importante:** nenhuma base de dados definitiva, tabela, SQL ou versão de esquema foi aprovada ou criada por este documento. O modelo de dados será definido numa etapa própria.
 
-## 4. Tecnologias propostas, ainda sujeitas à consolidação da arquitetura
+## 4. Matriz de decisões tecnológicas
 
-| Área | Proposta | Estado |
+| Área | Decisão ou proposta atual | Estado |
 |---|---|---|
-| Linguagem | Kotlin | Proposta |
+| Linguagem | Kotlin | **Decidido** |
 | Interface Android | Jetpack Compose | **Decidido** |
-| Persistência local | SQLite | Proposta |
-| Acesso à base de dados | Room | Proposta |
-| Concorrência assíncrona | Coroutines | Proposta |
+| Arquitetura por camadas | Apresentação, aplicação, domínio e dados | Proposta arquitetural a consolidar |
+| Armazenamento local | SQLite | Proposta |
+| Camada de persistência | Room | Proposta |
+| Operações assíncronas | Coroutines | Proposta |
 | Estado observável | StateFlow | Proposta |
 | Navegação | Navigation Compose | Proposta |
-| Leitura por câmara | CameraX | Pendente de decisão de âmbito |
-| Leitores físicos | Integração Android conforme o equipamento e os contratos identificados | Pendente de levantamento |
+| Versão mínima | minSdk 26 | Recomendação técnica registada; validação pendente |
+| Versão-alvo inicial | targetSdk 36 | Referência inicial; confirmar antes de configurar/publicar |
+| Leitura por câmara | CameraX ou alternativa compatível | Pendente de confirmação de âmbito |
+| Leitores físicos | Integração Android conforme equipamentos e contratos identificados | Pendente de levantamento |
+| Utilizadores e permissões | Perfis e operações protegidas | Pendente de definição funcional |
+| Backup e restauro | Política local, validação e tratamento de falhas | Pendente |
+| Relatórios | PDF/CSV local, se confirmado nos requisitos | Pendente de consolidação |
+| Migrações de dados | Estratégia de evolução segura do esquema | Pendente |
+| Testes | Unidade, integração, persistência, concorrência e aceitação | Critérios finais pendentes |
 
-A escolha de Jetpack Compose não aprova automaticamente todas as restantes tecnologias da tabela.
+A aprovação de Kotlin e Jetpack Compose não aprova automaticamente as restantes propostas.
 
 ## 5. Invariantes operacionais a preservar
 
-1. **Offline-first:** as funções essenciais não poderão depender de internet, servidor, Firebase ou API remota obrigatória.
-2. **Fonte do estoque:** o estoque esperado deverá ser calculado a partir das movimentações válidas e registadas, segundo as regras que forem aprovadas no modelo de dados.
-3. **Transferência atómica:** débito na origem e crédito no destino deverão ser confirmados juntos numa única transação; se a operação falhar, não poderá ficar parcialmente aplicada.
-4. **Inventário:** a diferença entre quantidade física e estoque esperado deverá ser apresentada e registada; não poderá corrigir o estoque automaticamente.
-5. **Conferência diária:** diferenças detetadas deverão exigir o fluxo de revisão e autorização definido para o produto.
-6. **Auditoria:** operações relevantes deverão preservar registo suficiente para identificar a ação, o responsável, o momento e a justificação aplicável.
-7. **Separação de responsabilidades:** os ecrãs não deverão contornar os casos de uso nem executar alterações diretas à base de dados.
-8. **Falhas explícitas:** erros de persistência ou validação não deverão ser apresentados como operações concluídas.
+1. **Offline-first:** as funções essenciais não podem depender de internet, servidor, Firebase ou API remota obrigatória.
+2. **Fonte do estoque:** o estoque esperado é calculado a partir de movimentações válidas e registadas, segundo regras a formalizar no modelo de dados.
+3. **Transferência atómica:** débito na origem e crédito no destino são confirmados juntos numa única transação; uma falha não pode deixar a transferência parcialmente aplicada.
+4. **Inventário:** a diferença entre quantidade física e estoque esperado deve ser apresentada e registada; não pode corrigir o estoque automaticamente.
+5. **Conferência diária:** diferenças detetadas passam por revisão e autorização definidas para o produto.
+6. **Auditoria:** operações relevantes preservam registo suficiente para identificar ação, responsável, momento e justificação aplicável.
+7. **Separação de responsabilidades:** os ecrãs não contornam os casos de uso nem alteram diretamente a base de dados.
+8. **Falhas explícitas:** erros de persistência ou validação não podem ser apresentados como operações concluídas.
+9. **Leitura de códigos:** uma leitura de código, física ou por câmara, não regista isoladamente uma movimentação sem as validações e confirmações aprovadas.
 
-Os detalhes e exceções destas invariantes deverão ser formalizados no modelo de dados e nos contratos funcionais antes da implementação.
+Os detalhes e exceções serão formalizados nos requisitos, contratos e modelo de dados antes da implementação.
 
 ## 6. Segurança, cópias de segurança e relatórios
 
-- A autenticação e os perfis de acesso deverão ser definidos antes da implementação dos fluxos protegidos.
-- Dados locais sensíveis, credenciais e cópias de segurança exigem uma política específica; não se assume que o armazenamento local, por si só, resolva todos os riscos.
-- A cópia de segurança e a restauração deverão prever validação do ficheiro, tratamento de erros e proteção contra substituição acidental dos dados.
-- Relatórios PDF/CSV, caso confirmados no âmbito funcional, deverão ser gerados localmente sempre que possível e não poderão alterar o estoque.
-- A integração com leitores físicos deverá ser especificada sem permitir que uma leitura isolada registe diretamente uma movimentação sem passar pelas validações e confirmações aprovadas.
+- Definir autenticação, perfis e permissões antes de implementar fluxos protegidos.
+- Definir proteção de dados locais, credenciais e cópias de segurança; armazenamento local, por si só, não elimina riscos.
+- A cópia de segurança e a restauração devem validar o ficheiro, tratar erros e prevenir substituição acidental.
+- Relatórios PDF/CSV, se confirmados no âmbito funcional, devem ser gerados localmente sempre que possível e não podem alterar o estoque.
+- A estratégia de exportação deve esclarecer quais dados são exportados, quem pode fazê-lo e como os ficheiros são protegidos.
 
 ## 7. Qualidade e testes previstos
 
-A arquitetura deverá permitir testar as regras de domínio e os casos de uso sem depender dos ecrãs. Antes de considerar qualquer funcionalidade concluída, deverão existir testes adequados, incluindo, conforme aplicável:
-
-- validações de entradas e saídas;
-- bloqueio de estoque negativo, caso esta regra seja aprovada;
-- atomicidade e falhas de transferências;
+A arquitetura deverá permitir testar regras de domínio e casos de uso sem depender dos ecrãs. Conforme aplicável, os testes deverão abranger:
+- validação de entradas e saídas;
+- bloqueio de estoque negativo, se essa regra for confirmada;
+- atomicidade de transferências, incluindo falhas e concorrência;
 - diferenças de inventário sem ajuste automático;
 - permissões e auditoria;
-- persistência após fechar e reabrir a aplicação;
-- restauração de cópias de segurança;
-- tratamento de erros e concorrência.
+- persistência depois de fechar e reabrir a aplicação;
+- cópia de segurança e restauro;
+- tratamento de erros;
+- compatibilidade com versões e equipamentos Android selecionados.
 
-A lista final de testes será definida depois de estabilizados os requisitos e o modelo de dados.
+A lista final e os critérios de aceitação serão definidos depois de estabilizados os requisitos e o modelo de dados. A existência de testes planeados não significa que foram executados.
 
-## 8. Decisões ainda pendentes
+## 8. Pendências para concluir a arquitetura
 
-A arquitetura técnica não está finalizada. Ainda será necessário definir e documentar, entre outros pontos:
+1. Consolidar autenticação, perfis e permissões com os requisitos funcionais.
+2. Definir o âmbito de leitores físicos e leitura por câmara.
+3. Definir política de cópia de segurança e restauro.
+4. Definir proteção e permissões de exportação de relatórios.
+5. Definir estratégia de migrações futuras.
+6. Fixar estratégia de testes e critérios de aceitação.
+7. Rever coerência com os documentos de requisitos, módulos e roadmap.
+8. Registar explicitamente quais propostas ficam decididas e quais permanecem abertas.
 
-- versão mínima e versões Android alvo;
-- política de utilizadores, autenticação, perfis e permissões;
-- tipos de leitores de código de barras que deverão ser suportados;
-- se a leitura por câmara integra o âmbito da versão 1.0;
-- política de cópias de segurança e restauração;
-- estratégia de migrações futuras da base de dados;
-- política de exportação e proteção dos relatórios;
-- estratégia de testes e critérios de aceitação.
+Estas pendências não devem ser fechadas por suposição. Quando dependerem de uma decisão de produto, será apresentada uma recomendação fundamentada ao proprietário.
 
-As decisões devem ser tomadas com base nos requisitos e nas restrições reais do produto, sem assumir funcionalidades não aprovadas.
+## 9. Critérios de conclusão da etapa de arquitetura
 
-## 9. Compatibilidade Android — recomendação técnica registada
+A etapa de arquitetura só poderá ser considerada concluída quando:
+- as decisões tecnológicas aprovadas estiverem distinguidas das propostas e das pendências;
+- as invariantes de integridade do estoque estiverem preservadas e encaminhadas para contratos/modelo de dados;
+- segurança, autenticação, backup, relatórios, leitores e testes tiverem decisões suficientes ou pendências explicitamente aceites;
+- os documentos relacionados não apresentarem contradições relevantes;
+- o proprietário tiver oportunidade de rever e aprovar o resultado da etapa.
 
-### Versão mínima proposta para a V1
-
-- **Recomendação:** `minSdk = 26` (Android 8.0).
-- **Fundamentação:** procura um equilíbrio entre o objetivo de abranger aparelhos antigos e a utilização de bibliotecas Android modernas. Jetpack Compose admite níveis de API inferiores; a compatibilidade final, porém, depende do conjunto concreto de dependências e funcionalidades. Room e as restantes bibliotecas deverão ser fixadas e verificadas antes da implementação.
-- **Limite da evidência:** esta é uma decisão de arquitetura documentada, não prova de execução em aparelhos reais. A compatibilidade efetiva continuará sujeita a compilação, testes automatizados e testes em dispositivos/emuladores representativos.
-- **Versão-alvo inicial de referência:** `targetSdk = 36` (Android 16), a confirmar no momento de configurar o projeto e rever antes de cada publicação. A versão-alvo não é a versão mínima.
-- **Distribuição:** o primeiro canal previsto é APK direto; a futura publicação na Google Play deverá cumprir os requisitos vigentes no momento da submissão.
-
-A recomendação de API 26 privilegia uma base antiga, mas ainda tecnicamente razoável para manutenção. Não se promete suporte universal a todos os dispositivos Android 8.0: leitores, câmaras, desempenho, fabricante e dependências terão de ser verificados.
+A revisão documental, por si só, não demonstra que a aplicação compila, funciona ou foi homologada em aparelhos reais.
 
 ## 10. Limites de autorização
 
-A autorização atual cobre a elaboração da arquitetura técnica. **Não autoriza**:
-
+A autorização atual cobre a elaboração e consolidação documental da arquitetura técnica. **Não autoriza**:
 - implementação de código;
-- criação da base de dados definitiva ou de tabelas SQL;
+- criação da base de dados definitiva, tabelas SQL ou esquema final;
 - desenvolvimento das telas finais;
 - declaração de funcionalidades como implementadas, testadas ou homologadas sem evidências.
 
-### Próxima etapa
+## 11. Transição prevista
 
-Continuar a análise e fechar os pontos arquiteturais pendentes. Depois da arquitetura técnica ser revista e aprovada, avançar para o modelo de dados; em seguida, definir a estrutura de pastas. A implementação só poderá começar mediante autorização própria, após as etapas documentais exigidas.
+**Etapa atual:** consolidação da arquitetura técnica.  
+**Próxima etapa, apenas após revisão e aprovação da arquitetura:** elaboração do modelo de dados.  
+**Depois:** definição da estrutura de pastas e preparação técnica da implementação.  
+**Implementação:** exige autorização própria e cumprimento das etapas documentais anteriores.
