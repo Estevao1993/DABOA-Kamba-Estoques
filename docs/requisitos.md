@@ -64,3 +64,6 @@ A interface pode manter a contagem e a ação de regularização próximas no me
 
 ## Regra proposta — unidade-base e precisão
 Cada produto deve apresentar uma unidade-base explícita. Quantidades de itens contáveis são inteiras; unidades mensuráveis admitem até três casas decimais. Precisão excedente deve ser rejeitada com mensagem clara, sem arredondamento silencioso. Conversões de embalagens só são permitidas quando configuradas e validadas para o produto. A regra é proposta documental, sujeita à aprovação da arquitetura; não determina o esquema físico. Ver [política de unidades e precisão](politica-unidades-e-precisao.md).
+
+## Ajustes, cancelamentos e reversões — referência normativa proposta
+Cancelar um rascunho não cria movimento. Após confirmação, movimentos e ajustes não podem ser apagados ou alterados silenciosamente; correções devem preservar ligação ao original, motivo, responsável e instante. A contagem não altera saldo automaticamente. Ajustes autorizados são eventos separados, ligados à conferência; transferências continuam atómicas e exigem saldo suficiente na origem. Reversões com movimentos dependentes exigem revisão controlada. A política detalhada continua proposta e não implementada: [política de ajustes, cancelamentos e reversões](politica-ajustes-cancelamentos-reversoes.md).
