@@ -1,6 +1,6 @@
 # Matriz proposta — perfis e permissões da V1.0
 
-**Estado:** proposta para decisão do proprietário durante aprovação da arquitetura. Não cria contas, permissões técnicas nem implementação.
+**Estado por assunto:** o princípio de menor privilégio e a exigência de permissões explícitas para operações críticas foram aceites como direção geral; esta matriz concreta continua proposta e por aprovar. Autoaprovação do conferente não está autorizada por omissão. Não cria contas, permissões técnicas nem implementação.
 
 ## 1. Objetivo
 
