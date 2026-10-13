@@ -38,5 +38,12 @@ Por produto e setor, no período e com corte temporal definido:
 - Backup/restauração seguros, com proteção contra substituição de dados válidos por cópia inválida.
 - Sem dados reais, palavras-passe ou ficheiro de base operacional no GitHub.
 
-## Decisões pendentes
-Stack de UI definitiva (proposta: HTML/CSS/JavaScript local em WebView, camada Android Kotlin e SQLite nativo); papéis e permissões; granularidade de lotes e setores; política de ajustes; limiar de alerta de validade; fluxos de scanner; requisitos mínimos Android. Nenhuma destas propostas deve ser tomada como aprovação tácita.
+## Decisões técnicas registadas e pendentes
+
+- **Registado na arquitetura técnica:** aplicação Android nativa com Kotlin + Jetpack Compose.
+- **Recomendação técnica registada, validação pendente:** `minSdk = 26`; a compatibilidade efetiva depende das dependências, compilação e testes.
+- **Propostas ainda não definitivamente aprovadas:** SQLite como armazenamento local, Room como camada de persistência e restantes bibliotecas de apoio, conforme a matriz em `docs/arquitetura-tecnica.md`.
+- **Pendentes de definição funcional/técnica:** papéis e permissões; granularidade de lotes e setores; política de ajustes; limiar de alerta de validade; fluxos e equipamentos de scanner; política de backup/restauro; migrações; proteção/exportação de relatórios; critérios de teste e aceitação.
+- A política de quantidades decimais, unidades, arredondamento, cancelamentos, alterações/exclusões e estoque inicial deverá ser definida antes de aprovar o modelo de dados.
+
+Nenhuma proposta pendente deve ser tomada como aprovação tácita. Este documento descreve requisitos preliminares; não prova que qualquer funcionalidade esteja implementada, testada ou homologada.
