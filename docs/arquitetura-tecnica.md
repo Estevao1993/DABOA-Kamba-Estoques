@@ -196,3 +196,6 @@ A autorização atual cobre a elaboração e consolidação documental da arquit
 **Próxima etapa, apenas após revisão e aprovação da arquitetura:** elaboração do modelo de dados.  
 **Depois:** definição da estrutura de pastas e preparação técnica da implementação.  
 **Implementação:** exige autorização própria e cumprimento das etapas documentais anteriores.
+
+## Integração transversal — unidade de medida e precisão
+A arquitetura deverá garantir que a unidade-base do produto seja respeitada nos fluxos de entrada, saída, transferência, perda, inventário e relatórios. A proposta funcional é: quantidades inteiras para itens contáveis; até três casas decimais para unidades mensuráveis; rejeição de precisão excedente sem arredondamento silencioso; conversões explícitas e validadas por produto; alteração da unidade-base após movimentos somente por fluxo controlado. A aritmética de quantidades deve preservar exatidão decimal. O tipo físico, esquema, tecnologia de persistência e implementação não são decididos por esta secção. A política permanece sujeita à aprovação consolidada da arquitetura. Ver [política de unidades e precisão](politica-unidades-e-precisao.md).
