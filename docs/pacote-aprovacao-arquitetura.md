@@ -1,0 +1,80 @@
+# Pacote de revisão e aprovação da arquitetura — DABOA Kamba Estoques v1.0
+
+**Estado:** preparado para revisão; **NÃO APROVADO**.  
+**Base:** consolidação documental da branch `docs/reconciliacao-identidade-e-sequencia`.  
+**Finalidade:** permitir uma decisão explícita sobre a arquitetura antes de iniciar o modelo de dados documental.  
+**Limite:** este pacote não autoriza código, base física, telas finais, testes executados, APK ou homologação.
+
+## 1. Decisões e direções registadas
+
+| Tema | Estado documental | Limite que deve ser preservado |
+|---|---|---|
+| Produto | Aplicação Android nativa; Kotlin e Jetpack Compose registados como escolhidos | Não é PWA nem WebView como interface principal. A existência do documento não prova aplicação funcional. |
+| Operação | Offline-first, dados operacionais locais, sem dependência obrigatória de internet, servidor ou nuvem | A tecnologia definitiva de persistência ainda precisa de aprovação. |
+| Integridade do estoque | Movimentos rastreáveis; transferência atómica entre origem e destino; conferência não ajusta saldo automaticamente | Implementação e testes ainda não existem neste marco documental. |
+| Unidades | Unidade-base explícita; inteiros para artigos contáveis; até três casas decimais para mensuráveis; sem arredondamento silencioso | Necessidades reais de precisão superior e conversões específicas continuam por confirmar. |
+| Lotes e validade | Rastreio configurável por produto; FEFO como sugestão; bloqueio padrão de saída/venda normal de lote vencido; alerta configurável | Produtos obrigados a lote, prazos, validade desconhecida e exceções continuam pendentes. |
+| Conferência diária | Corte temporal explícito; histórico esperado preservado; ajuste separado por delta, revalidado contra saldo corrente | Estados, permissões, encerramento com divergências e reabertura ainda carecem de aprovação. |
+| Saldo negativo | Política base diferenciada registada: ocorrências reais podem produzir saldo negativo com rastreabilidade/alerta; transferência normal exige saldo suficiente | Experiência final do alerta, permissões e critérios de aceitação ainda por fechar. |
+| Cancelamento e reversão | Antes da confirmação, cancelar; após persistência, evento compensatório auditável; reversão parcial desativada por omissão; operações relacionadas atómicas | Permissões, movimentos dependentes e exceções ainda precisam de regra aprovada. |
+| Perfis | Menor privilégio; cargo de administrador não concede automaticamente permissões críticas; autoaprovação não presumida | Matriz final de permissões e recuperação de acesso continuam pendentes. |
+| Relatórios | PDF e gráficos básicos no âmbito preliminar; preços/moeda e CSV adiados | Campos, filtros, permissões de exportação e destino ainda por definir. |
+| Backup/restauro | Local e offline, utilizador autorizado, validação de integridade/compatibilidade e sem restauro parcial | Formato, versão, destino, proteção/cifragem, retenção e recuperação ainda pendentes. |
+| Scanner | Leitor físico como caminho inicial; câmara opcional/futura; leitura não confirma movimentos | Equipamento-alvo e testes reais ainda por definir. |
+| Distribuição | APK direto previsto; minSdk 26 e targetSdk 36 são referências provisórias | Compatibilidade e SDK devem ser validados com dependências, build e dispositivos reais. |
+
+## 2. Recomendações técnicas para decisão explícita
+
+Estas são propostas técnicas coerentes com o requisito offline-first, mas **não devem ser tratadas como aprovadas apenas por estarem neste documento**.
+
+1. **Persistência:** SQLite local com Room como camada Android de acesso à base.
+2. **Separação interna:** apresentação, aplicação/casos de uso, domínio e dados; a interface não calcula saldos nem executa SQL.
+3. **Estado e concorrência:** Coroutines e StateFlow onde adequados, com operações críticas coordenadas na camada de aplicação/domínio.
+4. **Navegação:** Navigation Compose, sujeito à revisão final das dependências.
+5. **Consistência:** transferências e reversões que envolvam vários registos executadas atomicamente; movimentos e auditoria não apagados silenciosamente.
+6. **Leitura:** avaliar primeiro leitor físico que introduza o código como entrada de teclado; não confirmar operações apenas por leitura.
+7. **Entrega incremental:** testes unitários, integração, persistência, concorrência, permissões, acessibilidade e aceitação antes de qualquer declaração de homologação.
+
+## 3. Decisões operacionais que continuam abertas
+
+As direções gerais foram aceites como base de trabalho, mas estas decisões específicas não devem ser inventadas:
+
+- **Permissões:** matriz final por ação; quem regista, submete, revê, aprova ajustes, encerra/reabre conferências, reverte movimentos, exporta relatórios e restaura cópias.
+- **Conferência:** encerramento com divergência pendente, estados definitivos, reabertura, responsáveis e condições de segunda aprovação.
+- **Lotes/vencidos:** produtos com lote obrigatório, antecedência dos alertas, tratamento de validade desconhecida e eventuais exceções legais/operacionais.
+- **Reversões:** procedimento para movimentos posteriores dependentes e autoridade para fechar a investigação.
+- **Granularidade:** quando contar por produto, setor e lote.
+- **Unidades:** exceções reais que exijam precisão superior a três casas decimais e conversões permitidas por produto.
+- **Relatórios:** conteúdo, filtros, permissões de consulta/exportação e destino.
+- **Backup/restauro:** formato/versionamento, destino, proteção/cifragem, gestão de palavra-passe, retenção e recuperação segura após falha.
+- **Dispositivos e compatibilidade:** leitor físico disponível, aparelhos Android-alvo e confirmação dos SDKs.
+
+Quando uma pendência não bloquear a arquitetura inteira, pode ser adiada **somente se a capacidade dependente ficar explicitamente fora da implementação até à sua decisão**. Nenhum detalhe operacional pendente será convertido em comportamento definitivo por omissão.
+
+## 4. Âmbito funcional preliminar da V1.0
+
+O produto visa autenticação local, dashboard, cadastro mestre, estoque inicial, entradas, saídas, transferências, perdas/extravios/desperdícios, lotes/validades/alertas, inventário, conferência diária, consultas/scanner, auditoria, PDF, gráficos básicos e backup/restauro local.
+
+Esta lista é um âmbito documental preliminar, não prova de implementação. CSV e preços/moeda ficam adiados. A ordem final do menu e a apresentação visual serão revistas em fluxos e maquetes antes de telas finais.
+
+## 5. Sequência obrigatória depois da revisão
+
+1. Rever este pacote com as fontes relacionadas: arquitetura técnica, decisões pendentes, requisitos, módulos, fluxos e políticas.
+2. Registar as correções e obter **aprovação explícita do proprietário** para a arquitetura e para os fluxos funcionais pertinentes.
+3. Só depois iniciar o modelo de dados documental; ainda sem criar base física.
+4. Rever e aprovar o modelo de dados.
+5. Definir estrutura de pastas e contratos técnicos.
+6. Obter autorização própria para iniciar implementação gradual.
+7. Implementar incrementalmente, com testes e evidências verificáveis.
+
+## 6. Registo da decisão do proprietário
+
+Preencher apenas após revisão explícita:
+
+- [ ] **Aprovar** a arquitetura e o âmbito descritos neste pacote.
+- [ ] **Aprovar com alterações** — listar as alterações antes de avançar.
+- [ ] **Não aprovar ainda** — indicar os pontos que precisam de revisão.
+
+**Observações/alterações do proprietário:** _A preencher._
+
+**Importante:** mesmo a aprovação deste pacote não autoriza automaticamente código, base física, testes executados, APK ou homologação. O próximo gate autorizado seria o modelo de dados documental, sujeito às pendências e limites acima.
