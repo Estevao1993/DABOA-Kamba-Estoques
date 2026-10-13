@@ -52,3 +52,12 @@ Por produto e setor, no período e com corte temporal definido:
 - **Conferência diária e lotes:** consultar também [fluxos funcionais e critérios propostos](fluxos-e-criterios-propostos.md); os fluxos e testes aí descritos continuam por aprovar e executar.
 
 Nenhuma proposta pendente deve ser tomada como aprovação tácita. Este documento descreve requisitos preliminares; não prova que qualquer funcionalidade esteja implementada, testada ou homologada.
+
+
+## Resolução prática de divergências de inventário — proposta selecionada
+
+Quando a quantidade física não coincidir com o saldo esperado, o sistema deve apresentar claramente **esperado, contado e diferença**. A contagem não altera o saldo. Para reduzir burocracia no trabalho diário, deve ser possível rever a diferença e, quando confirmada por utilizador autorizado, executar uma ação separada de **Regularizar stock**, com motivo curto selecionável e auditoria. Não exigir texto longo em todos os casos; permitir “motivo não identificado” sem inventar uma causa e manter a investigação aberta quando necessário.
+
+Exemplo: esperado 11, físico 13, diferença +2. Após validação e autorização do ajuste +2, o saldo reconhecido passa a 13; só então a transferência normal de 13 pode ser confirmada, se o saldo continuar suficiente. Sem ajuste autorizado, a transferência normal de 13 é rejeitada sem movimento parcial. A transferência deve debitar a origem e creditar o destino numa única operação atómica.
+
+A interface pode manter a contagem e a ação de regularização próximas no mesmo fluxo, mas nunca criar o ajuste automaticamente ao submeter a contagem. Permissões, motivos definitivos, exigência de segunda aprovação, reversões e corte temporal permanecem pendentes. Ver a política proposta de resolução de divergências. Esta é uma regra documental proposta; não está implementada, testada ou homologada.
