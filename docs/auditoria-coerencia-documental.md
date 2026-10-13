@@ -199,3 +199,44 @@ O documento `docs/fluxos-e-criterios-propostos.md` recebeu uma tabela complement
 - **Validação:** leitura estática dos documentos e confirmação das alterações no GitHub. Não foram executados testes, compilação, APK ou validação em dispositivo.
 
 A-05 permanece aberto até existirem critérios aprovados e resultados reais reproduzíveis. Esta atualização não aprova a arquitetura nem autoriza modelagem física ou código.
+
+
+## 13. Revisão cruzada complementar — dependências, manutenção de produtos e próximo gate
+
+**Âmbito desta passagem:** releitura estática dos requisitos, módulos, arquitetura técnica, proposta de banco de dados, roadmap, registo de decisões pendentes, fluxos/critérios e este relatório. O objetivo é verificar alinhamento e explicitar o que impede a aprovação; não é homologação técnica.
+
+### Matriz de coerência e estado
+
+| Tema | Coerência encontrada | Estado / ação necessária |
+|---|---|---|
+| Android nativo, Kotlin + Compose e operação essencial offline | README, requisitos e arquitetura apontam para o mesmo objetivo; armazenamento local ainda é proposta. | **Coerente no plano; persistência não aprovada nem implementada.** |
+| Saldo e movimentações | Requisitos, módulos, arquitetura e proposta de dados preservam transferências atómicas e impedem ajuste automático por contagem. | **Invariantes documentados; políticas de saldo negativo, reversão e ajustes ainda abertas.** |
+| Conferência diária | Requisitos, módulos e fluxos cobrem esperado, físico, diferença e histórico. O fluxo agora explicita corte temporal e ciclo de vida candidatos. | **A-02 aberto:** proprietário deve escolher o corte e as regras de movimentos durante a contagem, revisão, encerramento e reabertura. |
+| Lotes e validade | Requisitos, módulos e fluxos incluem lotes/alertas; a proposta de dados prevê entidades candidatas. | **A-03 aberto:** granularidade, obrigatoriedade, FEFO, limiares e tratamento de lotes expirados por decidir. |
+| Backup e restauro | Requisitos exigem proteção de dados locais; arquitetura e fluxos propõem verificação, confirmação e recuperação segura. O formato de persistência e a política de cópia ainda não estão aprovados. | **A-04 aberto:** manter o requisito, mas não tratar a implementação de backup/restauro como pronta para a Fase 1 até fechar formato, versionamento, destino, proteção, permissões e recuperação. Rever a sequência do roadmap após essas decisões. |
+| Critérios de teste | Fluxos e arquitetura distinguem cenários propostos de execução real e pedem evidência persistida. | **A-05 aberto:** políticas e critérios precisam de aprovação; execução e homologação continuam por fazer. |
+| Correção de produto inserido com erro | A necessidade foi registada nos requisitos e no módulo de produtos; o fluxo candidato foi acrescentado aos fluxos. | **A-06 novo — detalhado, não aprovado:** definir campos editáveis, validação de duplicados, unidade de medida, permissões, desativação/eliminação e auditoria antes de fechar o modelo de dados. |
+| Identidade e distribuição | Os documentos mantêm marca visual, preços/CSV, versão mínima e canal de distribuição como decisões pendentes quando aplicável. | **Pendente do proprietário:** não converter recomendações em escolhas finais. |
+
+### A-06 — Correção de produtos cadastrados com erro
+
+**Severidade:** média — resolver antes de fechar os requisitos do cadastro e o modelo de dados.
+
+A lista de módulos incluía Produtos, mas não explicitava como corrigir um registo incorreto. Para reduzir ambiguidade, o documento de fluxos agora contém a secção 3.5 com um percurso candidato de edição, validação de identificadores, preservação do histórico, tratamento especial de unidade de medida, duplicados e eventual desativação. Os requisitos e a descrição do módulo foram alinhados com essa proposta.
+
+**Salvaguarda central proposta:** a edição cadastral não altera automaticamente saldo nem movimentos. Um produto com referências históricas não deve ser apagado de modo destrutivo. Isso não define ainda uma política aprovada de eliminação ou de alteração de todos os campos.
+
+**Critérios candidatos PROD-01 a PROD-06:** estão documentados, mas não aprovados nem executados. A-06 só pode ser fechado após decisão funcional, alinhamento dos documentos e critérios de aceitação aprovados.
+
+### Conclusão desta passagem
+
+A documentação está alinhada nos princípios gerais, mas **a arquitetura ainda não está pronta para aprovação final**. Os achados A-01 a A-06 permanecem abertos: há maior detalhe documental, não decisões tácitas nem evidência de implementação. As pendências de produto devem ser resolvidas ou explicitamente aceites pelo proprietário antes do gate de aprovação da arquitetura.
+
+### Próxima sequência de trabalho
+
+1. Consolidar o contrato de backup/restauro com as dependências de persistência, integridade, versionamento e recuperação, sem escolher silenciosamente destino, cifragem ou retenção.
+2. Incorporar no registo de decisões pendentes as perguntas novas sobre edição/desativação de produtos.
+3. Fazer uma última leitura cruzada depois dos alinhamentos e apresentar ao proprietário o pacote de arquitetura com decisões aprovadas, propostas e pendências claramente separadas.
+4. Só após aprovação explícita da arquitetura, iniciar o modelo de dados documental. Banco físico e código continuam sujeitos a autorização própria.
+
+**Limites:** inspeção documental estática. Não houve compilação, teste de aplicação, criação de banco físico/APK, teste de backup/restauro real ou homologação. Nenhum critério PROD-* ou BACKUP-* foi executado.
