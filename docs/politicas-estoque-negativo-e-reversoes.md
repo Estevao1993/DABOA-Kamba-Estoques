@@ -121,9 +121,9 @@ Estes critérios ainda não foram executados nem aprovados.
 
 1. **Registado:** política diferenciada de saldo negativo conforme a secção 2. A transferência normal exige saldo suficiente na origem; saídas operacionais efetivamente ocorridas podem produzir saldo negativo com alerta e rastreabilidade.
 2. **Pendente:** perfis e permissões concretos, incluindo quem pode registar cada tipo de operação e autorizar ajustes.
-3. **Pendente:** política de cancelamento antes da confirmação.
-4. **Pendente:** política de reversão após persistência, integral/parcial e tratamento de movimentos posteriores.
-5. **Pendente:** efeitos formais das reversões em transferências, inventários, conferências, relatórios e auditoria.
+3. **Direção geral aceite; detalhe operacional pendente:** cancelar rascunhos antes da confirmação sem criar movimento; a política final deve definir estados e exceções operacionais.
+4. **Direção geral aceite; detalhe operacional pendente:** após persistência, usar evento compensatório auditável; reversão parcial não permitida por omissão; falta definir efeitos de movimentos posteriores e casos excecionais.
+5. **Pendente:** formalizar os efeitos das reversões em transferências, inventários, conferências, relatórios e auditoria, preservando atomicidade.
 6. **Pendente:** transformar NEG/REV em critérios finais, aprovar plano de teste e recolher evidência quando a execução for autorizada.
 
 ## 5. Estado e próximo passo
