@@ -25,6 +25,7 @@ Destinado a farmácias, restaurantes, bares, esplanadas, hotéis, lojas e armaz�
 - [Roadmap](docs/roadmap.md)
 - [Identidade institucional — em elaboração](docs/identidade-institucional.md)
 - [Arquitetura técnica — em elaboração](docs/arquitetura-tecnica.md)
+- [Pacote de revisão e aprovação da arquitetura — não aprovado](docs/pacote-aprovacao-arquitetura.md)
 - [Registo de decisões pendentes — revisão do proprietário](docs/decisoes-pendentes.md)
 - [Auditoria cruzada de coerência documental — revisão preliminar](docs/auditoria-coerencia-documental.md)
 - [Propostas de fluxos funcionais e critérios de aceitação — pendente de revisão](docs/fluxos-e-criterios-propostos.md)
