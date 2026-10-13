@@ -1,0 +1,67 @@
+# Matriz proposta — perfis e permissões da V1.0
+
+**Estado:** proposta para decisão do proprietário durante aprovação da arquitetura. Não cria contas, permissões técnicas nem implementação.
+
+## 1. Objetivo
+
+Evitar que qualquer utilizador possa, por omissão, alterar dados críticos. Ao mesmo tempo, permitir que a operação diária seja simples e que os casos sem autorização sejam encaminhados sem repetição de trabalho.
+
+## 2. Perfis candidatos
+
+Os perfis são uma proposta mínima para discussão, não uma decisão de negócio aprovada.
+
+| Ação | Operador | Supervisor/Responsável | Administrador |
+|---|---|---|---|
+| Consultar produtos e saldo | Sim | Sim | Sim |
+| Registar entrada/saída real | Sim, conforme atribuição | Sim | Não automaticamente; depende de atribuição explícita |
+| Registar transferência normal | Sim, com validação de saldo | Sim | Não automaticamente; depende de atribuição explícita |
+| Iniciar e realizar contagem | Sim | Sim | Não automaticamente; depende de atribuição explícita |
+| Submeter conferência | Sim | Sim | Não automaticamente; depende de atribuição explícita |
+| Rever divergência | Encaminhar; sem autorização implícita para ajustar | Sim | Só se também receber essa permissão |
+| Confirmar ajuste de estoque | Não por omissão | Sim, se autorizado | Só com permissão explícita |
+| Reverter movimento confirmado | Não por omissão | Permissão específica, motivo e auditoria | Permissão específica, motivo e auditoria |
+| Corrigir produto | Campos não sensíveis conforme política aprovada | Campos sensíveis mediante fluxo controlado | Gestão de cadastro conforme permissão explícita |
+| Encerrar/reabrir conferência | Não por omissão | Sim, conforme regra aprovada | Só com permissão explícita |
+| Exportar relatórios | Conforme atribuição | Sim | Sim, conforme atribuição |
+| Restaurar backup | Não | Não por omissão | Permissão específica e confirmação reforçada |
+| Gerir utilizadores/perfis | Não | Apenas se autorizado | Sim, conforme política de administração |
+| Apagar histórico confirmado | Nunca por ação normal | Nunca por ação normal | Nunca por ação normal |
+
+## 3. Recomendações de segurança
+
+- Aplicar o princípio do menor privilégio: um perfil só recebe as permissões necessárias ao trabalho.
+- Ser administrador não deve conceder automaticamente poder para ajustar stock, reverter movimentos ou restaurar backup; estas permissões devem ser explícitas.
+- Cada operação protegida deve validar a permissão no ponto de confirmação, não apenas esconder o botão na interface.
+- Registar autor, instante, ação, resultado e motivo quando aplicável.
+- Não permitir que uma conta se atribua permissões superiores sem controlo autorizado.
+- Em operação offline, as permissões locais precisam de uma política de administração, autenticação e recuperação de acesso; esses detalhes permanecem pendentes.
+- Evitar dupla aprovação para toda operação simples. Avaliar segunda aprovação apenas para limites ou operações de risco que o proprietário defina.
+- A falta de permissão deve permitir guardar/encaminhar a divergência sem autorizar o ajuste.
+
+## 4. Decisões do proprietário necessárias
+
+1. Aprovar os nomes e quantidade de perfis.
+2. Definir se operador pode registar entradas, saídas e transferências, e se existem limites.
+3. Definir se a mesma pessoa pode contar e autorizar ajustes simples.
+4. Definir quais ajustes exigem segunda aprovação e os limites aplicáveis.
+5. Definir quem pode reverter movimentos e restaurar backup.
+6. Definir se exportar relatórios contém informação restrita.
+7. Definir o procedimento para perda de acesso e recuperação da conta administrativa.
+
+## 5. Critérios candidatos
+
+- **PERM-01:** utilizador sem permissão não confirma uma operação protegida.
+- **PERM-02:** validação de permissão ocorre novamente no momento da confirmação.
+- **PERM-03:** operação rejeitada por falta de permissão não altera o estoque.
+- **PERM-04:** operações protegidas guardam autor, instante, resultado e motivo quando aplicável.
+- **PERM-05:** administração de utilizadores não implica automaticamente autorização para ajustar, reverter ou restaurar.
+- **PERM-06:** utilizador sem autorização pode encaminhar uma divergência para revisão sem repetir a contagem.
+
+Os critérios não foram executados nem homologados.
+
+## 6. Limites e referências
+
+Esta matriz não define ainda o mecanismo de autenticação, armazenamento de credenciais, tabelas, esquema físico ou código. Deve ser aprovada e alinhada com:
+- [Política de ajustes, cancelamentos e reversões](politica-ajustes-cancelamentos-reversoes.md).
+- [Política de ciclo de vida da conferência diária](politica-ciclo-vida-conferencia-diaria.md).
+- [Política de resolução de divergências de inventário](politica-resolucao-divergencias-inventario.md).
