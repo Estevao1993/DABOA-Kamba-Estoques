@@ -17,7 +17,7 @@ Estados propostos:
 6. **Reaberta:** estado excecional, com motivo, autor e instante; mantém o histórico anterior.
 7. **Cancelada:** estado terminal proposto para uma conferência que não prossegue; exige motivo e responsável, não apaga a contagem nem os eventos já registados e não cria ajuste contabilístico.
 
-A conferência pode terminar sem diferenças. Uma diferença não deve ser escondida para permitir o encerramento. Se a política de negócio não permitir encerrar com divergência pendente, a conferência fica em revisão.
+A conferência pode terminar sem diferenças ou como **Encerrada com pendências**, conforme a direção funcional aceite documentalmente em 14 de outubro de 2026. Uma diferença não deve ser escondida para permitir o encerramento. Se faltarem verificações obrigatórias ou autorização explícita para encerrar com pendências, a conferência permanece **Em revisão**. Encerrar a conferência não encerra a investigação nem regulariza o saldo.
 
 ## 3. Corte temporal e movimentos durante a contagem
 
