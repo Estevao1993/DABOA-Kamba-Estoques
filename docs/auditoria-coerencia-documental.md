@@ -45,17 +45,17 @@ A direção geral foi aceite: corte temporal explícito e preservado; esperado h
 
 **Tratamento atual:** consultar `docs/politica-ciclo-vida-conferencia-diaria.md` e `docs/contrato-alerta-saldo-negativo-e-reconciliacao.md`. A modelagem continua bloqueada até ao gate arquitetural próprio.
 
-### A-03 — Granularidade do saldo e dos lotes
+### A-03 — Granularidade do saldo e dos lotes — direção geral aceite, detalhe pendente
 
-**Severidade:** alta — resolver antes de fechar o modelo de dados.
+**Severidade original:** alta. **Estado atual:** parcialmente tratado documentalmente; não há aprovação do modelo de dados nem implementação.
 
-- A fórmula e a consulta de estoque trabalham por produto e setor/local.
-- A proposta de banco de dados mantém em aberto os saldos por setor e por lote, bem como critérios FEFO/expiração.
-- Requisitos incluem lotes, fabricação, validade e alertas.
+- A direção aceite é rastreabilidade configurável por produto; FEFO como sugestão, sem seleção silenciosa; bloqueio padrão de saída/venda normal de lote vencido.
+- A lista de produtos sujeitos a lote obrigatório, a validade desconhecida, a antecedência/limiares de alerta, as exceções e a granularidade final de contagem por produto/setor/lote continuam pendentes.
+- A proposta de banco de dados permanece conceptual e não aprova saldos/tabelas físicas por lote.
 
-**Risco:** sem decidir se a rastreabilidade por lote é obrigatória para todos os produtos ou apenas para produtos configurados para lote, podem surgir saldos, transferências e contagens incompatíveis.
+**Risco residual:** se a lista de produtos obrigados a lote e a regra de transição para produtos com histórico não forem definidas, movimentos, contagens e relatórios podem interpretar quantidades de forma incompatível.
 
-**Tratamento recomendado:** definir a regra funcional de aplicabilidade dos lotes e como entradas, saídas, transferências e inventário identificam o lote, sem assumir agora um esquema físico.
+**Tratamento atual:** preservar a direção já aceite; antes do gate arquitetural, definir os detalhes de produto que alteram os requisitos. A modelagem de dados deve continuar bloqueada até à aprovação arquitetural e à autorização própria.
 
 ### A-04 — Backup/restauro previsto cedo no roadmap, mas dependências ainda abertas
 
