@@ -193,8 +193,8 @@ A confirmação de uma direção não comprova compatibilidade, compilação, ex
 Estas respostas não podem ser substituídas pela aprovação técnica da arquitetura:
 
 1. Unidades e precisão: confirmar a proposta de inteiros para itens contáveis, até três casas decimais para unidades mensuráveis e rejeição de precisão excedente sem arredondamento silencioso; declarar se existem exceções reais.
-2. Cancelamentos, ajustes e reversões: aprovar a distinção entre cancelamento antes da confirmação, ajuste autorizado e reversão compensatória; definir tratamento de movimentos dependentes e transferências.
-3. Lotes e validades: definir se o rastreio por lote é obrigatório por produto ou configurável, como tratar lote/validade desconhecidos ou expirados, regra FEFO e antecedência dos alertas.
+2. Cancelamentos, ajustes e reversões: a direção geral já foi aceite — cancelar antes da confirmação; após persistência, reversão compensatória auditável; reversão integral autorizada quando não há dependências posteriores relevantes; transferências revertidas atomicamente; movimentos dependentes ou incluídos em conferência encerrada seguem para revisão controlada. Permanecem pendentes a matriz de permissões, os procedimentos para concluir a revisão e o tratamento específico de lotes/conferências.
+3. Lotes e validades: a direção geral já foi aceite — rastreabilidade configurável por produto, FEFO como sugestão sem seleção silenciosa e bloqueio padrão da saída/venda normal de lote vencido. Permanecem pendentes a lista de produtos que exigem lote obrigatório, validade desconhecida, limiares/antecedência de alertas e critérios de exceção.
 4. Conferência diária: rever a coerência do corte temporal e estados/transições já registados; fechar âmbito, permissões, condições de segunda aprovação, reabertura detalhada e tratamento temporal offline. A possibilidade de **Encerrada com pendências** já foi aceite documentalmente.
 5. Perfis e permissões: aprovar perfis e autorizações por operação; definir condições/limites da autoaprovação limitada já aceite apenas como possibilidade condicionada e os casos de segunda aprovação. Não assumir valores numéricos nem presumir autoaprovação ativa.
 6. Preços/moeda: confirmar se preços integram a V1.0.
@@ -214,15 +214,13 @@ Estas respostas não podem ser substituídas pela aprovação técnica da arquit
 **Estado atual deste pacote:** preparado para revisão; ainda não aprovado pelo proprietário. A aprovação da arquitetura não autoriza base física, código, telas finais, execução de testes ou homologação. Esses passos continuam sujeitos aos seus próprios gates e autorizações.
 
 
-## J. Tratamento do alerta de saldo negativo — preferência a consolidar
+## J. Tratamento do alerta de saldo negativo — direção funcional aceite
 
-O proprietário pediu um parecer antes de fechar a decisão e escolheu como preferência operacional a **opção 2**: permitir que as operações não relacionadas continuem e destacar o produto com saldo negativo no painel até a divergência ser analisada.
+O proprietário aceitou a direção funcional: permitir que operações não relacionadas continuem sob os seus controlos próprios e manter o produto com saldo negativo visível e rastreável até análise/encaminhamento explícito por utilizador autorizado.
 
-**Parecer técnico:** esta é a melhor das alternativas apresentadas para o objetivo de manter o sistema simples e profissional, sem deixar a divergência passar despercebida. O alerta não deve bloquear globalmente o trabalho, e uma entrada posterior não deve apagar automaticamente a pendência. As regras normais de cada operação continuam válidas — em particular, transferência normal exige saldo suficiente na origem.
+**Regras associadas:** uma entrada posterior ou saldo positivo não apaga a pendência; a pendência não é bloqueio global; encerrar a investigação não altera o saldo por si só; qualquer regularização contabilística é um evento separado, autorizado, justificado e auditável. Transferências normais continuam a exigir saldo suficiente na origem.
 
-**Estado:** preferência escolhida para orientar a consolidação documental; não marcar ainda como aprovação funcional definitiva. Antes de fechar, alinhar: (1) quais dados aparecem no alerta; (2) quem pode registar a análise/encaminhamento; (3) quando a pendência pode ser considerada tratada; (4) como evitar encerramento automático apenas porque o saldo voltou a ser positivo. Não inventar limites nem acrescentar autorização superior para cada operação real.
-
-Esta preferência não autoriza código, base de dados física, testes ou homologação. A proposta será integrada na revisão cruzada e apresentada no pacote consolidado de arquitetura para decisão explícita.
+**Estado atual:** direção funcional aceite documentalmente. Continuam pendentes o contrato operacional completo do alerta, matriz de permissões, critérios de encerramento/reabertura e escalonamento. Consultar `docs/contrato-alerta-saldo-negativo-e-reconciliacao.md`. Esta aceitação não autoriza código, base de dados física, testes ou homologação.
 
 
 ## K. Parecer técnico consolidado para decisões funcionais remanescentes — proposta, não aprovação
@@ -242,12 +240,12 @@ Esta preferência não autoriza código, base de dados física, testes ou homolo
 
 ### Prioridade para fechar a arquitetura
 
-1. Confirmar a política de lotes/validades e tratamento de produto vencido.
-2. Fechar perfis, permissões, autoaprovação e condições de segunda aprovação.
-3. Aprovar cancelamentos/reversões e o tratamento de movimentos dependentes.
-4. Definir contrato de backup/restauro e regras de relógio offline.
-5. Confirmar âmbito de scanner, relatórios/gráficos, preços/moeda e compatibilidade.
-6. Registar decisões aceites e manter como pendências explícitas as que o proprietário prefira adiar.
+1. Confirmar a lista de produtos sujeitos a lote obrigatório, tratamento de validade desconhecida, limiares de alerta e eventuais exceções a lote vencido.
+2. Fechar a matriz de permissões, condições/limites de autoaprovação condicionada e critérios de segunda aprovação baseada no risco.
+3. Completar o procedimento de revisão para reversões com movimentos dependentes ou conferências encerradas.
+4. Definir o contrato de backup/restauro e as regras de relógio offline.
+5. Confirmar os âmbitos ainda não decididos: preços/moeda, CSV, prioridade dos leitores físicos/câmara, relatórios e compatibilidade.
+6. Registar as decisões aceites e manter como pendências explícitas as que o proprietário prefira adiar.
 
 **Limite:** este quadro é um parecer de engenharia e produto. Não aprova automaticamente qualquer regra de negócio, não cria esquema físico e não autoriza código, APK, execução de testes ou homologação.
 
