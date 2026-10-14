@@ -27,17 +27,13 @@ A ausência de contradições críticas nesta inspeção documental não signifi
 
 ## 3. Achados que precisam de tratamento
 
-### A-01 — Política de saldo negativo com força normativa desigual
+### A-01 — Política de saldo negativo com força normativa desigual — achado histórico parcialmente supersedido
 
-**Severidade:** alta — resolver antes de aprovar os fluxos de movimentação e o modelo de dados.
+**Severidade original:** alta. **Estado atual:** a política base já foi selecionada documentalmente sob delegação explícita do proprietário e a direção funcional do alerta foi aceite. O texto original abaixo regista o problema observado numa versão anterior e não deve ser lido como estado atual da decisão.
 
-- docs/requisitos.md diz que a transferência deve ser atómica e “não permitir saldo negativo na origem, conforme política a aprovar”.
-- docs/arquitetura-tecnica.md condiciona o teste de bloqueio de estoque negativo à confirmação dessa regra.
-- docs/decisoes-pendentes.md pede ao proprietário que confirme se todas as saídas acima do saldo devem ser bloqueadas e se haverá exceções.
+A inconsistência histórica dizia respeito a formulações que tratavam a regra como pendente em alguns documentos e selecionada noutros. A política vigente está descrita em `docs/politicas-estoque-negativo-e-reversoes.md`: operações reais de saída/perda/extravio/desperdício podem produzir saldo negativo com alerta e rastreabilidade; transferências normais exigem saldo suficiente; contagem não ajusta automaticamente o saldo; a pendência não desaparece por entrada posterior.
 
-**Problema:** os textos não deixam inteiramente claro se o bloqueio de saldo negativo já é uma regra aprovada ou ainda uma decisão de produto. A ressalva “conforme política a aprovar” não elimina totalmente a diferença de força normativa entre os documentos.
-
-**Tratamento recomendado:** manter a política como pendente até decisão explícita do proprietário; depois atualizar requisitos, arquitetura, fluxos de entrada/saída/transferência e critérios de teste com a mesma formulação. Esta auditoria não escolhe a política.
+**Tratamento atual:** alinhar a linguagem residual e os critérios de teste à decisão registada, sem reabrir a política base. Permissões, detalhes de encerramento e testes continuam pendentes. A atualização de 14 de outubro de 2026 e o contrato `docs/contrato-alerta-saldo-negativo-e-reconciliacao.md` passam a ser as referências de acompanhamento para este ponto.
 
 ### A-02 — Conferência diária: corte temporal e ciclo de vida ainda insuficientemente definidos
 
@@ -91,7 +87,7 @@ Continuam dependentes de confirmação do proprietário, entre outras:
 - leitores físicos prioritários e leitura por câmara;
 - perfis e permissões;
 - unidades e quantidades fracionárias;
-- política de saldo negativo;
+- detalhes operacionais do alerta de saldo negativo, permissões e critérios de encerramento (a política base já está selecionada documentalmente);
 - aplicabilidade de lotes e antecedência dos alertas;
 - corte, fecho e reabertura da conferência diária;
 - destino e proteção de backup/restauro;
