@@ -588,3 +588,22 @@ A secção 13 de `docs/arquitetura-tecnica.md` foi corrigida para distinguir:
 Esta correção não resolve nenhuma das decisões operacionais pendentes, não presume consentimento e não autoriza modelo de dados, base física, código, testes, APK ou homologação. O pacote de aprovação permanece **NÃO APROVADO** até revisão e decisão explícita do proprietário.
 
 A revisão é documental e estática. Nenhum merge foi realizado; as alterações permanecem na branch `docs/reconciliacao-identidade-e-sequencia`.
+
+
+## 36. Consolidação da conferência diária com pendências — 14 de outubro de 2026
+
+### Trabalho realizado
+Foi feita reconciliação documental entre `docs/politica-ciclo-vida-conferencia-diaria.md`, `docs/politica-resolucao-divergencias-inventario.md`, `docs/matriz-proposta-perfis-permissoes.md` e `docs/decisoes-pendentes.md`.
+
+### Regra consolidada
+- A conferência sem divergências pode encerrar como **Encerrada sem divergências**.
+- A conferência cujo trabalho terminou mas mantém divergências abertas pode encerrar como **Encerrada com pendências**, mediante permissão explícita, motivo, responsável e histórico/corte preservados.
+- Se faltar verificação ou autorização necessária, mantém-se **Em revisão**.
+- Cada divergência conserva estado e histórico próprios; encerramento, reabertura, entrada posterior e saldo positivo não a resolvem nem ajustam stock automaticamente.
+- Reabertura exige permissão e motivo e preserva o encerramento/corte anteriores. A investigação isolada não exige reabrir a conferência inteira quando não há necessidade de corrigir o registo histórico.
+
+### Pendências residuais
+Não foram inventados limites numéricos nem atribuídas permissões automaticamente a perfis. Continuam por definir a matriz final por ação, os critérios objetivos de risco/segunda aprovação, estados finais de investigação e granularidade por produto/setor/lote. Os critérios CONF-* e DIF-* continuam propostas não executadas.
+
+### Limites e estado
+Esta foi uma alteração exclusivamente documental na branch `docs/reconciliacao-identidade-e-sequencia`. Não houve merge, modelagem/base física, código, compilação, testes executados, APK ou homologação. A arquitetura continua **EM ELABORAÇÃO / NÃO APROVADA**; o gate do modelo de dados permanece fechado.
