@@ -101,3 +101,18 @@ O proprietário aceitou a direção geral recomendada: corte temporal explícito
 **Continuam pendentes antes de fechar esta capacidade:** matriz concreta de permissões; quem submete, revê, encerra e reabre; se é permitido encerrar com divergência não resolvida; granularidade por setor/produto/lote; política de autoaprovação (não autorizada por omissão); e regras de relógio/fuso horário para casos operacionais concretos.
 
 **Estado atualizado:** direção geral aceite documentalmente; ciclo operacional completo ainda não aprovado como parte da arquitetura e não implementado/testado/homologado.
+
+## 11. Aditamento — encerramento com pendências identificadas (14 de outubro de 2026)
+
+O proprietário aprovou documentalmente a direção funcional de permitir encerrar operacionalmente uma conferência diária com divergências ainda abertas, **desde que o estado seja explicitamente “Encerrada com pendências”**, por utilizador com permissão, com motivo/responsável e histórico preservado.
+
+Regras aceites:
+- **Encerrada sem divergências:** a conferência terminou sem diferenças pendentes.
+- **Encerrada com pendências:** o trabalho da conferência terminou, mas uma ou mais divergências continuam sob investigação; não equivale a “resolvida” ou “conforme”.
+- **Em revisão:** a conferência ainda não pode ser encerrada porque faltam verificações ou autorizações necessárias.
+- Cada divergência mantém o seu próprio estado e rastreabilidade. O encerramento da conferência não elimina, regulariza nem fecha automaticamente as pendências.
+- A resolução posterior exige ação explícita e auditável; qualquer ajuste de estoque continua separado e sujeito às permissões próprias.
+- Entrada posterior ou saldo positivo não fecha automaticamente uma divergência anterior.
+- Reabertura exige permissão explícita e motivo, preservando o encerramento, o corte e o histórico anteriores.
+
+**Detalhes ainda pendentes:** quem, na matriz final, pode encerrar com pendências; campos obrigatórios e critérios de elegibilidade; prazo/condições de reabertura; estados e responsáveis de cada investigação. A aceitação não aprova a arquitetura nem autoriza modelagem, implementação, testes ou homologação.
