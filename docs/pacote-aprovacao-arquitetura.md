@@ -1,7 +1,7 @@
 # Pacote de revisão e aprovação da arquitetura — DABOA Kamba Estoques v1.0
 
 **Estado:** preparado para revisão; **NÃO APROVADO**.  
-**Base:** consolidação documental da branch `docs/reconciliacao-identidade-e-sequencia`.  
+**Base:** consolidação documental atualizada na branch `docs/consolidacao-regras-criticas-2026-10-14`, a partir de `docs/reconciliacao-identidade-e-sequencia`.  
 **Finalidade:** permitir uma decisão explícita sobre a arquitetura antes de iniciar o modelo de dados documental.  
 **Limite:** este pacote não autoriza código, base física, telas finais, testes executados, APK ou homologação.
 
