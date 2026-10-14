@@ -93,3 +93,16 @@ O proprietário aceitou a direção geral recomendada:
 Continuam por definir, antes da capacidade correspondente, as permissões para iniciar/aprovar/fechar a revisão, o tratamento de cada tipo de movimento dependente e a interação com lotes e conferências. A aceitação da direção geral não resolve automaticamente esses casos.
 
 **Estado atualizado:** direção geral aceite documentalmente; política operacional completa e arquitetura ainda dependem de consolidação e aprovação. Sem implementação, testes ou homologação.
+
+## 9. Aditamento — direção aceite: reversão controlada por impacto (14 de outubro de 2026)
+
+O proprietário aprovou documentalmente a seguinte direção funcional para a V1.0:
+
+- Movimento confirmado sem dependências posteriores relevantes: permitir reversão **integral**, autorizada e auditável, preservando o original e ligando o evento compensatório.
+- Havendo movimentos posteriores afetados, encaminhar para **revisão controlada** antes de qualquer compensação; não reescrever automaticamente os movimentos dependentes.
+- Se a reversão produzir saldo negativo, não a executar automaticamente: exigir análise específica do impacto e autorização conforme política de permissões ainda pendente. Isto não altera a política já aceite para registo de saídas/perdas reais que podem produzir saldo negativo.
+- Transferência confirmada: tratar a reversão das duas pernas como uma operação atómica; nunca reverter só a origem ou só o destino.
+- Se o movimento estiver incluído numa conferência encerrada, preservar o corte, a conferência e o histórico, e encaminhar o impacto para revisão; não recalcular silenciosamente o passado.
+- Repetição do pedido sobre movimento já revertido: impedir dupla reversão acidental.
+
+**Limites:** revisão controlada não significa proibição definitiva da correção. Permanecem pendentes a matriz de permissões, o responsável e o procedimento para concluir a revisão, a identificação operacional das dependências e o tratamento específico de lotes/conferências. Não se aprova reversão parcial por omissão. Esta direção não aprova a arquitetura, modelagem, código, testes ou homologação.
