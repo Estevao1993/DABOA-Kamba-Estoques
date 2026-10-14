@@ -111,3 +111,12 @@ Direção funcional aceite:
 - Apagar silenciosamente histórico confirmado continua proibido como operação normal.
 
 **Limites ainda pendentes:** critérios objetivos para suspeita/recorrência, limites por contexto de produto/unidade/valor e autoridade para os configurar, identificação dos casos concretos de revisão reforçada, tratamento da indisponibilidade prolongada de segundo aprovador e matriz final por ação. Não se presume um limite numérico universal, nem se aprova esquema físico, arquitetura, implementação, testes ou homologação.
+
+
+## 11. Encerramento com pendências e reabertura — direção consolidada (14 de outubro de 2026)
+
+A conferência só pode ser encerrada com divergências abertas como **“Encerrada com pendências”** por utilizador que tenha permissão explícita para essa ação. A designação Operador, Supervisor/Responsável ou Administrador, por si só, não concede automaticamente essa permissão; a matriz final deve atribuí-la por ação.
+
+O encerramento exige motivo, responsável, instante e referência à conferência/corte; cada divergência permanece aberta ou no seu estado de investigação, com o respetivo histórico. Se faltar verificação ou autorização obrigatória, a conferência permanece **Em revisão**. Reabrir exige permissão explícita e motivo, preservando o encerramento e o corte anteriores. A investigação de uma divergência não exige reabrir a conferência inteira quando a conferência histórica não precisa de correção.
+
+Mantém-se o padrão seguro já aceite: menor privilégio, sem autoaprovação por omissão e segunda aprovação proporcional ao risco, por pessoa diferente do solicitante quando obrigatória. A matriz operacional completa, os critérios objetivos de risco e as atribuições finais por ação continuam por aprovar. Esta secção não ativa permissões técnicas nem autoriza implementação.
