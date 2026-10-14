@@ -232,9 +232,13 @@ Esta matriz distingue escolhas registadas, recomendações de arquitetura e deci
 
 ### Gate seguinte
 
-A revisão cruzada identificou e corrigiu referências antigas sobre o corte temporal e sobre os estados da conferência. A arquitetura continua **EM ELABORAÇÃO**. Antes de iniciar o modelo de dados documental, devem ser revistos e aprovados explicitamente: arquitetura e persistência; políticas funcionais; granularidade de lotes; permissões e autoaprovação; cancelamentos/reversões; backup/restauro; relatórios; leitura de códigos; compatibilidade e plano de testes.
+A revisão cruzada identificou e corrigiu referências antigas sobre o corte temporal e sobre os estados da conferência. A arquitetura continua **EM ELABORAÇÃO**. Antes de iniciar o modelo de dados documental, o proprietário deve rever e aprovar explicitamente a arquitetura técnica e os fluxos funcionais incluídos no pacote de aprovação.
 
-Nenhuma base física, código de aplicação ou APK é autorizado por esta secção. A revisão efetuada é documental e estática; não demonstra compilação, execução ou homologação.
+As decisões operacionais pendentes devem ser classificadas em dois grupos:
+- **Bloqueiam o pacote arquitetural:** qualquer contradição ainda aberta sobre os princípios de integridade, operação offline, persistência, fronteiras de camadas ou comportamento fundamental da aplicação.
+- **Bloqueiam a capacidade dependente:** detalhes como permissões específicas, exceções de lotes/vencidos, fecho/reabertura de conferências, filtros de relatórios e contrato de backup/restauro. Podem permanecer pendentes na aprovação geral apenas se a capacidade afetada ficar explicitamente fora da modelagem detalhada e da implementação até existir decisão.
+
+Nenhuma pendência pode ser tratada como decidida por silêncio. Nenhuma base física, código de aplicação ou APK é autorizado por esta secção. A revisão efetuada é documental e estática; não demonstra compilação, execução ou homologação.
 
 
 ## 15. Aditamento de reconciliação — aceitação das recomendações gerais (13 de outubro de 2026)
@@ -251,7 +255,7 @@ O proprietário aceitou as recomendações gerais registadas na secção M de `d
 - Leitor físico como caminho inicial, câmara opcional/futura; PDF e gráficos básicos no âmbito preliminar; CSV e preços/moeda adiados.
 - Backup/restauro local e offline como requisito, com contrato detalhado por fechar antes da implementação.
 
-### Pendências que bloqueiam a aprovação final
-A matriz concreta de permissões; autoaprovação e segunda aprovação; fecho/reabertura e encerramento com divergências; produtos que exigem lote obrigatório, prazos e exceções para vencidos; movimentos dependentes e fecho da investigação; granularidade por setor/produto/lote; filtros/permissões/destino dos relatórios; formato, proteção, destino e retenção do backup; eventuais necessidades reais de precisão superior; e validação da arquitetura técnica proposta.
+### Pendências e respetivo alcance de bloqueio
+A matriz concreta de permissões; autoaprovação e segunda aprovação; fecho/reabertura e encerramento com divergências; produtos que exigem lote obrigatório, prazos e exceções para vencidos; movimentos dependentes e fecho da investigação; granularidade por setor/produto/lote; filtros/permissões/destino dos relatórios; formato, proteção, destino e retenção do backup; e eventuais necessidades reais de precisão superior devem ser decididos antes de modelar ou implementar as capacidades a que pertencem. Não são automaticamente bloqueios de toda a arquitetura se essas capacidades ficarem explicitamente adiadas. A validação da arquitetura técnica proposta e a ausência de contradições nos princípios fundamentais continuam a bloquear a aprovação global.
 
 SQLite/Room, camadas detalhadas, Coroutines/StateFlow, Navigation Compose, parâmetros de SDK e distribuição continuam sujeitos à revisão e aprovação técnica indicadas neste documento. Esta reconciliação não cria modelo de dados, base física, código, testes ou APK e não declara qualquer funcionalidade implementada ou homologada.
