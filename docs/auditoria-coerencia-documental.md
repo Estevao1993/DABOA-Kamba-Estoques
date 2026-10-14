@@ -607,3 +607,32 @@ Não foram inventados limites numéricos nem atribuídas permissões automaticam
 
 ### Limites e estado
 Esta foi uma alteração exclusivamente documental na branch `docs/reconciliacao-identidade-e-sequencia`. Não houve merge, modelagem/base física, código, compilação, testes executados, APK ou homologação. A arquitetura continua **EM ELABORAÇÃO / NÃO APROVADA**; o gate do modelo de dados permanece fechado.
+
+
+
+## 37. Auditoria cruzada de decisões de conferência — 14 de outubro de 2026
+
+### Inconsistência identificada
+A política específica e o registo mais recente do proprietário já aceitam documentalmente a possibilidade de encerrar uma conferência como **Encerrada com pendências**, sem resolver divergências abertas. Contudo, alguns documentos de síntese ainda apresentavam essa possibilidade como pergunta por decidir ou descreviam todo o ciclo como não aceite. A documentação também continha formulações antigas sobre autoaprovação que podiam ser lidas como decisão final de nunca a permitir, em vez da direção aceite apenas sob condições futuras.
+
+### Correções realizadas nesta passagem
+- `docs/pacote-aprovacao-arquitetura.md`: separa a direção já aceite das permissões e salvaguardas ainda pendentes.
+- `docs/modulos.md`: atualiza o estado documental do ciclo de vida sem o apresentar como implementação nem aprovação global.
+- `docs/fluxos-e-criterios-propostos.md`: atualiza as perguntas de encerramento e autoaprovação, preservando critérios como propostas não executadas.
+- `docs/decisoes-pendentes.md`: harmoniza o quadro P0, os pontos de revisão e o texto antigo sobre autoaprovação com as decisões mais recentes.
+- `docs/arquitetura-tecnica.md`: distingue a decisão documental de encerramento com pendências dos detalhes de autorização ainda abertos.
+
+### Estado cruzado após as correções
+- A possibilidade de **Encerrada com pendências** está aceite documentalmente, mas só com permissão explícita, motivo, responsável e preservação do corte/histórico; as divergências continuam abertas até resolução explícita.
+- A autoaprovação limitada é apenas uma possibilidade condicionada. Não fica ativa por omissão; condições/limites e critérios de segunda aprovação ainda precisam de definição.
+- A arquitetura global permanece **EM ELABORAÇÃO / NÃO APROVADA**. SQLite/Room e bibliotecas específicas continuam propostas, e o gate do modelo de dados permanece fechado.
+- A revisão foi estática e documental; não equivale a revisão independente do GitHub Copilot nem a teste executado.
+
+### Próxima sequência
+1. Fazer uma verificação final de coerência e links entre os documentos de arquitetura e as políticas normativas.
+2. Solicitar ao GitHub Copilot uma revisão independente, somente leitura, sem edição, commits ou implementação.
+3. Analisar criticamente o parecer do Copilot e corrigir apenas problemas comprovados.
+4. Preparar o pacote para decisão explícita do proprietário. Não abrir merge para `main`, não iniciar modelo de dados e não implementar sem os respetivos gates.
+
+### Limites
+Alterações exclusivamente documentais na branch `docs/reconciliacao-identidade-e-sequencia`. Não houve merge, modelo de dados, base física, código, compilação, testes executados, APK ou homologação.
