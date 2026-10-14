@@ -24,7 +24,7 @@ Permitir comparar o estoque esperado com a contagem física para um setor/local 
 ### 2.2 Etapas candidatas
 
 1. **Preparação:** utilizador autorizado escolhe data/período e setor/local; o sistema verifica se existe uma conferência compatível aberta ou encerrada.
-2. **Definição do corte:** antes de contar, registar o instante explícito de referência e o esperado calculado até esse momento, conforme a proposta da [política de ciclo de vida da conferência diária](politica-ciclo-vida-conferencia-diaria.md). Movimentos posteriores continuam registados e não alteram retroativamente o esperado histórico; a política aguarda aprovação arquitetural.
+2. **Definição do corte:** antes de contar, registar o instante explícito de referência e o esperado calculado até esse momento, conforme a direção aceite documentalmente na [política de ciclo de vida da conferência diária](politica-ciclo-vida-conferencia-diaria.md). Movimentos posteriores continuam registados e não alteram retroativamente o esperado histórico; a aprovação arquitetural global e os detalhes operacionais continuam pendentes.
 3. **Cálculo do esperado:** apresentar o saldo esperado segundo movimentos válidos até ao corte definido, sem contar duas vezes transferências, perdas, extravios ou desperdícios.
 4. **Contagem física:** registar quantidade contada por produto e, quando aplicável, por lote; guardar responsável e observação.
 5. **Comparação:** calcular diferença = físico − esperado e classificar conforme, falta ou sobra, caso estas classificações sejam aprovadas.
@@ -34,7 +34,7 @@ Permitir comparar o estoque esperado com a contagem física para um setor/local 
 
 ### 2.3 Decisões ainda necessárias antes de fechar o fluxo
 
-A direção funcional proposta para o corte temporal está descrita na [política de ciclo de vida da conferência diária](politica-ciclo-vida-conferencia-diaria.md): cada conferência preserva um corte explícito e imutável; movimentos posteriores continuam a ser registados e não alteram retroativamente o esperado histórico; qualquer ajuste validado aplica o delta ao saldo corrente depois de revalidar os movimentos posteriores. Esta direção foi aceite documentalmente como base funcional, incluindo a possibilidade de encerrar como **Encerrada com pendências** sem declarar divergências resolvidas. A arquitetura global ainda não está aprovada e a direção não está implementada; permanecem pendentes permissões por ação, escopo, condições de segunda aprovação, reabertura detalhada e tratamento temporal offline.
+A direção funcional aceite documentalmente para o corte temporal está descrita na [política de ciclo de vida da conferência diária](politica-ciclo-vida-conferencia-diaria.md): cada conferência preserva um corte explícito e imutável; movimentos posteriores continuam a ser registados e não alteram retroativamente o esperado histórico; qualquer ajuste validado aplica o delta ao saldo corrente depois de revalidar os movimentos posteriores. Esta direção foi aceite documentalmente como base funcional, incluindo a possibilidade de encerrar como **Encerrada com pendências** sem declarar divergências resolvidas. A arquitetura global ainda não está aprovada e a direção não está implementada; permanecem pendentes permissões por ação, escopo, condições de segunda aprovação, reabertura detalhada e tratamento temporal offline.
 
 Permanecem decisões de produto/controlo:
 1. **Âmbito:** conferência por setor inteiro, seleção de produtos, por lote ou mais de um modo.
@@ -139,8 +139,8 @@ Os requisitos incluem lotes, fabricação, validade e alertas. A direção aceit
 2. Uma transferência de produto sujeito a lote deve indicar o lote de origem e preservar a identidade do lote no destino?
 3. A contagem física de produtos sujeitos a lote deve ser discriminada por lote?
 4. Como tratar produto sem lote conhecido, lote expirado ou lote cuja validade está ausente?
-5. FEFO (usar primeiro o lote que vence primeiro) é obrigatório, apenas uma sugestão visual ou fica fora da V1.0?
-6. Qual a antecedência dos alertas de vencimento? Pode variar por produto/categoria?
+5. A direção aceite é FEFO como sugestão, sem seleção automática. Continua por definir se a sugestão pode ser configurada/desativada por produto ou categoria.
+6. Qual a antecedência inicial dos alertas de vencimento e quem pode alterá-la? Pode variar por produto/categoria?
 
 Não se deve transformar FEFO em seleção automática, nem ativar exceções para lote vencido por suposição. A direção padrão de bloqueio da saída/venda normal de lote vencido foi aceite; qualquer exceção futura exige decisão explícita e auditoria.
 
@@ -148,7 +148,7 @@ Não se deve transformar FEFO em seleção automática, nem ativar exceções pa
 
 Esta proposta descreve o ciclo operacional correspondente à direção já aceite: controlo por lote configurável por produto, FEFO como sugestão e bloqueio padrão da saída/venda normal de lote vencido. Não determina a lista de produtos sujeitos a lote obrigatório, os limiares de alerta nem os critérios finais de exceção, que continuam pendentes.
 
-1. **Configuração do produto:** identificar se o produto exige rastreabilidade por lote, caso essa configuração seja aprovada. Alterar essa configuração com histórico já existente exige regra de transição, não simples mudança silenciosa.
+1. **Configuração do produto:** identificar se o produto exige rastreabilidade por lote, conforme a direção aceite. A lista de produtos sujeitos a lote obrigatório ainda deve ser confirmada. Alterar essa configuração com histórico já existente exige regra de transição, não simples mudança silenciosa.
 2. **Registo de entrada:** quando o controlo por lote for aplicável, recolher o identificador do lote e os dados de validade/fabricação exigidos pela política aprovada. Dados ausentes devem produzir resultado explícito, nunca ser inventados.
 3. **Disponibilidade por local:** se houver vários lotes do mesmo produto no mesmo setor, o sistema deve conseguir distinguir as quantidades por lote, caso a granularidade por lote seja aprovada.
 4. **Saída:** para produtos sujeitos a controlo por lote, identificar o lote usado e validar a regra de validade aplicável. FEFO é uma sugestão, não seleção automática nem obrigatória; o utilizador confirma a escolha. Saída/venda normal de lote vencido fica bloqueada por defeito; qualquer exceção futura exige autorização explícita e auditoria.
