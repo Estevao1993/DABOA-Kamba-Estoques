@@ -647,6 +647,7 @@ Alterações exclusivamente documentais na branch `docs/reconciliacao-identidade
 1. **`docs/requisitos.md`** — alinhada a linguagem sobre a política base de saldo negativo, a direção funcional do alerta e a política de corte/delta da conferência. As formulações anteriores que tratavam a direção do alerta como ainda sem aceitação funcional foram substituídas por linguagem que preserva o estado real: direção aceite documentalmente; permissões e detalhes operacionais pendentes.
 2. **`docs/politica-ciclo-vida-conferencia-diaria.md`** — eliminada uma formulação residual que dava a entender que o encerramento com divergência dependia de uma futura decisão de negócio. Agora a regra diz que pode terminar como **Encerrada com pendências**, desde que exista autorização explícita e estejam cumpridas as verificações obrigatórias.
 3. **`docs/contrato-alerta-saldo-negativo-e-reconciliacao.md`** — criado contrato funcional mínimo que separa alerta/investigação, conferência e ajuste; descreve informação funcional do alerta, algoritmo lógico de delta, condições para bloquear regularização automática, separação de permissões e critérios candidatos de teste. Não define campos físicos nem estados finais de implementação.
+4. **`docs/matriz-proposta-perfis-permissoes.md`** — alinhada a introdução e as perguntas pendentes com a aceitação documental dos três perfis iniciais (Operador, Supervisor/Responsável e Administrador) e da autoaprovação limitada apenas como possibilidade condicionada. A matriz por ação continua proposta; a aceitação não ativa permissões.
 
 ### Regras preservadas
 
@@ -667,5 +668,5 @@ Esta atualização é uma consolidação documental, não uma auditoria independ
 
 1. Repetir a leitura cruzada dos requisitos, política de saldo negativo, política de conferência, política de divergências, ajustes/reversões, matriz de permissões, proposta de dados e pacote arquitetural.
 2. Verificar se a recomendação de lotes configuráveis por produto e FEFO como sugestão está consistentemente descrita sem ser confundida com decisão sobre a lista de produtos obrigatoriamente controlados.
-3. Consolidar a matriz proposta de permissões com distinção explícita entre submeter, rever, aprovar/executar regularização e encerrar/reabrir conferência ou investigação.
+3. Revalidar a matriz de permissões já alinhada, conferindo que distingue submeter, rever, aprovar/executar regularização e encerrar/reabrir conferência ou investigação.
 4. Apresentar ao proprietário apenas as decisões operacionais que continuam realmente necessárias antes do gate de aprovação arquitetural.
