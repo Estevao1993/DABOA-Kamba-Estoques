@@ -365,3 +365,18 @@ As recomendações são coerentes como base prudente para o projeto, desde que o
 
 ### Critério para estas propostas
 O proprietário aceitou a direção geral destas recomendações. Os detalhes operacionais podem ser confirmados, alterados ou mantidos explicitamente pendentes; se ficarem pendentes, a capacidade dependente não deve ser modelada como se a decisão estivesse tomada. Estas recomendações procuram reduzir riscos sem inventar limites de negócio.
+
+
+## O. Consolidação aceite — conferência diária com pendências (14 de outubro de 2026)
+
+O proprietário autorizou a consolidação documental dos detalhes operacionais da conferência. Fica registada a seguinte direção funcional:
+
+1. A conferência sem divergências pode encerrar como **Encerrada sem divergências**.
+2. Quando a atividade termina mas há divergências ainda abertas, pode encerrar apenas como **Encerrada com pendências**. Esse estado não significa conformidade nem resolução das divergências.
+3. A ação exige permissão explícita atribuída ao utilizador; nenhum perfil nominal, incluindo Administrador, recebe essa permissão automaticamente.
+4. Registo mínimo do encerramento: motivo, responsável, instante e referência/corte da conferência. As divergências mantêm referência, diferença, motivo conhecido ou “motivo não identificado”, estado e histórico próprios.
+5. Se faltar uma verificação ou autorização obrigatória, a conferência permanece **Em revisão**.
+6. Reabertura exige permissão explícita e motivo, preservando o encerramento e corte anteriores. Se só a investigação da divergência continua, manter a investigação separada sem reabrir a conferência inteira sem necessidade.
+7. Encerramento, reabertura, entrada posterior ou saldo positivo não ajustam stock nem fecham automaticamente divergências.
+
+**Ainda pendente antes de modelar/implementar esta capacidade:** atribuição final de permissões por ação; critérios objetivos para suspeita/recorrência e segunda aprovação baseada no risco; estados finais da investigação; granularidade por produto/setor/lote; e eventuais campos adicionais por tipo de ocorrência. Não se define limite numérico universal. Esta decisão documental não aprova arquitetura, modelo de dados ou implementação.
