@@ -1,13 +1,13 @@
 # Propostas de política — estoque negativo, cancelamentos e correções
 
-**Estado por assunto:** a política diferenciada de saldo negativo da secção 2 está selecionada e registada após delegação explícita do proprietário; o tratamento operacional do alerta (secção 2.7) continua como recomendação a consolidar; cancelamentos, reversões e correções (secção 3) continuam em proposta e não estão decididos integralmente. Nada neste documento autoriza implementação.  
+**Estado por assunto:** a política diferenciada de saldo negativo da secção 2 está selecionada e registada após delegação explícita do proprietário; a direção funcional do tratamento operacional do alerta (secção 2.7) foi aceite pelo proprietário, permanecendo pendentes permissões e detalhes de encerramento; cancelamentos, reversões e correções (secção 3) continuam em proposta e não estão decididos integralmente. Nada neste documento autoriza implementação.  
 **Finalidade:** explicitar decisões que afetam a integridade do estoque e o futuro modelo de dados.  
 **Limite:** este documento não autoriza implementação, criação de esquema físico, alteração de regras já aprovadas ou homologação.
 
 ## 1. Regras de leitura
 
 - A política diferenciada de saldo negativo da secção 2 foi selecionada no âmbito da delegação explícita do proprietário; não foi escolhida por silêncio nem por conveniência técnica.
-- A preferência operacional do alerta na secção 2.7 ainda precisa de consolidação com permissões e ciclo de vida das pendências.
+- A direção funcional do alerta na secção 2.7 foi aceite explicitamente; permissões, critérios de encerramento e escalonamento continuam pendentes.
 - As alternativas de cancelamento/reversão da secção 3 são propostas para decisão; não se deve ler a seleção da política de saldo negativo como aprovação dessas alternativas.
 - Nenhuma destas decisões autoriza código, esquema físico, APK ou testes de homologação.
 - O estoque esperado continua derivado das movimentações válidas; não pode existir ajuste silencioso para “corrigir” um saldo.
@@ -63,9 +63,9 @@ A saída da origem e a entrada no destino continuam a ser **atómicas**: ou amba
 Estes critérios foram alinhados à política selecionada, mas ainda não foram formalmente aprovados como plano de teste, executados ou homologados.
 
 
-### 2.7 Tratamento operacional do alerta — preferência em revisão
+### 2.7 Tratamento operacional do alerta — direção funcional aceite
 
-**Parecer técnico:** a alternativa de menor atrito e melhor equilíbrio para a V1.0 é permitir que as operações não relacionadas continuem e destacar no painel o produto com saldo negativo até que a divergência seja analisada. O alerta deve ser visível e rastreável, não um bloqueio geral do trabalho.
+**Direção funcional aceite:** para a V1.0, permitir que as operações não relacionadas continuem e destacar no painel o produto com saldo negativo até que a divergência seja analisada. O alerta deve ser visível e rastreável, não um bloqueio geral do trabalho.
 
 Comportamento proposto:
 - Quando uma operação real produzir saldo negativo, criar/atualizar uma pendência visível no painel associada ao produto e ao setor/local afetado.
