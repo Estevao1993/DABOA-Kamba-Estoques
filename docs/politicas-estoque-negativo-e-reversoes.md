@@ -74,7 +74,7 @@ Comportamento proposto:
 - A pendência não desaparece só porque uma entrada posterior torna o saldo positivo. Deve permanecer rastreável até ser explicitamente analisada/encaminhada conforme o fluxo que vier a ser aprovado.
 - Para evitar burocracia, esta proposta não exige autorização superior para cada saída real nem um relatório longo em cada ocorrência. A necessidade de observação, quem pode marcar a análise como concluída e os casos de escalonamento permanecem por definir na política de permissões.
 
-**Estado desta sub-regra:** recomendação técnica apoiada pelo proprietário para continuidade do trabalho; ainda não registada como aprovação funcional definitiva. Deve ser consolidada com permissões, critérios de aceitação e ciclo de vida dos alertas antes da aprovação da arquitetura. Nenhum código ou teste foi autorizado por esta alteração.
+**Estado desta sub-regra:** direção funcional aceite explicitamente pelo proprietário em 14 de outubro de 2026: as operações não relacionadas continuam sujeitas apenas aos seus controlos próprios; a divergência permanece visível e rastreável mesmo após entrada que torne o saldo positivo; o encerramento da pendência exige ação explícita, justificada e auditável por utilizador autorizado. Encerrar a investigação não altera, por si só, o saldo: regularização contabilística e encerramento da pendência são ações distintas. Permanecem pendentes a matriz de permissões, os critérios operacionais de análise/encerramento e os casos de escalonamento. Esta aceitação não aprova a arquitetura nem autoriza modelagem, código, execução de testes ou homologação.
 
 ## 3. Cancelamento, reversão e correção de movimentações
 
