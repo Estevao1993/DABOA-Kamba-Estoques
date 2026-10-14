@@ -123,7 +123,7 @@ Esta secção descreve um modelo funcional candidato para revisão. Os nomes e t
 
 ## 3. Proposta de política funcional para lotes
 
-Os requisitos incluem lotes, fabricação, validade e alertas, mas a obrigatoriedade da rastreabilidade por lote ainda não foi decidida.
+Os requisitos incluem lotes, fabricação, validade e alertas. A direção aceite é a rastreabilidade configurável por produto; continuam pendentes a lista de produtos que exigem lote obrigatório, limiares de alerta e critérios de exceção.
 
 ### Alternativas para revisão
 
@@ -131,7 +131,7 @@ Os requisitos incluem lotes, fabricação, validade e alertas, mas a obrigatorie
 - **Alternativa L2 — rastreabilidade configurável por produto:** o produto é marcado como sujeito ou não a controlo por lote; para produtos sujeitos, operações relevantes exigem lote válido. Exige regras explícitas para ativação, desativação e dados existentes.
 - **Alternativa L3 — lotes apenas para categorias selecionadas:** a obrigatoriedade deriva de regras de categoria. Exige definir exceções e como evitar que alterações de categoria contornem a rastreabilidade.
 
-Estas alternativas são propostas, não recomendações aprovadas. O proprietário deve escolher a política de negócio; depois, o modelo documental especificará relações e restrições.
+**Direção aceite documentalmente pelo proprietário:** rastreabilidade por lote configurável por produto; FEFO como sugestão, sem seleção silenciosa; bloquear por defeito saída/venda normal de lote vencido, admitindo exceção apenas se explicitamente permitida, autorizada e auditada. A lista concreta de produtos sujeitos a lote obrigatório, os limiares de alerta e os critérios de exceção continuam pendentes. O modelo documental só poderá especificar relações e restrições depois do gate arquitetural.
 
 ### Perguntas complementares
 
@@ -142,20 +142,20 @@ Estas alternativas são propostas, não recomendações aprovadas. O proprietár
 5. FEFO (usar primeiro o lote que vence primeiro) é obrigatório, apenas uma sugestão visual ou fica fora da V1.0?
 6. Qual a antecedência dos alertas de vencimento? Pode variar por produto/categoria?
 
-Não se deve criar uma política FEFO nem permitir/impedir movimentos com lote expirado por suposição.
+Não se deve transformar FEFO em seleção automática, nem ativar exceções para lote vencido por suposição. A direção padrão de bloqueio da saída/venda normal de lote vencido foi aceite; qualquer exceção futura exige decisão explícita e auditoria.
 
-### 3.3 Fluxo candidato de lote e validade (sem política aprovada)
+### 3.3 Fluxo candidato de lote e validade (direção geral aceite; detalhes pendentes)
 
-Esta proposta descreve o ciclo operacional que precisa ser decidido antes de fechar os requisitos. Não determina que todos os produtos tenham lote, não escolhe FEFO e não define se movimentos com lote expirado são permitidos.
+Esta proposta descreve o ciclo operacional correspondente à direção já aceite: controlo por lote configurável por produto, FEFO como sugestão e bloqueio padrão da saída/venda normal de lote vencido. Não determina a lista de produtos sujeitos a lote obrigatório, os limiares de alerta nem os critérios finais de exceção, que continuam pendentes.
 
 1. **Configuração do produto:** identificar se o produto exige rastreabilidade por lote, caso essa configuração seja aprovada. Alterar essa configuração com histórico já existente exige regra de transição, não simples mudança silenciosa.
 2. **Registo de entrada:** quando o controlo por lote for aplicável, recolher o identificador do lote e os dados de validade/fabricação exigidos pela política aprovada. Dados ausentes devem produzir resultado explícito, nunca ser inventados.
 3. **Disponibilidade por local:** se houver vários lotes do mesmo produto no mesmo setor, o sistema deve conseguir distinguir as quantidades por lote, caso a granularidade por lote seja aprovada.
-4. **Saída:** selecionar o lote conforme a política de negócio aprovada. FEFO pode ser obrigatório, sugestão ou não fazer parte da V1.0; não presumir nenhuma destas opções.
+4. **Saída:** para produtos sujeitos a controlo por lote, identificar o lote usado e validar a regra de validade aplicável. FEFO é uma sugestão, não seleção automática nem obrigatória; o utilizador confirma a escolha. Saída/venda normal de lote vencido fica bloqueada por defeito; qualquer exceção futura exige autorização explícita e auditoria.
 5. **Transferência:** se o produto for controlado por lote, definir se a transferência deve identificar o lote e preservar a sua identidade no destino. As duas pernas da transferência devem continuar atómicas.
 6. **Contagem física:** definir se a contagem de produtos controlados por lote ocorre por lote, por produto agregado ou em ambos os níveis, evitando somas duplicadas.
 7. **Alertas:** avaliar datas de validade em relação a um limiar aprovado. O alerta deve informar o risco sem alterar quantidades ou criar movimentações.
-8. **Produto vencido:** definir separadamente se o sistema apenas alerta, exige autorização para saída, bloqueia determinadas operações ou permite exceção auditada. Não inferir o comportamento apenas da data de validade.
+8. **Produto vencido:** a direção aceite é bloquear por defeito a saída/venda normal de lote vencido. A eventual exceção operacional, se vier a ser permitida, exige regra explícita, autorização e auditoria; os casos de negócio que a justificariam continuam por confirmar.
 9. **Correções:** alterações de lote, validade ou quantidade já confirmadas devem manter histórico e autor, segundo a política de correção que vier a ser aprovada.
 
 #### Perguntas de aceitação para lotes e validades
