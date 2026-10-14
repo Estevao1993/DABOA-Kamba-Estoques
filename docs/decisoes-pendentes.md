@@ -4,6 +4,23 @@
 **Finalidade:** concentrar as decisões que precisam de revisão antes de fechar a arquitetura e iniciar a modelagem de dados.
 **Regra:** nenhuma decisão é inferida por silêncio. A política de saldo negativo foi selecionada documentalmente após delegação explícita do proprietário; isso não autoriza implementação.
 
+
+## Convenção de estados documentais
+
+Para interpretar este registo e os documentos relacionados, usar os termos abaixo de forma consistente:
+
+- **Proposta / recomendação:** opção sugerida para avaliação; não está aceite por defeito.
+- **Direção aceite documentalmente:** orientação funcional/técnica registada por manifestação explícita ou delegação documentada; não significa aprovação integral da arquitetura nem fecha automaticamente os detalhes operacionais.
+- **Arquitetura aprovada:** pacote arquitetural aprovado explicitamente pelo proprietário. Esta aprovação, por si só, não autoriza automaticamente modelagem, implementação, testes ou homologação; cada atividade continua sujeita ao respetivo gate e autorização.
+- **Implementado:** existe implementação identificável no código ou artefacto correspondente; a existência de documentação não é prova de implementação.
+- **Testado / executado:** existe evidência registada de execução, com ambiente, passos e resultado observável. Um critério proposto não é um teste executado.
+- **Homologado:** existe aceitação formal registada da capacidade, sustentada pelas evidências exigidas.
+
+Quando um estado não tiver evidência verificável, mantê-lo como **não confirmado**, **pendente** ou **não executado**, conforme o caso. Não inferir um estado a partir do silêncio, de uma recomendação ou da presença de código isoladamente.
+
+**Estado global preservado:** a arquitetura permanece **EM ELABORAÇÃO / NÃO APROVADA**. Esta convenção clarifica a linguagem; não altera decisões de negócio, não aprova arquitetura e não autoriza modelagem, código, testes ou homologação.
+
+
 ## A. Decisões técnicas já registadas
 
 | Tema | Estado | Observação |

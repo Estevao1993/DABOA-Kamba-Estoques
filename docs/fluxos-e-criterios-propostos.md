@@ -1,5 +1,9 @@
 # Propostas de fluxos funcionais e critérios de aceitação — DABOA Kamba Estoques v1.0
 
+
+> **Estado comum dos critérios:** os critérios identificados neste documento (incluindo NEG-*, CONF-*, UM-*, REV-* e outros identificadores) são propostas/candidatos até serem explicitamente aprovados. A presença de um identificador ou cenário não comprova execução. Para cada execução futura, registar separadamente aprovação do critério, ambiente/versão, resultado observado e evidência. Usar **Proposto**, **Critério aprovado documentalmente**, **Executado** (com resultado) e **Homologado** como estados distintos; a aprovação de um critério não equivale à aprovação da arquitetura nem comprova execução. Não marcar um estado sem evidência verificável. No estado documental desta revisão, não se afirma que estes critérios tenham sido executados ou homologados.
+
+
 **Estado:** proposta de trabalho para revisão do proprietário; não aprovada.  
 **Finalidade:** tornar explícitas as perguntas funcionais que afetam a conferência diária, a rastreabilidade por lote e os testes de aceitação, antes da modelagem documental de dados.  
 **Limite:** este documento não aprova políticas de estoque, perfis, esquema de dados, tecnologia de persistência, código ou telas finais.
