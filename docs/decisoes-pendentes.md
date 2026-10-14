@@ -81,7 +81,7 @@ Para evitar tentar fechar todas as escolhas de uma só vez, as pendências são 
 | Saldo negativo (decisão 5) | **Decidido documentalmente:** regra diferenciada por operação; ver documento de políticas. | A regra base está selecionada; continuam pendentes permissões, alinhamento cruzado e testes. |
 | Cancelamentos/reversões (decisão 9) | Como distinguir cancelamento antes da confirmação de reversão após persistência e que política usar para movimentos dependentes? | Afeta o histórico, o cálculo do saldo e as referências entre movimentos. |
 | Lotes/validades (decisão 6) | Que produtos exigem rastreio por lote e que antecedência gera alerta? | Afeta a granularidade do saldo e a rastreabilidade. FEFO e operações com lotes expirados também precisam de regra explícita. |
-| Conferência diária (decisão 7) | Aprovar a proposta de corte explícito, delta sobre saldo corrente e movimentos posteriores; definir perfis, escopo, encerramento/reabertura e tratamento temporal offline. | Afeta o significado do saldo esperado, o histórico e a segurança dos ajustes. |
+| Conferência diária (decisão 7) | A direção de corte explícito, delta sobre saldo corrente após revalidar movimentos posteriores e possibilidade de **Encerrada com pendências** foi aceite documentalmente. Fechar permissões por ação, escopo, condições de segunda aprovação, reabertura detalhada e tratamento temporal offline. | Afeta o significado do saldo esperado, o histórico e a segurança dos ajustes. |
 | Perfis/permissões (decisão 3) | Quais perfis existem e que operações cada um pode executar? | Afeta autorização para movimentar, ajustar, corrigir, reverter, exportar e restaurar. |
 | Correção de produtos (decisão 13) | Que campos podem ser editados, como tratar unidade/código/duplicados e se existe desativação? | Afeta identidade, referências históricas, validação e auditoria. |
 
@@ -195,8 +195,8 @@ Estas respostas não podem ser substituídas pela aprovação técnica da arquit
 1. Unidades e precisão: confirmar a proposta de inteiros para itens contáveis, até três casas decimais para unidades mensuráveis e rejeição de precisão excedente sem arredondamento silencioso; declarar se existem exceções reais.
 2. Cancelamentos, ajustes e reversões: aprovar a distinção entre cancelamento antes da confirmação, ajuste autorizado e reversão compensatória; definir tratamento de movimentos dependentes e transferências.
 3. Lotes e validades: definir se o rastreio por lote é obrigatório por produto ou configurável, como tratar lote/validade desconhecidos ou expirados, regra FEFO e antecedência dos alertas.
-4. Conferência diária: confirmar corte temporal, estados/transições, âmbito da conferência, permissões, encerramento com diferenças e reabertura.
-5. Perfis e permissões: aprovar perfis e autorizações por operação; decidir expressamente sobre autoaprovação limitada pelo conferente, condições, limites e casos de segunda aprovação. Não assumir valores numéricos.
+4. Conferência diária: rever a coerência do corte temporal e estados/transições já registados; fechar âmbito, permissões, condições de segunda aprovação, reabertura detalhada e tratamento temporal offline. A possibilidade de **Encerrada com pendências** já foi aceite documentalmente.
+5. Perfis e permissões: aprovar perfis e autorizações por operação; definir condições/limites da autoaprovação limitada já aceite apenas como possibilidade condicionada e os casos de segunda aprovação. Não assumir valores numéricos nem presumir autoaprovação ativa.
 6. Preços/moeda: confirmar se preços integram a V1.0.
 7. Leitura de códigos: confirmar equipamentos físicos prioritários e se a câmara integra a V1.0 ou fica opcional/futura.
 8. Backup/restauro: definir formato/versionamento, destino local, proteção, permissões, retenção, tratamento de cópia antiga e recuperação após falha.
@@ -262,7 +262,7 @@ Esta lista reduz a revisão às escolhas que afetam integridade, autorização e
 2. **Lotes, validade e FEFO — recomendação:** controlo por lote configurável por produto; FEFO como sugestão, nunca seleção silenciosa; bloquear saída/venda normal de lote vencido por defeito; alerta com antecedência configurável. O proprietário deve confirmar se existem produtos que obrigatoriamente exigem lote e se há exceções legais/operacionais para produtos vencidos.
 3. **Perfis, permissões e autoaprovação — recomendação:** menor privilégio; separar gestão de utilizadores de poderes críticos; não conceder ajuste, reversão ou restauro só por ser administrador. **Requer decisão explícita:** perfis reais, quem pode ajustar/reverter/restaurar e se o conferente pode aprovar o próprio ajuste simples. Não inventar limites numéricos; se não houver decisão de autoaprovação, manter separação de aprovação como padrão seguro.
 4. **Cancelamentos, ajustes e reversões — recomendação:** cancelar apenas antes da confirmação; depois de persistido, corrigir por evento compensatório auditável; transferências e respetivas reversões são atómicas; movimentos dependentes ou reversões parciais vão para revisão controlada. **Requer decisão explícita:** permitir reversão parcial e quem fecha a investigação de movimentos dependentes.
-5. **Conferência diária — recomendação:** corte temporal explícito; estados separados dos resultados conforme/falta/sobra; contagem não altera saldo; regularização separada com motivo e auditoria; recalcular sobre o saldo corrente após validar movimentos posteriores. **Requer decisão explícita:** quem submete/revê/encerra/reabre, se se pode encerrar com divergência aberta, granularidade por setor/produto/lote e regras para autoaprovação.
+5. **Conferência diária — direção aceite documentalmente:** corte temporal explícito; estados separados dos resultados conforme/falta/sobra; contagem não altera saldo; regularização separada com motivo e auditoria; antes de ajustar, revalidar movimentos posteriores e aplicar o delta ao saldo corrente. A possibilidade de **Encerrada com pendências** foi aceite; permanecem por definir quem submete/revê/encerra/reabre, granularidade por setor/produto/lote, permissões por ação, condições de segunda aprovação e regras temporais offline.
 6. **Relógio offline — recomendação:** preservar ordem interna estável e sinalizar saltos suspeitos; não aplicar ajuste automaticamente quando a sequência temporal relevante não é confiável. Confirmar apenas se existe requisito de auditoria temporal específico que altere esta direção.
 
 ### L.2 Decisões que podem ficar adiadas sem bloquear a consolidação inicial
@@ -328,8 +328,9 @@ As recomendações são coerentes como base prudente para o projeto, desde que o
    - Restauro: apenas utilizador expressamente autorizado, com reautenticação/confirmacão reforçada, validação integral da cópia e registo auditável. Não presumir que o administrador tem essa permissão.
    - Não definir limites monetários/quantitativos sem dados operacionais. Se o negócio exigir limites, recolher exemplos reais e aprová-los antes de os configurar.
 
-2. **Autoaprovação e segunda aprovação — proposta**
-   - V1.0 começa sem autoaprovação do próprio conferente.
+2. **Autoaprovação e segunda aprovação — direção condicionada, detalhes pendentes**
+   - A autoaprovação limitada foi aceite apenas como possibilidade sujeita a permissão específica e condições/limites aprovados.
+   - Até esses detalhes serem fechados, não se presume autoaprovação ativa; quando a segunda aprovação for obrigatória, deverá ser feita por pessoa diferente do solicitante.
    - Exigir segunda pessoa autorizada para casos suspeitos/recorrentes, reversões com movimentos dependentes, exceções a bloqueios de produto vencido e restauros.
    - Qualquer exceção futura deve ter condições explícitas, auditáveis e testadas; não inventar um limite numérico.
 
