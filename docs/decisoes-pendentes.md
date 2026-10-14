@@ -11,7 +11,7 @@ Para interpretar este registo e os documentos relacionados, usar os termos abaix
 
 - **Proposta / recomendação:** opção sugerida para avaliação; não está aceite por defeito.
 - **Direção aceite documentalmente:** orientação funcional/técnica registada por manifestação explícita ou delegação documentada; não significa aprovação integral da arquitetura nem fecha automaticamente os detalhes operacionais.
-- **Arquitetura aprovada:** pacote arquitetural aprovado explicitamente pelo proprietário.
+- **Arquitetura aprovada:** pacote arquitetural aprovado explicitamente pelo proprietário. Esta aprovação, por si só, não autoriza automaticamente modelagem, implementação, testes ou homologação; cada atividade continua sujeita ao respetivo gate e autorização.
 - **Implementado:** existe implementação identificável no código ou artefacto correspondente; a existência de documentação não é prova de implementação.
 - **Testado / executado:** existe evidência registada de execução, com ambiente, passos e resultado observável. Um critério proposto não é um teste executado.
 - **Homologado:** existe aceitação formal registada da capacidade, sustentada pelas evidências exigidas.
