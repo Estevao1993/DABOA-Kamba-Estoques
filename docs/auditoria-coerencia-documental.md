@@ -665,3 +665,30 @@ Esta atualização é uma consolidação documental, não uma auditoria independ
 2. Fazer leitura cruzada final da recomendação de lotes configuráveis por produto e FEFO como sugestão, distinguindo-a da lista de produtos obrigatoriamente controlados e dos limiares de alerta ainda pendentes.
 3. Revalidar a matriz de permissões já alinhada, conferindo que distingue submeter, rever, aprovar/executar regularização e encerrar/reabrir conferência ou investigação.
 4. Apresentar ao proprietário apenas as decisões operacionais que continuam realmente necessárias antes do gate de aprovação arquitetural.
+
+
+## 9. Revisão cruzada de coerência — atualização de 14 de outubro de 2026
+
+**Âmbito:** leitura cruzada de `docs/pacote-aprovacao-arquitetura.md`, `docs/arquitetura-tecnica.md`, `docs/decisoes-pendentes.md`, `docs/modulos.md`, `docs/banco-dados.md`, `docs/politica-resolucao-divergencias-inventario.md`, `docs/politica-ajustes-cancelamentos-reversoes.md`, `docs/politicas-estoque-negativo-e-reversoes.md`, `docs/politica-unidades-e-precisao.md`, `docs/politica-ciclo-vida-conferencia-diaria.md`, `docs/fluxos-e-criterios-propostos.md` e `docs/matriz-proposta-perfis-permissoes.md`.
+
+### Inconsistências residuais corrigidas nesta passagem
+
+1. **Achados históricos A-01/A-02/A-03:** alguns parágrafos antigos ainda diziam que a política de saldo negativo não tinha decisão, que o corte da conferência não fora escolhido e que nenhuma direção de lotes fora aceite. Foram explicitamente marcados como históricos/supersedidos em parte, preservando o seu valor como registo da auditoria original.
+2. **Decisões pendentes:** alinhada a linguagem sobre a autoaprovação limitada e a segunda aprovação proporcional ao risco com as direções aceites em 14 de outubro. A possibilidade de encerrar com divergências como **Encerrada com pendências** deixou de aparecer como uma escolha de negócio ainda por decidir; permanecem pendentes permissões e regras detalhadas.
+3. **Matriz de permissões:** o aditamento de 13 de outubro foi identificado como histórico onde dizia que a autoaprovação ainda aguardava decisão. Os aditamentos de 14 de outubro continuam a ser a referência atual: autoaprovação apenas condicional, não ativa por omissão.
+4. **Arquitetura técnica:** a matriz consolidada foi alinhada com a direção aceite para o alerta de saldo negativo, corte/delta da conferência, estados de conferência e autoaprovação/segunda aprovação.
+5. **Proposta de banco de dados:** a lista de questões a decidir deixou de tratar a política base de saldo negativo como escolha inteiramente aberta; preserva como pendentes os detalhes de permissões, reversões, ajustes e implementação.
+
+### Estado resultante
+
+- **A-01 — saldo negativo:** parcialmente tratado documentalmente; política base e direção do alerta registadas. Permissões, encerramento da investigação, alinhamento de reversões e testes continuam pendentes.
+- **A-02 — conferência diária:** direção funcional do corte, delta e encerramento com pendências registada. Regras temporais offline, permissões, reabertura detalhada, granularidade e testes continuam pendentes.
+- **A-03 — lotes/validades:** direção geral registada: configuração por produto, FEFO como sugestão e bloqueio padrão da saída/venda normal de lote vencido. Lista de produtos obrigados a lote, limiares, validade desconhecida e exceções continuam pendentes.
+- **A-04 — backup/restauro:** permanece aberto; formato, destino, proteção, retenção, compatibilidade, permissões e recuperação segura precisam de contrato suficientemente definido.
+- **A-05 — critérios de aceitação:** continuam não aprovados como conjunto final e não executados. Não se declara teste aprovado por inspeção documental.
+- **A-06 — correção de produtos:** fluxo documental candidato existente; campos editáveis, duplicados, unidade, permissões, desativação e auditoria ainda precisam de consolidação.
+- **A-07 — autoaprovação:** modalidade limitada aceite apenas condicionalmente; critérios objetivos, limites e segunda aprovação baseada no risco continuam por definir.
+
+### Limites e próximo gate
+
+A auditoria é documental/estática. Não foram executados testes, criada base física, escrito código de aplicação, compilado APK ou feita homologação. A arquitetura global continua **EM ELABORAÇÃO / NÃO APROVADA**. Antes do gate de aprovação, o pacote arquitetural deve receber uma revisão final do proprietário; só depois poderá começar o modelo de dados documental, sem criar ainda a base física.
