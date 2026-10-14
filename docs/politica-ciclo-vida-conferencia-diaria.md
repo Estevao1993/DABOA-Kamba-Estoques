@@ -1,6 +1,6 @@
 # Política proposta — ciclo de vida da conferência diária
 
-**Estado por assunto:** a direção geral do corte temporal, da separação entre contagem e ajuste e da revalidação do saldo corrente foi aceite documentalmente; o ciclo operacional completo continua por aprovar. Perfis, encerramento com divergências, reabertura, granularidade e regras temporais concretas permanecem pendentes. Não implementada, testada ou homologada; não aprova esquema físico nem código.
+**Estado por assunto:** a direção geral do corte temporal, da separação entre contagem e ajuste, da revalidação do saldo corrente e do encerramento operacional como “Encerrada com pendências” foi aceite documentalmente. Os critérios operacionais aqui consolidados continuam sujeitos à aprovação do pacote arquitetural e das permissões por capacidade. Não implementada, testada ou homologada; não aprova esquema físico nem código.
 
 ## 1. Objetivo
 
@@ -49,8 +49,9 @@ Para reduzir burocracia, a mesma pessoa poderá contar e rever divergências peq
 - Antes da submissão, permitir editar ou cancelar o rascunho, registando o motivo quando aplicável; cancelar a conferência não cria movimento de estoque.
 - Após início/submissão, eventual cancelamento deve seguir permissão e motivo explícitos, preservando o histórico e sem apagar movimentos ou ajustes já confirmados.
 - Depois da submissão, preservar a versão submetida; correções devem registar valor anterior, valor novo, motivo, autor e instante.
-- Encerrar só quando os campos obrigatórios e a revisão definida estiverem completos. Divergências podem ficar pendentes se a política aprovada permitir; devem permanecer visíveis e rastreáveis.
-- Reabrir exige permissão e motivo, preservando encerramento e histórico anteriores.
+- Encerrar só quando os campos obrigatórios e as verificações/autorização exigidas estiverem completos. Se ainda houver divergências em investigação, só pode encerrar no estado explícito **“Encerrada com pendências”**, nunca como conforme/resolvida.
+- Para encerrar com pendências, exigir permissão explícita, motivo do encerramento, responsável e referência/histórico da conferência; cada divergência aberta deve continuar identificável e rastreável. Se faltar verificação ou autorização obrigatória, permanecer **Em revisão**.
+- Reabrir exige permissão explícita e motivo obrigatório, registando autor e instante e preservando o encerramento anterior, o corte temporal e todo o histórico.
 - Uma entrada posterior ou saldo positivo não encerra automaticamente uma divergência antiga.
 - A conferência não cria ajuste automaticamente; o ajuste é um evento separado.
 - Uma contagem repetida não deve apagar silenciosamente a contagem anterior.
@@ -72,14 +73,11 @@ Os critérios não foram executados nem homologados.
 
 ## 7. Decisões de negócio ainda pendentes
 
-- Aprovação dos perfis e permissões concretos.
-- Se a mesma pessoa pode contar e autorizar um ajuste simples.
-- Se há limites de quantidade/valor que exigem segunda aprovação.
-- Se conferências podem ser encerradas com divergências não resolvidas.
-- Prazo/condição para reabertura e retenção do histórico.
-- Se a V1.0 exige contagem por produto, setor, lote ou combinação destes.
-- Tratamento específico de produtos/unidades e movimentos sem instante confiável.
-- Fuso horário, relógio do dispositivo e política de correção temporal em operação offline.
+- Matriz final de permissões por ação, incluindo quem submete, revê, encerra com pendências e reabre.
+- Critérios objetivos de elegibilidade e campos adicionais eventualmente obrigatórios por tipo de divergência; não há limite numérico universal definido.
+- Condições e autoridade para resolver cada investigação, incluindo casos suspeitos/recorrentes e segunda aprovação baseada no risco.
+- Granularidade definitiva por produto, setor e lote, e regras de relógio/fuso horário para casos offline.
+- Prazo de reabertura, se vier a ser necessário; até lá, toda reabertura exige permissão e motivo, sem apagar o histórico.
 
 ## 8. Limites
 
@@ -116,3 +114,19 @@ Regras aceites:
 - Reabertura exige permissão explícita e motivo, preservando o encerramento, o corte e o histórico anteriores.
 
 **Detalhes ainda pendentes:** quem, na matriz final, pode encerrar com pendências; campos obrigatórios e critérios de elegibilidade; prazo/condições de reabertura; estados e responsáveis de cada investigação. A aceitação não aprova a arquitetura nem autoriza modelagem, implementação, testes ou homologação.
+
+
+## 12. Consolidação operacional — encerramento e reabertura (14 de outubro de 2026)
+
+Para eliminar ambiguidades entre os aditamentos anteriores, aplica-se a seguinte interpretação consolidada, sem substituir a aprovação do pacote arquitetural:
+
+- **Encerrada sem divergências:** não existem divergências abertas associadas à conferência.
+- **Encerrada com pendências:** a atividade de conferência terminou, mas uma ou mais divergências continuam abertas/em investigação. Este estado nunca significa “conforme” nem “resolvida”.
+- **Em revisão:** faltam verificações ou autorizações necessárias para o encerramento pretendido.
+- **Autorização:** pode encerrar com pendências apenas utilizador a quem tenha sido atribuída explicitamente essa permissão; o nome do perfil, inclusive Administrador, não concede esse poder automaticamente.
+- **Dados mínimos:** motivo do encerramento, responsável, instante, referência e corte da conferência preservados. Cada divergência mantém a sua referência, diferença, motivo conhecido ou “motivo não identificado”, estado e histórico. Campos adicionais específicos podem ser exigidos pela natureza da ocorrência.
+- **Sem encerramento enganador:** a falta de autorização ou de verificação obrigatória mantém a conferência em revisão. Não se exige resolver artificialmente a divergência para fechar o trabalho, mas ela não pode ser escondida nem marcada como resolvida.
+- **Reabertura:** permissão explícita e motivo obrigatório; preservar versão, corte, encerramento e eventos anteriores. Se apenas a investigação de uma divergência continua, não reabrir a conferência inteira sem necessidade; manter a investigação separada.
+- **Sem efeitos implícitos:** encerramento, reabertura ou entrada posterior não criam ajuste e não resolvem automaticamente uma divergência.
+
+**Permanecem pendentes:** a matriz final por ação, os critérios de risco/segunda aprovação e a granularidade por produto/setor/lote. Esta consolidação não define tabelas, colunas ou implementação. Critérios CONF-* continuam propostos e não executados.
