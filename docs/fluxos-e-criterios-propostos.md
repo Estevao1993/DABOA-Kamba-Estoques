@@ -34,13 +34,13 @@ Permitir comparar o estoque esperado com a contagem física para um setor/local 
 
 ### 2.3 Decisões ainda necessárias antes de fechar o fluxo
 
-A direção funcional proposta para o corte temporal está descrita na [política de ciclo de vida da conferência diária](politica-ciclo-vida-conferencia-diaria.md): cada conferência preserva um corte explícito e imutável; movimentos posteriores continuam a ser registados e não alteram retroativamente o esperado histórico; qualquer ajuste validado aplica o delta ao saldo corrente depois de revalidar os movimentos posteriores. Esta direção ainda aguarda aprovação no gate da arquitetura e não está implementada.
+A direção funcional proposta para o corte temporal está descrita na [política de ciclo de vida da conferência diária](politica-ciclo-vida-conferencia-diaria.md): cada conferência preserva um corte explícito e imutável; movimentos posteriores continuam a ser registados e não alteram retroativamente o esperado histórico; qualquer ajuste validado aplica o delta ao saldo corrente depois de revalidar os movimentos posteriores. Esta direção foi aceite documentalmente como base funcional, incluindo a possibilidade de encerrar como **Encerrada com pendências** sem declarar divergências resolvidas. A arquitetura global ainda não está aprovada e a direção não está implementada; permanecem pendentes permissões por ação, escopo, condições de segunda aprovação, reabertura detalhada e tratamento temporal offline.
 
 Permanecem decisões de produto/controlo:
 1. **Âmbito:** conferência por setor inteiro, seleção de produtos, por lote ou mais de um modo.
-2. **Encerramento:** quando é obrigatória revisão por outro perfil e se pode encerrar com divergência pendente.
+2. **Encerramento:** a possibilidade de **Encerrada com pendências** foi aceite documentalmente. Continua por definir quando é obrigatória revisão por outro perfil, quem tem permissão para encerrar e quais as salvaguardas por risco.
 3. **Reabertura:** quem pode reabrir, em que prazo/condições e como manter o histórico.
-4. **Autoaprovação:** se o conferente pode autorizar o próprio ajuste simples, sob que condições/limites e quando exige segunda aprovação.
+4. **Autoaprovação:** a possibilidade foi aceite apenas como modalidade condicionada, não como direito automático. Permanecem por definir condições/limites e casos que exigem segunda aprovação; até lá, não presumir autoaprovação ativa.
 5. **Duplicidade:** regra para impedir conferências incompatíveis para o mesmo setor e corte.
 6. **Relógio offline:** tratamento de relógio/fuso horário incorreto e movimentos cujo instante não possa ser confiado.
 
