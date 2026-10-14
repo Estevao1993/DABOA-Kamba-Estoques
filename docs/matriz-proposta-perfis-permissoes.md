@@ -97,3 +97,17 @@ O proprietário aprovou a direção de **três perfis iniciais** para a V1.0: Op
 Foi também aceite **admitir autoaprovação limitada do ajuste pelo próprio conferente**, mas não como direito automático de qualquer perfil: exige permissão específica e condições/limites previamente definidos e aprovados. A contagem e o ajuste continuam eventos separados, com registo distinguível de quem contou e de quem autorizou, mesmo quando for a mesma pessoa. Casos suspeitos, recorrentes ou fora das condições autorizadas são encaminhados para outra pessoa autorizada conforme a política final. Não se fixa aqui um limite numérico ou monetário universal.
 
 **Ainda pendente:** detalhar a matriz por ação e atribuição, condições e limites da autoaprovação, casos de segunda aprovação obrigatória, permissões de encerramento/reabertura e recuperação de acesso. A aceitação desta direção não ativa permissões, não aprova a arquitetura e não autoriza modelagem, código, testes ou homologação.
+
+## 10. Aditamento — segunda aprovação proporcional ao risco (14 de outubro de 2026)
+
+O proprietário aprovou documentalmente a **segunda aprovação baseada no risco**, e não obrigatória para toda divergência ou operação simples. Mantém-se a possibilidade de autoaprovação limitada somente dentro das condições e permissões específicas que venham a ser aprovadas.
+
+Direção funcional aceite:
+- Divergência acima de limite previamente autorizado, suspeita ou recorrente: exigir segunda aprovação por outra pessoa autorizada.
+- Reversão com movimentos posteriores dependentes afetados ou ajuste com impacto sobre conferência encerrada: encaminhar para revisão reforçada, com intervenção de outra pessoa autorizada conforme a política final.
+- Operação fora das permissões atribuídas: não executar; encaminhar para responsável autorizado.
+- Pedido que exija segunda aprovação pode permanecer **pendente de autorização**, com solicitante, motivo, instante, estado e decisão rastreáveis; não altera o saldo antes da autorização e confirmação válidas. Operações não relacionadas podem continuar, sujeitas aos seus controlos próprios.
+- Quando a segunda aprovação for obrigatória, a mesma pessoa não pode atuar simultaneamente como solicitante e segundo aprovador, ainda que acumule perfis.
+- Apagar silenciosamente histórico confirmado continua proibido como operação normal.
+
+**Limites ainda pendentes:** critérios objetivos para suspeita/recorrência, limites por contexto de produto/unidade/valor e autoridade para os configurar, identificação dos casos concretos de revisão reforçada, tratamento da indisponibilidade prolongada de segundo aprovador e matriz final por ação. Não se presume um limite numérico universal, nem se aprova esquema físico, arquitetura, implementação, testes ou homologação.
