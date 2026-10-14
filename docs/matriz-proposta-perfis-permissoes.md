@@ -6,9 +6,9 @@
 
 Evitar que qualquer utilizador possa, por omissão, alterar dados críticos. Ao mesmo tempo, permitir que a operação diária seja simples e que os casos sem autorização sejam encaminhados sem repetição de trabalho.
 
-## 2. Perfis candidatos
+## 2. Perfis iniciais aceites e matriz ainda proposta
 
-Os perfis são uma proposta mínima para discussão, não uma decisão de negócio aprovada.
+O proprietário aceitou documentalmente três perfis iniciais para a V1.0: **Operador, Supervisor/Responsável e Administrador**. A matriz concreta de ações abaixo continua proposta e por aprovar; a aceitação dos nomes não concede permissões automaticamente.
 
 | Ação | Operador | Supervisor/Responsável | Administrador |
 |---|---|---|---|
@@ -40,13 +40,12 @@ Os perfis são uma proposta mínima para discussão, não uma decisão de negóc
 
 ## 4. Decisões do proprietário necessárias
 
-1. Aprovar os nomes e quantidade de perfis.
-2. Definir se operador pode registar entradas, saídas e transferências, e se existem limites.
-3. Definir se a mesma pessoa pode contar e autorizar ajustes simples.
-4. Definir quais ajustes exigem segunda aprovação e os limites aplicáveis.
-5. Definir quem pode reverter movimentos e restaurar backup.
-6. Definir se exportar relatórios contém informação restrita.
-7. Definir o procedimento para perda de acesso e recuperação da conta administrativa.
+1. Confirmar a atribuição concreta de cada ação aos três perfis aceites, incluindo registo de entradas, saídas e transferências.
+2. Definir condições e limites verificáveis para a autoaprovação limitada do ajuste pelo próprio conferente; até lá, não está ativa por omissão.
+3. Definir quais ajustes e reversões exigem segunda aprovação baseada no risco, e exigir pessoa diferente do solicitante quando a segunda aprovação for obrigatória.
+4. Definir quem pode reverter movimentos, encerrar/reabrir conferências ou investigações e restaurar backup.
+5. Definir se exportar relatórios contém informação restrita e quais permissões se aplicam.
+6. Definir o procedimento para perda de acesso e recuperação da conta administrativa.
 
 ## 5. Critérios candidatos
 
@@ -68,7 +67,7 @@ Esta matriz não define ainda o mecanismo de autenticação, armazenamento de cr
 
 ## 7. Autoaprovação limitada do ajuste pelo próprio conferente
 
-**Recomendação adicionada para decisão do proprietário — ainda não aprovada nem ativada:** o próprio conferente poderá autorizar um ajuste simples somente se tiver uma permissão específica de autoaprovação e se a operação cumprir limites e condições definidos previamente. A contagem, por si só, nunca concede essa permissão.
+**Direção aceite condicionalmente pelo proprietário — ainda não ativada:** o próprio conferente poderá autorizar um ajuste simples somente se tiver uma permissão específica de autoaprovação e se a operação cumprir limites e condições definidos previamente. A contagem, por si só, nunca concede essa permissão.
 
 - Até os limites e condições serem explicitamente definidos e aprovados, a matriz não presume autoaprovação.
 - Para divergências fora dos limites, suspeitas, recorrentes ou que exijam controlo reforçado, deve ser exigida revisão por outra pessoa autorizada conforme a política aprovada.
@@ -77,7 +76,7 @@ Esta matriz não define ainda o mecanismo de autenticação, armazenamento de cr
 - Ser administrador não concede automaticamente autoaprovação.
 - A verificação da permissão e dos limites deve ocorrer novamente no momento da confirmação, juntamente com a revalidação do saldo corrente.
 
-**Decisões do proprietário ainda necessárias:** confirmar se admite autoaprovação limitada, definir as condições e limites, e identificar os casos que exigem segunda aprovação. Não se propõe um limite numérico sem dados operacionais. Esta regra não altera o princípio de que contagem e ajuste são eventos separados.
+**Decisões ainda necessárias:** definir as condições e limites verificáveis e os casos que exigem segunda aprovação. A possibilidade de autoaprovação limitada já foi aceite como modalidade condicionada, não como permissão ativa. Não se propõe um limite numérico sem dados operacionais. Esta regra não altera o princípio de que contagem e ajuste são eventos separados.
 
 
 ## 8. Aditamento — princípio de autorização após aceitação do proprietário (13 de outubro de 2026)
