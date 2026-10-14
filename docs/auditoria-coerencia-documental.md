@@ -112,7 +112,7 @@ A recomendação técnica não substitui a decisão do proprietário. O silênci
 
 Esta auditoria é documental e estática. Não executou código, não compilou APK, não testou dispositivos, não validou desempenho ou persistência real e não homologa funcionalidades. Não autoriza código, esquema físico, telas finais ou alteração de decisões de produto.
 
-**Conclusão:** a documentação está relativamente coerente quanto ao âmbito, às tecnologias já escolhidas e aos invariantes centrais, mas a arquitetura ainda não está pronta para aprovação final. Os achados A-01 a A-05 devem ser tratados ou explicitamente aceites como pendências pelo proprietário antes da transição para a modelagem de dados.
+**Conclusão da auditoria inicial (histórica):** a documentação estava relativamente coerente quanto ao âmbito e invariantes, mas apresentava achados A-01 a A-05. O estado desses achados foi atualizado em aditamentos posteriores; as conclusões antigas abaixo devem ser lidas como registo histórico, não como estado atual. A arquitetura permanece não aprovada.
 
 
 ## 7. Aditamento de acompanhamento — 13 de outubro de 2026
@@ -123,9 +123,9 @@ Este aditamento complementa a inspeção anterior; não substitui as conclusões
 
 ### Estado dos achados após a leitura adicional
 
-- **A-01 — Saldo negativo e reversões: parcialmente tratado documentalmente.** A versão atualizada dos requisitos declara explicitamente que a política continua pendente. O documento de políticas apresenta alternativas, riscos e critérios NEG/REV. Não existe decisão do proprietário nem teste executado; portanto, o achado permanece aberto para decisão.
-- **A-02 — Conferência diária: detalhado, mas não resolvido.** O documento de fluxos descreve etapas candidatas e um exemplo cronológico com movimento durante a contagem. Corte temporal, tratamento de movimentos durante a contagem, fecho, reabertura e permissões continuam pendentes.
-- **A-03 — Lotes e granularidade do saldo: alternativas documentadas.** Foram registadas três alternativas de aplicabilidade dos lotes e perguntas complementares sobre transferências, contagens, validade e FEFO. Nenhuma alternativa foi aprovada; o achado permanece aberto.
+- **A-01 — Saldo negativo e reversões: registo histórico supersedido.** A afirmação antiga de que não existia decisão do proprietário foi supersedida pela decisão documental da política base diferenciada por operação e pela aceitação da direção funcional do alerta em 14 de outubro de 2026. O achado está parcialmente tratado; permissões, regras completas de reversão e testes continuam pendentes.
+- **A-02 — Conferência diária: registo histórico supersedido em parte.** A direção geral do corte temporal, preservação do esperado, revalidação de movimentos posteriores, aplicação do delta ao saldo corrente e possibilidade de encerramento com pendências foi aceite documentalmente. Permissões, reabertura detalhada, granularidade, relógio offline e testes continuam pendentes.
+- **A-03 — Lotes e granularidade do saldo: direção geral aceite; detalhes abertos.** A direção aceite é rastreabilidade configurável por produto, FEFO como sugestão e bloqueio padrão de saída/venda normal de lote vencido. A lista de produtos obrigados a lote, limiares de alerta, validade desconhecida e critérios de exceção continuam pendentes.
 - **A-04 — Backup/restauro: permanece aberto.** A leitura adicional não resolve destino, proteção, retenção, compatibilidade de versões ou política de recuperação. A implementação deve continuar dependente dos contratos de persistência e integridade aprovados.
 - **A-05 — Critérios de aceitação: melhor estruturados, ainda não aprovados nem executados.** Os documentos agora incluem cenários propostos T-01 a T-09 e NEG/REV, com resultados esperados e evidências. Ainda é necessário aprovar as políticas subjacentes, fechar pré-condições e valores de teste e executar os testes numa fase autorizada.
 
@@ -142,7 +142,7 @@ A documentação ganhou detalhe operacional para conferência diária, lotes, sa
 
 Foi acrescentada uma comparação documental de três modelos possíveis para o corte temporal da conferência: corte na abertura, corte no início da contagem e corte escolhido explicitamente. Incluiu-se um exemplo numérico (saldo esperado de 100, saída de 5 durante a contagem e contagem física de 95) para demonstrar que diferentes políticas podem produzir resultados diferentes.
 
-- **A-02 — estado:** mais bem especificado, ainda aberto. A comparação torna consequências e perguntas explícitas, mas não escolhe o modelo, não resolve movimentos retroativos/atrasados, rascunhos, permissões, encerramento ou reabertura. É necessária decisão explícita do proprietário e posterior atualização coerente dos documentos afetados.
+- **A-02 — estado histórico supersedido em parte:** a direção de corte explícito foi posteriormente aceite documentalmente. Permanecem por especificar movimentos retroativos/atrasados, rascunhos, permissões, reabertura e tratamento temporal offline; consultar os aditamentos de 14 de outubro de 2026.
 - **Integridade:** o documento continua a afirmar que a conferência não altera automaticamente o estoque contabilístico. Qualquer ajuste futuro deverá ser um procedimento separado, formalmente definido, autorizado e auditável.
 - **Validação:** inspeção documental apenas. Nenhum teste foi executado e não há evidência de implementação.
 
@@ -153,7 +153,7 @@ Este aprofundamento não altera o estado de aprovação da arquitetura nem autor
 
 Foi acrescentada em `docs/fluxos-e-criterios-propostos.md` uma tabela de estados candidatos (rascunho, em contagem, submetida, em revisão, encerrada e cancelada), transições possíveis, salvaguardas, invariantes e perguntas de permissão/duplicidade/retoma.
 
-- **A-02 — estado:** mais detalhado documentalmente, ainda aberto. O ciclo de vida é uma proposta e não uma máquina de estados aprovada. Faltam decisões sobre perfis, revisão obrigatória, corte ao retomar rascunhos, devolução para correção, reabertura e conferências sobrepostas.
+- **A-02 — estado histórico, parcialmente supersedido:** a direção do ciclo e a possibilidade de encerramento com pendências foram aceites documentalmente; a arquitetura global e as transições detalhadas ainda não foram aprovadas. Faltam perfis, revisão obrigatória, corte ao retomar rascunhos, devolução para correção, reabertura e conferências sobrepostas.
 - **Integridade mantida:** contagem não é movimentação; divergência não altera automaticamente o saldo; correções devem preservar histórico; ajustes, se aprovados, serão operações separadas.
 - **Evidência:** inspeção estática dos documentos e confirmação do commit. Não foram executados testes, código ou APK.
 
@@ -164,7 +164,7 @@ A modelagem de dados e a implementação continuam fora do escopo desta atualiza
 
 O documento `docs/fluxos-e-criterios-propostos.md` foi ampliado com um fluxo candidato para configuração de rastreabilidade, entrada, saldo por lote/local, saída, transferência, contagem, alertas, produto vencido e correções. Foram explicitadas perguntas de aceitação e seis testes candidatos LOT-01 a LOT-06.
 
-- **A-03 — estado:** mais detalhado, ainda aberto. A obrigatoriedade e granularidade dos lotes, FEFO, datas obrigatórias, limiar dos alertas e comportamento de operações sobre lotes expirados continuam sem decisão do proprietário.
+- **A-03 — estado histórico, parcialmente supersedido:** a direção geral para lotes foi aceite documentalmente: configuração por produto, FEFO como sugestão e bloqueio padrão de saída/venda normal de lote vencido. Permanecem pendentes a lista de produtos sujeitos a lote, datas/validades desconhecidas, limiares de alerta e exceções.
 - **Integridade mantida:** não inventar dados de lote/validade; não apagar histórico ao mudar configuração; transferências permanecem atómicas; alertas não alteram quantidades.
 - **Validação:** atualização documental confirmada por leitura do ficheiro. Os testes LOT-* não foram executados; não existe evidência de implementação.
 
@@ -205,8 +205,8 @@ A-05 permanece aberto até existirem critérios aprovados e resultados reais rep
 |---|---|---|
 | Android nativo, Kotlin + Compose e operação essencial offline | README, requisitos e arquitetura apontam para o mesmo objetivo; armazenamento local ainda é proposta. | **Coerente no plano; persistência não aprovada nem implementada.** |
 | Saldo e movimentações | Requisitos, módulos, arquitetura e proposta de dados preservam transferências atómicas e impedem ajuste automático por contagem. | **Invariantes documentados; políticas de saldo negativo, reversão e ajustes ainda abertas.** |
-| Conferência diária | Requisitos, módulos e fluxos cobrem esperado, físico, diferença e histórico. O fluxo agora explicita corte temporal e ciclo de vida candidatos. | **A-02 aberto:** proprietário deve escolher o corte e as regras de movimentos durante a contagem, revisão, encerramento e reabertura. |
-| Lotes e validade | Requisitos, módulos e fluxos incluem lotes/alertas; a proposta de dados prevê entidades candidatas. | **A-03 aberto:** granularidade, obrigatoriedade, FEFO, limiares e tratamento de lotes expirados por decidir. |
+| Conferência diária | Requisitos, módulos, política específica e contrato de reconciliação descrevem corte explícito, esperado histórico preservado, delta aplicado ao saldo corrente após revalidação e encerramento com pendências. | **A-02 parcialmente tratado:** permanecem permissões, relógio offline, reabertura detalhada, granularidade e testes. |
+| Lotes e validade | Requisitos, fluxos e pacote de arquitetura alinham a direção de rastreabilidade configurável por produto, FEFO como sugestão e bloqueio padrão de saída/venda normal de lote vencido. | **A-03 parcialmente tratado:** lista de produtos obrigados a lote, limiares, validade desconhecida e exceções continuam pendentes. |
 | Backup e restauro | Requisitos exigem proteção de dados locais; arquitetura e fluxos propõem verificação, confirmação e recuperação segura. O formato de persistência e a política de cópia ainda não estão aprovados. | **A-04 aberto:** manter o requisito, mas não tratar a implementação de backup/restauro como pronta para a Fase 1 até fechar formato, versionamento, destino, proteção, permissões e recuperação. Rever a sequência do roadmap após essas decisões. |
 | Critérios de teste | Fluxos e arquitetura distinguem cenários propostos de execução real e pedem evidência persistida. | **A-05 aberto:** políticas e critérios precisam de aprovação; execução e homologação continuam por fazer. |
 | Correção de produto inserido com erro | A necessidade foi registada nos requisitos e no módulo de produtos; o fluxo candidato foi acrescentado aos fluxos. | **A-06 novo — detalhado, não aprovado:** definir campos editáveis, validação de duplicados, unidade de medida, permissões, desativação/eliminação e auditoria antes de fechar o modelo de dados. |
@@ -289,7 +289,7 @@ Foi criada matriz documental de perfis e permissões com princípio do menor pri
 ### Achados
 
 - **A-02 — conferência diária:** a regra de corte temporal e de aplicar o delta validado ao saldo corrente está documentada de forma coerente na política específica. Movimentos posteriores continuam válidos; se a sequência temporal não for confiável, a regularização automática deve ser bloqueada e encaminhada para revisão. A-02 permanece aberto até decisões finais sobre perfis, reabertura, fecho com divergências, granularidade por lote e validação/testes.
-- **A-07 — autoaprovação do conferente:** a possibilidade de a mesma pessoa contar e aprovar um ajuste simples foi documentada como recomendação condicional, não como decisão aprovada. Falta decisão explícita do proprietário sobre permitir essa modalidade, condições/limites e casos que exigem segunda aprovação. Não existe limite numérico assumido.
+- **A-07 — autoaprovação do conferente:** a possibilidade de autoaprovação limitada foi aceite apenas como modalidade condicional, não como permissão ativa. Faltam condições/limites verificáveis e casos que exigem segunda aprovação; nenhum limite numérico foi assumido.
 - **Precisão de quantidades:** a política propõe inteiros para itens contáveis, até três casas decimais para unidades mensuráveis e rejeição sem arredondamento silencioso. O banco de dados apenas remete para representação decimal exata e não seleciona tipo SQL, tabelas ou tecnologia definitiva. A política continua sujeita à aprovação arquitetural.
 - **Ajuste versus saldo atual:** a regra “ajustar o saldo corrente, não substituir pela contagem antiga” é compatível com o exemplo de saldo 11, contagem 13 e saída posterior de 1: após ajuste autorizado +2, saldo corrente 10 passa a 12. O exemplo em que o ajuste +2 leva o saldo a 13 pressupõe que não houve movimentos posteriores relevantes; os dois exemplos só são coerentes se o corte temporal e a sequência de movimentos forem explícitos.
 - **Arquitetura e persistência:** Kotlin + Jetpack Compose estão registados como decisões. SQLite/Room, camadas detalhadas, StateFlow, Navigation Compose e parâmetros de SDK continuam propostas/recomendações, não aprovação final. Não há base física ou código criado por esta revisão.
