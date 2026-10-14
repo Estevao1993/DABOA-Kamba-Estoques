@@ -89,3 +89,11 @@ O proprietário aceitou a recomendação de menor privilégio e de não conceder
 **Ainda pendente:** perfis finais e matriz por ação; quem submete/revê/encerra/reabre conferências; responsáveis por fechar investigação de movimentos dependentes; casos de segunda aprovação e recuperação de acesso. Esta aceitação não cria contas nem ativa permissões.
 
 **Estado atualizado:** princípio de menor privilégio aceite documentalmente; matriz operacional completa ainda por aprovar.
+
+## 9. Aditamento — direção funcional aceite pelo proprietário (14 de outubro de 2026)
+
+O proprietário aprovou a direção de **três perfis iniciais** para a V1.0: Operador, Supervisor/Responsável e Administrador, com atribuição explícita das permissões críticas. A administração de utilizadores não confere automaticamente autorização para ajustar estoque, reverter movimentos ou restaurar backups. Operações diárias continuam sujeitas à atribuição e às validações próprias.
+
+Foi também aceite **admitir autoaprovação limitada do ajuste pelo próprio conferente**, mas não como direito automático de qualquer perfil: exige permissão específica e condições/limites previamente definidos e aprovados. A contagem e o ajuste continuam eventos separados, com registo distinguível de quem contou e de quem autorizou, mesmo quando for a mesma pessoa. Casos suspeitos, recorrentes ou fora das condições autorizadas são encaminhados para outra pessoa autorizada conforme a política final. Não se fixa aqui um limite numérico ou monetário universal.
+
+**Ainda pendente:** detalhar a matriz por ação e atribuição, condições e limites da autoaprovação, casos de segunda aprovação obrigatória, permissões de encerramento/reabertura e recuperação de acesso. A aceitação desta direção não ativa permissões, não aprova a arquitetura e não autoriza modelagem, código, testes ou homologação.
