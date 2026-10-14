@@ -83,20 +83,18 @@ Os critérios não foram executados nem homologados.
 
 Esta política é uma proposta de processo e não define tabelas, colunas, tipos SQL, Room/SQLite, migrações ou implementação. Deve ser reconciliada com as políticas de divergência, ajustes/reversões, saldo negativo, unidades e arquitetura técnica antes da aprovação.
 
-## 9. Autoaprovação do ajuste pelo conferente — proposta pendente
+## 9. Autoaprovação do ajuste pelo conferente — histórico reconciliado
 
-Para reduzir interrupções no trabalho diário, recomenda-se permitir que a mesma pessoa conte e aprove uma divergência simples **apenas se** o proprietário autorizar expressamente essa modalidade e forem definidos limites/condições. Esta recomendação não está aprovada nem ativa.
+Esta secção registava a recomendação antes da decisão posterior do proprietário. A direção atual consta das secções 13 e 14 e prevalece sobre a formulação histórica: **a autoaprovação limitada foi aceite como possibilidade condicionada**, não como direito automático de qualquer perfil. Exige permissão específica e condições/limites previamente definidos e aprovados; até esses detalhes serem fechados, não se presume que uma pessoa possa autoaprovar.
 
-Até essa decisão, o sistema futuro não deve inferir autorização a partir do papel de conferente. Quando a autoaprovação não for permitida ou a divergência exceder as condições autorizadas, o conferente pode encaminhar o caso para revisão sem repetir a contagem. Casos suspeitos, recorrentes ou de risco elevado devem seguir para outra pessoa autorizada conforme a política final.
-
-O registo de auditoria deve identificar a contagem e a aprovação, mesmo quando realizadas pela mesma pessoa, e a autorização deve ser verificada novamente no momento da confirmação. Nenhum limite quantitativo ou monetário fica definido nesta proposta. O ajuste continua separado da contagem e aplica-se ao saldo corrente revalidado, considerando movimentos posteriores.
+Casos suspeitos, recorrentes, acima dos limites ou sujeitos a segunda aprovação baseada no risco devem ser encaminhados para outra pessoa autorizada. A auditoria distingue quem contou e quem aprovou, mesmo quando for a mesma pessoa. Nenhum limite quantitativo ou monetário universal está definido. O ajuste permanece separado da contagem e aplica-se ao saldo corrente revalidado, considerando movimentos posteriores.
 
 
 ## 10. Aditamento — direção geral aceite (13 de outubro de 2026)
 
 O proprietário aceitou a direção geral recomendada: corte temporal explícito; separação entre estados do ciclo de vida e resultados da comparação; contagem sem alteração automática do saldo; regularização separada, autorizada, justificada e auditável; revalidação dos movimentos posteriores e aplicação do delta ao saldo corrente, nunca substituição do saldo corrente por uma contagem antiga. Se a sequência temporal ou o delta não forem fiáveis, a regularização automática fica bloqueada e segue para revisão.
 
-**Continuam pendentes antes de fechar esta capacidade:** matriz concreta de permissões; quem submete, revê, encerra e reabre; se é permitido encerrar com divergência não resolvida; granularidade por setor/produto/lote; política de autoaprovação (não autorizada por omissão); e regras de relógio/fuso horário para casos operacionais concretos.
+**Continuam pendentes antes de fechar esta capacidade:** matriz concreta de permissões; quem submete, revê, encerra e reabre; condições/limites da autoaprovação já aceite apenas de forma condicionada; critérios objetivos de segunda aprovação baseada no risco; granularidade por setor/produto/lote; e regras de relógio/fuso horário para casos operacionais concretos. A possibilidade de encerrar com divergências foi decidida posteriormente e está consolidada na secção 12.
 
 **Estado atualizado:** direção geral aceite documentalmente; ciclo operacional completo ainda não aprovado como parte da arquitetura e não implementado/testado/homologado.
 
