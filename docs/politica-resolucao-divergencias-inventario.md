@@ -71,3 +71,12 @@ Quando a operação for urgente e o ajuste ainda não estiver autorizado, a tran
 Esta política escolhe uma experiência operacional de baixo atrito como recomendação documental, mas não aprova esquema de dados, tabelas, telas finais ou código. Não implementa ajuste, não cria base física, não autoriza transferência fora das regras e não substitui a aprovação do conjunto da arquitetura.
 
 **Princípio de produto:** simples para quem trabalha; rastreável para quem precisa de controlar.
+
+
+## 9. Consolidação — divergência aberta após encerramento da conferência (14 de outubro de 2026)
+
+O encerramento operacional da conferência não resolve a divergência. Quando a atividade puder terminar antes da investigação, a conferência deve ficar explicitamente **“Encerrada com pendências”**, por utilizador com permissão específica, com motivo, responsável, instante e referência preservados. Se faltar verificação ou autorização obrigatória para o encerramento, permanece **Em revisão**.
+
+A divergência conserva estado, motivo conhecido ou “motivo não identificado”, diferença, referência à contagem e histórico próprios. Pode continuar em investigação após o encerramento. Entrada posterior, saldo positivo, encerramento ou reabertura da conferência não fecha a divergência nem altera o saldo por si só. Regularização continua a ser evento separado, autorizado, justificado e auditável. Se apenas a investigação continuar, não se deve reabrir toda a conferência sem necessidade; reabertura exige permissão e motivo e preserva o encerramento/corte anteriores.
+
+Os nomes finais de estados de investigação, campos adicionais por tipo de ocorrência e permissões por ação continuam sujeitos à revisão arquitetural. Esta consolidação não aprova modelo de dados, implementação ou testes; critérios DIF-* permanecem não executados.
