@@ -14,7 +14,7 @@
 | Integridade do estoque | Movimentos rastreáveis; transferência atómica entre origem e destino; conferência não ajusta saldo automaticamente | Implementação e testes ainda não existem neste marco documental. |
 | Unidades | Unidade-base explícita; inteiros para artigos contáveis; até três casas decimais para mensuráveis; sem arredondamento silencioso | Necessidades reais de precisão superior e conversões específicas continuam por confirmar. |
 | Lotes e validade | Rastreio configurável por produto; FEFO como sugestão; bloqueio padrão de saída/venda normal de lote vencido; alerta configurável | Produtos obrigados a lote, prazos, validade desconhecida e exceções continuam pendentes. |
-| Conferência diária | Corte temporal explícito; histórico esperado preservado; ajuste separado por delta, revalidado contra saldo corrente | Estados, permissões, encerramento com divergências e reabertura ainda carecem de aprovação. |
+| Conferência diária | Corte temporal explícito; histórico esperado preservado; ajuste separado por delta, revalidado contra saldo corrente; possibilidade de **Encerrada com pendências** aceite documentalmente | A direção de ciclo de vida/encerramento está registada, mas a arquitetura global não está aprovada. Permanecem por definir matriz final de permissões, escopo por setor/produto/lote, condições de segunda aprovação, reabertura detalhada e tratamento temporal offline. |
 | Saldo negativo | Política base diferenciada registada: ocorrências reais podem produzir saldo negativo com rastreabilidade/alerta; transferência normal exige saldo suficiente | Experiência final do alerta, permissões e critérios de aceitação ainda por fechar. |
 | Cancelamento e reversão | Antes da confirmação, cancelar; após persistência, evento compensatório auditável; reversão parcial desativada por omissão; operações relacionadas atómicas | Permissões, movimentos dependentes e exceções ainda precisam de regra aprovada. |
 | Perfis | Menor privilégio; cargo de administrador não concede automaticamente permissões críticas; autoaprovação não presumida | Matriz final de permissões e recuperação de acesso continuam pendentes. |
@@ -40,7 +40,7 @@ Estas são propostas técnicas coerentes com o requisito offline-first, mas **n�
 As direções gerais foram aceites como base de trabalho, mas estas decisões específicas não devem ser inventadas:
 
 - **Permissões:** matriz final por ação; quem regista, submete, revê, aprova ajustes, encerra/reabre conferências, reverte movimentos, exporta relatórios e restaura cópias.
-- **Conferência:** encerramento com divergência pendente, estados definitivos, reabertura, responsáveis e condições de segunda aprovação.
+- **Conferência:** a possibilidade de encerrar como **Encerrada com pendências** já foi aceite documentalmente. Continuam por fechar as permissões por ação, escopo, condições de segunda aprovação, detalhes de reabertura e tratamento temporal offline. A arquitetura global permanece não aprovada.
 - **Lotes/vencidos:** produtos com lote obrigatório, antecedência dos alertas, tratamento de validade desconhecida e eventuais exceções legais/operacionais.
 - **Reversões:** procedimento para movimentos posteriores dependentes e autoridade para fechar a investigação.
 - **Granularidade:** quando contar por produto, setor e lote.
