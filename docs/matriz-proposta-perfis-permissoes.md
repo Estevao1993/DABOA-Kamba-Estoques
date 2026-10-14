@@ -83,11 +83,11 @@ Esta matriz não define ainda o mecanismo de autenticação, armazenamento de cr
 
 O proprietário aceitou a recomendação de menor privilégio e de não conceder automaticamente poderes críticos ao administrador. A direção aceite exige permissões explícitas para ajustes, reversões e restauros; gerir utilizadores não equivale automaticamente a executar essas operações.
 
-**Regra de segurança provisória:** autoaprovação do ajuste pelo próprio conferente não está autorizada por omissão. Até decisão operacional explícita e definição de condições verificáveis, deve existir separação entre contagem e aprovação. Não se inventam limites numéricos.
+**Regra de segurança provisória nessa data:** autoaprovação do ajuste pelo próprio conferente não estava autorizada por omissão e aguardava decisão operacional. Esta situação foi atualizada pelos aditamentos de 14 de outubro de 2026, abaixo; este parágrafo é registo histórico.
 
-**Ainda pendente:** perfis finais e matriz por ação; quem submete/revê/encerra/reabre conferências; responsáveis por fechar investigação de movimentos dependentes; casos de segunda aprovação e recuperação de acesso. Esta aceitação não cria contas nem ativa permissões.
+**Ainda pendente:** matriz por ação; quem submete/revê/encerra/reabre conferências; responsáveis por fechar investigação de movimentos dependentes; casos de segunda aprovação e recuperação de acesso. Esta aceitação não cria contas nem ativa permissões.
 
-**Estado atualizado:** princípio de menor privilégio aceite documentalmente; matriz operacional completa ainda por aprovar.
+**Estado atualizado em aditamentos posteriores:** princípio de menor privilégio aceite documentalmente; matriz operacional completa ainda por aprovar.
 
 ## 9. Aditamento — direção funcional aceite pelo proprietário (14 de outubro de 2026)
 
@@ -99,7 +99,7 @@ Foi também aceite **admitir autoaprovação limitada do ajuste pelo próprio co
 
 ## 10. Aditamento — segunda aprovação proporcional ao risco (14 de outubro de 2026)
 
-O proprietário aprovou documentalmente a **segunda aprovação baseada no risco**, e não obrigatória para toda divergência ou operação simples. Mantém-se a possibilidade de autoaprovação limitada somente dentro das condições e permissões específicas que venham a ser aprovadas.
+O proprietário aprovou documentalmente a **segunda aprovação baseada no risco**, e não obrigatória para toda divergência ou operação simples. A possibilidade de autoaprovação limitada, já aceite como modalidade condicional, continua dependente de condições/limites aprovados e não fica ativa por omissão. Mantém-se a possibilidade de autoaprovação limitada somente dentro das condições e permissões específicas que venham a ser aprovadas.
 
 Direção funcional aceite:
 - Divergência acima de limite previamente autorizado, suspeita ou recorrente: exigir segunda aprovação por outra pessoa autorizada.
