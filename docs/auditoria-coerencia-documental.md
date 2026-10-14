@@ -35,17 +35,15 @@ A inconsistência histórica dizia respeito a formulações que tratavam a regra
 
 **Tratamento atual:** alinhar a linguagem residual e os critérios de teste à decisão registada, sem reabrir a política base. Permissões, detalhes de encerramento e testes continuam pendentes. A atualização de 14 de outubro de 2026 e o contrato `docs/contrato-alerta-saldo-negativo-e-reconciliacao.md` passam a ser as referências de acompanhamento para este ponto.
 
-### A-02 — Conferência diária: corte temporal e ciclo de vida ainda insuficientemente definidos
+### A-02 — Conferência diária: direção geral aceite; detalhe operacional ainda pendente
 
-**Severidade:** alta — resolver antes da aprovação do modelo de dados.
+**Severidade original:** alta. **Estado atual:** parcialmente tratado documentalmente, sem aprovação arquitetural nem implementação.
 
-- docs/modulos.md lista saldo de abertura/corte, esperado, físico, diferença e estados propostos, mas afirma que os estados e transições não estão aprovados.
-- docs/requisitos.md usa um período e corte temporal definidos como pressuposto da fórmula.
-- docs/arquitetura-tecnica.md remete os detalhes da conferência para contratos e modelo de dados.
+A direção geral foi aceite: corte temporal explícito e preservado; esperado histórico não é alterado por movimentos posteriores; contagem não ajusta saldo; delta validado é aplicado ao saldo corrente após revalidar movimentos posteriores; se a sequência temporal ou o delta não forem fiáveis, bloqueia-se a regularização automática; a conferência pode terminar como **Encerrada com pendências**, sem encerrar automaticamente a investigação.
 
-**Questões por resolver:** instante de corte; inclusão/exclusão de movimentos ocorridos durante a contagem; abertura e fecho; tratamento de operações atrasadas; reabertura/correção; responsável e permissões; efeito de diferenças; auditoria.
+**Questões ainda por resolver:** matriz final de permissões por ação; condições/limites da autoaprovação condicionada; segunda aprovação baseada no risco; granularidade por setor/produto/lote; reabertura detalhada; ordem de eventos e tratamento de relógio/fuso horário em operação offline; critérios de teste finais.
 
-**Tratamento recomendado:** elaborar um fluxo funcional com exemplos cronológicos e resultados esperados, revisto pelo proprietário, antes de modelar tabelas e relações.
+**Tratamento atual:** consultar `docs/politica-ciclo-vida-conferencia-diaria.md` e `docs/contrato-alerta-saldo-negativo-e-reconciliacao.md`. A modelagem continua bloqueada até ao gate arquitetural próprio.
 
 ### A-03 — Granularidade do saldo e dos lotes
 
