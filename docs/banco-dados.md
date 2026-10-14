@@ -31,7 +31,7 @@
 - Tipos e precisão de quantidades e unidades de medida.
 - **Preços:** decidir primeiro se pertencem ao âmbito funcional da V1.0; só depois definir tipos e precisão, caso sejam aprovados.
 - Saldos por setor e por lote; critérios de FEFO e expiração.
-- Política de saldo negativo, cancelamentos, exclusões e ajustes.
+- Política base de saldo negativo já selecionada; alinhar permissões, alerta e regras de cancelamentos/reversões/ajustes ainda pendentes.
 - Papéis, autorização e política de recuperação de credenciais.
 - Aplicação no modelo do corte temporal, movimentos posteriores, versões submetidas e fecho/reabertura da conferência, conforme a política funcional que vier a ser aprovada.
 - Estrutura de índices, migrações e estratégia de backup.
