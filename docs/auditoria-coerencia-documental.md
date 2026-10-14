@@ -574,3 +574,17 @@ A revisão da arquitetura, dos requisitos, das decisões pendentes e dos fluxos 
 Foram alinhadas as matrizes de estado em `docs/arquitetura-tecnica.md` e a pendência de cancelamentos/reversões em `docs/decisoes-pendentes.md`. Permanecem por definir o formato e versão da cópia, destino, proteção/cifragem, permissões, retenção e recuperação após falha; para relatórios, campos, filtros, permissões de exportação, proteção e destino dos ficheiros. Nenhum destes detalhes foi presumido.
 
 Estado: alterações exclusivamente documentais na branch de trabalho. Não houve merge, modelo de dados, base física, código, compilação, testes executados, APK ou homologação. O próximo passo é consolidar o pacote arquitetural e preparar a revisão formal do proprietário, sem iniciar ainda o modelo de dados.
+
+
+
+## 35. Distinção entre gate arquitetural global e pendências por capacidade — 14 de outubro de 2026
+
+Na preparação do pacote de aprovação foi identificada uma ambiguidade entre o gate da matriz arquitetural e a regra do pacote: a formulação anterior podia ser lida como se todas as decisões operacionais pendentes bloqueassem necessariamente a aprovação da arquitetura inteira, embora o pacote admita adiá-las quando a capacidade dependente fique explicitamente fora da modelagem e implementação.
+
+A secção 13 de `docs/arquitetura-tecnica.md` foi corrigida para distinguir:
+- **Bloqueios globais:** contradições sobre princípios fundamentais, integridade, operação offline, persistência, fronteiras de camadas ou comportamento essencial; impedem a aprovação arquitetural.
+- **Bloqueios por capacidade:** permissões detalhadas, exceções de lotes/vencidos, ciclo operacional completo da conferência, filtros de relatórios e contrato de backup/restauro; impedem modelar ou implementar a capacidade correspondente enquanto a decisão não estiver fechada, mas não necessariamente toda a arquitetura, se a exclusão temporária ficar explícita.
+
+Esta correção não resolve nenhuma das decisões operacionais pendentes, não presume consentimento e não autoriza modelo de dados, base física, código, testes, APK ou homologação. O pacote de aprovação permanece **NÃO APROVADO** até revisão e decisão explícita do proprietário.
+
+A revisão é documental e estática. Nenhum merge foi realizado; as alterações permanecem na branch `docs/reconciliacao-identidade-e-sequencia`.
