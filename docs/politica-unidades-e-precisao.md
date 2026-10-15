@@ -1,6 +1,8 @@
 # Política proposta — unidades de medida e precisão de quantidades
 
 **Estado:** recomendação técnica selecionada sob delegação do proprietário; proposta documental sujeita à aprovação da arquitetura. Não implementada, testada ou homologada. Não define esquema físico.
+**Referência de governança:** aplica-se a [Convenção de estados documentais](decisoes-pendentes.md#convenção-de-estados-documentais); a direção aceite deste tema não equivale a arquitetura aprovada.
+
 **Limite de maturidade:** a aceitação desta direção funcional não aprova SQLite/Room, tipos de coluna, codificação decimal, esquema físico ou migrações. Esses elementos dependem da aprovação arquitetural e da modelagem autorizada. Os critérios UM-* permanecem propostos até existir aprovação e evidência de execução.
 
 ## 1. Decisão recomendada para a V1.0
