@@ -38,13 +38,13 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlin {
-        jvmToolchain(17)
-    }
-
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
+}
+
+kotlin {
+    jvmToolchain(17)
 }
 
 ksp {
