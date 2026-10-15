@@ -134,7 +134,7 @@ Esta secção apresenta opções de trabalho para acelerar a revisão. Não fech
 
 ### 8.2 Autenticação, papéis e auditoria
 - **Recomendação:** definir uma matriz explícita de permissões por operação antes de desenhar tabelas ou ecrãs.
-- **Perfis candidatos alinhados com a matriz atual:** Operador, Supervisor/Responsável e Administrador. São propostas, não papéis aprovados.
+- **Perfis iniciais aceites documentalmente:** Operador, Supervisor/Responsável e Administrador. A matriz de permissões por ação continua proposta e não aprovada; a aceitação dos nomes não ativa poderes.
 - **Recomendação:** manter registos de auditoria resistentes a alterações silenciosas, incluindo ator, ação, instante, alvo e justificação quando aplicável.
 - **Pendente:** criação inicial do administrador, recuperação de acesso, bloqueio de sessão, alteração de permissões e possibilidade de anular/corrigir operações. A autoaprovação do próprio ajuste pelo conferente é apenas uma recomendação condicional: requer decisão explícita, permissão própria e limites definidos; até lá, não se presume autorizada.
 
@@ -156,7 +156,7 @@ Esta secção apresenta opções de trabalho para acelerar a revisão. Não fech
 
 ## 9. Pendências para concluir a arquitetura
 
-A política diferenciada de saldo negativo foi selecionada documentalmente e está descrita em [política de estoque negativo e reversões](politicas-estoque-negativo-e-reversoes.md). A decisão base não está pendente; continuam pendentes o alinhamento final com permissões/reversões e a execução autorizada dos critérios NEG-*. A política de ajustes, cancelamentos e reversões continua proposta e os critérios AJR/CAN/REV não foram testados.
+A política diferenciada de saldo negativo foi selecionada documentalmente e está descrita em [política de estoque negativo e reversões](politicas-estoque-negativo-e-reversoes.md). A decisão base não está pendente; continuam pendentes o alinhamento final com permissões/reversões e a execução autorizada dos critérios NEG-*. A direção geral de ajustes, cancelamentos e reversões já foi aceite documentalmente; o procedimento completo, os movimentos dependentes, a matriz de permissões e os critérios AJR/CAN/REV continuam pendentes de aprovação detalhada e de testes.
 1. Consolidar autenticação, perfis e permissões com os requisitos funcionais.
 2. Definir o âmbito de leitores físicos e leitura por câmara.
 3. Definir política de cópia de segurança e restauro.
