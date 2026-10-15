@@ -11,10 +11,13 @@ Para interpretar este registo e os documentos relacionados, usar os termos abaix
 
 - **Proposta / recomendação:** opção sugerida para avaliação; não está aceite por defeito.
 - **Direção aceite documentalmente:** orientação funcional/técnica registada por manifestação explícita ou delegação documentada; não significa aprovação integral da arquitetura nem fecha automaticamente os detalhes operacionais.
+- **Critério aprovado documentalmente:** cenário verificável explicitamente aceite como critério de aceitação; não significa que tenha sido executado, que a capacidade esteja implementada ou que a arquitetura global esteja aprovada.
 - **Arquitetura aprovada:** pacote arquitetural aprovado explicitamente pelo proprietário. Esta aprovação, por si só, não autoriza automaticamente modelagem, implementação, testes ou homologação; cada atividade continua sujeita ao respetivo gate e autorização.
 - **Implementado:** existe implementação identificável no código ou artefacto correspondente; a existência de documentação não é prova de implementação.
 - **Testado / executado:** existe evidência registada de execução, com ambiente, passos e resultado observável. Um critério proposto não é um teste executado.
 - **Homologado:** existe aceitação formal registada da capacidade, sustentada pelas evidências exigidas.
+
+O estado concreto de cada assunto deve ser confirmado na decisão explícita mais recente registada no documento de origem e neste registo de decisões; esta convenção define os termos, mas não promove automaticamente nenhum assunto de estado. Em caso de divergência, sinalizar para reconciliação, sem presumir aprovação.
 
 Quando um estado não tiver evidência verificável, mantê-lo como **não confirmado**, **pendente** ou **não executado**, conforme o caso. Não inferir um estado a partir do silêncio, de uma recomendação ou da presença de código isoladamente.
 
