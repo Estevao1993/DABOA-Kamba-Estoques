@@ -78,3 +78,16 @@ Preencher apenas após revisão explícita:
 **Observações/alterações do proprietário:** _A preencher._
 
 **Importante:** mesmo a aprovação deste pacote não autoriza automaticamente código, base física, testes executados, APK ou homologação. O próximo gate autorizado seria o modelo de dados documental, sujeito às pendências e limites acima.
+
+## 7. Diretiva de execução incremental — aprovação do proprietário em 15/10/2026
+
+O proprietário aprovou a metodologia híbrida: prioridade à execução incremental, preservando o rigor documental anterior (referência de trabalho: 70% nova metodologia / 30% rigor anterior; não é métrica de medição). Esta decisão aprova o **modo de trabalho**, não aprova por inferência a arquitetura técnica nem autoriza implementação.
+
+- Não reiniciar o projeto: consultar documentação, decisões posteriores e histórico pertinente antes de propor alterações; não repetir auditorias gerais sem bloqueio concreto.
+- Proprietário decide regras de negócio, aprovações e aceitação; GPT coordena arquitetura, especificação e revisão; GitHub Copilot implementa somente capacidade expressamente autorizada, sem decidir políticas ou permissões.
+- Trabalhar numa capacidade de cada vez: verificar dependências, produzir plano técnico e critérios verificáveis, obter autorização, implementar em branch própria, rever evidências e submeter à decisão do proprietário.
+- Rastreabilidade e auditoria acompanham operações relevantes desde o início; estratégia de backup/restauro é considerada na fundação, ainda que a capacidade completa seja implementada depois.
+- Ordem indicativa: fundação técnica, utilizadores/autenticação local, produtos, setores, movimentações, saldos e transferências atómicas; módulos posteriores sujeitos às respetivas decisões.
+- Encerrar apenas bloqueios documentais reais. Preservar gates: aprovação técnica explícita da arquitetura, modelo de dados documental, estrutura de pastas/contratos e autorização separada para código/base física/testes/APK/homologação.
+
+**Estado deste registo:** diretiva de trabalho aprovada; pacote de arquitetura permanece por decisão explícita própria. Nenhum teste ou implementação é declarado por este registo.
