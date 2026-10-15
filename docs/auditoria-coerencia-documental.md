@@ -692,3 +692,35 @@ Esta atualização é uma consolidação documental, não uma auditoria independ
 ### Limites e próximo gate
 
 A auditoria é documental/estática. Não foram executados testes, criada base física, escrito código de aplicação, compilado APK ou feita homologação. A arquitetura global continua **EM ELABORAÇÃO / NÃO APROVADA**. Antes do gate de aprovação, o pacote arquitetural deve receber uma revisão final do proprietário; só depois poderá começar o modelo de dados documental, sem criar ainda a base física.
+
+
+## 10. Auditoria final de consolidação para revisão independente — 15 de outubro de 2026
+
+**Âmbito e método:** inspeção estática cruzada do pacote de aprovação, arquitetura técnica, requisitos, proposta conceptual de dados, decisões pendentes, matriz de perfis, fluxos de aceitação e políticas de conferência, alerta e reversões. Não constitui teste de execução nem auditoria independente do Copilot. As secções históricas anteriores conservam o estado da data em que foram escritas; esta secção regista o resultado mais recente.
+
+### Correções documentais nesta passagem
+
+1. `docs/arquitetura-tecnica.md`: corrigido o estado dos três perfis iniciais, já aceites como nomes, sem aprovar a matriz de permissões; clarificado que a direção geral de cancelamento/reversão já foi aceite, mas o procedimento completo continua pendente.
+2. `docs/requisitos.md`: substituída formulação residual que apresentava toda a política de reversão como ainda não aprovada, distinguindo a direção aceite dos detalhes operacionais ainda abertos.
+3. A passagem anterior reconciliou `docs/decisoes-pendentes.md` (alerta, lotes e reversões) e o achado A-03 deste relatório. Nenhuma regra de negócio nova foi aprovada por estas correções.
+
+### Resultado por eixo
+
+| Eixo | Conclusão da auditoria estática | Gate residual |
+| --- | --- | --- |
+| Saldo negativo e alerta | Política diferenciada e direção do alerta alinhadas; pendência não fecha por saldo positivo e não bloqueia operações não relacionadas. | Permissões, critérios de encerramento/reabertura e escalonamento. |
+| Conferência e ajustes | Corte histórico preservado; contagem separada do ajuste; delta revalidado aplicado ao saldo corrente; encerramento com pendências não encerra investigação. | Ordem temporal offline, concorrência, granularidade, reabertura e aprovações por risco. |
+| Reversões | Direção compensatória, integral por omissão, atómica para transferência; dependências posteriores e conferência encerrada exigem revisão controlada. | Procedimento de dependências, lotes, autoridade, efeitos de reversão que produza saldo negativo. |
+| Perfis | Três perfis iniciais aceites; menor privilégio; administrador sem poderes críticos implícitos; autoaprovação apenas condicional. | Matriz por ação, recuperação de acesso, limites de autoaprovação e segunda aprovação. |
+| Backup/restauro | Requisito local/offline, validação de integridade, compatibilidade e não-restauro parcial constam do pacote, arquitetura e fluxos candidatos BACKUP-01 a BACKUP-07. | Contrato de formato/versionamento, destino, proteção, retenção, permissões, cópia anterior e recuperação. Não implementar só por estar na Fase 1 do roadmap. |
+| Dados e aceitação | Proposta de dados continua conceptual; critérios de aceitação são candidatos não executados. | Aprovação arquitetural, autorização própria de modelagem e evidência futura de testes. |
+
+### Riscos que exigem revisão independente antes de aprovar a arquitetura
+
+- Restauro de cópia antiga: definir como preservar integridade do conjunto restaurado, evitar mistura/duplicação de históricos e impedir substituição parcial. A política de preservação de estado anterior e de trilho de auditoria de restauro ainda não está fechada.
+- Identidade/segurança offline: criação do primeiro administrador, recuperação de acesso, revogação de permissões e separação de funções críticas precisam de contrato verificável.
+- Concorrência e relógio offline: a revalidação do delta exige ordem confiável dos movimentos; quando não for demonstrável, não regularizar automaticamente.
+- Correção de produto com histórico: campos sensíveis, unidade de medida, duplicados, desativação e preservação de referências ainda requerem decisão.
+- O pacote de aprovação não deve declarar resolvidas capacidades que dependem de decisões adiadas. Adiar é possível somente com bloqueio explícito da respetiva implementação.
+
+**Conclusão:** a consolidação documental está pronta para uma segunda leitura independente, **não** para homologação nem aprovação automática da arquitetura. A arquitetura global permanece **EM ELABORAÇÃO / NÃO APROVADA**. Esta inspeção não verificou código executável, base física, APK, testes ou funcionamento do produto. Nenhuma alteração à `main`, merge ou PR foi autorizada por este relatório.
