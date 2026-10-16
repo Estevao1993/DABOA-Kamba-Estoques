@@ -44,11 +44,14 @@ object PasswordHasher {
         iterations: Int
     ): Boolean {
         if (scheme != SCHEME || iterations !in 10_000..MAX_ACCEPTED_ITERATIONS) return false
+        var actual: ByteArray? = null
         return try {
-            val actual = derive(password, salt, iterations)
+            actual = derive(password, salt, iterations)
             MessageDigest.isEqual(actual, expectedHash)
         } catch (_: Exception) {
             false
+        } finally {
+            actual?.fill(0)
         }
     }
 }
