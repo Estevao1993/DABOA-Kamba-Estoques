@@ -214,8 +214,25 @@ class AuthRepositoryImpl(
         }
     }
 
-    fun logout() {
+    suspend fun logout(): Boolean = withContext(Dispatchers.IO) {
+        val currentUserId = AuthSession.user.value?.id
         AuthSession.clear()
+        try {
+            database.withTransaction {
+                database.authAuditEventDao().insert(
+                    AuthAuditEventEntity(
+                        eventType = "LOGOUT",
+                        userId = currentUserId,
+                        occurredAtUtcMillis = clock.nowMillis(),
+                        resultCode = "SUCCESS"
+                    )
+                )
+            }
+            true
+        } catch (_: Exception) {
+            // Session remains cleared even if audit persistence fails.
+            false
+        }
     }
 
     private fun normalizeLogin(value: String): String = value.trim().lowercase(Locale.ROOT)
