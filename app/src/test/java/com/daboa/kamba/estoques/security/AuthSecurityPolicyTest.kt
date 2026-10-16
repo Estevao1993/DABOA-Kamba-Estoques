@@ -41,7 +41,7 @@ class AuthSecurityPolicyTest {
         state = AuthSecurityPolicy.recordFailure(state, start + AuthSecurityPolicy.WINDOW_MILLIS)
         assertEquals(1, state.failedAttempts)
         assertEquals(start + AuthSecurityPolicy.WINDOW_MILLIS, state.windowStartedAtUtcMillis)
-        assertEquals(null, state.blockedUntilUtcMillis)
+        assertTrue(state.blockedUntilUtcMillis == null)
     }
 
     @Test
@@ -70,7 +70,7 @@ class AuthSecurityPolicyTest {
         val cleared = AuthSecurityPolicy.clearFailures(state, now + 10L)
         assertEquals(0, cleared.failedAttempts)
         assertEquals(0L, cleared.windowStartedAtUtcMillis)
-        assertEquals(null, cleared.blockedUntilUtcMillis)
+        assertTrue(cleared.blockedUntilUtcMillis == null)
         assertEquals(now + 10L, cleared.lastObservedTimeUtcMillis)
     }
 }
