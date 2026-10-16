@@ -3,9 +3,11 @@ name: Android foundation build
 on:
   push:
     branches:
+      - feat/apk-01-auth-implementation
       - feat/apk-01-fundacao-autenticacao-plano
   pull_request:
     branches:
+      - feat/apk-01-auth-implementation
       - feat/apk-01-fundacao-autenticacao-plano
   workflow_dispatch:
 
@@ -14,7 +16,7 @@ permissions:
 
 jobs:
   debug-build:
-    name: Compile APK 0.1 foundation
+    name: Test and compile APK 0.1 foundation
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -40,6 +42,9 @@ jobs:
         run: |
           yes | sdkmanager --licenses
           sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Run debug unit tests
+        run: gradle --no-daemon :app:testDebugUnitTest
 
       - name: Compile debug variant
         run: gradle --no-daemon :app:assembleDebug
