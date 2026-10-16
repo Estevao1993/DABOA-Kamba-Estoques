@@ -1,8 +1,6 @@
 package com.daboa.kamba.estoques.security
 
-import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -18,7 +16,7 @@ class PasswordHasherTest {
 
         assertFalse(firstSalt.contentEquals(secondSalt))
         assertFalse(firstHash.contentEquals(secondHash))
-        assertNotEquals(password.concatToString(), firstHash.decodeToString())
+        assertFalse(firstHash.contentEquals(password.concatToString().toByteArray()))
         assertEqualsLength(PasswordHasher.SALT_BYTES, firstSalt.size)
     }
 
