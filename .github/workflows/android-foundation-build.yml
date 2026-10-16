@@ -46,6 +46,9 @@ jobs:
       - name: Run debug unit tests
         run: gradle --no-daemon :app:testDebugUnitTest
 
+      - name: Compile instrumentation test sources
+        run: gradle --no-daemon :app:assembleDebugAndroidTest
+
       - name: Compile debug variant
         run: gradle --no-daemon :app:assembleDebug
 
