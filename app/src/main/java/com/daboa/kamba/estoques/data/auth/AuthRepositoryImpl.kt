@@ -168,19 +168,19 @@ class AuthRepositoryImpl(
                     scheme = scheme,
                     iterations = cost
                 )
-                val authenticated = user != null && user.isActive && passwordMatches
+                val authenticatedUser = user?.takeIf { it.isActive && passwordMatches }
 
-                if (authenticated) {
+                if (authenticatedUser != null) {
                     securityDao.saveState(AuthSecurityPolicy.clearFailures(state, now))
                     auditDao.insert(
                         AuthAuditEventEntity(
                             eventType = "LOGIN_SUCCESS",
-                            userId = user!!.id,
+                            userId = authenticatedUser.id,
                             occurredAtUtcMillis = now,
                             resultCode = "SUCCESS"
                         )
                     )
-                    AuthResult.Success(AuthUserSummary(user.id, user.displayName, user.loginNormalized))
+                    AuthResult.Success(AuthUserSummary(authenticatedUser.id, authenticatedUser.displayName, authenticatedUser.loginNormalized))
                 } else {
                     val failed = AuthSecurityPolicy.recordFailure(state, now)
                     securityDao.saveState(failed)
