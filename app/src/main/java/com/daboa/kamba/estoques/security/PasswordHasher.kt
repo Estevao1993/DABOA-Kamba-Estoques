@@ -46,8 +46,9 @@ object PasswordHasher {
         if (scheme != SCHEME || iterations !in 10_000..MAX_ACCEPTED_ITERATIONS) return false
         var actual: ByteArray? = null
         return try {
-            actual = derive(password, salt, iterations)
-            MessageDigest.isEqual(actual, expectedHash)
+            val derived = derive(password, salt, iterations)
+            actual = derived
+            MessageDigest.isEqual(derived, expectedHash)
         } catch (_: Exception) {
             false
         } finally {
