@@ -52,11 +52,93 @@ jobs:
       - name: Compile debug variant
         run: gradle --no-daemon :app:assembleDebug
 
-      - name: Upload debug APK if build succeeds
-        if: success()
-        uses: actions/upload-artifact@v4
+  publish-experimental-release:
+    name: Publish experimental APK release
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feat/apk-01-auth-implementation'
+    needs: debug-build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: daboa-kamba-estoques-experimental-debug-release
+      cancel-in-progress: false
+    steps:
+      - name: Checkout the exact tested commit
+        uses: actions/checkout@v4
         with:
-          name: daboa-kamba-estoques-apk-0.1-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 1
+          ref: ${{ github.sha }}
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Accept Android SDK licenses and install platform
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Rebuild APK for publication
+        run: gradle --no-daemon :app:assembleDebug
+
+      - name: Verify APK and generate SHA-256 checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_apk="app/build/outputs/apk/debug/app-debug.apk"
+          release_apk="DABOA-Kamba-Estoques-v0.1.0-debug.apk"
+          test -s "$source_apk"
+          cp "$source_apk" "$release_apk"
+          sha256sum "$release_apk" > "$release_apk.sha256"
+          sha256sum --check "$release_apk.sha256"
+
+      - name: Refuse to overwrite an existing tag or release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="experimental-debug-v0.1.0"
+
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Release $tag already exists; refusing to overwrite it."
+            exit 1
+          fi
+
+          set +e
+          git ls-remote --exit-code --tags origin "refs/tags/$tag" >/tmp/tag-check.txt 2>/tmp/tag-check.err
+          tag_status=$?
+          set -e
+
+          if [ "$tag_status" -eq 0 ]; then
+            echo "::error::Tag $tag already exists; refusing to publish against an existing tag."
+            exit 1
+          elif [ "$tag_status" -ne 2 ]; then
+            cat /tmp/tag-check.err
+            echo "::error::Could not reliably check whether tag $tag exists."
+            exit 1
+          fi
+
+      - name: Publish prerelease with APK and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "experimental-debug-v0.1.0" \
+            "DABOA-Kamba-Estoques-v0.1.0-debug.apk" \
+            "DABOA-Kamba-Estoques-v0.1.0-debug.apk.sha256" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "DABOA Kamba Estoques v0.1.0 — Debug experimental" \
+            --notes "Build experimental para instalação e testes no Android. Não é uma versão de produção nem uma publicação na Google Play. Commit de origem: $GITHUB_SHA. O ficheiro SHA-256 permite verificar a integridade do APK." \
+            --prerelease
