@@ -237,7 +237,7 @@ A revisão cruzada identificou e corrigiu referências antigas sobre o corte tem
 Nenhuma base física, código de aplicação ou APK é autorizado por esta secção. A revisão efetuada é documental e estática; não demonstra compilação, execução ou homologação.
 
 
-## 15. Aditamento de reconciliação — aceitação das recomendações gerais (13 de outubro de 2026)
+## 14. Aditamento de reconciliação — aceitação das recomendações gerais (13 de outubro de 2026)
 
 O proprietário aceitou as recomendações gerais registadas na secção M de `docs/decisoes-pendentes.md`. Para leitura desta arquitetura, essas direções deixam de ser apenas sugestões sem resposta, mas **não equivalem à aprovação do pacote arquitetural completo**.
 
@@ -257,7 +257,7 @@ A matriz concreta de permissões; autoaprovação e segunda aprovação; fecho/r
 SQLite/Room, camadas detalhadas, Coroutines/StateFlow, Navigation Compose, parâmetros de SDK e distribuição continuam sujeitos à revisão e aprovação técnica indicadas neste documento. Esta reconciliação não cria modelo de dados, base física, código, testes ou APK e não declara qualquer funcionalidade implementada ou homologada.
 
 
-## 16. Reconciliação de estado — 19 de outubro de 2026
+## 15. Reconciliação de estado — 19 de outubro de 2026
 
 Esta atualização clarifica o estado documental após a existência da APK experimental 0.1 e a integração da reconciliação documental. Não aprova a arquitetura global nem altera a autorização de implementação.
 
