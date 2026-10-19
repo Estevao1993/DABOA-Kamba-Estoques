@@ -214,19 +214,19 @@ Esta matriz distingue escolhas registadas, recomendações de arquitetura e deci
 |---|---|---|
 | Plataforma | Android nativo, Kotlin e Jetpack Compose | Kotlin/Compose registados como decididos; não prova de aplicação funcional. |
 | Operação | Offline-first e dados persistentes localmente | Requisito central; persistência concreta ainda por aprovar. |
-| Persistência | SQLite local + Room | Proposta, não aprovada; nenhuma base física ou esquema definitivo criado nesta etapa. |
+| Persistência | SQLite local + Room | Aprovado apenas para a fundação experimental APK 0.1; decisão global para a V1.0 ainda por aprovar. |
 | Arquitetura interna | Apresentação, aplicação, domínio e dados; UI sem cálculo de saldo/SQL | Proposta a consolidar antes do modelo documental. |
 | Movimentações | Histórico rastreável; transferência atómica; contagem não ajusta stock | Invariantes funcionais documentadas; implementação/testes pendentes. |
-| Saldo negativo | Saídas/perdas reais podem produzir saldo negativo; alertar e destacar o produto no painel até análise; operações não relacionadas continuam; transferência normal exige saldo suficiente | Regra base registada; a experiência do alerta é preferência em revisão, não aprovação funcional definitiva; critérios NEG-* e permissões pendentes. |
-| Conferência | Corte explícito, esperado histórico preservado, movimentos posteriores mantidos, ajuste por delta ao saldo corrente revalidado | Política proposta atualizada; aguarda aprovação arquitetural e testes futuros. |
-| Estados de conferência | Rascunho, Em contagem, Submetida, Em revisão, Encerrada, Reaberta, Cancelada | Proposta harmonizada nos documentos; aprovação funcional pendente. Conforme/Falta/Sobra são resultados da comparação, não estados do ciclo de vida. |
-| Ajuste pelo conferente | Autoaprovação limitada possível apenas se expressamente autorizada e com condições definidas | Pendente de decisão do proprietário; nenhum limite numérico assumido. |
-| Unidades/precisão | Unidade-base explícita; inteiros para contáveis; até 3 casas decimais para mensuráveis; sem arredondamento silencioso | Política proposta; aprovação final e precisão especial pendentes. |
-| Lotes/validades | Rastreabilidade, FEFO, vencidos e limiares precisam de regras claras | Decisões de negócio pendentes. |
-| Utilizadores/permissões | Menor privilégio; administração não concede automaticamente permissão crítica | Matriz proposta; perfis, limites e recuperação de acesso pendentes. |
+| Saldo negativo | Saídas/perdas reais podem produzir saldo negativo com alerta e rastreabilidade; transferência normal exige saldo suficiente | Regra base e direção geral do alerta aceites documentalmente; permissões, encerramento da investigação e critérios NEG-* pendentes. |
+| Conferência | Corte explícito, esperado histórico preservado, movimentos posteriores revalidados, ajuste por delta ao saldo corrente | Direção geral aceite documentalmente; permissões, relógio offline, reabertura detalhada e testes pendentes. |
+| Estados de conferência | Rascunho, Em contagem, Submetida, Em revisão, Encerrada, Reaberta, Cancelada; encerramento com pendências como modalidade distinta | Direção geral e possibilidade de encerrar com pendências aceites documentalmente; transições, permissões e salvaguardas detalhadas pendentes. Conforme/Falta/Sobra são resultados, não estados do ciclo de vida. |
+| Ajuste pelo conferente | Autoaprovação apenas condicional, com permissão explícita e limites aprovados; segunda aprovação proporcional ao risco | Não ativa por omissão; critérios objetivos, limites e matriz por ação pendentes. |
+| Unidades/precisão | Unidade-base explícita; inteiros para contáveis; até 3 casas decimais para mensuráveis; sem arredondamento silencioso | Direção aceite documentalmente; exceções reais que exijam maior precisão devem ser analisadas antes da modelagem. |
+| Lotes/validades | Rastreio configurável por produto; FEFO como sugestão; bloqueio padrão de saída normal de lote vencido; alerta configurável | Direção geral aceite documentalmente; produtos que exigem lote, prazos e exceções autorizadas pendentes. |
+| Utilizadores/permissões | Menor privilégio; administração não concede automaticamente permissão crítica | Nomes dos perfis iniciais aceites documentalmente; matriz por ação, recuperação de acesso e limites de autoaprovação pendentes. |
 | Relatórios e gráficos | PDF e gráficos no âmbito funcional preliminar; CSV não confirmado | Conteúdo, visualizações, filtros, permissões e destino pendentes; PDF/gráficos ainda não implementados. |
-| Backup/restauro | Operações locais verificadas, sem restauro parcial | Contrato preliminar; formato, destino, proteção, retenção e recuperação pendentes. |
-| Dispositivos de leitura | Leitor físico a avaliar; câmara opcional | Equipamentos e âmbito V1.0 pendentes. |
+| Backup/restauro | Requisito local/offline, validação de integridade e prevenção de restauro parcial | Direção geral aceite documentalmente; formato, destino, proteção, retenção, permissões e recuperação pendentes. |
+| Dispositivos de leitura | Leitor físico como caminho inicial; câmara opcional/futura | Direção geral aceite; equipamentos prioritários e âmbito detalhado pendentes. |
 | Compatibilidade/distribuição | minSdk 26 recomendado; targetSdk 36 como referência; APK direto previsto | Recomendações a validar em build/dispositivos; não aprovação final de publicação. |
 | Testes | Unidade, integração, persistência, concorrência, UI/acessibilidade e aceitação | Critérios propostos; nenhum teste executado nesta revisão documental. |
 
@@ -257,7 +257,7 @@ A matriz concreta de permissões; autoaprovação e segunda aprovação; fecho/r
 SQLite/Room, camadas detalhadas, Coroutines/StateFlow, Navigation Compose, parâmetros de SDK e distribuição continuam sujeitos à revisão e aprovação técnica indicadas neste documento. Esta reconciliação não cria modelo de dados, base física, código, testes ou APK e não declara qualquer funcionalidade implementada ou homologada.
 
 
-## 14. Reconciliação de estado — 19 de outubro de 2026
+## 16. Reconciliação de estado — 19 de outubro de 2026
 
 Esta atualização clarifica o estado documental após a existência da APK experimental 0.1 e a integração da reconciliação documental. Não aprova a arquitetura global nem altera a autorização de implementação.
 
