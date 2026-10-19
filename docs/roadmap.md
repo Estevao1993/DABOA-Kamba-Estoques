@@ -1,6 +1,6 @@
 # Roadmap — DABOA Kamba Estoques v1.0
 
-**Estado:** plano de desenvolvimento; marcas de planeamento não significam código concluído.
+**Estado:** plano de desenvolvimento. As marcas de planeamento não significam que todo o código esteja concluído.
 
 ## Sequência de trabalho e gates
 
@@ -8,20 +8,19 @@ A sequência de trabalho acordada é obrigatória e não deve ser encurtada:
 
 1. Consolidar o repositório e a documentação existente; corrigir contradições e registar decisões já aceites.
 2. Fechar a revisão documental da arquitetura técnica, separando escolhas decididas, recomendações aceites e detalhes ainda pendentes.
-3. Preparar fluxos funcionais e maquetes para revisão; integrar a identidade visual existente quando o proprietário fornecer o logótipo e o slogan.
+3. Preparar fluxos funcionais e maquetes para revisão; integrar a identidade visual existente quando aplicável.
 4. Obter aprovação explícita da arquitetura e dos fluxos relevantes.
-5. Elaborar e rever o modelo de dados documental; ainda não criar uma base física.
+5. Elaborar e rever o modelo de dados documental para os módulos operacionais.
 6. Definir a estrutura de pastas, módulos e contratos técnicos.
-7. Só após os gates anteriores e autorização própria, iniciar implementação gradual — começando pela fundação acordada, incluindo autenticação/login e painel.
-8. Implementar módulos incrementalmente, com revisão e evidência em cada etapa.
-9. Realizar testes adequados, validar comportamento offline/persistência e preparar homologação apenas quando existirem evidências reais.
+7. Implementar os módulos operacionais gradualmente, em branches próprias, após os gates e autorização necessários.
+8. Realizar testes adequados, validar comportamento offline/persistência e preparar homologação apenas quando existirem evidências reais.
 
 A aprovação de um documento não significa que o código, a base de dados, os testes, o APK ou a homologação estejam autorizados ou concluídos.
 
 ## Fases funcionais planeadas
 
 - **Fase 0 — Planeamento:** visão, âmbito, documentação, decisões e repositório.
-- **Fase 1 — Fundação (planeada):** Login, utilizadores, Dashboard básico, persistência local (SQLite/Room continuam sujeitos à decisão arquitetural), configurações e preparação do contrato de backup/restauro; mecanismo de auditoria desde o início. **A implementação efetiva de backup/restauro fica condicionada à aprovação da tecnologia/formato persistido, versionamento, destino, proteção, permissões e procedimento de recuperação; não deve ser tratada como requisito pronto para execução nesta fase.**
+- **Fase 1 — Fundação:** login, utilizadores, dashboard básico, persistência local, configurações e preparação do contrato de backup/restauro. A implementação efetiva de backup/restauro depende da aprovação da tecnologia/formato, versionamento, destino, proteção, permissões e procedimento de recuperação.
 - **Fase 2 — Cadastro mestre:** categorias, setores e produtos.
 - **Fase 3 — Movimentação básica:** estoque inicial, entradas e saídas.
 - **Fase 4 — Controlo avançado:** transferências atómicas, perdas, extravios e desperdícios.
@@ -33,19 +32,24 @@ A aprovação de um documento não significa que o código, a base de dados, os 
 - **Fase 10 — Relatórios:** estoque, movimentos, inventário, conferência, vencidos e próximos do vencimento; PDF.
 - **Fase 11 — Gráficos:** entradas, saídas, transferências, perdas, desperdícios, mais movimentados e estoque por categoria.
 - **Fase 12 — Auditoria:** interface de consulta e filtros sobre registos produzidos desde a fundação.
-- **Fase 13 — Acabamento e homologação:** aplicar a identidade visual fornecida e aprovada pelo proprietário, incluindo logótipo, slogan, ícones, paleta e mensagens institucionais; desempenho, testes integrados e APK. Nenhuma cor, mensagem ou versão gráfica fica aprovada apenas por constar neste roadmap.
+- **Fase 13 — Acabamento e homologação:** aplicar a identidade visual fornecida e aprovada pelo proprietário; desempenho, testes integrados e APK. Nenhuma versão gráfica fica aprovada apenas por constar neste roadmap.
 
-## Gates de cada fase funcional
+## Estado atual reconciliado — 2026-10-19
+
+- A fundação Android e a autenticação local da **APK 0.1** estão presentes na branch `feat/apk-01-auth-implementation`.
+- O histórico de trabalho regista uma release de debug experimental; isso não representa a V1.0 completa nem homologação de produção.
+- A interface autenticada consultada ainda informa que os módulos de stock não fazem parte desta etapa.
+- **Próximo módulo operacional recomendado:** Fase 2 — categorias, setores e produtos. Antes de implementar, é necessário fechar a revisão documental específica e confirmar os contratos/modelo de dados desses cadastros, sem criar tabelas ou funcionalidades à margem dos gates.
+- A arquitetura global da V1.0 continua separada do âmbito limitado da APK 0.1 e não deve ser marcada como aprovada por inferência.
+
+## Gates de cada módulo funcional
+
 1. Requisitos e fluxos revistos pelo proprietário.
 2. Estratégia técnica e ficheiros afetados explicitados antes do código.
 3. Implementação incremental em branch, com commits pequenos.
 4. Revisão, testes e evidência de persistência/offline quando aplicável.
 5. Aprovação antes de integrar ou declarar concluído.
 
-## Estado atual
+## Limites
 
-**Etapa atual: consolidação documental e preparação da arquitetura.** A existência das fases abaixo descreve uma sequência planeada, não o progresso comprovado de implementação. O estado real de cada fase deve ser atualizado apenas com evidências verificáveis.
-
-## Limites atuais
-
-Não iniciar modelo de dados documental antes da aprovação explícita do pacote arquitetural e das decisões necessárias. Não criar banco físico, código, testes executados ou APK sem os respetivos gates e autorização. Não declarar homologação sem evidência verificável.
+Não criar base física, módulos operacionais, testes executados ou APK nova sem os respetivos gates e autorização. Não declarar homologação sem evidência verificável.
