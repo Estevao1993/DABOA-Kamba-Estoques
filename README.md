@@ -6,13 +6,15 @@ Sistema profissional de gestão de estoque para Android, com funcionamento **off
 
 Destinado a farmácias, restaurantes, bares, esplanadas, hotéis, lojas e armazéns. O objetivo é controlar produtos, setores, movimentações, validades, inventários e conferências diárias com rastreabilidade e interface empresarial intuitiva.
 
-## Estado atual
+## Estado atual — leitura por âmbito
 
-A branch `feat/apk-01-fundacao-autenticacao-plano` contém agora a **estrutura Android inicial da APK 0.1**: configuração Gradle, módulo Android, base visual Compose, prévia dos ecrãs de autenticação e modelo inicial Room.
+- **Branch `main`:** mantém a linha documental e a consolidação da arquitetura global da V1.0. A sua natureza documental não significa que o repositório inteiro esteja sem código.
+- **Branch `feat/apk-01-auth-implementation`:** contém a fundação Android da APK 0.1 e o fluxo de autenticação local implementado, com Kotlin, Jetpack Compose, Room, configuração inicial do administrador, login, sessão, logout, proteção contra tentativas repetidas e eventos de auditoria.
+- **APK experimental:** existe uma release de debug destinada a instalação e testes, não a produção. A existência da release não equivale a homologação da aplicação completa.
+- **Módulos de gestão de estoque:** cadastro de categorias, setores e produtos, movimentações, validades, inventário, conferência diária e relatórios ainda não estão integrados na área protegida mínima consultada.
+- **Arquitetura global da V1.0:** continua sujeita aos gates de revisão e aprovação previstos na documentação. A implementação limitada da APK 0.1 não aprova automaticamente a arquitetura completa.
 
-**Atenção:** a estrutura ainda não foi validada por Gradle Sync/build, testes, instalação ou geração de APK. Os ecrãs são uma prévia; os botões de configuração e login estão desativados até a lógica segura de autenticação ser implementada e testada. Este repositório não contém ainda uma APK comprovadamente instalável.
-
-A arquitetura global e os requisitos da V1.0 continuam em consolidação. A criação da fundação da APK 0.1 não equivale à aprovação integral da arquitetura.
+A compilação/testes e a instalação no aparelho devem ser descritos apenas com a evidência correspondente ao commit e ao artefacto efetivamente verificados. Consultar o código, por si só, não prova que todos os testes funcionam em todos os dispositivos.
 
 ## Princípios
 
@@ -33,12 +35,13 @@ A arquitetura global e os requisitos da V1.0 continuam em consolidação. A cria
 - [Roadmap](docs/roadmap.md)
 - [Identidade institucional — em elaboração](docs/identidade-institucional.md)
 - [Arquitetura técnica — em elaboração](docs/arquitetura-tecnica.md)
-- [Pacote de revisão e aprovação da arquitetura — não aprovado](docs/pacote-aprovacao-arquitetura.md)
+- [Pacote de revisão e aprovação da arquitetura](docs/pacote-aprovacao-arquitetura.md)
 - [Registo de decisões pendentes](docs/decisoes-pendentes.md)
 - [Auditoria cruzada de coerência documental](docs/auditoria-coerencia-documental.md)
 - [Plano APK 0.1 — fundação e autenticação](docs/plano-apk-01-fundacao-autenticacao.md)
 - [Modelo mínimo de dados APK 0.1](docs/modelo-minimo-dados-apk-01.md)
 - [Registo de aprovações APK 0.1](docs/apk-01-registo-de-aprovacoes.md)
+- [Reconciliação do estado da APK 0.1 — 2026-10-19](docs/reconciliacao-estado-apk-2026-10-19.md)
 
 ## Governação
 
