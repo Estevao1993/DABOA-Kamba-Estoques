@@ -68,8 +68,8 @@ A API 26 procura equilibrar o suporte a aparelhos antigos com a manutenção de 
 | Linguagem | Kotlin | **Decidido** |
 | Interface Android | Jetpack Compose | **Decidido** |
 | Arquitetura por camadas | Apresentação, aplicação, domínio e dados | Proposta arquitetural a consolidar |
-| Armazenamento local | SQLite | Proposta |
-| Camada de persistência | Room | Proposta |
+| Armazenamento local | SQLite | Proposta para a arquitetura global; SQLite + Room está aprovado apenas para a fundação experimental APK 0.1, conforme registo específico. |
+| Camada de persistência | Room | Aprovado para a APK 0.1; proposta ainda não aprovada como decisão global da V1.0. |
 | Operações assíncronas | Coroutines | Proposta |
 | Estado observável | StateFlow | Proposta |
 | Navegação | Navigation Compose | Proposta |
@@ -78,7 +78,7 @@ A API 26 procura equilibrar o suporte a aparelhos antigos com a manutenção de 
 | Leitura por câmara | CameraX ou alternativa compatível | Pendente de confirmação de âmbito |
 | Leitores físicos | Integração Android conforme equipamentos e contratos identificados | Pendente de levantamento |
 | Utilizadores e permissões | Perfis e operações protegidas | Pendente de definição funcional |
-| Backup e restauro | Política local, validação e tratamento de falhas | Pendente |
+| Backup e restauro | Requisito local/offline, validação de integridade e proibição de restauro parcial | Direção geral aceite; formato, destino, proteção, retenção, permissões e recuperação após falha pendentes. Não implementar até fechar o contrato. |
 | Relatórios e gráficos | PDF e gráficos constam dos requisitos funcionais preliminares; CSV não está confirmado | PDF e gráficos previstos, mas não implementados; conteúdo, filtros, permissões e destino pendentes; CSV depende de confirmação |
 | Migrações de dados | Estratégia de evolução segura do esquema | Pendente |
 | Testes | Unidade, integração, persistência, concorrência e aceitação | Critérios finais pendentes |
@@ -134,7 +134,7 @@ Esta secção apresenta opções de trabalho para acelerar a revisão. Não fech
 
 ### 8.2 Autenticação, papéis e auditoria
 - **Recomendação:** definir uma matriz explícita de permissões por operação antes de desenhar tabelas ou ecrãs.
-- **Perfis candidatos alinhados com a matriz atual:** Operador, Supervisor/Responsável e Administrador. São propostas, não papéis aprovados.
+- **Perfis iniciais aceites documentalmente:** Operador, Supervisor/Responsável e Administrador. A aceitação dos nomes não aprova a matriz de permissões nem concede poderes por omissão.
 - **Recomendação:** manter registos de auditoria resistentes a alterações silenciosas, incluindo ator, ação, instante, alvo e justificação quando aplicável.
 - **Pendente:** criação inicial do administrador, recuperação de acesso, bloqueio de sessão, alteração de permissões e possibilidade de anular/corrigir operações. A autoaprovação do próprio ajuste pelo conferente é apenas uma recomendação condicional: requer decisão explícita, permissão própria e limites definidos; até lá, não se presume autorizada.
 
@@ -156,7 +156,7 @@ Esta secção apresenta opções de trabalho para acelerar a revisão. Não fech
 
 ## 9. Pendências para concluir a arquitetura
 
-A política diferenciada de saldo negativo foi selecionada documentalmente e está descrita em [política de estoque negativo e reversões](politicas-estoque-negativo-e-reversoes.md). A decisão base não está pendente; continuam pendentes o alinhamento final com permissões/reversões e a execução autorizada dos critérios NEG-*. A política de ajustes, cancelamentos e reversões continua proposta e os critérios AJR/CAN/REV não foram testados.
+A política diferenciada de saldo negativo foi selecionada documentalmente e está descrita em [política de estoque negativo e reversões](politicas-estoque-negativo-e-reversoes.md). A regra base e a direção geral de ajustes, cancelamentos e reversões estão registadas como aceites; continuam pendentes as permissões, os movimentos dependentes, o procedimento completo e os critérios AJR/CAN/REV, que não foram testados.
 1. Consolidar autenticação, perfis e permissões com os requisitos funcionais.
 2. Definir o âmbito de leitores físicos e leitura por câmara.
 3. Definir política de cópia de segurança e restauro.
@@ -255,3 +255,17 @@ O proprietário aceitou as recomendações gerais registadas na secção M de `d
 A matriz concreta de permissões; autoaprovação e segunda aprovação; fecho/reabertura e encerramento com divergências; produtos que exigem lote obrigatório, prazos e exceções para vencidos; movimentos dependentes e fecho da investigação; granularidade por setor/produto/lote; filtros/permissões/destino dos relatórios; formato, proteção, destino e retenção do backup; eventuais necessidades reais de precisão superior; e validação da arquitetura técnica proposta.
 
 SQLite/Room, camadas detalhadas, Coroutines/StateFlow, Navigation Compose, parâmetros de SDK e distribuição continuam sujeitos à revisão e aprovação técnica indicadas neste documento. Esta reconciliação não cria modelo de dados, base física, código, testes ou APK e não declara qualquer funcionalidade implementada ou homologada.
+
+
+## 14. Reconciliação de estado — 19 de outubro de 2026
+
+Esta atualização clarifica o estado documental após a existência da APK experimental 0.1 e a integração da reconciliação documental. Não aprova a arquitetura global nem altera a autorização de implementação.
+
+- **Decidido:** Android nativo, Kotlin e Jetpack Compose.
+- **Aprovado apenas para a fundação experimental APK 0.1:** SQLite com Room e o fluxo local de configuração inicial/login, conforme o registo específico de aprovações da APK 0.1. Isto não estende automaticamente a decisão a toda a V1.0.
+- **Aceite como direção funcional/documental:** política diferenciada de saldo negativo; unidades e precisão propostas; rastreio configurável de lotes, FEFO como sugestão e bloqueio padrão de saída normal de lote vencido; separação de funções críticas; correção após persistência por evento compensatório; conferência por corte temporal e regularização por delta validado; backup/restauro local sem restauro parcial; PDF e gráficos básicos como âmbito preliminar; leitor físico como prioridade e câmara opcional.
+- **Ainda por aprovar como arquitetura global:** persistência definitiva da V1.0, camadas internas, bibliotecas, navegação, migrações, compatibilidade final e estratégia de testes.
+- **Pendências por capacidade:** matriz detalhada de permissões; casos de autoaprovação e segunda aprovação; exceções de lote/validade; tratamento de movimentos dependentes; relógio offline; contrato completo de backup/restauro; filtros, permissões e destino dos relatórios; critérios de aceitação.
+- **Gate:** antes do modelo de dados operacional, o proprietário deve rever o pacote arquitetural e aprovar explicitamente a arquitetura e os fluxos funcionais aplicáveis. As capacidades com decisões pendentes devem permanecer fora da modelagem detalhada e da implementação até serem decididas.
+
+A existência de código, entidades Room ou uma APK experimental não equivale a aprovação arquitetural global, teste de aceitação ou homologação. Esta reconciliação é documental e não autoriza código, esquema físico, testes ou alterações da APK.
