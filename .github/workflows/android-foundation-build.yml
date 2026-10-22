@@ -5,10 +5,12 @@ on:
     branches:
       - feat/apk-01-auth-implementation
       - feat/apk-01-fundacao-autenticacao-plano
+      - feat/apk-01-password-change
   pull_request:
     branches:
       - feat/apk-01-auth-implementation
       - feat/apk-01-fundacao-autenticacao-plano
+      - feat/apk-01-password-change
   workflow_dispatch:
     inputs:
       publish_experimental_release:
