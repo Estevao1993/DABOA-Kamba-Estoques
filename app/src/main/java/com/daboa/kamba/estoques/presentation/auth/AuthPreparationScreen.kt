@@ -373,7 +373,7 @@ private fun AuthenticatedHome(
                 OutlinedTextField(
                     value = confirmation,
                     onValueChange = { confirmation = it.filter { ch -> ch in '0'..'9' }.take(6) },
-                    label = { Text("Confirmar nova PIN") },
+                    label = { Text("Confirmar novo PIN") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     enabled = !busy,
@@ -402,7 +402,7 @@ private fun AuthenticatedHome(
             Text(
                 text = feedback,
                 color = if (feedback.startsWith("Não foi possível") ||
-                    feedback.startsWith("A PIN atual está incorreta")) {
+                    feedback.startsWith("O PIN atual está incorreto")) {
                     MaterialTheme.colorScheme.error
                 } else {
                     MaterialTheme.colorScheme.primary
