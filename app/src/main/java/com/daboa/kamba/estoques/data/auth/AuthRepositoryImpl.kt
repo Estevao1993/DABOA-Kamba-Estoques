@@ -44,7 +44,7 @@ class AuthRepositoryImpl(
         val normalizedLogin = normalizeLogin(login)
         if (cleanName.length !in 2..80 ||
             !isValidLogin(normalizedLogin) ||
-            password.length !in 10..128 ||
+            !isValidPin(password) ||
             password != confirmation
         ) return@withContext AuthResult.InvalidInput
 
@@ -108,7 +108,7 @@ class AuthRepositoryImpl(
 
     suspend fun login(login: String, password: String): AuthResult = withContext(Dispatchers.IO) {
         AuthSession.clear()
-        if (password.isEmpty() || password.length > 128 || login.length > 128) {
+        if (!isValidPin(password) || login.length > 128) {
             return@withContext AuthResult.InvalidCredentials
         }
 
@@ -227,8 +227,8 @@ class AuthRepositoryImpl(
         } ?: return@withContext AuthResult.InvalidCredentials
 
         if (!user.isActive) return@withContext AuthResult.InvalidCredentials
-        if (currentPassword.isEmpty() || currentPassword.length > 128 ||
-            newPassword.length !in 10..128 ||
+        if (!isValidPin(currentPassword) ||
+            !isValidPin(newPassword) ||
             newPassword != confirmation ||
             currentPassword == newPassword
         ) return@withContext AuthResult.InvalidInput
@@ -358,7 +358,11 @@ class AuthRepositoryImpl(
     private fun isValidLogin(value: String): Boolean =
         value.length in 3..32 && value.all { it.isLetterOrDigit() || it == '.' || it == '_' || it == '-' }
 
+    private fun isValidPin(value: String): Boolean =
+        value.length == PIN_LENGTH && value.all(Char::isDigit)
+
     private companion object {
+        const val PIN_LENGTH = 6
         val DUMMY_SALT = ByteArray(PasswordHasher.SALT_BYTES) { (it + 1).toByte() }
         val DUMMY_HASH = ByteArray(PasswordHasher.KEY_BITS / 8)
     }
