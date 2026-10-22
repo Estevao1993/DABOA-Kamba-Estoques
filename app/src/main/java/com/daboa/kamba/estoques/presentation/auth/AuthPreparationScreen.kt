@@ -29,7 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PinVisualTransformation
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.daboa.kamba.estoques.data.auth.AuthRepositoryImpl
 import com.daboa.kamba.estoques.data.local.AppDatabase
@@ -80,9 +80,9 @@ fun AuthPreparationScreen() {
                         val result = repository.changePassword(currentPin, newPin, confirmation)
                         busy = false
                         message = when (result) {
-                            is AuthResult.Success -> "PIN alterada com sucesso."
-                            AuthResult.InvalidInput -> "Não foi possível alterar a PIN. Confirma os requisitos e a confirmação da nova PIN."
-                            AuthResult.InvalidCredentials -> "A PIN atual está incorreta."
+                            is AuthResult.Success -> "PIN alterado com sucesso."
+                            AuthResult.InvalidInput -> "Não foi possível alterar o PIN. Confirma que tem exatamente 6 algarismos e que a confirmação coincide."
+                            AuthResult.InvalidCredentials -> "O PIN atual está incorreto."
                             AuthResult.Failure -> "Não foi possível alterar o PIN porque ocorreu uma falha local. Tenta novamente."
                             AuthResult.AlreadyConfigured, is AuthResult.Locked -> "Não foi possível concluir a alteração do PIN. Tenta novamente."
                         }
@@ -146,7 +146,7 @@ fun AuthPreparationScreen() {
                                         message = "Administrador criado. Entra agora com as tuas credenciais."
                                     }
                                     AuthResult.InvalidInput -> message =
-                                        "Confirma os campos: nome, utilizador válido e PIN com 10 a 128 caracteres."
+                                        "Confirma o nome, o utilizador e um PIN de 6 algarismos igual à confirmação."
                                     AuthResult.AlreadyConfigured -> {
                                         bootstrapState = repository.bootstrapState()
                                         message = "A configuração inicial já foi concluída. Entra com a conta existente."
@@ -213,7 +213,7 @@ private fun InitialAdminSetupForm(
     val validLogin = cleanLogin.length in 3..32 &&
         cleanLogin.all { it.isLetterOrDigit() || it == '.' || it == '_' || it == '-' }
     val valid = displayName.trim().length in 2..80 &&
-        validLogin && pin.length in 10..128 && pin == confirmation
+        validLogin && isValidPinInput(pin) && isValidPinInput(confirmation) && pin == confirmation
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Configuração inicial do administrador", style = MaterialTheme.typography.titleLarge)
@@ -235,17 +235,17 @@ private fun InitialAdminSetupForm(
         )
         OutlinedTextField(
             value = pin,
-            onValueChange = { pin = it },
-            label = { Text("Criar PIN (10–128 caracteres)") },
+            onValueChange = { pin = it.filter { ch -> ch in '0'..'9' }.take(6) },
+            label = { Text("Criar PIN (6 algarismos)") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             enabled = !busy,
-            visualTransformation = PinVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
         )
         OutlinedTextField(
             value = confirmation,
-            onValueChange = { confirmation = it },
+            onValueChange = { confirmation = it.filter { ch -> ch in '0'..'9' }.take(6) },
             label = { Text("Confirmar PIN") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
@@ -288,8 +288,8 @@ private fun LoginForm(
         )
         OutlinedTextField(
             value = pin,
-            onValueChange = { pin = it },
-            label = { Text("PIN") },
+            onValueChange = { pin = it.filter { ch -> ch in '0'..'9' }.take(6) },
+            label = { Text("PIN (6 algarismos)") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             enabled = !busy,
@@ -303,7 +303,7 @@ private fun LoginForm(
                 onSubmit(login, submittedPin)
             },
             enabled = login.isNotBlank() && login.length <= 128 &&
-                pin.isNotEmpty() && pin.length <= 128 && !busy,
+                isValidPinInput(pin) && !busy,
             modifier = Modifier.fillMaxWidth()
         ) { Text("Entrar") }
     }
@@ -352,7 +352,7 @@ private fun AuthenticatedHome(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = currentPin,
-                    onValueChange = { currentPin = it },
+                    onValueChange = { currentPin = it.filter { ch -> ch in '0'..'9' }.take(6) },
                     label = { Text("PIN atual") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
@@ -362,8 +362,8 @@ private fun AuthenticatedHome(
                 )
                 OutlinedTextField(
                     value = newPin,
-                    onValueChange = { newPin = it },
-                    label = { Text("Nova PIN (10–128 caracteres)") },
+                    onValueChange = { newPin = it.filter { ch -> ch in '0'..'9' }.take(6) },
+                    label = { Text("Novo PIN (6 algarismos)") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     enabled = !busy,
@@ -372,7 +372,7 @@ private fun AuthenticatedHome(
                 )
                 OutlinedTextField(
                     value = confirmation,
-                    onValueChange = { confirmation = it },
+                    onValueChange = { confirmation = it.filter { ch -> ch in '0'..'9' }.take(6) },
                     label = { Text("Confirmar nova PIN") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
@@ -390,9 +390,9 @@ private fun AuthenticatedHome(
                         newPin = ""
                         confirmation = ""
                     },
-                    enabled = !busy && currentPin.isNotEmpty() &&
-                        newPin.length in 10..128 &&
-                        newPin == confirmation,
+                    enabled = !busy && isValidPinInput(currentPin) && isValidPinInput(newPin) &&
+                        isValidPinInput(confirmation) && newPin == confirmation &&
+                        currentPin != newPin,
                     modifier = Modifier.fillMaxWidth()
                 ) { Text("Guardar nova PIN") }
             }
@@ -416,3 +416,7 @@ private fun AuthenticatedHome(
         }
     }
 }
+
+
+private fun isValidPinInput(value: String): Boolean =
+    value.length == 6 && value.all { it in '0'..'9' }
