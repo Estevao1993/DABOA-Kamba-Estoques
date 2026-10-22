@@ -10,6 +10,12 @@ on:
       - feat/apk-01-auth-implementation
       - feat/apk-01-fundacao-autenticacao-plano
   workflow_dispatch:
+    inputs:
+      publish_experimental_release:
+        description: Publish the experimental debug APK release only when explicitly requested
+        required: false
+        default: 'false'
+        type: boolean
 
 permissions:
   contents: read
@@ -54,7 +60,10 @@ jobs:
 
   publish-experimental-release:
     name: Publish experimental APK release
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feat/apk-01-auth-implementation'
+    if: >
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/feat/apk-01-auth-implementation' &&
+      inputs.publish_experimental_release == true
     needs: debug-build
     runs-on: ubuntu-latest
     permissions:
@@ -140,5 +149,5 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "DABOA Kamba Estoques v0.1.0 — Debug experimental" \
-            --notes "Build experimental para instalação e testes no Android. Não é uma versão de produção nem uma publicação na Google Play. Commit de origem: $GITHUB_SHA. O ficheiro SHA-256 permite verificar a integridade do APK." \
+            --notes "Build experimental para instalação e testes no Android. Não é uma versão de produção nem uma publicação na Google Play. Commit de origem: $GITHUB_SHA. O ficheiro SHA[...]
             --prerelease
