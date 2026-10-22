@@ -61,6 +61,7 @@ fun AuthPreparationScreen() {
         if (sessionUser != null) {
             AuthenticatedHome(
                 displayName = sessionUser!!.displayName,
+                feedback = message,
                 busy = busy,
                 onLogout = {
                     scope.launch {
@@ -311,6 +312,7 @@ private fun LoginForm(
 @Composable
 private fun AuthenticatedHome(
     displayName: String,
+    feedback: String?,
     busy: Boolean,
     onLogout: () -> Unit,
     onChangePassword: (String, String, String) -> Unit
@@ -319,7 +321,6 @@ private fun AuthenticatedHome(
     var currentPassword by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
     var confirmation by remember { mutableStateOf("") }
-    var passwordChangeFeedback by remember { mutableStateOf<String?>(null) }
 
     Column(
         modifier = Modifier
@@ -397,10 +398,15 @@ private fun AuthenticatedHome(
             }
         }
 
-        if (passwordChangeFeedback != null) {
+        if (feedback != null) {
             Text(
-                text = passwordChangeFeedback!!,
-                color = MaterialTheme.colorScheme.primary,
+                text = feedback,
+                color = if (feedback.startsWith("Não foi possível") ||
+                    feedback.startsWith("A senha atual está incorreta")) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.primary
+                },
                 style = MaterialTheme.typography.bodyMedium
             )
         }
