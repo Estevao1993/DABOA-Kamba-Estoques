@@ -251,7 +251,7 @@ private fun InitialAdminSetupForm(
             singleLine = true,
             enabled = !busy,
             visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
         )
         Button(
             onClick = {
@@ -294,7 +294,7 @@ private fun LoginForm(
             singleLine = true,
             enabled = !busy,
             visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
         )
         Button(
             onClick = {
@@ -358,7 +358,7 @@ private fun AuthenticatedHome(
                     singleLine = true,
                     enabled = !busy,
                     visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
                 )
                 OutlinedTextField(
                     value = newPin,
@@ -368,7 +368,7 @@ private fun AuthenticatedHome(
                     singleLine = true,
                     enabled = !busy,
                     visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
                 )
                 OutlinedTextField(
                     value = confirmation,
@@ -378,7 +378,7 @@ private fun AuthenticatedHome(
                     singleLine = true,
                     enabled = !busy,
                     visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
                 )
                 Button(
                     onClick = {
