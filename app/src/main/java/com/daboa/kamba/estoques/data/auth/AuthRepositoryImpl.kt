@@ -359,7 +359,7 @@ class AuthRepositoryImpl(
         value.length in 3..32 && value.all { it.isLetterOrDigit() || it == '.' || it == '_' || it == '-' }
 
     private fun isValidPin(value: String): Boolean =
-        value.length == PIN_LENGTH && value.all(Char::isDigit)
+        value.length == PIN_LENGTH && value.all { it in '0'..'9' }
 
     private companion object {
         const val PIN_LENGTH = 6
