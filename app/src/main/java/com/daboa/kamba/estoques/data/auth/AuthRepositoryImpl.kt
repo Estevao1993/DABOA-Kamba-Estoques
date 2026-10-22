@@ -233,30 +233,82 @@ class AuthRepositoryImpl(
             currentPassword == newPassword
         ) return@withContext AuthResult.InvalidInput
 
-        val currentPasswordChars = currentPassword.toCharArray()
-        val currentMatches = PasswordHasher.verify(
-            password = currentPasswordChars,
-            salt = user.passwordSalt,
-            expectedHash = user.passwordHash,
-            scheme = user.passwordScheme,
-            iterations = user.passwordCost
-        )
-        currentPasswordChars.fill('\u0000')
-        if (!currentMatches) return@withContext AuthResult.InvalidCredentials
-
-        val newSalt = PasswordHasher.newSalt()
-        val newPasswordChars = newPassword.toCharArray()
-        val newHash = try {
-            PasswordHasher.derive(newPasswordChars, newSalt)
-        } catch (_: Exception) {
-            return@withContext AuthResult.Failure
-        } finally {
-            newPasswordChars.fill('\u0000')
-        }
-
-        val now = clock.nowMillis()
         try {
             database.withTransaction {
+                val securityDao = database.authSecurityStateDao()
+                val auditDao = database.authAuditEventDao()
+                val previous = securityDao.getState() ?: AuthSecurityStateEntity(
+                    failedAttempts = 0,
+                    windowStartedAtUtcMillis = 0L,
+                    blockedUntilUtcMillis = null,
+                    lastObservedTimeUtcMillis = 0L
+                )
+                val now = AuthSecurityPolicy.effectiveNow(
+                    rawNow = clock.nowMillis(),
+                    lastObserved = previous.lastObservedTimeUtcMillis
+                )
+                var state = previous.copy(lastObservedTimeUtcMillis = now)
+
+                if (AuthSecurityPolicy.isBlocked(state, now)) {
+                    securityDao.saveState(state)
+                    auditDao.insert(
+                        AuthAuditEventEntity(
+                            eventType = "PASSWORD_CHANGE_BLOCKED",
+                            userId = user.id,
+                            occurredAtUtcMillis = now,
+                            resultCode = "LOCKOUT_ACTIVE"
+                        )
+                    )
+                    return@withTransaction AuthResult.Locked(
+                        remainingMillis = (state.blockedUntilUtcMillis!! - now).coerceAtLeast(0L)
+                    )
+                }
+
+                if (state.blockedUntilUtcMillis != null) {
+                    state = AuthSecurityPolicy.clearFailures(state, now)
+                }
+
+                val currentPasswordChars = currentPassword.toCharArray()
+                val currentMatches = PasswordHasher.verify(
+                    password = currentPasswordChars,
+                    salt = user.passwordSalt,
+                    expectedHash = user.passwordHash,
+                    scheme = user.passwordScheme,
+                    iterations = user.passwordCost
+                )
+                currentPasswordChars.fill('\u0000')
+
+                if (!currentMatches) {
+                    val failed = AuthSecurityPolicy.recordFailure(state, now)
+                    securityDao.saveState(failed)
+                    auditDao.insert(
+                        AuthAuditEventEntity(
+                            eventType = "PASSWORD_CHANGE_FAILURE",
+                            userId = user.id,
+                            occurredAtUtcMillis = now,
+                            resultCode = if (failed.blockedUntilUtcMillis != null) {
+                                "LOCKOUT_STARTED"
+                            } else {
+                                "INVALID_CURRENT_PASSWORD"
+                            }
+                        )
+                    )
+                    if (failed.blockedUntilUtcMillis != null) {
+                        return@withTransaction AuthResult.Locked(AuthSecurityPolicy.LOCKOUT_MILLIS)
+                    }
+                    return@withTransaction AuthResult.InvalidCredentials
+                }
+
+                val newSalt = PasswordHasher.newSalt()
+                val newPasswordChars = newPassword.toCharArray()
+                val newHash = try {
+                    PasswordHasher.derive(newPasswordChars, newSalt)
+                } catch (_: Exception) {
+                    return@withTransaction AuthResult.Failure
+                } finally {
+                    newPasswordChars.fill('\u0000')
+                }
+
                 database.authUserDao().updatePassword(
                     id = user.id,
                     passwordHash = newHash,
@@ -265,7 +317,8 @@ class AuthRepositoryImpl(
                     passwordCost = PasswordHasher.ITERATIONS,
                     updatedAtUtcMillis = now
                 )
-                database.authAuditEventDao().insert(
+                securityDao.saveState(AuthSecurityPolicy.clearFailures(state, now))
+                auditDao.insert(
                     AuthAuditEventEntity(
                         eventType = "PASSWORD_CHANGE_SUCCESS",
                         userId = user.id,
@@ -273,8 +326,8 @@ class AuthRepositoryImpl(
                         resultCode = "SUCCESS"
                     )
                 )
+                AuthResult.Success(AuthUserSummary(user.id, user.displayName, user.loginNormalized))
             }
-            AuthResult.Success(AuthUserSummary(user.id, user.displayName, user.loginNormalized))
         } catch (_: Exception) {
             AuthResult.Failure
         }
@@ -296,7 +349,6 @@ class AuthRepositoryImpl(
             }
             true
         } catch (_: Exception) {
-            // Session remains cleared even if audit persistence fails.
             false
         }
     }
