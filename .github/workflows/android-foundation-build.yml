@@ -61,6 +61,7 @@ jobs:
         run: gradle --no-daemon :app:assembleDebug
 
       - name: Upload debug APK artifact
+        if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.publish_experimental_release == true) }}
         uses: actions/upload-artifact@v4
         with:
           name: DABOA-Kamba-Estoques-v0.1.0-debug
@@ -70,9 +71,9 @@ jobs:
 
   publish-experimental-release:
     name: Publish experimental APK release
-    if: >
+    if: >-
       github.event_name == 'workflow_dispatch' &&
-      github.ref == 'refs/heads/feat/apk-01-auth-implementation' &&
+      github.ref == 'refs/heads/feat/apk-01-password-change' &&
       inputs.publish_experimental_release == true
     needs: debug-build
     runs-on: ubuntu-latest
@@ -128,7 +129,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="experimental-debug-v0.1.0"
+          tag="experimental-debug-password-change-${GITHUB_SHA::7}"
 
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "::error::Release $tag already exists; refusing to overwrite it."
@@ -153,11 +154,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "experimental-debug-v0.1.0" \
+          set -euo pipefail
+          tag="experimental-debug-password-change-${GITHUB_SHA::7}"
+          gh release create "$tag" \
             "DABOA-Kamba-Estoques-v0.1.0-debug.apk" \
             "DABOA-Kamba-Estoques-v0.1.0-debug.apk.sha256" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "DABOA Kamba Estoques v0.1.0 — Debug experimental" \
+            --title "DABOA Kamba Estoques v0.1.0 — Password Change experimental" \
             --notes "Build experimental para instalação e testes no Android. Não é uma versão de produção nem uma publicação na Google Play. Commit de origem: $GITHUB_SHA." \
             --prerelease
