@@ -206,7 +206,7 @@ private fun InitialAdminSetupForm(
 ) {
     var displayName by remember { mutableStateOf("") }
     var login by remember { mutableStateOf("") }
-    // Pins intentionally use ephemeral state, never rememberSaveable.
+    // PIN values stay in ephemeral state; never use rememberSaveable.
     var pin by remember { mutableStateOf("") }
     var confirmation by remember { mutableStateOf("") }
     val cleanLogin = login.trim()
@@ -273,7 +273,7 @@ private fun LoginForm(
     onSubmit: (String, String) -> Unit
 ) {
     var login by remember { mutableStateOf("") }
-    // Pin state is ephemeral and is cleared before the operation starts.
+    // PIN state is ephemeral and is cleared before the operation starts.
     var pin by remember { mutableStateOf("") }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -394,7 +394,7 @@ private fun AuthenticatedHome(
                         isValidPinInput(confirmation) && newPin == confirmation &&
                         currentPin != newPin,
                     modifier = Modifier.fillMaxWidth()
-                ) { Text("Guardar nova PIN") }
+                ) { Text("Guardar novo PIN") }
             }
         }
 
