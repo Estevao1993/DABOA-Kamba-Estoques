@@ -26,7 +26,7 @@ class AuthRepositoryInstrumentedTest {
     private lateinit var database: AppDatabase
     private lateinit var repository: AuthRepositoryImpl
     private var clockNow = 1_000_000L
-    private val password = "Senha-local-forte-123"
+    private val password = "004281"
     private val login = "admin.local"
 
     @Before
@@ -86,7 +86,7 @@ class AuthRepositoryInstrumentedTest {
     fun fiveFailuresPersistLockoutAcrossRepositoryInstancesAndThenExpire() = runBlocking {
         repository.createInitialAdmin("Administrador", login, password, password)
         repeat(AuthSecurityPolicy.MAX_FAILURES) {
-            repository.login(login, "Senha-incorreta-123")
+            repository.login(login, "999999")
         }
         val blocked = repository.login(login, password)
         assertTrue(blocked is AuthResult.Locked)
@@ -103,13 +103,13 @@ class AuthRepositoryInstrumentedTest {
         repository.createInitialAdmin("Administrador", login, password, password)
         assertTrue(repository.login(login, password) is AuthResult.Success)
 
-        val invalidCurrent = repository.changePassword("senha-errada", "NovaSenhaForte-456", "NovaSenhaForte-456")
+        val invalidCurrent = repository.changePassword("999999", "123456", "NovaSenhaForte-456")
         assertTrue(invalidCurrent is AuthResult.InvalidCredentials)
 
-        val invalidConfirmation = repository.changePassword(password, "NovaSenhaForte-456", "OutraSenhaForte-456")
+        val invalidConfirmation = repository.changePassword(password, "NovaSenhaForte-456", "654321")
         assertTrue(invalidConfirmation is AuthResult.InvalidInput)
 
-        val invalidPolicy = repository.changePassword(password, "curta", "curta")
+        val invalidPolicy = repository.changePassword(password, "12345", "12345")
         assertTrue(invalidPolicy is AuthResult.InvalidInput)
 
         val changed = repository.changePassword(password, "NovaSenhaForte-456", "NovaSenhaForte-456")
