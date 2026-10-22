@@ -250,7 +250,7 @@ private fun InitialAdminSetupForm(
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             enabled = !busy,
-            visualTransformation = PinVisualTransformation(),
+            visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
         )
         Button(
@@ -293,7 +293,7 @@ private fun LoginForm(
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             enabled = !busy,
-            visualTransformation = PinVisualTransformation(),
+            visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
         )
         Button(
@@ -357,7 +357,7 @@ private fun AuthenticatedHome(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     enabled = !busy,
-                    visualTransformation = PinVisualTransformation(),
+                    visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
                 )
                 OutlinedTextField(
@@ -367,7 +367,7 @@ private fun AuthenticatedHome(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     enabled = !busy,
-                    visualTransformation = PinVisualTransformation(),
+                    visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
                 )
                 OutlinedTextField(
@@ -377,7 +377,7 @@ private fun AuthenticatedHome(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     enabled = !busy,
-                    visualTransformation = PinVisualTransformation(),
+                    visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
                 )
                 Button(
