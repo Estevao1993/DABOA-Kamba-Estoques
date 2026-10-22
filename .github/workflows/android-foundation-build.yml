@@ -60,6 +60,14 @@ jobs:
       - name: Compile debug variant
         run: gradle --no-daemon :app:assembleDebug
 
+      - name: Upload debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DABOA-Kamba-Estoques-v0.1.0-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
   publish-experimental-release:
     name: Publish experimental APK release
     if: >
