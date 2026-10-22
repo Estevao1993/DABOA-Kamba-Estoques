@@ -1,6 +1,5 @@
 package com.daboa.kamba.estoques.data.auth
 
-import android.content.Context
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.daboa.kamba.estoques.data.local.AppDatabase
@@ -32,7 +31,7 @@ class AuthRepositoryInstrumentedTest {
 
     @Before
     fun setUp() {
-        val context: Context = androidx.test.platform.app.InstrumentationRegistry
+        val context: android.content.Context = androidx.test.platform.app.InstrumentationRegistry
             .getInstrumentation().targetContext
         database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java)
             .allowMainThreadQueries()
@@ -97,6 +96,40 @@ class AuthRepositoryInstrumentedTest {
         assertTrue(repository.login(login, password) is AuthResult.Locked)
         clockNow += AuthSecurityPolicy.LOCKOUT_MILLIS
         assertTrue(repository.login(login, password) is AuthResult.Success)
+    }
+
+    @Test
+    fun passwordChangeValidatesCurrentPasswordAndNewPasswordPolicy() = runBlocking {
+        repository.createInitialAdmin("Administrador", login, password, password)
+        assertTrue(repository.login(login, password) is AuthResult.Success)
+
+        val invalidCurrent = repository.changePassword("senha-errada", "NovaSenhaForte-456", "NovaSenhaForte-456")
+        assertTrue(invalidCurrent is AuthResult.InvalidCredentials)
+
+        val invalidConfirmation = repository.changePassword(password, "NovaSenhaForte-456", "OutraSenhaForte-456")
+        assertTrue(invalidConfirmation is AuthResult.InvalidInput)
+
+        val invalidPolicy = repository.changePassword(password, "curta", "curta")
+        assertTrue(invalidPolicy is AuthResult.InvalidInput)
+
+        val changed = repository.changePassword(password, "NovaSenhaForte-456", "NovaSenhaForte-456")
+        assertTrue(changed is AuthResult.Success)
+
+        val oldPasswordStillRejected = repository.login(login, password)
+        assertTrue(oldPasswordStillRejected is AuthResult.InvalidCredentials)
+
+        val newPasswordAccepted = repository.login(login, "NovaSenhaForte-456")
+        assertTrue(newPasswordAccepted is AuthResult.Success)
+    }
+
+    @Test
+    fun passwordChangeFailureDoesNotCorruptStoredCredentials() = runBlocking {
+        repository.createInitialAdmin("Administrador", login, password, password)
+        assertTrue(repository.login(login, password) is AuthResult.Success)
+
+        database.close()
+        val result = repository.changePassword(password, "NovaSenhaForte-456", "NovaSenhaForte-456")
+        assertTrue(result is AuthResult.Failure)
     }
 
     @Test

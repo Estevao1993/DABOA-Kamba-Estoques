@@ -10,11 +10,28 @@ interface AuthUserDao {
     @Query("SELECT COUNT(*) FROM auth_users")
     suspend fun countUsers(): Int
 
+    @Query("SELECT * FROM auth_users WHERE id = :id LIMIT 1")
+    suspend fun findById(id: String): AuthUserEntity?
+
     @Query("SELECT * FROM auth_users WHERE login_normalized = :normalizedLogin LIMIT 1")
     suspend fun findByNormalizedLogin(normalizedLogin: String): AuthUserEntity?
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertUser(user: AuthUserEntity)
+
+    @Query(
+        "UPDATE auth_users SET password_hash = :passwordHash, password_salt = :passwordSalt, " +
+            "password_scheme = :passwordScheme, password_cost = :passwordCost, " +
+            "updated_at_utc_millis = :updatedAtUtcMillis WHERE id = :id"
+    )
+    suspend fun updatePassword(
+        id: String,
+        passwordHash: ByteArray,
+        passwordSalt: ByteArray,
+        passwordScheme: String,
+        passwordCost: Int,
+        updatedAtUtcMillis: Long
+    )
 }
 
 @Dao

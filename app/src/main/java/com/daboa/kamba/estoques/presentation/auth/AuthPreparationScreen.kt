@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -29,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import com.daboa.kamba.estoques.data.auth.AuthRepositoryImpl
 import com.daboa.kamba.estoques.data.local.AppDatabase
@@ -69,6 +69,21 @@ fun AuthPreparationScreen() {
                         busy = false
                         message = if (auditSaved) null else {
                             "A sessão foi encerrada, mas não foi possível guardar o evento de auditoria."
+                        }
+                    }
+                },
+                onChangePassword = { currentPassword, newPassword, confirmation ->
+                    scope.launch {
+                        busy = true
+                        message = null
+                        val result = repository.changePassword(currentPassword, newPassword, confirmation)
+                        busy = false
+                        message = when (result) {
+                            is AuthResult.Success -> "Senha alterada com sucesso."
+                            AuthResult.InvalidInput -> "Não foi possível alterar a senha. Confirma os requisitos e a confirmação da nova senha."
+                            AuthResult.InvalidCredentials -> "A senha atual está incorreta."
+                            AuthResult.Failure -> "Não foi possível alterar a senha porque ocorreu uma falha local. Tenta novamente."
+                            AuthResult.AlreadyConfigured, is AuthResult.Locked -> "Não foi possível concluir a alteração da senha. Tenta novamente."
                         }
                     }
                 }
@@ -297,8 +312,15 @@ private fun LoginForm(
 private fun AuthenticatedHome(
     displayName: String,
     busy: Boolean,
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
+    onChangePassword: (String, String, String) -> Unit
 ) {
+    var showingPasswordChange by remember { mutableStateOf(false) }
+    var currentPassword by remember { mutableStateOf("") }
+    var newPassword by remember { mutableStateOf("") }
+    var confirmation by remember { mutableStateOf("") }
+    var passwordChangeFeedback by remember { mutableStateOf<String?>(null) }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -316,6 +338,73 @@ private fun AuthenticatedHome(
             "Esta é a área protegida mínima da APK 0.1. Os módulos de stock ainda não fazem parte desta etapa.",
             style = MaterialTheme.typography.bodyMedium
         )
+
+        Button(
+            onClick = { showingPasswordChange = !showingPasswordChange },
+            enabled = !busy,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(if (showingPasswordChange) "Cancelar alteração de senha" else "Alterar senha")
+        }
+
+        if (showingPasswordChange) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = currentPassword,
+                    onValueChange = { currentPassword = it },
+                    label = { Text("Senha atual") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    enabled = !busy,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                )
+                OutlinedTextField(
+                    value = newPassword,
+                    onValueChange = { newPassword = it },
+                    label = { Text("Nova senha (10–128 caracteres)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    enabled = !busy,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                )
+                OutlinedTextField(
+                    value = confirmation,
+                    onValueChange = { confirmation = it },
+                    label = { Text("Confirmar nova senha") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    enabled = !busy,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
+                )
+                Button(
+                    onClick = {
+                        val submittedCurrent = currentPassword
+                        val submittedNew = newPassword
+                        val submittedConfirmation = confirmation
+                        onChangePassword(submittedCurrent, submittedNew, submittedConfirmation)
+                        currentPassword = ""
+                        newPassword = ""
+                        confirmation = ""
+                    },
+                    enabled = !busy && currentPassword.isNotEmpty() &&
+                        newPassword.length in 10..128 &&
+                        newPassword == confirmation,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Guardar nova senha") }
+            }
+        }
+
+        if (passwordChangeFeedback != null) {
+            Text(
+                text = passwordChangeFeedback!!,
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+
         Button(onClick = onLogout, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
             Text("Terminar sessão")
         }

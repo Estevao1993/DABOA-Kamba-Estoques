@@ -214,6 +214,72 @@ class AuthRepositoryImpl(
         }
     }
 
+    suspend fun changePassword(
+        currentPassword: String,
+        newPassword: String,
+        confirmation: String
+    ): AuthResult = withContext(Dispatchers.IO) {
+        val currentUserId = AuthSession.user.value?.id ?: return@withContext AuthResult.InvalidCredentials
+        val user = try {
+            database.authUserDao().findById(currentUserId)
+        } catch (_: Exception) {
+            return@withContext AuthResult.Failure
+        } ?: return@withContext AuthResult.InvalidCredentials
+
+        if (!user.isActive) return@withContext AuthResult.InvalidCredentials
+        if (currentPassword.isEmpty() || currentPassword.length > 128 ||
+            newPassword.length !in 10..128 ||
+            newPassword != confirmation ||
+            currentPassword == newPassword
+        ) return@withContext AuthResult.InvalidInput
+
+        val currentPasswordChars = currentPassword.toCharArray()
+        val currentMatches = PasswordHasher.verify(
+            password = currentPasswordChars,
+            salt = user.passwordSalt,
+            expectedHash = user.passwordHash,
+            scheme = user.passwordScheme,
+            iterations = user.passwordCost
+        )
+        currentPasswordChars.fill('\u0000')
+        if (!currentMatches) return@withContext AuthResult.InvalidCredentials
+
+        val newSalt = PasswordHasher.newSalt()
+        val newPasswordChars = newPassword.toCharArray()
+        val newHash = try {
+            PasswordHasher.derive(newPasswordChars, newSalt)
+        } catch (_: Exception) {
+            return@withContext AuthResult.Failure
+        } finally {
+            newPasswordChars.fill('\u0000')
+        }
+
+        val now = clock.nowMillis()
+        try {
+            database.withTransaction {
+                database.authUserDao().updatePassword(
+                    id = user.id,
+                    passwordHash = newHash,
+                    passwordSalt = newSalt,
+                    passwordScheme = PasswordHasher.SCHEME,
+                    passwordCost = PasswordHasher.ITERATIONS,
+                    updatedAtUtcMillis = now
+                )
+                database.authAuditEventDao().insert(
+                    AuthAuditEventEntity(
+                        eventType = "PASSWORD_CHANGE_SUCCESS",
+                        userId = user.id,
+                        occurredAtUtcMillis = now,
+                        resultCode = "SUCCESS"
+                    )
+                )
+            }
+            AuthResult.Success(AuthUserSummary(user.id, user.displayName, user.loginNormalized))
+        } catch (_: Exception) {
+            AuthResult.Failure
+        }
+    }
+
     suspend fun logout(): Boolean = withContext(Dispatchers.IO) {
         val currentUserId = AuthSession.user.value?.id
         AuthSession.clear()
