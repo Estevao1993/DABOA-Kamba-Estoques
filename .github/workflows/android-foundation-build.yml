@@ -149,5 +149,5 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "DABOA Kamba Estoques v0.1.0 — Debug experimental" \
-            --notes "Build experimental para instalação e testes no Android. Não é uma versão de produção nem uma publicação na Google Play. Commit de origem: $GITHUB_SHA. O ficheiro SHA[...]
+            --notes "Build experimental para instalação e testes no Android. Não é uma versão de produção nem uma publicação na Google Play. Commit de origem: $GITHUB_SHA." \
             --prerelease
