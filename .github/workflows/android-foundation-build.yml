@@ -85,6 +85,17 @@ jobs:
           disk-size: 2048M
           script: gradle --no-daemon :app:connectedDebugAndroidTest
 
+      - name: Upload Android instrumentation test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-instrumentation-test-reports
+          path: |
+            app/build/reports/androidTests/connected/debug/**
+            app/build/outputs/androidTest-results/connected/**
+          if-no-files-found: warn
+          retention-days: 3
+
       - name: Compile debug variant
         run: gradle --no-daemon :app:assembleDebug
 
