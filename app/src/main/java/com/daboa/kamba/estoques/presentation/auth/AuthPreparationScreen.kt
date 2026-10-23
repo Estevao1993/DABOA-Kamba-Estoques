@@ -33,6 +33,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.daboa.kamba.estoques.data.auth.AuthRepositoryImpl
 import com.daboa.kamba.estoques.data.local.AppDatabase
+import com.daboa.kamba.estoques.data.local.CategoryRepository
+import com.daboa.kamba.estoques.presentation.catalog.CategoryManagementScreen
 import com.daboa.kamba.estoques.domain.auth.AuthResult
 import com.daboa.kamba.estoques.domain.auth.AuthSession
 import com.daboa.kamba.estoques.domain.auth.BootstrapState
@@ -41,9 +43,9 @@ import kotlinx.coroutines.launch
 @Composable
 fun AuthPreparationScreen() {
     val appContext = LocalContext.current.applicationContext
-    val repository = remember(appContext) {
-        AuthRepositoryImpl(AppDatabase.getInstance(appContext))
-    }
+    val database = remember(appContext) { AppDatabase.getInstance(appContext) }
+    val repository = remember(database) { AuthRepositoryImpl(database) }
+    val categoryRepository = remember(database) { CategoryRepository(database) }
     val sessionUser by AuthSession.user.collectAsState()
     var bootstrapState by remember { mutableStateOf<BootstrapState?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -61,6 +63,7 @@ fun AuthPreparationScreen() {
         if (sessionUser != null) {
             AuthenticatedHome(
                 displayName = sessionUser!!.displayName,
+                categoryRepository = categoryRepository,
                 feedback = message,
                 busy = busy,
                 onLogout = {
@@ -312,15 +315,31 @@ private fun LoginForm(
 @Composable
 private fun AuthenticatedHome(
     displayName: String,
+    categoryRepository: CategoryRepository,
     feedback: String?,
     busy: Boolean,
     onLogout: () -> Unit,
     onChangePin: (String, String, String) -> Unit
 ) {
     var showingPinChange by remember { mutableStateOf(false) }
+    var showingCategories by remember { mutableStateOf(false) }
     var currentPin by remember { mutableStateOf("") }
     var newPin by remember { mutableStateOf("") }
     var confirmation by remember { mutableStateOf("") }
+
+    if (showingCategories) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Button(
+                onClick = { showingCategories = false },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)
+            ) { Text("Voltar à área principal") }
+            CategoryManagementScreen(
+                repository = categoryRepository,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        return
+    }
 
     Column(
         modifier = Modifier
@@ -339,6 +358,12 @@ private fun AuthenticatedHome(
             "Esta é a área protegida mínima da APK 0.1. Os módulos de stock ainda não fazem parte desta etapa.",
             style = MaterialTheme.typography.bodyMedium
         )
+
+        Button(
+            onClick = { showingCategories = true },
+            enabled = !busy,
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("Gerir categorias") }
 
         Button(
             onClick = { showingPinChange = !showingPinChange },
