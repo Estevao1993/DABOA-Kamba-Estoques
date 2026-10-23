@@ -26,6 +26,6 @@ interface CategoryDao {
     @Query("UPDATE stock_categories SET is_active = 0, updated_at_utc_millis = :updatedAtUtcMillis WHERE id = :id")
     suspend fun deactivate(id: String, updatedAtUtcMillis: Long): Int
 
-    @Query("SELECT * FROM stock_categories WHERE name_normalized LIKE '%' || :query || '%' ORDER BY name_normalized ASC")
+    @Query("SELECT * FROM stock_categories WHERE is_active = 1 AND name_normalized LIKE '%' || :query || '%' ORDER BY name_normalized ASC")
     suspend fun search(query: String): List<CategoryEntity>
 }
