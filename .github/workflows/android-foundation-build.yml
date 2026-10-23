@@ -59,6 +59,15 @@ jobs:
       - name: Compile instrumentation test sources
         run: gradle --no-daemon :app:assembleDebugAndroidTest
 
+      - name: Execute instrumented tests on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          script: gradle --no-daemon :app:connectedDebugAndroidTest
+
       - name: Compile debug variant
         run: gradle --no-daemon :app:assembleDebug
 
