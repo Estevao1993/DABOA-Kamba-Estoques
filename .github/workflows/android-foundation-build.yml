@@ -59,6 +59,12 @@ jobs:
       - name: Compile instrumentation test sources
         run: gradle --no-daemon :app:assembleDebugAndroidTest
 
+      - name: Free runner disk space for Android emulator
+        run: |
+          df -h .
+          sudo rm -rf /usr/share/dotnet /usr/local/share/powershell /opt/ghc
+          df -h .
+
       - name: Execute instrumented tests on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -66,6 +72,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
+          disk-size: 2048M
           script: gradle --no-daemon :app:connectedDebugAndroidTest
 
       - name: Compile debug variant
