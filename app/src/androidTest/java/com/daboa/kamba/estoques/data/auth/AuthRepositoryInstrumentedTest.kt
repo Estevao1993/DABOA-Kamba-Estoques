@@ -103,22 +103,22 @@ class AuthRepositoryInstrumentedTest {
         repository.createInitialAdmin("Administrador", login, password, password)
         assertTrue(repository.login(login, password) is AuthResult.Success)
 
-        val invalidCurrent = repository.changePassword("999999", "123456", "NovaSenhaForte-456")
+        val invalidCurrent = repository.changePassword("999999", "123456", "654321")
         assertTrue(invalidCurrent is AuthResult.InvalidCredentials)
 
-        val invalidConfirmation = repository.changePassword(password, "NovaSenhaForte-456", "654321")
+        val invalidConfirmation = repository.changePassword(password, "123456", "654321")
         assertTrue(invalidConfirmation is AuthResult.InvalidInput)
 
         val invalidPolicy = repository.changePassword(password, "12345", "12345")
         assertTrue(invalidPolicy is AuthResult.InvalidInput)
 
-        val changed = repository.changePassword(password, "NovaSenhaForte-456", "NovaSenhaForte-456")
+        val changed = repository.changePassword(password, "123456", "123456")
         assertTrue(changed is AuthResult.Success)
 
         val oldPasswordStillRejected = repository.login(login, password)
         assertTrue(oldPasswordStillRejected is AuthResult.InvalidCredentials)
 
-        val newPasswordAccepted = repository.login(login, "NovaSenhaForte-456")
+        val newPasswordAccepted = repository.login(login, "123456")
         assertTrue(newPasswordAccepted is AuthResult.Success)
     }
 
@@ -128,7 +128,7 @@ class AuthRepositoryInstrumentedTest {
         assertTrue(repository.login(login, password) is AuthResult.Success)
 
         database.close()
-        val result = repository.changePassword(password, "NovaSenhaForte-456", "NovaSenhaForte-456")
+        val result = repository.changePassword(password, "123456", "123456")
         assertTrue(result is AuthResult.Failure)
     }
 
