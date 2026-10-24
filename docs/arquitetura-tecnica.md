@@ -259,3 +259,24 @@ O proprietário aceitou as recomendações gerais registadas na secção M de `d
 A matriz concreta de permissões; condições/limites de autoaprovação e segunda aprovação; detalhes de reabertura e autorização para encerrar com pendências; produtos que exigem lote obrigatório, prazos e exceções para vencidos; movimentos dependentes e fecho da investigação; granularidade por setor/produto/lote; filtros/permissões/destino dos relatórios; formato, proteção, destino e retenção do backup; e eventuais necessidades reais de precisão superior devem ser decididos antes de modelar ou implementar as capacidades a que pertencem. A possibilidade de **Encerrada com pendências** foi aceite documentalmente e não deve voltar a ser tratada como pergunta aberta; os detalhes de autorização e salvaguardas continuam pendentes. Estas pendências não são automaticamente bloqueios de toda a arquitetura se as capacidades correspondentes ficarem explicitamente adiadas. A validação da arquitetura técnica proposta e a ausência de contradições nos princípios fundamentais continuam a bloquear a aprovação global.
 
 SQLite/Room, camadas detalhadas, Coroutines/StateFlow, Navigation Compose, parâmetros de SDK e distribuição continuam sujeitos à revisão e aprovação técnica indicadas neste documento. Esta reconciliação não cria modelo de dados, base física, código, testes ou APK e não declara qualquer funcionalidade implementada ou homologada.
+
+
+## Reconciliação de estado implementado — APK 0.1 e Fase 2 (2026-10-24)
+
+**Esta secção corrige descrições históricas incompatíveis abaixo; tem precedência sobre frases anteriores que descrevam a persistência da APK 0.1 como inexistente ou Room/SQLite como apenas proposta para esse âmbito limitado. Não aprova a arquitetura global da V1.0.**
+
+A inspeção do código na branch `feat/fase-02-categorias` (commit `7c8aa6856671e6826852835bc601e69a6138e793`) confirma que a fundação executável usa Kotlin, Jetpack Compose e Room sobre SQLite local. `AppDatabase` declara entidades de autenticação e `CategoryEntity`, usa `daboa_kamba_estoques.db`, exportação de esquema e migração Room 1→2 para criar `stock_categories` e índice único de `name_normalized`. A Fase 2 tem código para listar/pesquisar, criar, renomear e desativar categorias.
+
+| Tema | Estado reconciliado | Limite |
+|---|---|---|
+| Kotlin + Jetpack Compose | Decidido e usado no código | Não equivale à aprovação da arquitetura global. |
+| Room + SQLite | Implementado na APK 0.1 experimental e usado na branch de categorias | Não significa modelo global V1.0 aprovado. |
+| Esquema físico | Existe esquema Room v2 e migração 1→2 no código | Não é o modelo completo da V1.0. |
+| Fase 2 — categorias | Implementação presente na branch | Setores/produtos não estão demonstrados como implementados; não declarar Fase 2 completa. |
+| Testes/CI | Existem ficheiros de teste; a existência não prova execução bem-sucedida | Só um run verificável permite declarar CI aprovado. |
+| APK experimental | Existe histórico de publicação experimental reportado | Não é produção nem homologação V1.0. |
+
+Textos que dizem “não implementado” ou “Room apenas proposta” devem ser lidos como registos históricos de planeamento ou referentes à arquitetura global, não como retrato atual do código limitado. Esta secção prevalece onde o âmbito não estiver explícito.
+
+Fora do âmbito: arquitetura global V1.0; modelo completo; setores, produtos e movimentos; matriz final de permissões; backup/restauro; aprovação de telas; novos módulos; testes, build, publicação ou homologação. Estes continuam sujeitos aos respetivos gates.
+
