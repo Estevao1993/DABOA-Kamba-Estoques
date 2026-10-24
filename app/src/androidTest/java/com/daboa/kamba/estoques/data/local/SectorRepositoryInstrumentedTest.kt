@@ -66,27 +66,29 @@ class SectorRepositoryInstrumentedTest {
         legacyDb.close()
 
         val migratedDb = Room.databaseBuilder(context, AppDatabase::class.java, dbName)
-            .addMigrations(
-                AppDatabaseMigrationAccess.migration1To2,
-                AppDatabaseMigrationAccess.migration2To3
-            )
+            .addMigrations(AppDatabase.MIGRATION_2_3)
             .build()
 
         try {
-            val categories = migratedDb.openHelper.writableDatabase
-                .query("SELECT name FROM stock_categories WHERE id = 'category-1'")
+            val sqlDb = migratedDb.openHelper.writableDatabase
+            val categories = sqlDb.query("SELECT name FROM stock_categories WHERE id = 'category-1'")
             categories.use {
                 assertTrue("Existing category should survive migration", it.moveToFirst())
                 assertEquals("Bebidas", it.getString(0))
             }
 
-            val sectors = migratedDb.openHelper.writableDatabase
-                .query("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'stock_sectors'")
+            val sectors = sqlDb.query(
+                "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'stock_sectors'"
+            )
             sectors.use { assertTrue("Migration should create stock_sectors", it.moveToFirst()) }
 
-            val index = migratedDb.openHelper.writableDatabase
-                .query("SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'index_stock_sectors_name_normalized'")
-            index.use { assertTrue("Migration should create the unique normalized-name index", it.moveToFirst()) }
+            val index = sqlDb.query(
+                "SELECT name FROM sqlite_master WHERE type = 'index' " +
+                    "AND name = 'index_stock_sectors_name_normalized'"
+            )
+            index.use {
+                assertTrue("Migration should create the unique normalized-name index", it.moveToFirst())
+            }
         } finally {
             migratedDb.close()
             context.deleteDatabase(dbName)
@@ -150,6 +152,9 @@ class SectorRepositoryInstrumentedTest {
             )
             """.trimIndent()
         )
-        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_stock_categories_name_normalized ON stock_categories(name_normalized)")
+        db.execSQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS index_stock_categories_name_normalized " +
+                "ON stock_categories(name_normalized)"
+        )
     }
 }
