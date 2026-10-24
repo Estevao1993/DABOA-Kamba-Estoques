@@ -2,7 +2,7 @@ package com.daboa.kamba.estoques.data.local
 
 import android.content.Context
 import androidx.room.Room
-import androidx.sqlite.db.SupportSQLiteDatabase
+import android.database.sqlite.SQLiteDatabase
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
@@ -95,7 +95,7 @@ class SectorRepositoryInstrumentedTest {
         }
     }
 
-    private fun createVersion2Schema(db: SupportSQLiteDatabase) {
+    private fun createVersion2Schema(db: SQLiteDatabase) {
         db.execSQL(
             """
             CREATE TABLE IF NOT EXISTS auth_users (
