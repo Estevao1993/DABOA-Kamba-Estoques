@@ -1,7 +1,7 @@
 # Registo de decisões técnicas pendentes — DABOA Kamba Estoques v1.0
 
 **Estado:** instrumento de acompanhamento de decisões e pendências; algumas escolhas técnicas podem ser registadas sob delegação explícita do proprietário.
-**Finalidade:** concentrar as decisões que precisam de revisão antes de fechar a arquitetura e iniciar a modelagem de dados.
+**Finalidade:** concentrar as decisões que precisam de revisão antes de fechar a arquitetura e iniciar a modelagem de dados. O registo acompanha decisões documentais e estado de implementação parcial; não deve ser lido como prova de que todas as capacidades descritas estão implementadas.
 **Regra:** nenhuma decisão é inferida por silêncio. A política de saldo negativo foi selecionada documentalmente após delegação explícita do proprietário; isso não autoriza implementação.
 
 
