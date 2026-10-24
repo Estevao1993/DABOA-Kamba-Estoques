@@ -53,3 +53,17 @@ A aprovação de um documento não significa que o código, a base de dados, os 
 ## Limites
 
 Não criar base física, módulos operacionais, testes executados ou APK nova sem os respetivos gates e autorização. Não declarar homologação sem evidência verificável.
+
+
+## Reconciliação do estado real no GitHub — 2026-10-24
+
+A branch `feat/fase-02-categorias` está identificada pelo commit `7c8aa6856671e6826852835bc601e69a6138e793`. O código demonstra fundação Android com autenticação local e persistência Room/SQLite, e gestão de categorias com migração Room v1→v2.
+
+- **APK 0.1:** fundação experimental implementada; não é V1.0 nem homologação de produção.
+- **Fase 2 — categorias:** código presente para consulta/pesquisa, criação, renomeação e desativação lógica. Não declarar Fase 2 completa: setores e produtos não estão demonstrados como implementados nesta branch.
+- **Persistência:** Room/SQLite implementado no âmbito existente; modelo completo V1.0 pendente.
+- **CI/testes:** não há evidência de resultado de workflow associado ao commit atual nesta verificação que permita declarar CI aprovado. Testes versionados não provam execução.
+- **Arquitetura global:** continua **EM ELABORAÇÃO / NÃO APROVADA**.
+
+Esta secção prevalece sobre afirmações sem âmbito/data de que não existe código Android ou persistência. As descrições de ausência na branch documental `feat/apk-01-fundacao-autenticacao-plano` são válidas apenas para aquela branch/contexto histórico, não para a branch de categorias.
+
