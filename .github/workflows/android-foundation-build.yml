@@ -85,7 +85,13 @@ jobs:
           disk-size: 2048M
           script: gradle --no-daemon :app:connectedDebugAndroidTest
 
+      - name: Print instrumentation test failures to job log
+        if: always()
+        run: |
+          find app/build/outputs/androidTest-results/connected -type f -name '*.xml' -print -exec cat {} \; || true
+
       - name: Upload Android instrumentation test reports
+        continue-on-error: true
         if: always()
         uses: actions/upload-artifact@v4
         with:
