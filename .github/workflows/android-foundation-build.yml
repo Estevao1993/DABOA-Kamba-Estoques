@@ -7,7 +7,6 @@ on:
       - feat/apk-01-fundacao-autenticacao-plano
       - feat/apk-01-password-change
       - feat/fase-02-categorias
-      - fix/experimental-apk-release-current-branch
   pull_request:
     branches:
       - feat/apk-01-auth-implementation
@@ -93,6 +92,7 @@ jobs:
           find app/build/outputs/androidTest-results/connected -type f -name '*.xml' -print -exec cat {} \; || true
 
       - name: Upload Android instrumentation test reports
+        id: upload-test-reports
         continue-on-error: true
         if: always()
         uses: actions/upload-artifact@v4
@@ -104,10 +104,15 @@ jobs:
           if-no-files-found: warn
           retention-days: 3
 
+      - name: Warn when test reports cannot be uploaded
+        if: always() && steps.upload-test-reports.outcome == 'failure'
+        run: echo "::warning::Test reports were generated but could not be uploaded. Check artifact storage quota and retention settings."
+
       - name: Compile debug variant
         run: gradle --no-daemon :app:assembleDebug
 
       - name: Upload debug APK artifact (best effort when quota permits)
+        id: upload-debug-apk
         continue-on-error: true
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.publish_experimental_release == true) }}
         uses: actions/upload-artifact@v4
@@ -116,6 +121,10 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
+
+      - name: Warn when debug APK cannot be uploaded
+        if: always() && steps.upload-debug-apk.outcome == 'failure'
+        run: echo "::warning::The debug APK was built but could not be uploaded as an artifact. Check GitHub Actions artifact storage quota and retention settings."
 
   publish-experimental-release:
     name: Publish experimental APK release
