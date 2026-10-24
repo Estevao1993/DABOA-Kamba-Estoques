@@ -103,7 +103,7 @@ class AuthRepositoryInstrumentedTest {
         repository.createInitialAdmin("Administrador", login, password, password)
         assertTrue(repository.login(login, password) is AuthResult.Success)
 
-        val invalidCurrent = repository.changePassword("999999", "123456", "654321")
+        val invalidCurrent = repository.changePassword("999999", "123456", "123456")
         assertTrue(invalidCurrent is AuthResult.InvalidCredentials)
 
         val invalidConfirmation = repository.changePassword(password, "123456", "654321")
@@ -158,7 +158,8 @@ class AuthRepositoryInstrumentedTest {
         AuthSession.establish(
             com.daboa.kamba.estoques.domain.auth.AuthUserSummary("old", "Old", "old")
         )
-        database.close()
+        // Force a deterministic persistence error; Room may reopen a closed database.
+        database.openHelper.writableDatabase.execSQL("DROP TABLE auth_security_state")
         val result = repository.login(login, password)
         assertTrue(result is AuthResult.Failure)
         assertNull(AuthSession.user.value)
