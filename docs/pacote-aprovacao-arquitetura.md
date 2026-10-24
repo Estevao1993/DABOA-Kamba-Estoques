@@ -91,3 +91,13 @@ O proprietário aprovou a metodologia híbrida: prioridade à execução increme
 - Encerrar apenas bloqueios documentais reais. Preservar gates: aprovação técnica explícita da arquitetura, modelo de dados documental, estrutura de pastas/contratos e autorização separada para código/base física/testes/APK/homologação.
 
 **Estado deste registo:** diretiva de trabalho aprovada; pacote de arquitetura permanece por decisão explícita própria. Nenhum teste ou implementação é declarado por este registo.
+
+
+## Adenda de reconciliação de implementação — 2026-10-24
+
+Este pacote foi preparado originalmente antes da implementação e contém frases históricas sobre inexistência de código/base. Essas frases não descrevem a árvore atual da branch `feat/fase-02-categorias`.
+
+O código confirma fundação Android Kotlin/Compose e autenticação local na APK 0.1, Room/SQLite com `AppDatabase` versão 2 e migração 1→2, e entidade/DAO/repositório/ecrã para gestão de categorias.
+
+Esta evidência não substitui a aprovação explícita do pacote: a **arquitetura global continua NÃO APROVADA**. A implementação parcial não aprova modelo global, setores/produtos/movimentos, permissões finais, backup/restauro, novos módulos, testes adicionais ou homologação.
+
