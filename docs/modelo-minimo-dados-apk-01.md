@@ -1,9 +1,9 @@
 # APK 0.1 — Modelo mínimo de dados e inspeção Android
 
 **Projeto:** DABOA Kamba Estoques v1.0  
-**Estado:** proposta documental para revisão do proprietário; não é esquema físico aprovado.  
-**Branch:** `feat/apk-01-fundacao-autenticacao-plano`  
-**Escopo:** preparação da fundação e autenticação local da APK 0.1.
+**Estado:** proposta conceptual histórica; não é esquema físico aprovado nem inventário completo da base atual.  
+**Branch inspecionada originalmente:** `feat/apk-01-fundacao-autenticacao-plano`  
+**Escopo original:** preparação documental da fundação e autenticação local da APK 0.1. A adenda final delimita o que foi observado nessa branch e distingue-o da implementação parcial posterior em `feat/fase-02-categorias`.
 
 ## 1. Resultado da inspeção do repositório
 
