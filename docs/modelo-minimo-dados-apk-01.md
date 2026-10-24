@@ -119,3 +119,11 @@ Depois de implementação autorizada, testar no mínimo: bootstrap apenas com ba
 - Modelo conceptual: **proposta preparada, não aprovada como esquema físico**.
 - Código, base Room/SQLite executável, testes executados, compilação e APK: **não realizados/não confirmados**.
 - Próximo gate: revisão e decisão explícita do proprietário antes de qualquer código.
+
+
+## Adenda de contexto histórico e âmbito — 2026-10-24
+
+Este documento foi produzido para a branch documental `feat/apk-01-fundacao-autenticacao-plano`. A afirmação acima de que não existia estrutura Android/Gradle refere-se exclusivamente à inspeção daquela branch naquele momento; não descreve a branch `feat/fase-02-categorias` nem o estado atual da APK 0.1.
+
+Na branch de categorias existe Room/SQLite v2, entidades de autenticação e categorias, migração 1→2 e gestão de categorias. Este documento continua a ser uma **proposta conceptual histórica para autenticação da APK 0.1**, não uma descrição exaustiva do esquema físico atual nem um modelo global V1.0 aprovado. Consultar as secções de reconciliação em `docs/arquitetura-tecnica.md` e `docs/banco-dados.md`.
+
