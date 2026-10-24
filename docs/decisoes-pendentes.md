@@ -382,3 +382,18 @@ O proprietário autorizou a consolidação documental dos detalhes operacionais 
 7. Encerramento, reabertura, entrada posterior ou saldo positivo não ajustam stock nem fecham automaticamente divergências.
 
 **Ainda pendente antes de modelar/implementar esta capacidade:** atribuição final de permissões por ação; critérios objetivos para suspeita/recorrência e segunda aprovação baseada no risco; estados finais da investigação; granularidade por produto/setor/lote; e eventuais campos adicionais por tipo de ocorrência. Não se define limite numérico universal. Esta decisão documental não aprova arquitetura, modelo de dados ou implementação.
+
+
+## Reconciliação entre decisão documental e código — 2026-10-24
+
+A matriz de recomendações acima deve ser interpretada com âmbito explícito:
+
+- **Kotlin e Jetpack Compose:** decisão registada e tecnologia presente no código.
+- **Room/SQLite:** recomendação histórica para a arquitetura global; tecnologia implementada na APK 0.1 e na branch de categorias. Isto regista implementação existente, não aprovação da arquitetura global V1.0.
+- **Camadas, StateFlow/Coroutines, Navigation Compose, SDKs e outras bibliotecas:** avaliar cada uma segundo código e decisão técnica; a presença em ficheiros de build não aprova automaticamente toda a arquitetura.
+- **Modelo de dados:** esquema Room v2 parcial existe para autenticação e categorias; modelo global V1.0 e módulos futuros permanecem pendentes.
+- **Fase 2:** categorias têm implementação na branch `feat/fase-02-categorias`; não inferir setores, produtos ou movimentos.
+- **Testes/homologação:** apenas resultados verificáveis de execução permitem declarar testes executados/aprovados. Código e testes escritos, isoladamente, não provam homologação.
+
+Quando a matriz disser que Room/SQLite não foi aprovado como tecnologia definitiva, leia-se: não foi aprovado para toda a arquitetura V1.0; já está implementado no âmbito experimental limitado acima. A arquitetura global continua **EM ELABORAÇÃO / NÃO APROVADA**.
+
