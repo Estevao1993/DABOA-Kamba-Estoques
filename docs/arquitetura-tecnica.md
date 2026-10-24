@@ -1,6 +1,6 @@
 # Arquitetura Técnica — DABOA Kamba Estoques v1.0
 
-**Estado do documento:** Em elaboração  
+**Estado do documento:** Em elaboração; arquitetura global **NÃO APROVADA**  
 **Decisão registada:** aplicação Android nativa com Kotlin + Jetpack Compose  
 **Âmbito:** consolidar as decisões técnicas antes do modelo de dados  
 **Limite:** este documento não autoriza implementação de código, criação da base de dados definitiva ou desenvolvimento de telas finais.
@@ -59,7 +59,7 @@ A API 26 procura equilibrar o suporte a aparelhos antigos com a manutenção de 
 - Repositórios para separar os casos de uso dos detalhes de armazenamento.
 - Operações que exijam atomicidade deverão ocorrer em transações de base de dados.
 
-**Importante:** nenhuma base de dados definitiva, tabela, SQL ou versão de esquema foi aprovada ou criada por este documento. O modelo de dados será definido numa etapa própria.
+**Âmbito desta secção:** a matriz abaixo regista a proposta arquitetural global e o seu estado de aprovação; não pretende descrever integralmente a implementação atual da APK 0.1. Na branch `feat/fase-02-categorias`, a evidência documental de reconciliação identifica Room/SQLite v2, migração 1→2 e gestão de categorias implementados. Isso não equivale a aprovação da arquitetura global nem do esquema completo da V1.0. O modelo global de dados continua sujeito a revisão e aprovação.
 
 ## 4. Matriz de decisões tecnológicas
 
