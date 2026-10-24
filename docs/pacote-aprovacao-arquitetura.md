@@ -1,7 +1,7 @@
 # Pacote de revisão e aprovação da arquitetura — DABOA Kamba Estoques v1.0
 
 **Estado:** preparado para revisão; **NÃO APROVADO**.  
-**Base:** consolidação documental atualizada na branch `docs/consolidacao-regras-criticas-2026-10-14`, a partir de `docs/reconciliacao-identidade-e-sequencia`.  
+**Origem histórica:** consolidação documental iniciada na branch `docs/consolidacao-regras-criticas-2026-10-14`, a partir de `docs/reconciliacao-identidade-e-sequencia`; o estado de implementação foi atualizado pela adenda de 2026-10-24.  
 **Finalidade:** permitir uma decisão explícita sobre a arquitetura antes de iniciar o modelo de dados documental.  
 **Limite:** este pacote não autoriza código, base física, telas finais, testes executados, APK ou homologação.
 
@@ -11,7 +11,7 @@
 |---|---|---|
 | Produto | Aplicação Android nativa; Kotlin e Jetpack Compose registados como escolhidos | Não é PWA nem WebView como interface principal. A existência do documento não prova aplicação funcional. |
 | Operação | Offline-first, dados operacionais locais, sem dependência obrigatória de internet, servidor ou nuvem | A tecnologia definitiva de persistência ainda precisa de aprovação. |
-| Integridade do estoque | Movimentos rastreáveis; transferência atómica entre origem e destino; conferência não ajusta saldo automaticamente | Implementação e testes ainda não existem neste marco documental. |
+| Integridade do estoque | Movimentos rastreáveis; transferência atómica entre origem e destino; conferência não ajusta saldo automaticamente | São invariantes-alvo do produto; a implementação integral e os testes destas regras não estão comprovados neste pacote. A implementação parcial da APK 0.1/Fase 2 não deve ser confundida com estes módulos operacionais. |
 | Unidades | Unidade-base explícita; inteiros para artigos contáveis; até três casas decimais para mensuráveis; sem arredondamento silencioso | Necessidades reais de precisão superior e conversões específicas continuam por confirmar. |
 | Lotes e validade | Rastreio configurável por produto; FEFO como sugestão; bloqueio padrão de saída/venda normal de lote vencido; alerta configurável | Produtos obrigados a lote, prazos, validade desconhecida e exceções continuam pendentes. |
 | Conferência diária | Corte temporal explícito; histórico esperado preservado; ajuste separado por delta, revalidado contra saldo corrente; possibilidade de **Encerrada com pendências** aceite documentalmente | A direção de ciclo de vida/encerramento está registada, mas a arquitetura global não está aprovada. Permanecem por definir matriz final de permissões, escopo por setor/produto/lote, condições de segunda aprovação, reabertura detalhada e tratamento temporal offline. |
@@ -91,3 +91,13 @@ O proprietário aprovou a metodologia híbrida: prioridade à execução increme
 - Encerrar apenas bloqueios documentais reais. Preservar gates: aprovação técnica explícita da arquitetura, modelo de dados documental, estrutura de pastas/contratos e autorização separada para código/base física/testes/APK/homologação.
 
 **Estado deste registo:** diretiva de trabalho aprovada; pacote de arquitetura permanece por decisão explícita própria. Nenhum teste ou implementação é declarado por este registo.
+
+
+## Adenda de reconciliação de implementação — 2026-10-24
+
+Este pacote foi preparado originalmente antes da implementação e contém frases históricas sobre inexistência de código/base. Essas frases não descrevem a árvore atual da branch `feat/fase-02-categorias`.
+
+O código confirma fundação Android Kotlin/Compose e autenticação local na APK 0.1, Room/SQLite com `AppDatabase` versão 2 e migração 1→2, e entidade/DAO/repositório/ecrã para gestão de categorias.
+
+Esta evidência não substitui a aprovação explícita do pacote: a **arquitetura global continua NÃO APROVADA**. A implementação parcial não aprova modelo global, setores/produtos/movimentos, permissões finais, backup/restauro, novos módulos, testes adicionais ou homologação.
+
