@@ -7,12 +7,14 @@ on:
       - feat/apk-01-fundacao-autenticacao-plano
       - feat/apk-01-password-change
       - feat/fase-02-categorias
+      - fix/experimental-apk-release-current-branch
   pull_request:
     branches:
       - feat/apk-01-auth-implementation
       - feat/apk-01-fundacao-autenticacao-plano
       - feat/apk-01-password-change
       - feat/fase-02-categorias
+      - fix/experimental-apk-release-current-branch
   workflow_dispatch:
     inputs:
       publish_experimental_release:
@@ -119,7 +121,7 @@ jobs:
     name: Publish experimental APK release
     if: >-
       github.event_name == 'workflow_dispatch' &&
-      github.ref == 'refs/heads/feat/apk-01-password-change' &&
+      (github.ref == 'refs/heads/feat/apk-01-password-change' || github.ref == 'refs/heads/feat/fase-02-categorias' || github.ref == 'refs/heads/fix/experimental-apk-release-current-branch') &&
       inputs.publish_experimental_release == true
     needs: debug-build
     runs-on: ubuntu-latest
@@ -175,7 +177,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="experimental-debug-password-change-${GITHUB_SHA::7}"
+          tag="experimental-debug-${GITHUB_REF_NAME//\//-}-${GITHUB_SHA::7}"
 
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "::error::Release $tag already exists; refusing to overwrite it."
@@ -201,12 +203,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="experimental-debug-password-change-${GITHUB_SHA::7}"
+          tag="experimental-debug-${GITHUB_REF_NAME//\//-}-${GITHUB_SHA::7}"
           gh release create "$tag" \
             "DABOA-Kamba-Estoques-v0.1.0-debug.apk" \
             "DABOA-Kamba-Estoques-v0.1.0-debug.apk.sha256" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "DABOA Kamba Estoques v0.1.0 — Password Change experimental" \
-            --notes "Build experimental para instalação e testes no Android. Não é uma versão de produção nem uma publicação na Google Play. Commit de origem: $GITHUB_SHA." \
+            --title "DABOA Kamba Estoques v0.1.0 — ${GITHUB_REF_NAME} experimental" \
+            --notes "Build experimental para instalação e testes no Android. Branch de origem: $GITHUB_REF_NAME. Não é uma versão de produção nem uma publicação na Google Play. Commit de origem: $GITHUB_SHA." \
             --prerelease
