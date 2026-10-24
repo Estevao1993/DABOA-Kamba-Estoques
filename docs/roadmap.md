@@ -34,7 +34,7 @@ A aprovação de um documento não significa que o código, a base de dados, os 
 - **Fase 12 — Auditoria:** interface de consulta e filtros sobre registos produzidos desde a fundação.
 - **Fase 13 — Acabamento e homologação:** aplicar a identidade visual fornecida e aprovada pelo proprietário; desempenho, testes integrados e APK. Nenhuma versão gráfica fica aprovada apenas por constar neste roadmap.
 
-## Estado atual reconciliado — 2026-10-19
+## Estado atual reconciliado — 2026-10-24
 
 - A fundação Android e a autenticação local da **APK 0.1** estão presentes na branch `feat/apk-01-auth-implementation`.
 - O histórico de trabalho regista uma release de debug experimental; isso não representa a V1.0 completa nem homologação de produção.
@@ -65,5 +65,5 @@ A branch `feat/fase-02-categorias` está identificada pelo commit `7c8aa6856671e
 - **CI/testes:** não há evidência de resultado de workflow associado ao commit atual nesta verificação que permita declarar CI aprovado. Testes versionados não provam execução.
 - **Arquitetura global:** continua **EM ELABORAÇÃO / NÃO APROVADA**.
 
-Esta secção prevalece sobre afirmações sem âmbito/data de que não existe código Android ou persistência. As descrições de ausência na branch documental `feat/apk-01-fundacao-autenticacao-plano` são válidas apenas para aquela branch/contexto histórico, não para a branch de categorias.
+Esta secção descreve o estado reconciliado conhecido em 2026-10-24. As afirmações de ausência de código Android/persistência nos documentos da branch documental `feat/apk-01-fundacao-autenticacao-plano` são observações históricas limitadas àquela branch e momento, não ao repositório inteiro nem à branch `feat/fase-02-categorias`. A implementação parcial de APK 0.1/Fase 2 não significa que o roadmap inteiro esteja concluído, nem aprova a arquitetura global, os módulos futuros ou a homologação.
 
