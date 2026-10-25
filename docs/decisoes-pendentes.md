@@ -34,9 +34,9 @@ Quando um estado não tiver evidência verificável, mantê-lo como **não confi
 | Operação essencial offline | Requisito central | Sem dependência obrigatória de internet, servidor ou nuvem. |
 | Integridade das movimentações | Invariante | Transferências atómicas; inventário não ajusta estoque automaticamente. |
 
-## B. Recomendações técnicas ainda não aprovadas
+## B. Recomendações técnicas — estado após aprovação da arquitetura-base
 
-| Tema | Recomendação para avaliar | Por que precisa de validação |
+| Tema | Direção técnica registada | Limite ou validação ainda necessária |
 |---|---|---|
 | Armazenamento | SQLite local com Room | Arquitetura-base aprovada pelo proprietário em 2026-10-25; modelo físico global ainda depende de modelagem. |
 | Camadas | Apresentação, aplicação, domínio e dados | Direção arquitetural-base aprovada em 2026-10-25; detalhes internos são refinados por módulo. |
