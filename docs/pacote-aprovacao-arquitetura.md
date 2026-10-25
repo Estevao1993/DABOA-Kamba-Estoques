@@ -18,7 +18,7 @@ Esta implementação parcial descreve o estado do código; não constitui aprova
 | Tema | Estado documental | Limite que deve ser preservado |
 |---|---|---|
 | Produto | Aplicação Android nativa; Kotlin e Jetpack Compose registados como escolhidos | Não é PWA nem WebView como interface principal. A existência do documento não prova aplicação funcional. |
-| Operação | Offline-first, dados operacionais locais, sem dependência obrigatória de internet, servidor ou nuvem | A tecnologia definitiva de persistência ainda precisa de aprovação. |
+| Operação | Offline-first, dados operacionais locais, sem dependência obrigatória de internet, servidor ou nuvem | A base técnica SQLite local com Room foi aprovada pelo proprietário em 2026-10-25; o esquema global continua sujeito à modelagem. |
 | Integridade do estoque | Movimentos rastreáveis; transferência atómica entre origem e destino; conferência não ajusta saldo automaticamente | São invariantes-alvo do produto; a implementação integral e os testes destas regras não estão comprovados neste pacote. A implementação parcial da APK 0.1/Fase 2 não deve ser confundida com estes módulos operacionais. |
 | Unidades | Unidade-base explícita; inteiros para artigos contáveis; até três casas decimais para mensuráveis; sem arredondamento silencioso | Necessidades reais de precisão superior e conversões específicas continuam por confirmar. |
 | Lotes e validade | Rastreio configurável por produto; FEFO como sugestão; bloqueio padrão de saída/venda normal de lote vencido; alerta configurável | Produtos obrigados a lote, prazos, validade desconhecida e exceções continuam pendentes. |
