@@ -39,6 +39,48 @@ class ProductRepository(private val database: AppDatabase) {
    ProductResult.Success(product)
   }
  }
+
+ suspend fun update(
+  id: String,
+  nameInput: String,
+  codeInput: String,
+  categoryId: String,
+  baseUnit: String,
+  quantityType: String,
+  nowUtcMillis: Long = System.currentTimeMillis()
+ ): ProductResult {
+  ProductNamePolicy.validateName(nameInput)?.let { return ProductResult.Invalid(it) }
+  ProductNamePolicy.validateCode(codeInput)?.let { return ProductResult.Invalid(it) }
+  if (baseUnit !in setOf("un", "kg", "g", "L", "mL", "m")) return ProductResult.Invalid("Seleciona uma unidade-base válida.")
+  if (quantityType !in setOf("CONTAVEL", "MENSURAVEL")) return ProductResult.Invalid("Seleciona o tipo de quantidade.")
+  if (quantityType == "CONTAVEL" && baseUnit != "un") return ProductResult.Invalid("Produtos contáveis devem usar a unidade-base un.")
+  if (quantityType == "MENSURAVEL" && baseUnit == "un") return ProductResult.Invalid("Produtos mensuráveis devem usar kg, g, L, mL ou m.")
+  val name = ProductNamePolicy.displayName(nameInput)
+  val code = codeInput.trim().ifBlank { null }
+  val normalizedCode = code?.let(ProductNamePolicy::normalized)
+  return database.withTransaction {
+   val current = dao.findById(id) ?: return@withTransaction ProductResult.NotFound
+   val category = categoryDao.findById(categoryId)
+   if (category == null || !category.isActive) return@withTransaction ProductResult.CategoryUnavailable
+   if (normalizedCode != null) {
+    val duplicate = dao.findByNormalizedCode(normalizedCode)
+    if (duplicate != null && duplicate.id != id) return@withTransaction ProductResult.DuplicateCode
+   }
+   val updated = current.copy(
+    name = name,
+    nameNormalized = ProductNamePolicy.normalized(name),
+    code = code,
+    codeNormalized = normalizedCode,
+    categoryId = categoryId,
+    baseUnit = baseUnit,
+    quantityType = quantityType,
+    updatedAtUtcMillis = nowUtcMillis
+   )
+   dao.update(updated)
+   ProductResult.Success(updated)
+  }
+ }
+
  suspend fun deactivate(id: String, nowUtcMillis: Long = System.currentTimeMillis()): ProductResult = database.withTransaction {
   val current = dao.findById(id) ?: return@withTransaction ProductResult.NotFound
   if (!current.isActive) return@withTransaction ProductResult.Success(current)
