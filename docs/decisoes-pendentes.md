@@ -21,7 +21,7 @@ O estado concreto de cada assunto deve ser confirmado na decisão explícita mai
 
 Quando um estado não tiver evidência verificável, mantê-lo como **não confirmado**, **pendente** ou **não executado**, conforme o caso. Não inferir um estado a partir do silêncio, de uma recomendação ou da presença de código isoladamente.
 
-**Estado global preservado:** a arquitetura permanece **EM ELABORAÇÃO / NÃO APROVADA**. Esta convenção clarifica a linguagem; não altera decisões de negócio, não aprova arquitetura e não autoriza modelagem, código, testes ou homologação.
+**Estado reconciliado em 2026-10-25:** o proprietário aprovou explicitamente a arquitetura-base nesta conversa. Permanecem pendentes decisões operacionais específicas. Esta aprovação não declara módulos implementados/testados/homologados nem substitui gates próprios de modelagem, implementação, testes ou homologação.
 
 
 ## A. Decisões técnicas já registadas
@@ -38,10 +38,10 @@ Quando um estado não tiver evidência verificável, mantê-lo como **não confi
 
 | Tema | Recomendação para avaliar | Por que precisa de validação |
 |---|---|---|
-| Armazenamento | SQLite local com Room | É compatível com Android nativo e persistência local, mas ainda não foi aprovado como tecnologia definitiva. |
-| Camadas | Apresentação, aplicação, domínio e dados | Ajuda a isolar regras de estoque da interface e da persistência. |
-| Estado e tarefas | StateFlow e Coroutines | Proposta para estado observável e trabalho assíncrono; confirmar no desenho final. |
-| Navegação | Navigation Compose | Proposta para navegação nativa; ainda não aprovada como dependência final. |
+| Armazenamento | SQLite local com Room | Arquitetura-base aprovada pelo proprietário em 2026-10-25; modelo físico global ainda depende de modelagem. |
+| Camadas | Apresentação, aplicação, domínio e dados | Direção arquitetural-base aprovada em 2026-10-25; detalhes internos são refinados por módulo. |
+| Estado e tarefas | StateFlow e Coroutines | Referência técnica aprovada como base; uso concreto sujeito à necessidade do módulo. |
+| Navegação | Navigation Compose | Referência técnica aprovada como base, sujeita à revisão de dependências no build. |
 | Versão mínima | minSdk 26 (Android 8.0) | Recomendação documental, sujeita a avaliação das dependências e testes em aparelhos/emuladores. |
 | Versão-alvo | targetSdk 36 como referência inicial | Deve ser confirmada quando o projeto Android for configurado e antes da distribuição. |
 | Leitura de códigos | Priorizar avaliação de leitor físico compatível; câmara opcional | Faltam modelos de equipamento e confirmação do âmbito da leitura por câmara. |
