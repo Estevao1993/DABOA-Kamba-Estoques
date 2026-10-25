@@ -35,7 +35,11 @@ import com.daboa.kamba.estoques.data.local.ProductResult
 import kotlinx.coroutines.launch
 
 @Composable
-fun ProductManagementScreen(repository: ProductRepository, categoryRepository: CategoryRepository, modifier: Modifier = Modifier) {
+fun ProductManagementScreen(
+    repository: ProductRepository,
+    categoryRepository: CategoryRepository,
+    modifier: Modifier = Modifier
+) {
     val scope = rememberCoroutineScope()
     var products by remember { mutableStateOf<List<ProductEntity>>(emptyList()) }
     var categories by remember { mutableStateOf<List<CategoryEntity>>(emptyList()) }
@@ -52,98 +56,202 @@ fun ProductManagementScreen(repository: ProductRepository, categoryRepository: C
     var deactivateTarget by remember { mutableStateOf<ProductEntity?>(null) }
     var editingProduct by remember { mutableStateOf<ProductEntity?>(null) }
 
-    fun refresh(query: String = search) { scope.launch { products = repository.search(query) } }
+    fun refresh(query: String = search) {
+        scope.launch { products = repository.search(query) }
+    }
+
     LaunchedEffect(repository, categoryRepository) {
         categories = categoryRepository.listActive()
         if (categoryId.isBlank()) categoryId = categories.firstOrNull()?.id.orEmpty()
         refresh("")
     }
 
-    Column(modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Produtos", style = MaterialTheme.typography.headlineMedium)
-        Text("Cadastro mestre; não altera quantidades em stock.")
-        OutlinedTextField(search, { search = it; refresh(it) }, label = { Text("Pesquisar produto ou código") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        OutlinedTextField(name, { name = it; message = null }, label = { Text(if (editingProduct == null) "Nome do produto" else "Editar nome do produto") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        OutlinedTextField(code, { code = it; message = null }, label = { Text("Código (opcional)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column(Modifier.weight(1f)) {
-                OutlinedButton(onClick = { categoryMenu = true }, modifier = Modifier.fillMaxWidth()) {
-                    Text(categories.firstOrNull { it.id == categoryId }?.name ?: "Selecionar categoria")
-                }
-                DropdownMenu(expanded = categoryMenu, onDismissRequest = { categoryMenu = false }) {
-                    categories.forEach { category -> DropdownMenuItem(text = { Text(category.name) }, onClick = { categoryId = category.id; categoryMenu = false }) }
-                }
-            }
-            Column(Modifier.weight(1f)) {
-                OutlinedButton(onClick = { typeMenu = true }, modifier = Modifier.fillMaxWidth()) { Text(if (quantityType == "CONTAVEL") "Contável" else "Mensurável") }
-                DropdownMenu(expanded = typeMenu, onDismissRequest = { typeMenu = false }) {
-                    DropdownMenuItem(text = { Text("Contável") }, onClick = { quantityType = "CONTAVEL"; unit = "un"; typeMenu = false })
-                    DropdownMenuItem(text = { Text("Mensurável") }, onClick = { quantityType = "MENSURAVEL"; if (unit == "un") unit = "kg"; typeMenu = false })
-                }
-            }
-        }
-        OutlinedButton(onClick = { unitMenu = true }, modifier = Modifier.fillMaxWidth()) { Text("Unidade-base: $unit") }
-        DropdownMenu(expanded = unitMenu, onDismissRequest = { unitMenu = false }) {
-            (if (quantityType == "CONTAVEL") listOf("un") else listOf("kg", "g", "L", "mL", "m")).forEach { option ->
-                DropdownMenuItem(text = { Text(option) }, onClick = { unit = option; unitMenu = false })
-            }
-        }
-        Button(onClick = {
-            scope.launch {
-                val result = editingProduct?.let { repository.update(it.id, name, code, categoryId, unit, quantityType) } ?: repository.create(name, code, categoryId, unit, quantityType)
-                when (result) {
-                    is ProductResult.Success -> { name = ""; code = ""; editingProduct = null; message = "Produto guardado."; refresh() }
-                    is ProductResult.Invalid -> message = result.message
-                    ProductResult.DuplicateCode -> message = "Já existe um produto com esse código."
-                    ProductResult.CategoryUnavailable -> { categories = categoryRepository.listActive(); message = "Seleciona uma categoria ativa." }
-                    ProductResult.NotFound -> message = "O produto já não existe."
-                }
-            }
-        }, enabled = name.isNotBlank() && categoryId.isNotBlank() && categories.isNotEmpty(), modifier = Modifier.fillMaxWidth()) { Text(if (editingProduct == null) "Adicionar produto" else "Guardar alterações") }
-        if (editingProduct != null) {
-            TextButton(onClick = { editingProduct = null; name = ""; code = ""; message = null }) { Text("Cancelar edição") }
-        }
-        message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
-        if (products.isEmpty()) Text("Nenhum produto encontrado.")
-        else LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(products, key = { it.id }) { product ->
-                Card(Modifier.fillMaxWidth()) {
-                    Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Column(Modifier.weight(1f)) {
-                            Text(product.name, style = MaterialTheme.typography.titleMedium)
-                            Text("Código: " + (product.code ?: "—") + " · " + product.baseUnit)
-                            Text(categories.firstOrNull { it.id == product.categoryId }?.name ?: "Categoria indisponível")
+    LazyColumn(
+        modifier = modifier.fillMaxSize().padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Produtos", style = MaterialTheme.typography.headlineMedium)
+                Text("Cadastro mestre; não altera quantidades em stock.")
+                OutlinedTextField(
+                    value = search,
+                    onValueChange = { search = it; refresh(it) },
+                    label = { Text("Pesquisar produto ou código") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it; message = null },
+                    label = { Text(if (editingProduct == null) "Nome do produto" else "Editar nome do produto") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+                OutlinedTextField(
+                    value = code,
+                    onValueChange = { code = it; message = null },
+                    label = { Text("Código (opcional)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.weight(1f)) {
+                        OutlinedButton(
+                            onClick = { categoryMenu = true },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(categories.firstOrNull { it.id == categoryId }?.name ?: "Selecionar categoria")
                         }
+                        DropdownMenu(
+                            expanded = categoryMenu,
+                            onDismissRequest = { categoryMenu = false }
+                        ) {
+                            categories.forEach { category ->
+                                DropdownMenuItem(
+                                    text = { Text(category.name) },
+                                    onClick = { categoryId = category.id; categoryMenu = false }
+                                )
+                            }
+                        }
+                    }
+                    Column(Modifier.weight(1f)) {
+                        OutlinedButton(
+                            onClick = { typeMenu = true },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(if (quantityType == "CONTAVEL") "Contável" else "Mensurável")
+                        }
+                        DropdownMenu(
+                            expanded = typeMenu,
+                            onDismissRequest = { typeMenu = false }
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("Contável") },
+                                onClick = { quantityType = "CONTAVEL"; unit = "un"; typeMenu = false }
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Mensurável") },
+                                onClick = {
+                                    quantityType = "MENSURAVEL"
+                                    if (unit == "un") unit = "kg"
+                                    typeMenu = false
+                                }
+                            )
+                        }
+                    }
+                }
+                OutlinedButton(
+                    onClick = { unitMenu = true },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Unidade-base: $unit")
+                }
+                DropdownMenu(
+                    expanded = unitMenu,
+                    onDismissRequest = { unitMenu = false }
+                ) {
+                    (if (quantityType == "CONTAVEL") listOf("un") else listOf("kg", "g", "L", "mL", "m"))
+                        .forEach { option ->
+                            DropdownMenuItem(
+                                text = { Text(option) },
+                                onClick = { unit = option; unitMenu = false }
+                            )
+                        }
+                }
+                Button(
+                    onClick = {
+                        scope.launch {
+                            val result = editingProduct?.let {
+                                repository.update(it.id, name, code, categoryId, unit, quantityType)
+                            } ?: repository.create(name, code, categoryId, unit, quantityType)
+                            when (result) {
+                                is ProductResult.Success -> {
+                                    name = ""
+                                    code = ""
+                                    editingProduct = null
+                                    message = "Produto guardado."
+                                    refresh()
+                                }
+                                is ProductResult.Invalid -> message = result.message
+                                ProductResult.DuplicateCode -> message = "Já existe um produto com esse código."
+                                ProductResult.CategoryUnavailable -> {
+                                    categories = categoryRepository.listActive()
+                                    message = "Seleciona uma categoria ativa."
+                                }
+                                ProductResult.NotFound -> message = "O produto já não existe."
+                            }
+                        }
+                    },
+                    enabled = name.isNotBlank() && categoryId.isNotBlank() && categories.isNotEmpty(),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(if (editingProduct == null) "Adicionar produto" else "Guardar alterações")
+                }
+                if (editingProduct != null) {
+                    TextButton(onClick = {
+                        editingProduct = null
+                        name = ""
+                        code = ""
+                        message = null
+                    }) {
+                        Text("Cancelar edição")
+                    }
+                }
+                message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+                Text("Lista de produtos", style = MaterialTheme.typography.titleLarge)
+                if (products.isEmpty()) Text("Nenhum produto encontrado.")
+            }
+        }
+
+        items(products, key = { it.id }) { product ->
+            Card(Modifier.fillMaxWidth()) {
+                Column(
+                    Modifier.fillMaxWidth().padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(product.name, style = MaterialTheme.typography.titleMedium)
+                    Text("Código: " + (product.code ?: "—") + " · " + product.baseUnit)
+                    Text(categories.firstOrNull { it.id == product.categoryId }?.name ?: "Categoria indisponível")
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextButton(onClick = {
-                                editingProduct = product
-                                name = product.name
-                                code = product.code.orEmpty()
-                                categoryId = product.categoryId
-                                unit = product.baseUnit
-                                quantityType = product.quantityType
-                                message = null
-                            }) { Text("Editar") }
-                            TextButton(onClick = { deactivateTarget = product }) { Text("Desativar") }
+                            editingProduct = product
+                            name = product.name
+                            code = product.code.orEmpty()
+                            categoryId = product.categoryId
+                            unit = product.baseUnit
+                            quantityType = product.quantityType
+                            message = null
+                        }) { Text("Editar") }
+                        TextButton(onClick = { deactivateTarget = product }) { Text("Desativar") }
                     }
                 }
             }
         }
     }
+
     deactivateTarget?.let { product ->
         AlertDialog(
             onDismissRequest = { deactivateTarget = null },
             title = { Text("Desativar produto?") },
-            text = { Text("O produto selecionado deixará de aparecer nos produtos ativos. O registo será preservado.") },
-            confirmButton = { Button(onClick = {
-                scope.launch {
-                    message = when (repository.deactivate(product.id)) {
-                        is ProductResult.Success -> "Produto desativado; o registo foi preservado."
-                        else -> "Não foi possível desativar o produto."
+            text = {
+                Text("O produto selecionado deixará de aparecer nos produtos ativos. O registo será preservado.")
+            },
+            confirmButton = {
+                Button(onClick = {
+                    scope.launch {
+                        message = when (repository.deactivate(product.id)) {
+                            is ProductResult.Success -> "Produto desativado; o registo foi preservado."
+                            else -> "Não foi possível desativar o produto."
+                        }
+                        refresh()
+                        deactivateTarget = null
                     }
-                    refresh(); deactivateTarget = null
-                }
-            }) { Text("Desativar") } },
-            dismissButton = { OutlinedButton(onClick = { deactivateTarget = null }) { Text("Cancelar") } }
+                }) { Text("Desativar") }
+            },
+            dismissButton = {
+                OutlinedButton(onClick = { deactivateTarget = null }) { Text("Cancelar") }
+            }
         )
     }
 }
