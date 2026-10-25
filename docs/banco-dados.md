@@ -1,6 +1,6 @@
 # Banco de dados — modelo global proposto e estado da APK 0.1
 
-**Estado do modelo global:** proposta documental; arquitetura e esquema global da V1.0 **NÃO APROVADOS**.  
+**Estado do modelo global:** proposta documental; arquitetura-base aprovada pelo proprietário em 2026-10-25. O esquema global da V1.0 ainda precisa de modelagem e revisão antes de ser considerado fechado.  
 **Estado de implementação parcial:** na branch `feat/fase-02-categorias`, `AppDatabase` usa Room sobre SQLite, está na versão 3 e declara entidades de autenticação, categorias e setores, com migrações 1→2 e 2→3. Isto não significa que todas as entidades listadas abaixo existam no código.  
 **Nome da base local configurada:** `daboa_kamba_estoques.db` (referência confirmada no código desta branch).  
 **Âmbito:** as entidades e invariantes seguintes são propostas para o modelo global, não um inventário exaustivo do esquema físico atual.
@@ -56,5 +56,5 @@ A modelagem futura deverá representar quantidade e unidade de forma inequívoca
 - **Modelo global V1.0:** continua por definir e aprovar. Não inferir que produtos, movimentações, lotes, inventário, conferência, relatórios ou backup/restauro completos estejam implementados.
 - Não incluir bases de dados operacionais reais no repositório.
 
-Este documento continua a ser **proposta para o modelo global V1.0, com persistência parcial implementada na APK 0.1/Fase 2**. As entidades futuras permanecem conceptuais. Esta reconciliação não aprova a arquitetura global nem autoriza novas implementações.
+Este documento continua a ser **proposta para o modelo global V1.0, com persistência parcial implementada na APK 0.1/Fase 2**. As entidades futuras permanecem conceptuais. Esta reconciliação regista o estado parcial. A arquitetura-base foi aprovada pelo proprietário em 2026-10-25; o modelo físico global e os módulos futuros continuam sujeitos aos respetivos gates.
 
