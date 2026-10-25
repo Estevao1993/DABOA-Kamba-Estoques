@@ -1,6 +1,6 @@
 # Pacote de revisão e aprovação da arquitetura — DABOA Kamba Estoques v1.0
 
-**Estado:** preparado para revisão; **NÃO APROVADO**.  
+**Estado:** arquitetura-base aprovada explicitamente pelo proprietário em 2026-10-25; detalhes operacionais específicos continuam pendentes.  
 **Origem histórica:** consolidação documental iniciada na branch `docs/consolidacao-regras-criticas-2026-10-14`, a partir de `docs/reconciliacao-identidade-e-sequencia`; o estado de implementação foi atualizado pela adenda de 2026-10-24.  
 **Finalidade:** permitir uma decisão explícita sobre a arquitetura antes de iniciar o modelo de dados documental.  
 **Limite:** este pacote não autoriza código, base física, telas finais, testes executados, APK ou homologação.
@@ -11,7 +11,7 @@ Na branch `feat/fase-02-categorias`, o código contém uma fundação Android/Ko
 
 Esta implementação parcial descreve o estado do código; não constitui aprovação da arquitetura global da V1.0.
 
-**Estado da arquitetura global: NÃO APROVADO.**
+**Estado da arquitetura-base: APROVADA pelo proprietário em 2026-10-25.** Esta aprovação não fecha decisões operacionais específicas nem declara módulos futuros implementados ou homologados.
 
 ## 1. Decisões e direções registadas
 
@@ -33,7 +33,7 @@ Esta implementação parcial descreve o estado do código; não constitui aprova
 
 ## 2. Recomendações técnicas para decisão explícita
 
-Estas são propostas técnicas coerentes com o requisito offline-first, mas **não devem ser tratadas como aprovadas apenas por estarem neste documento**.
+O proprietário confirmou explicitamente a arquitetura-base em 2026-10-25. Para o desenho técnico de referência, ficam aceites Kotlin + Jetpack Compose, Android nativo offline-first, SQLite local com Room, separação por camadas e operações críticas transacionais. As decisões operacionais específicas listadas abaixo permanecem pendentes e devem ser resolvidas antes dos módulos que delas dependem.
 
 1. **Persistência:** SQLite local com Room como camada Android de acesso à base.
 2. **Separação interna:** apresentação, aplicação/casos de uso, domínio e dados; a interface não calcula saldos nem executa SQL.
