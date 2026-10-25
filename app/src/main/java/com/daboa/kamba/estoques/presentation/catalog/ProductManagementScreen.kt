@@ -50,6 +50,7 @@ fun ProductManagementScreen(repository: ProductRepository, categoryRepository: C
     var typeMenu by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var deactivateTarget by remember { mutableStateOf<ProductEntity?>(null) }
+    var editingProduct by remember { mutableStateOf<ProductEntity?>(null) }
 
     fun refresh(query: String = search) { scope.launch { products = repository.search(query) } }
     LaunchedEffect(repository, categoryRepository) {
@@ -62,7 +63,7 @@ fun ProductManagementScreen(repository: ProductRepository, categoryRepository: C
         Text("Produtos", style = MaterialTheme.typography.headlineMedium)
         Text("Cadastro mestre; não altera quantidades em stock.")
         OutlinedTextField(search, { search = it; refresh(it) }, label = { Text("Pesquisar produto ou código") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
-        OutlinedTextField(name, { name = it; message = null }, label = { Text("Nome do produto") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+        OutlinedTextField(name, { name = it; message = null }, label = { Text(if (editingProduct == null) "Nome do produto" else "Editar nome do produto") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
         OutlinedTextField(code, { code = it; message = null }, label = { Text("Código (opcional)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(Modifier.weight(1f)) {
@@ -89,15 +90,19 @@ fun ProductManagementScreen(repository: ProductRepository, categoryRepository: C
         }
         Button(onClick = {
             scope.launch {
-                when (val result = repository.create(name, code, categoryId, unit, quantityType)) {
-                    is ProductResult.Success -> { name = ""; code = ""; message = "Produto guardado."; refresh() }
+                val result = editingProduct?.let { repository.update(it.id, name, code, categoryId, unit, quantityType) } ?: repository.create(name, code, categoryId, unit, quantityType)
+                when (result) {
+                    is ProductResult.Success -> { name = ""; code = ""; editingProduct = null; message = "Produto guardado."; refresh() }
                     is ProductResult.Invalid -> message = result.message
                     ProductResult.DuplicateCode -> message = "Já existe um produto com esse código."
                     ProductResult.CategoryUnavailable -> { categories = categoryRepository.listActive(); message = "Seleciona uma categoria ativa." }
                     ProductResult.NotFound -> message = "O produto já não existe."
                 }
             }
-        }, enabled = name.isNotBlank() && categoryId.isNotBlank() && categories.isNotEmpty(), modifier = Modifier.fillMaxWidth()) { Text("Adicionar produto") }
+        }, enabled = name.isNotBlank() && categoryId.isNotBlank() && categories.isNotEmpty(), modifier = Modifier.fillMaxWidth()) { Text(if (editingProduct == null) "Adicionar produto" else "Guardar alterações") }
+        if (editingProduct != null) {
+            TextButton(onClick = { editingProduct = null; name = ""; code = ""; message = null }) { Text("Cancelar edição") }
+        }
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
         if (products.isEmpty()) Text("Nenhum produto encontrado.")
         else LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -109,7 +114,16 @@ fun ProductManagementScreen(repository: ProductRepository, categoryRepository: C
                             Text("Código: " + (product.code ?: "—") + " · " + product.baseUnit)
                             Text(categories.firstOrNull { it.id == product.categoryId }?.name ?: "Categoria indisponível")
                         }
-                        TextButton(onClick = { deactivateTarget = product }) { Text("Desativar") }
+                        TextButton(onClick = {
+                                editingProduct = product
+                                name = product.name
+                                code = product.code.orEmpty()
+                                categoryId = product.categoryId
+                                unit = product.baseUnit
+                                quantityType = product.quantityType
+                                message = null
+                            }) { Text("Editar") }
+                            TextButton(onClick = { deactivateTarget = product }) { Text("Desativar") }
                     }
                 }
             }
