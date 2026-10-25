@@ -43,6 +43,12 @@
 A modelagem futura deverá representar quantidade e unidade de forma inequívoca e suportar cálculo decimal exato. A política funcional proposta aceita inteiros para itens contáveis e até três casas decimais para unidades mensuráveis; precisão superior deve ser rejeitada sem arredondamento silencioso. Conversões exigem configuração explícita por produto. **Esta nota não seleciona tipo SQL, tipo de coluna, estratégia de armazenamento, Room, SQLite ou migração.** Essas decisões permanecem para a etapa de arquitetura/modelagem aprovada. Ver [política de unidades e precisão](politica-unidades-e-precisao.md).
 
 
+## Modelo do cadastro mestre — atualização 2026-10-25
+
+O modelo do produto contém identificador, nome e nome normalizado, código opcional e código normalizado, categoria obrigatória, unidade-base, tipo de quantidade (contável/mensurável), estado ativo e timestamps UTC. O código, quando fornecido, é único após normalização. O produto referencia uma categoria existente; categoria desativada não pode ser usada para novos produtos. Produtos não registam saldo nesta fase e o cadastro não cria movimentos de stock.
+
+A unidade-base para artigos contáveis é `un`; para artigos mensuráveis, a seleção inicial é `kg`, `g`, `L`, `mL` ou `m`. Esta seleção segue a política funcional registada, sem implementar conversões nem quantidades de movimentos nesta fase. A migração proposta é Room v3→v4, com tabela `stock_products` e índices de categoria, nome normalizado e código normalizado. A execução/validação da migração deve ser confirmada pelo CI antes de considerar a implementação aprovada.
+
 ## Reconciliação com o código atual — 2026-10-25
 
 **Regra de leitura:** este documento separa a proposta de modelo global, ainda não aprovada, da implementação parcial existente e das funcionalidades que não estão confirmadas no código.
