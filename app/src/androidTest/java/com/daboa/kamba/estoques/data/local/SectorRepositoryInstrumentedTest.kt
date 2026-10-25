@@ -50,7 +50,7 @@ class SectorRepositoryInstrumentedTest {
         assertEquals(1, repository.search("DEPOSITO").size)
     }
 
-    @Test fun migrationFromVersion2CreatesSectorsAndPreservesCategories() {
+    @Test fun migrationFromVersion2CreatesSectorsAndProductsAndPreservesCategories() {
         val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
         val dbName = "sector-migration-v2-test.db"
         context.deleteDatabase(dbName)
@@ -88,6 +88,66 @@ class SectorRepositoryInstrumentedTest {
             )
             index.use {
                 assertTrue("Migration should create the unique normalized-name index", it.moveToFirst())
+            }
+
+            val products = sqlDb.query(
+                "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'stock_products'"
+            )
+            products.use {
+                assertTrue("Migration should create stock_products", it.moveToFirst())
+            }
+
+            val productIndexes = sqlDb.query("PRAGMA index_list(stock_products)")
+            val foundIndexes = mutableMapOf<String, Boolean>()
+            productIndexes.use {
+                val nameColumn = it.getColumnIndexOrThrow("name")
+                val uniqueColumn = it.getColumnIndexOrThrow("unique")
+                while (it.moveToNext()) {
+                    foundIndexes[it.getString(nameColumn)] = it.getInt(uniqueColumn) == 1
+                }
+            }
+            assertTrue(
+                "Migration should create the category index",
+                foundIndexes.containsKey("index_stock_products_category_id")
+            )
+            assertTrue(
+                "Migration should create the normalized-name index",
+                foundIndexes.containsKey("index_stock_products_name_normalized")
+            )
+            assertEquals(
+                "Normalized product codes must have a unique index",
+                true,
+                foundIndexes["index_stock_products_code_normalized"]
+            )
+
+            val productForeignKeys = sqlDb.query("PRAGMA foreign_key_list(stock_products)")
+            var hasCategoryForeignKey = false
+            productForeignKeys.use {
+                val tableColumn = it.getColumnIndexOrThrow("table")
+                val fromColumn = it.getColumnIndexOrThrow("from")
+                val toColumn = it.getColumnIndexOrThrow("to")
+                val onUpdateColumn = it.getColumnIndexOrThrow("on_update")
+                val onDeleteColumn = it.getColumnIndexOrThrow("on_delete")
+                while (it.moveToNext()) {
+                    if (
+                        it.getString(tableColumn) == "stock_categories" &&
+                        it.getString(fromColumn) == "category_id" &&
+                        it.getString(toColumn) == "id"
+                    ) {
+                        assertEquals("RESTRICT", it.getString(onUpdateColumn))
+                        assertEquals("RESTRICT", it.getString(onDeleteColumn))
+                        hasCategoryForeignKey = true
+                    }
+                }
+            }
+            assertTrue(
+                "Products must reference stock_categories with RESTRICT rules",
+                hasCategoryForeignKey
+            )
+
+            val foreignKeyViolations = sqlDb.query("PRAGMA foreign_key_check(stock_products)")
+            foreignKeyViolations.use {
+                assertFalse("Migrated product table must have no foreign-key violations", it.moveToFirst())
             }
         } finally {
             migratedDb.close()
