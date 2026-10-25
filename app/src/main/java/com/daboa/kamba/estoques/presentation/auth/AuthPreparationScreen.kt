@@ -34,7 +34,9 @@ import androidx.compose.ui.unit.dp
 import com.daboa.kamba.estoques.data.auth.AuthRepositoryImpl
 import com.daboa.kamba.estoques.data.local.AppDatabase
 import com.daboa.kamba.estoques.data.local.CategoryRepository
+import com.daboa.kamba.estoques.data.local.SectorRepository
 import com.daboa.kamba.estoques.presentation.catalog.CategoryManagementScreen
+import com.daboa.kamba.estoques.presentation.catalog.SectorManagementScreen
 import com.daboa.kamba.estoques.domain.auth.AuthResult
 import com.daboa.kamba.estoques.domain.auth.AuthSession
 import com.daboa.kamba.estoques.domain.auth.BootstrapState
@@ -46,6 +48,7 @@ fun AuthPreparationScreen() {
     val database = remember(appContext) { AppDatabase.getInstance(appContext) }
     val repository = remember(database) { AuthRepositoryImpl(database) }
     val categoryRepository = remember(database) { CategoryRepository(database) }
+    val sectorRepository = remember(database) { SectorRepository(database) }
     val sessionUser by AuthSession.user.collectAsState()
     var bootstrapState by remember { mutableStateOf<BootstrapState?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -64,6 +67,7 @@ fun AuthPreparationScreen() {
             AuthenticatedHome(
                 displayName = sessionUser!!.displayName,
                 categoryRepository = categoryRepository,
+                sectorRepository = sectorRepository,
                 feedback = message,
                 busy = busy,
                 onLogout = {
@@ -316,6 +320,7 @@ private fun LoginForm(
 private fun AuthenticatedHome(
     displayName: String,
     categoryRepository: CategoryRepository,
+    sectorRepository: SectorRepository,
     feedback: String?,
     busy: Boolean,
     onLogout: () -> Unit,
@@ -323,9 +328,24 @@ private fun AuthenticatedHome(
 ) {
     var showingPinChange by remember { mutableStateOf(false) }
     var showingCategories by remember { mutableStateOf(false) }
+    var showingSectors by remember { mutableStateOf(false) }
     var currentPin by remember { mutableStateOf("") }
     var newPin by remember { mutableStateOf("") }
     var confirmation by remember { mutableStateOf("") }
+
+    if (showingSectors) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Button(
+                onClick = { showingSectors = false },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)
+            ) { Text("Voltar à área principal") }
+            SectorManagementScreen(
+                repository = sectorRepository,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        return
+    }
 
     if (showingCategories) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -364,6 +384,12 @@ private fun AuthenticatedHome(
             enabled = !busy,
             modifier = Modifier.fillMaxWidth()
         ) { Text("Gerir categorias") }
+
+        Button(
+            onClick = { showingSectors = true },
+            enabled = !busy,
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("Gerir setores") }
 
         Button(
             onClick = { showingPinChange = !showingPinChange },
