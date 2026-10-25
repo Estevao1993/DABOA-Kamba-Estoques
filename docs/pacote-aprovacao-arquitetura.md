@@ -5,6 +5,14 @@
 **Finalidade:** permitir uma decisão explícita sobre a arquitetura antes de iniciar o modelo de dados documental.  
 **Limite:** este pacote não autoriza código, base física, telas finais, testes executados, APK ou homologação.
 
+## Estado da implementação atual
+
+Na branch `feat/fase-02-categorias`, o código contém uma fundação Android/Kotlin com Jetpack Compose, autenticação local e persistência Room/SQLite. `AppDatabase` está na versão 3 e declara `MIGRATION_1_2` e `MIGRATION_2_3`, bem como entidades para autenticação, categorias e setores.
+
+Esta implementação parcial descreve o estado do código; não constitui aprovação da arquitetura global da V1.0.
+
+**Estado da arquitetura global: NÃO APROVADO.**
+
 ## 1. Decisões e direções registadas
 
 | Tema | Estado documental | Limite que deve ser preservado |
@@ -93,11 +101,13 @@ O proprietário aprovou a metodologia híbrida: prioridade à execução increme
 **Estado deste registo:** diretiva de trabalho aprovada; pacote de arquitetura permanece por decisão explícita própria. Nenhum teste ou implementação é declarado por este registo.
 
 
-## Adenda de reconciliação de implementação — 2026-10-24
+## Adenda de reconciliação de implementação — 2026-10-25
 
 Este pacote foi preparado originalmente antes da implementação e contém frases históricas sobre inexistência de código/base. Essas frases não descrevem a árvore atual da branch `feat/fase-02-categorias`.
 
-O código confirma fundação Android Kotlin/Compose e autenticação local na APK 0.1, Room/SQLite com `AppDatabase` versão 2 e migração 1→2, e entidade/DAO/repositório/ecrã para gestão de categorias.
+O código confirma fundação Android Kotlin/Compose e autenticação local na APK 0.1, Room/SQLite com `AppDatabase` versão 3 e migrações 1→2 e 2→3, além de entidades, DAOs e repositórios para categorias e setores. Os testes instrumentados de setores incluem um teste de migração v2→v3 que verifica a preservação de uma categoria existente e a criação da tabela e do índice de setores.
 
-Esta evidência não substitui a aprovação explícita do pacote: a **arquitetura global continua NÃO APROVADA**. A implementação parcial não aprova modelo global, setores/produtos/movimentos, permissões finais, backup/restauro, novos módulos, testes adicionais ou homologação.
+O workflow `Android foundation build`, execução `40167270907`, terminou com conclusão `success`; isto não deve ser usado para afirmar que todos os artefactos foram disponibilizados.
+
+Esta evidência não substitui a aprovação explícita deste pacote: a **arquitetura global continua NÃO APROVADA**. A implementação parcial não aprova o modelo global, produtos/movimentos, permissões finais, backup/restauro, novos módulos, testes adicionais ou homologação.
 
