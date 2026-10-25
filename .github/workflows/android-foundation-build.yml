@@ -1,7 +1,7 @@
 name: Android foundation build
 
-# Registers manual dispatch on the default branch. The experimental build
-# and release logic lives only on feat/apk-01-auth-implementation.
+# Registers the manual Run workflow control on the default branch.
+# Select the branch containing the exact code to build in the branch selector.
 on:
   workflow_dispatch:
 
@@ -10,10 +10,12 @@ permissions:
 
 jobs:
   default-branch-notice:
-    name: Select the experimental authentication branch
+    name: Explain manual APK build branch selection
     runs-on: ubuntu-latest
     steps:
-      - name: Explain the supported release branch
+      - name: Explain the supported release branches
         run: |
-          echo "This default-branch workflow only enables the manual Run workflow control."
-          echo "To build and publish the experimental APK, select feat/apk-01-auth-implementation."
+          echo "This default-branch workflow only registers the manual Run workflow control."
+          echo "For the Phase 2 product-catalog APK, select feat/fase-02-produtos-arquitetura in the branch selector."
+          echo "For the authentication foundation APK, select feat/apk-01-auth-implementation."
+          echo "On the selected branch, enable publish_experimental_release only when you explicitly want to publish a GitHub prerelease."
