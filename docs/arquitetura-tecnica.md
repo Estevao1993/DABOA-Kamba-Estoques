@@ -67,12 +67,12 @@ A API 26 procura equilibrar o suporte a aparelhos antigos com a manutenção de 
 |---|---|---|
 | Linguagem | Kotlin | **Decidido** |
 | Interface Android | Jetpack Compose | **Decidido** |
-| Arquitetura por camadas | Apresentação, aplicação, domínio e dados | Proposta arquitetural a consolidar |
+| Arquitetura por camadas | Apresentação, aplicação, domínio e dados | Base aprovada; contratos concretos refinados por módulo |
 | Armazenamento local | SQLite | Aprovado como base técnica; esquema global sujeito à modelagem |
 | Camada de persistência | Room | Aprovado como base técnica; migrações continuam sujeitas a testes |
-| Operações assíncronas | Coroutines | Proposta |
-| Estado observável | StateFlow | Proposta |
-| Navegação | Navigation Compose | Proposta |
+| Operações assíncronas | Coroutines | Base aprovada; uso concreto conforme o módulo |
+| Estado observável | StateFlow | Base aprovada; uso concreto conforme o módulo |
+| Navegação | Navigation Compose | Base aprovada; dependência confirmada no build |
 | Versão mínima | minSdk 26 | Recomendação técnica registada; validação pendente |
 | Versão-alvo inicial | targetSdk 36 | Referência inicial; confirmar antes de configurar/publicar |
 | Leitura por câmara | CameraX ou alternativa compatível | Pendente de confirmação de âmbito |
