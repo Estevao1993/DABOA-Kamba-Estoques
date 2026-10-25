@@ -46,4 +46,45 @@ class ProductRepositoryInstrumentedTest {
   val active = categories.create("Consumíveis") as CategoryResult.Success
   assertTrue(products.create("Papel", "", active.category.id, "kg", "CONTAVEL") is ProductResult.Invalid)
  }
+
+ @Test fun updatesProductFieldsAndAllowsKeepingItsOwnCode() = runBlocking {
+  val category = categories.create("Alimentos") as CategoryResult.Success
+  val created = products.create("Arroz", "SKU-10", category.category.id, "un", "CONTAVEL") as ProductResult.Success
+
+  val result = products.update(
+   created.product.id, "Arroz integral", "SKU-10", category.category.id, "un", "CONTAVEL", 200L
+  )
+
+  assertTrue(result is ProductResult.Success)
+  val updated = (result as ProductResult.Success).product
+  assertEquals("Arroz integral", updated.name)
+  assertEquals("SKU-10", updated.code)
+  assertEquals(200L, updated.updatedAtUtcMillis)
+  assertEquals(1, products.search("integral").size)
+ }
+
+ @Test fun rejectsUpdatingProductToAnotherProductsCode() = runBlocking {
+  val category = categories.create("Bebidas") as CategoryResult.Success
+  val first = products.create("Água", "SKU-1", category.category.id, "un", "CONTAVEL") as ProductResult.Success
+  products.create("Sumo", "SKU-2", category.category.id, "un", "CONTAVEL")
+
+  val result = products.update(first.product.id, "Água mineral", "SKU-2", category.category.id, "un", "CONTAVEL")
+
+  assertEquals(ProductResult.DuplicateCode, result)
+  assertEquals("Água", database.productDao().findById(first.product.id)?.name)
+ }
+
+ @Test fun deactivationHidesProductButPreservesItsRecord() = runBlocking {
+  val category = categories.create("Limpeza") as CategoryResult.Success
+  val created = products.create("Detergente", "SKU-D", category.category.id, "un", "CONTAVEL") as ProductResult.Success
+
+  val result = products.deactivate(created.product.id, 300L)
+
+  assertTrue(result is ProductResult.Success)
+  assertTrue(products.listActive().isEmpty())
+  val persisted = database.productDao().findById(created.product.id)
+  assertNotNull(persisted)
+  assertFalse(persisted!!.isActive)
+  assertEquals(300L, persisted.updatedAtUtcMillis)
+ }
 }
