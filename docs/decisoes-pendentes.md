@@ -357,3 +357,10 @@ Por delegação explícita do proprietário, ficam **decididos documentalmente**
 Registo detalhado: [Fecho documental das decisões operacionais A–D](decisoes-operacionais-fecho-a-d.md). Para estes quatro assuntos, esta decisão mais recente substitui estados anteriores de “proposta” ou “pendente” diretamente contraditórios; o histórico não é apagado.
 
 **Limites mantidos:** D está fechado apenas ao nível conceptual. Esquema físico Room/SQLite, entidades/tabelas finais, tipos, constraints, índices e migrações continuam sujeitos a modelagem e gate próprios. Autoaprovação de ajustes fica desativada por omissão até existirem limites/condições verificáveis. Preços/CSV, lotes/FEFO, backup/restauro, leitores, relógio offline e limites concretos de segunda aprovação permanecem pendentes para as capacidades dependentes. Nenhuma implementação, execução de testes ou homologação decorre deste registo.
+
+
+## Reconciliação de estado — arquitetura-base (2026-10-26)
+
+**Atualização do estado:** a arquitetura-base foi aprovada pelo proprietário em 2026-10-25. Esta decisão posterior substitui as frases históricas anteriores que descrevem a arquitetura como totalmente “EM ELABORAÇÃO” ou ainda não aprovada. Essas frases são preservadas como registo do estado anterior à aprovação e não devem ser usadas isoladamente para descrever o estado atual.
+
+A aprovação da arquitetura-base não significa que o modelo físico de dados esteja fechado, que todos os contratos de capacidade estejam decididos, nem que qualquer código novo esteja autorizado. Room/SQLite é a tecnologia-base adotada; entidades/tabelas finais, tipos, constraints, índices, estratégia de migrações e eventuais projeções de saldo continuam sujeitos à modelagem e ao respetivo gate. As decisões A–D do documento [Fecho documental das decisões operacionais A–D](decisoes-operacionais-fecho-a-d.md) estão fechadas documentalmente nos limites nele declarados. Preços/CSV, critérios finais de lotes/FEFO, backup/restauro detalhado, relógio offline e limites numéricos de segunda aprovação permanecem pendentes para as capacidades dependentes.
