@@ -15,6 +15,7 @@ on:
       - feat/apk-01-password-change
       - feat/fase-02-categorias
       - fix/experimental-apk-release-current-branch
+      - fix/room-v4-schema-persistence
   workflow_dispatch:
     inputs:
       publish_experimental_release:
