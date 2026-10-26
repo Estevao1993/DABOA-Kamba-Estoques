@@ -269,3 +269,10 @@ Esta atualização clarifica o estado documental após a existência da APK expe
 - **Gate:** antes do modelo de dados operacional, o proprietário deve rever o pacote arquitetural e aprovar explicitamente a arquitetura e os fluxos funcionais aplicáveis. As capacidades com decisões pendentes devem permanecer fora da modelagem detalhada e da implementação até serem decididas.
 
 A existência de código, entidades Room ou uma APK experimental não equivale a aprovação arquitetural global, teste de aceitação ou homologação. Esta reconciliação é documental e não autoriza código, esquema físico, testes ou alterações da APK.
+
+
+## 16. Reconciliação posterior — aprovação da arquitetura-base (2026-10-26)
+
+O proprietário aprovou a **arquitetura-base** em 2026-10-25. As secções históricas anteriores que indicam que toda a arquitetura continua “EM ELABORAÇÃO” refletem o estado documental anterior e devem ser lidas com esta atualização. A base tecnológica adotada é Android nativo, Kotlin, Jetpack Compose e persistência local offline com SQLite/Room, sem credenciais administrativas embutidas.
+
+O âmbito desta aprovação é a base arquitetural, não um esquema físico completo nem uma autorização geral para implementar todas as capacidades. O modelo físico Room/SQLite — entidades e relações finais, tipos, constraints, índices, migrações, transações e eventual projeção de saldos — ainda deve ser modelado e revisto antes da implementação. Capacidades dependentes de decisões em aberto continuam condicionadas pelos documentos de política. A PR documental A–D consolida os contratos operacionais sem declarar código, build, testes ou homologação novos.

@@ -92,3 +92,10 @@ Uma pendência pode ser adiada apenas se a capacidade dependente ficar explicita
 Após revisão e aprovação explícita da arquitetura e dos fluxos aplicáveis, poderá ser proposta uma etapa separada de modelo de dados documental. Essa etapa não cria automaticamente uma base física. A implementação continuará a exigir autorização própria, revisão, testes e evidências.
 
 Esta revisão não alterou código Kotlin, entidades Room, Gradle, workflows ou APK.
+
+
+## 9. Reconciliação de estado — aprovação da arquitetura-base (2026-10-26)
+
+Em 2026-10-25, o proprietário aprovou a **arquitetura-base**. Por isso, o cabeçalho e as declarações anteriores de “NÃO APROVADO” devem ser interpretados como estado deste pacote em 19 de outubro de 2026, anterior à decisão posterior, e não como negação da aprovação da base.
+
+Esta atualização não declara aprovado retroativamente cada detalhe listado nas secções anteriores. A base tecnológica Android nativo/Kotlin/Jetpack Compose com persistência local SQLite/Room está adotada. O modelo físico de dados e os detalhes de entidades, tipos, constraints, índices, migrações e operações transacionais continuam a exigir modelagem/revisão próprias; os contratos de capacidades que permanecem pendentes não ficam implicitamente decididos. O fecho documental A–D é referido em [decisoes-operacionais-fecho-a-d.md](decisoes-operacionais-fecho-a-d.md). Nenhuma implementação ou homologação decorre desta reconciliação.
