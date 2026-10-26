@@ -60,6 +60,7 @@ class ProductRepository(private val database: AppDatabase) {
   val normalizedCode = code?.let(ProductNamePolicy::normalized)
   return database.withTransaction {
    val current = dao.findById(id) ?: return@withTransaction ProductResult.NotFound
+   if (!current.isActive) return@withTransaction ProductResult.Invalid("Produto desativado não pode ser editado.")
    val category = categoryDao.findById(categoryId)
    if (category == null || !category.isActive) return@withTransaction ProductResult.CategoryUnavailable
    if (normalizedCode != null) {
