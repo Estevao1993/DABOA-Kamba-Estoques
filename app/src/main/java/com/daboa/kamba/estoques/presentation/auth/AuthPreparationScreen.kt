@@ -35,8 +35,10 @@ import com.daboa.kamba.estoques.data.auth.AuthRepositoryImpl
 import com.daboa.kamba.estoques.data.local.AppDatabase
 import com.daboa.kamba.estoques.data.local.CategoryRepository
 import com.daboa.kamba.estoques.data.local.SectorRepository
+import com.daboa.kamba.estoques.data.local.ProductRepository
 import com.daboa.kamba.estoques.presentation.catalog.CategoryManagementScreen
 import com.daboa.kamba.estoques.presentation.catalog.SectorManagementScreen
+import com.daboa.kamba.estoques.presentation.catalog.ProductManagementScreen
 import com.daboa.kamba.estoques.domain.auth.AuthResult
 import com.daboa.kamba.estoques.domain.auth.AuthSession
 import com.daboa.kamba.estoques.domain.auth.BootstrapState
@@ -49,6 +51,7 @@ fun AuthPreparationScreen() {
     val repository = remember(database) { AuthRepositoryImpl(database) }
     val categoryRepository = remember(database) { CategoryRepository(database) }
     val sectorRepository = remember(database) { SectorRepository(database) }
+    val productRepository = remember(database) { ProductRepository(database) }
     val sessionUser by AuthSession.user.collectAsState()
     var bootstrapState by remember { mutableStateOf<BootstrapState?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -68,6 +71,7 @@ fun AuthPreparationScreen() {
                 displayName = sessionUser!!.displayName,
                 categoryRepository = categoryRepository,
                 sectorRepository = sectorRepository,
+                productRepository = productRepository,
                 feedback = message,
                 busy = busy,
                 onLogout = {
@@ -321,6 +325,7 @@ private fun AuthenticatedHome(
     displayName: String,
     categoryRepository: CategoryRepository,
     sectorRepository: SectorRepository,
+    productRepository: ProductRepository,
     feedback: String?,
     busy: Boolean,
     onLogout: () -> Unit,
@@ -329,9 +334,25 @@ private fun AuthenticatedHome(
     var showingPinChange by remember { mutableStateOf(false) }
     var showingCategories by remember { mutableStateOf(false) }
     var showingSectors by remember { mutableStateOf(false) }
+    var showingProducts by remember { mutableStateOf(false) }
     var currentPin by remember { mutableStateOf("") }
     var newPin by remember { mutableStateOf("") }
     var confirmation by remember { mutableStateOf("") }
+
+    if (showingProducts) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Button(
+                onClick = { showingProducts = false },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)
+            ) { Text("Voltar à área principal") }
+            ProductManagementScreen(
+                repository = productRepository,
+                categoryRepository = categoryRepository,
+                modifier = Modifier.weight(1f)
+            )
+        }
+        return
+    }
 
     if (showingSectors) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -375,7 +396,7 @@ private fun AuthenticatedHome(
         Text("Sessão autenticada", style = MaterialTheme.typography.titleLarge)
         Text("Bem-vindo, $displayName.")
         Text(
-            "Esta é a área protegida mínima da APK 0.1. Os módulos de stock ainda não fazem parte desta etapa.",
+            "Área protegida local. Categorias, setores e produtos estão disponíveis para cadastro mestre.",
             style = MaterialTheme.typography.bodyMedium
         )
 
@@ -384,6 +405,12 @@ private fun AuthenticatedHome(
             enabled = !busy,
             modifier = Modifier.fillMaxWidth()
         ) { Text("Gerir categorias") }
+
+        Button(
+            onClick = { showingProducts = true },
+            enabled = !busy,
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("Gerir produtos") }
 
         Button(
             onClick = { showingSectors = true },

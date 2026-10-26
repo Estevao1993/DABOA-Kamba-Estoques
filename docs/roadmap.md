@@ -34,7 +34,15 @@ A aprovação de um documento não significa que o código, a base de dados, os 
 - **Fase 12 — Auditoria:** interface de consulta e filtros sobre registos produzidos desde a fundação.
 - **Fase 13 — Acabamento e homologação:** aplicar a identidade visual fornecida e aprovada pelo proprietário; desempenho, testes integrados e APK. Nenhuma versão gráfica fica aprovada apenas por constar neste roadmap.
 
-## Estado atual reconciliado — 2026-10-24
+## Estado reconciliado — 2026-10-25
+
+- A arquitetura-base foi explicitamente aprovada pelo proprietário em 2026-10-25; decisões operacionais específicas permanecem pendentes.
+- Na branch-base `feat/fase-02-categorias`, categorias e setores estão implementados; o commit `9fa92888ec5b49f4e14d46e57f8f3132447ab95c` tem evidência de CI verde na execução #73 (`40231353300`).
+- A Fase 2 não estava completa na branch-base porque o cadastro de produtos ainda não existia.
+- Branch de trabalho aberta para completar produtos e reconciliar documentação: `feat/fase-02-produtos-arquitetura`. O resultado ainda requer CI e revisão antes de integração.
+- Não avançar para Fase 3 até o cadastro de produtos estar integrado e a Fase 2 fechada com evidências.
+  
+## Estado histórico anterior — 2026-10-24
 
 - A fundação Android e a autenticação local da **APK 0.1** estão presentes na branch `feat/apk-01-auth-implementation`.
 - O histórico de trabalho regista uma release de debug experimental; isso não representa a V1.0 completa nem homologação de produção.

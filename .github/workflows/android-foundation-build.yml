@@ -7,6 +7,7 @@ on:
       - feat/apk-01-fundacao-autenticacao-plano
       - feat/apk-01-password-change
       - feat/fase-02-categorias
+      - feat/fase-02-produtos-arquitetura
   pull_request:
     branches:
       - feat/apk-01-auth-implementation
@@ -130,7 +131,7 @@ jobs:
     name: Publish experimental APK release
     if: >-
       github.event_name == 'workflow_dispatch' &&
-      (github.ref == 'refs/heads/feat/apk-01-password-change' || github.ref == 'refs/heads/feat/fase-02-categorias' || github.ref == 'refs/heads/fix/experimental-apk-release-current-branch') &&
+      (github.ref == 'refs/heads/feat/apk-01-password-change' || github.ref == 'refs/heads/feat/fase-02-categorias' || github.ref == 'refs/heads/feat/fase-02-produtos-arquitetura' || github.ref == 'refs/heads/fix/experimental-apk-release-current-branch') &&
       inputs.publish_experimental_release == true
     needs: debug-build
     runs-on: ubuntu-latest
