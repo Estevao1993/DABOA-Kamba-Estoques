@@ -87,4 +87,25 @@ class ProductRepositoryInstrumentedTest {
   assertFalse(persisted!!.isActive)
   assertEquals(300L, persisted.updatedAtUtcMillis)
  }
+ @Test fun searchTreatsSqlWildcardsAsLiteralText() = runBlocking {
+  val category = categories.create("Alimentos") as CategoryResult.Success
+  products.create("Arroz 100% integral", "SKU_10", category.category.id, "un", "CONTAVEL")
+  products.create("Arroz comum", "SKU-20", category.category.id, "un", "CONTAVEL")
+  assertEquals(1, products.search("%").size)
+  assertEquals(1, products.search("_").size)
+  assertEquals(0, products.search("arroz%").size)
+ }
+
+ @Test fun rejectsEditingDeactivatedProductWithoutChangingStoredRecord() = runBlocking {
+  val category = categories.create("Limpeza") as CategoryResult.Success
+  val created = products.create("Detergente", "SKU-D2", category.category.id, "un", "CONTAVEL", 100L) as ProductResult.Success
+  products.deactivate(created.product.id, 200L)
+  val result = products.update(created.product.id, "Detergente novo", "SKU-D2", category.category.id, "un", "CONTAVEL", 300L)
+  assertTrue(result is ProductResult.Invalid)
+  val stored = database.productDao().findById(created.product.id)!!
+  assertEquals("Detergente", stored.name)
+  assertFalse(stored.isActive)
+  assertEquals(200L, stored.updatedAtUtcMillis)
+ }
+
 }
