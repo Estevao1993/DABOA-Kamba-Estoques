@@ -106,3 +106,10 @@ O proprietário aprovou documentalmente a seguinte direção funcional para a V1
 - Repetição do pedido sobre movimento já revertido: impedir dupla reversão acidental.
 
 **Limites:** revisão controlada não significa proibição definitiva da correção. Permanecem pendentes a matriz de permissões, o responsável e o procedimento para concluir a revisão, a identificação operacional das dependências e o tratamento específico de lotes/conferências. Não se aprova reversão parcial por omissão. Esta direção não aprova a arquitetura, modelagem, código, testes ou homologação.
+
+
+## Reconciliação de estado — ciclo de vida decidido documentalmente (2026-10-26)
+
+O ciclo de vida mínimo da V1.0 foi consolidado no [fecho documental das decisões operacionais A–D](decisoes-operacionais-fecho-a-d.md): rascunhos podem ser cancelados sem evento contabilístico; movimentos confirmados são imutáveis no fluxo normal; correções após confirmação usam eventos compensatórios ligados ao original; transferências e reversões de transferência são atómicas; reversão parcial não é permitida por omissão; movimentos posteriores dependentes, conferências encerradas ou possível saldo negativo exigem revisão controlada e autorização explícita.
+
+Esta decisão documental não equivale a implementação, teste ou homologação. A matriz e as permissões críticas seguem o padrão seguro registado no documento de fecho; os limites concretos de segunda aprovação e os detalhes de lotes/conferências continuam sujeitos aos gates específicos.
