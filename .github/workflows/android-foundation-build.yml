@@ -129,6 +129,10 @@ jobs:
           echo "Room schema JSON count: $schema_count"
           test "$schema_count" -gt 0
           test -s app/schemas/com.daboa.kamba.estoques.data.local.AppDatabase/4.json
+          echo "=== BEGIN AUTHENTIC ROOM SCHEMA v4 JSON ==="
+          cat app/schemas/com.daboa.kamba.estoques.data.local.AppDatabase/4.json
+          echo
+          echo "=== END AUTHENTIC ROOM SCHEMA v4 JSON ==="
 
       - name: Upload generated Room schemas
         id: upload-room-schemas
