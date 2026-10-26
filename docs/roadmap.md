@@ -29,3 +29,10 @@ Documentação em consolidação. A existência das fases abaixo descreve uma se
 
 ## Gate antes da implementação
 Consolidar e obter revisão/aprovação da arquitetura, requisitos, fluxos funcionais e modelo de dados; preparar a estrutura técnica e os mockups conforme a sequência aprovada. Só depois de cumprir os gates e receber autorização própria poderá ser criado o banco físico ou iniciado código de aplicação.
+
+
+## Reconciliação de estado — arquitetura-base aprovada (2026-10-26)
+
+A arquitetura-base foi aprovada pelo proprietário em 2026-10-25; a formulação histórica da Fase 1 que descreve SQLite como “proposta ainda não aprovada” antecede essa decisão e não representa o estado atual. Android nativo, Kotlin, Jetpack Compose e persistência local offline com SQLite/Room constituem a base adotada.
+
+O estado de planeamento das fases não se altera por esta correção: aprovação arquitetural não comprova que funcionalidades estejam implementadas ou homologadas. O modelo físico Room/SQLite deve ser modelado e revisto separadamente; as capacidades dependentes de decisões ainda pendentes continuam bloqueadas até os respetivos contratos serem fechados. A implementação segue os gates de revisão, autorização, testes e evidência já definidos neste roadmap.
