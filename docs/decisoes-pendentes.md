@@ -348,3 +348,12 @@ As recomendações são coerentes como base prudente para o projeto, desde que o
 
 ### Critério para estas propostas
 O proprietário pode aceitar, alterar ou manter cada item pendente. Se ficar pendente, a capacidade dependente não deve ser modelada como se a decisão estivesse tomada. Estas propostas procuram reduzir riscos sem inventar limites de negócio.
+
+
+## Fecho documental das decisões operacionais A–D (2026-10-26)
+
+Por delegação explícita do proprietário, ficam **decididos documentalmente**: (A) contrato de estoque inicial por sessão de carga atómica, sem duplicação e com reposições posteriores como entradas normais; (B) padrão mínimo de permissões dos perfis Operador, Supervisor/Responsável e Administrador, com menor privilégio e poderes críticos explícitos; (C) ciclo de vida de movimentos, cancelamento antes da confirmação e evento compensatório auditável após confirmação, com transferências atómicas e revisão de dependências; e (D) consolidação do modelo de dados conceptual e das suas invariantes.
+
+Registo detalhado: [Fecho documental das decisões operacionais A–D](decisoes-operacionais-fecho-a-d.md). Para estes quatro assuntos, esta decisão mais recente substitui estados anteriores de “proposta” ou “pendente” diretamente contraditórios; o histórico não é apagado.
+
+**Limites mantidos:** D está fechado apenas ao nível conceptual. Esquema físico Room/SQLite, entidades/tabelas finais, tipos, constraints, índices e migrações continuam sujeitos a modelagem e gate próprios. Autoaprovação de ajustes fica desativada por omissão até existirem limites/condições verificáveis. Preços/CSV, lotes/FEFO, backup/restauro, leitores, relógio offline e limites concretos de segunda aprovação permanecem pendentes para as capacidades dependentes. Nenhuma implementação, execução de testes ou homologação decorre deste registo.
