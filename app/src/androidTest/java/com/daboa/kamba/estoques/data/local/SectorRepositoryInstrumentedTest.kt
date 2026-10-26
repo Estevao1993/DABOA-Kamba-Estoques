@@ -292,7 +292,7 @@ class SectorRepositoryInstrumentedTest {
             assertTrue("Expected index $indexName to exist", it.moveToFirst())
             tableName = it.getString(0)
         }
-        val indexes = db.query("PRAGMA index_list(${tableName ?: error(\"Missing index table for $indexName\")})")
+        val indexes = db.query("PRAGMA index_list(${tableName ?: error("Missing index table for $indexName")})")
         var foundUnique: Boolean? = null
         indexes.use {
             val nameColumn = it.getColumnIndexOrThrow("name")
