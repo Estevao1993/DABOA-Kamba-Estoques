@@ -155,6 +155,100 @@ class SectorRepositoryInstrumentedTest {
         }
     }
 
+    @Test fun migration1To2CreatesCategoriesAndUniqueNormalizedNameIndex() {
+        val sqlDb = database.openHelper.writableDatabase
+        sqlDb.execSQL("DROP TABLE IF EXISTS stock_categories")
+
+        AppDatabase.MIGRATION_1_2.migrate(sqlDb)
+
+        val table = sqlDb.query(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'stock_categories'"
+        )
+        table.use { assertTrue("Migration 1→2 should create stock_categories", it.moveToFirst()) }
+
+        val indexes = sqlDb.query("PRAGMA index_list(stock_categories)")
+        var hasUniqueNormalizedIndex = false
+        indexes.use {
+            val nameColumn = it.getColumnIndexOrThrow("name")
+            val uniqueColumn = it.getColumnIndexOrThrow("unique")
+            while (it.moveToNext()) {
+                if (it.getString(nameColumn) == "index_stock_categories_name_normalized") {
+                    hasUniqueNormalizedIndex = it.getInt(uniqueColumn) == 1
+                }
+            }
+        }
+        assertTrue("Migration 1→2 should create a unique normalized-name index", hasUniqueNormalizedIndex)
+    }
+
+    @Test fun migration2To3CreatesSectorsAndUniqueNormalizedNameIndex() {
+        val sqlDb = database.openHelper.writableDatabase
+        sqlDb.execSQL("DROP TABLE IF EXISTS stock_sectors")
+
+        AppDatabase.MIGRATION_2_3.migrate(sqlDb)
+
+        val table = sqlDb.query(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'stock_sectors'"
+        )
+        table.use { assertTrue("Migration 2→3 should create stock_sectors", it.moveToFirst()) }
+
+        val indexes = sqlDb.query("PRAGMA index_list(stock_sectors)")
+        var hasUniqueNormalizedIndex = false
+        indexes.use {
+            val nameColumn = it.getColumnIndexOrThrow("name")
+            val uniqueColumn = it.getColumnIndexOrThrow("unique")
+            while (it.moveToNext()) {
+                if (it.getString(nameColumn) == "index_stock_sectors_name_normalized") {
+                    hasUniqueNormalizedIndex = it.getInt(uniqueColumn) == 1
+                }
+            }
+        }
+        assertTrue("Migration 2→3 should create a unique normalized-name index", hasUniqueNormalizedIndex)
+    }
+
+    @Test fun migration3To4CreatesProductsIndexesAndRestrictedCategoryForeignKey() {
+        val sqlDb = database.openHelper.writableDatabase
+        sqlDb.execSQL("DROP TABLE IF EXISTS stock_products")
+
+        AppDatabase.MIGRATION_3_4.migrate(sqlDb)
+
+        val table = sqlDb.query(
+            "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'stock_products'"
+        )
+        table.use { assertTrue("Migration 3→4 should create stock_products", it.moveToFirst()) }
+
+        val indexes = sqlDb.query("PRAGMA index_list(stock_products)")
+        val foundIndexes = mutableMapOf<String, Boolean>()
+        indexes.use {
+            val nameColumn = it.getColumnIndexOrThrow("name")
+            val uniqueColumn = it.getColumnIndexOrThrow("unique")
+            while (it.moveToNext()) foundIndexes[it.getString(nameColumn)] = it.getInt(uniqueColumn) == 1
+        }
+        assertTrue(foundIndexes.containsKey("index_stock_products_category_id"))
+        assertTrue(foundIndexes.containsKey("index_stock_products_name_normalized"))
+        assertEquals(true, foundIndexes["index_stock_products_code_normalized"])
+
+        val foreignKeys = sqlDb.query("PRAGMA foreign_key_list(stock_products)")
+        var foundCategoryForeignKey = false
+        foreignKeys.use {
+            val tableColumn = it.getColumnIndexOrThrow("table")
+            val fromColumn = it.getColumnIndexOrThrow("from")
+            val toColumn = it.getColumnIndexOrThrow("to")
+            val updateColumn = it.getColumnIndexOrThrow("on_update")
+            val deleteColumn = it.getColumnIndexOrThrow("on_delete")
+            while (it.moveToNext()) {
+                if (it.getString(tableColumn) == "stock_categories" &&
+                    it.getString(fromColumn) == "category_id" &&
+                    it.getString(toColumn) == "id"
+                ) {
+                    assertEquals("RESTRICT", it.getString(updateColumn))
+                    assertEquals("RESTRICT", it.getString(deleteColumn))
+                    foundCategoryForeignKey = true
+                }
+            }
+        }
+        assertTrue("Migration 3→4 should add the restricted category foreign key", foundCategoryForeignKey)
+    }
+
     private fun createVersion2Schema(db: SQLiteDatabase) {
         db.execSQL(
             """
