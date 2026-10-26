@@ -283,20 +283,16 @@ class SectorRepositoryInstrumentedTest {
         indexName: String,
         unique: Boolean
     ) {
+        var tableName: String? = null
         val cursor = db.query(
             "SELECT tbl_name FROM sqlite_master WHERE type = 'index' AND name = ?",
             arrayOf(indexName)
         )
-        cursor.use { assertTrue("Expected index $indexName to exist", it.moveToFirst()) }
-
-        val tableName = cursor.let {
-            val lookup = db.query(
-                "SELECT tbl_name FROM sqlite_master WHERE type = 'index' AND name = ?",
-                arrayOf(indexName)
-            )
-            lookup.use { c -> if (c.moveToFirst()) c.getString(0) else error("Missing index $indexName") }
+        cursor.use {
+            assertTrue("Expected index $indexName to exist", it.moveToFirst())
+            tableName = it.getString(0)
         }
-        val indexes = db.query("PRAGMA index_list($tableName)")
+        val indexes = db.query("PRAGMA index_list(${tableName ?: error(\"Missing index table for $indexName\")})")
         var foundUnique: Boolean? = null
         indexes.use {
             val nameColumn = it.getColumnIndexOrThrow("name")
