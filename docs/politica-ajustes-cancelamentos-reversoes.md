@@ -93,3 +93,10 @@ O proprietário aceitou a direção geral recomendada:
 Continuam por definir, antes da capacidade correspondente, as permissões para iniciar/aprovar/fechar a revisão, o tratamento de cada tipo de movimento dependente e a interação com lotes e conferências. A aceitação da direção geral não resolve automaticamente esses casos.
 
 **Estado atualizado:** direção geral aceite documentalmente; política operacional completa e arquitetura ainda dependem de consolidação e aprovação. Sem implementação, testes ou homologação.
+
+
+## Reconciliação de estado — ciclo de vida decidido documentalmente (2026-10-26)
+
+O ciclo de vida mínimo da V1.0 foi consolidado no [fecho documental das decisões operacionais A–D](decisoes-operacionais-fecho-a-d.md): rascunhos podem ser cancelados sem evento contabilístico; movimentos confirmados são imutáveis no fluxo normal; correções após confirmação usam eventos compensatórios ligados ao original; transferências e reversões de transferência são atómicas; reversão parcial não é permitida por omissão; movimentos posteriores dependentes, conferências encerradas ou possível saldo negativo exigem revisão controlada e autorização explícita.
+
+Esta decisão documental não equivale a implementação, teste ou homologação. Os limites concretos de segunda aprovação e os detalhes de lotes/conferências continuam sujeitos aos gates específicos.

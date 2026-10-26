@@ -89,3 +89,10 @@ O proprietário aceitou a recomendação de menor privilégio e de não conceder
 **Ainda pendente:** perfis finais e matriz por ação; quem submete/revê/encerra/reabre conferências; responsáveis por fechar investigação de movimentos dependentes; casos de segunda aprovação e recuperação de acesso. Esta aceitação não cria contas nem ativa permissões.
 
 **Estado atualizado:** princípio de menor privilégio aceite documentalmente; matriz operacional completa ainda por aprovar.
+
+
+## Reconciliação de estado — matriz mínima decidida documentalmente (2026-10-26)
+
+A matriz mínima da V1.0 deixa de estar globalmente “por aprovar” quanto às regras-base: aplicam-se os perfis Operador, Supervisor/Responsável e Administrador, a matriz e as atribuições padrão do [fecho documental das decisões operacionais A–D](decisoes-operacionais-fecho-a-d.md). O princípio de menor privilégio é vinculativo; o Administrador não herda automaticamente permissões críticas.
+
+A autoaprovação de ajustes permanece **desativada por omissão** até limites e condições verificáveis serem definidos. Os limites numéricos, critérios objetivos de suspeita/recorrência e configuração concreta de permissões por conta/perfil permanecem parâmetros operacionais a especificar antes de ativar a automação correspondente. Isto não cria nem ativa permissões no código; os critérios PERM-* não foram executados ou homologados.
