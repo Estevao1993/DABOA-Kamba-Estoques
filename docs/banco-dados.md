@@ -64,3 +64,10 @@ A unidade-base para artigos contáveis é `un`; para artigos mensuráveis, a sel
 - **Estado global:** o modelo físico global da V1.0 permanece por modelar e rever. As entidades futuras nesta proposta são conceptuais até serem especificadas e aprovadas. Não incluir bases de dados operacionais reais no repositório.
 
 A documentação distingue, assim, a **arquitetura-base aprovada**, a **persistência parcial implementada e validada nesta branch** e o **modelo físico global ainda pendente**. A conclusão do CI não equivale a homologação funcional completa nem a autorização para integrar o PR.
+
+
+## Reconciliación documental — modelo conceptual A–D (2026-10-26)
+
+O modelo de dados conceptual e as invariantes foram consolidados em [Fecho documental das decisões operacionais A–D](decisoes-operacionais-fecho-a-d.md). O contrato de abertura inicial usa sessão e linhas de carga, confirmadas atomicamente e ligadas a eventos de abertura; entradas posteriores são movimentos normais. O saldo não é editável no cadastro do produto: a fonte contabilística é o conjunto de eventos confirmados e válidos.
+
+Esta consolidação **não fecha o esquema físico**. Nomes finais das tabelas, tipos de coluna, constraints, índices, migrações Room e eventual projeção/cache de saldo precisam de modelagem e validação próprias antes de implementação. O registo histórico desta página continua a descrever a implementação observada na branch indicada na respetiva secção; não deve ser interpretado como inventário do código atual de outra branch.
