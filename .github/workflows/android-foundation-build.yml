@@ -112,6 +112,39 @@ jobs:
       - name: Compile debug variant
         run: gradle --no-daemon :app:assembleDebug
 
+      - name: Verify generated Room schemas
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "=== Room schema directory ==="
+          if [ -d app/schemas ]; then
+            find app/schemas -type f -maxdepth 5 -print
+          else
+            echo "::error::Expected app/schemas directory was not generated."
+            find app/build/generated -iname '*schema*' -o -iname '*.json' 2>/dev/null | head -200 || true
+            exit 1
+          fi
+          schema_count="$(find app/schemas -type f -name '*.json' | wc -l)"
+          echo "Room schema JSON count: $schema_count"
+          test "$schema_count" -gt 0
+          test -s app/schemas/com.daboa.kamba.estoques.data.local.AppDatabase/4.json
+
+      - name: Upload generated Room schemas
+        id: upload-room-schemas
+        continue-on-error: true
+        if: always() && hashFiles('app/schemas/**/*.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: daboa-room-schemas
+          path: app/schemas/**/*.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Warn when Room schemas cannot be uploaded
+        if: always() && steps.upload-room-schemas.outcome == 'failure'
+        run: echo "::warning::Room schema files were found but could not be uploaded. Check GitHub Actions artifact storage quota and retention settings."
+
       - name: Upload debug APK artifact (best effort when quota permits)
         id: upload-debug-apk
         continue-on-error: true
