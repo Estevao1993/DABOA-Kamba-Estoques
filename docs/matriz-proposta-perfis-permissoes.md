@@ -119,3 +119,10 @@ A conferência só pode ser encerrada com divergências abertas como **“Encerr
 O encerramento exige motivo, responsável, instante e referência à conferência/corte; cada divergência permanece aberta ou no seu estado de investigação, com o respetivo histórico. Se faltar verificação ou autorização obrigatória, a conferência permanece **Em revisão**. Reabrir exige permissão explícita e motivo, preservando o encerramento e o corte anteriores. A investigação de uma divergência não exige reabrir a conferência inteira quando a conferência histórica não precisa de correção.
 
 Mantém-se o padrão seguro já aceite: menor privilégio, sem autoaprovação por omissão e segunda aprovação proporcional ao risco, por pessoa diferente do solicitante quando obrigatória. A matriz operacional completa, os critérios objetivos de risco e as atribuições finais por ação continuam por aprovar. Esta secção não ativa permissões técnicas nem autoriza implementação.
+
+
+## Reconciliação de estado — matriz mínima decidida documentalmente (2026-10-26)
+
+A matriz mínima da V1.0 deixa de estar globalmente “por aprovar” quanto às regras-base: aplicam-se os perfis Operador, Supervisor/Responsável e Administrador, a matriz e as atribuições padrão do [fecho documental das decisões operacionais A–D](decisoes-operacionais-fecho-a-d.md). O princípio de menor privilégio é vinculativo; o Administrador não herda automaticamente permissões críticas.
+
+A autoaprovação de ajustes permanece **desativada por omissão** até limites e condições verificáveis serem definidos. Os limites numéricos, critérios objetivos de suspeita/recorrência e configuração concreta de permissões por conta/perfil permanecem parâmetros operacionais a especificar antes de ativar a automação correspondente. Isto não cria nem ativa permissões no código; os critérios PERM-* não foram executados ou homologados.
