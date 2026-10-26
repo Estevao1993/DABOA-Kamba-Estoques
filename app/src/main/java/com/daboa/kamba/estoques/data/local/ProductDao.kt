@@ -14,7 +14,7 @@ interface ProductDao {
  suspend fun findById(id: String): ProductEntity?
  @Query("SELECT * FROM stock_products WHERE code_normalized = :normalizedCode LIMIT 1")
  suspend fun findByNormalizedCode(normalizedCode: String): ProductEntity?
- @Query("SELECT * FROM stock_products WHERE is_active = 1 AND (name_normalized LIKE '%' || :query || '%' OR code_normalized LIKE '%' || :query || '%') ORDER BY name_normalized ASC")
+ @Query("SELECT * FROM stock_products WHERE is_active = 1 AND (instr(name_normalized, :query) > 0 OR instr(code_normalized, :query) > 0) ORDER BY name_normalized ASC")
  suspend fun search(query: String): List<ProductEntity>
  @Insert(onConflict = OnConflictStrategy.ABORT)
  suspend fun insert(product: ProductEntity)
