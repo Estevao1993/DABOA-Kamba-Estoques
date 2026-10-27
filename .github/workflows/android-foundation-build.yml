@@ -183,6 +183,21 @@ jobs:
 
           echo "Committed Room v4 schema matches the schema generated during this build."
 
+      - name: Upload generated Room schemas
+        id: upload-room-schemas
+        continue-on-error: true
+        if: always() && hashFiles('app/schemas/**/*.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: daboa-room-schemas
+          path: app/schemas/**/*.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Warn when Room schemas cannot be uploaded
+        if: always() && steps.upload-room-schemas.outcome == 'failure'
+        run: echo "::warning::Room schema files were found but could not be uploaded. Check GitHub Actions artifact storage quota and retention settings."
+
       - name: Upload debug APK artifact (best effort when quota permits)
         id: upload-debug-apk
         continue-on-error: true
