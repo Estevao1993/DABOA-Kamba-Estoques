@@ -1,0 +1,431 @@
+{
+"formatVersion": 1,
+"database": {
+"version": 4,
+"identityHash": "61086d78822bfbd6886520dc29207056",
+"entities": [
+{
+"tableName": "auth_users",
+"createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `display_name` TEXT NOT NULL, `login_normalized` TEXT NOT NULL, `password_hash` BLOB NOT NULL, `password_salt` BLOB NOT NULL, `password_scheme` TEXT NOT NULL, `password_cost` INTEGER NOT NULL, `is_active` INTEGER NOT NULL, `is_initial_admin` INTEGER NOT NULL, `created_at_utc_millis` INTEGER NOT NULL, `updated_at_utc_millis` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+"fields": [
+{
+"fieldPath": "id",
+"columnName": "id",
+"affinity": "TEXT",
+"notNull": true
+},
+{
+"fieldPath": "displayName",
+"columnName": "display_name",
+"affinity": "TEXT",
+"notNull": true
+},
+{
+"fieldPath": "loginNormalized",
+"columnName": "login_normalized",
+"affinity": "TEXT",
+"notNull": true
+},
+{
+"fieldPath": "passwordHash",
+"columnName": "password_hash",
+"affinity": "BLOB",
+"notNull": true
+},
+{
+"fieldPath": "passwordSalt",
+"columnName": "password_salt",
+"affinity": "BLOB",
+"notNull": true
+},
+{
+"fieldPath": "passwordScheme",
+"columnName": "password_scheme",
+"affinity": "TEXT",
+"notNull": true
+},
+{
+"fieldPath": "passwordCost",
+"columnName": "password_cost",
+"affinity": "INTEGER",
+"notNull": true
+},
+{
+"fieldPath": "isActive",
+"columnName": "is_active",
+"affinity": "INTEGER",
+"notNull": true
+},
+{
+"fieldPath": "isInitialAdmin",
+"columnName": "is_initial_admin",
+"affinity": "INTEGER",
+"notNull": true
+},
+{
+"fieldPath": "createdAtUtcMillis",
+"columnName": "created_at_utc_millis",
+"affinity": "INTEGER",
+"notNull": true
+},
+{
+"fieldPath": "updatedAtUtcMillis",
+"columnName": "updated_at_utc_millis",
+"affinity": "INTEGER",
+"notNull": true
+}
+],
+"primaryKey": {
+"autoGenerate": false,
+"columnNames": [
+"id"
+]
+},
+"indices": [
+{
+"name": "index_auth_users_login_normalized",
+"unique": true,
+"columnNames": [
+"login_normalized"
+],
+"orders": [],
+"createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_auth_users_login_normalized` ON `${TABLE_NAME}` (`login_normalized`)"
+}
+]
+},
+{
+"tableName": "auth_audit_events",
+"createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `event_type` TEXT NOT NULL, `user_id` TEXT, `occurred_at_utc_millis` INTEGER NOT NULL, `result_code` TEXT NOT NULL)",
+"fields": [
+{
+"fieldPath": "id",
+"columnName": "id",
+"affinity": "INTEGER",
+"notNull": true
+},
+{
+"fieldPath": "eventType",
+"columnName": "event_type",
+"affinity": "TEXT",
+"notNull": true
+},
+{
+"fieldPath": "userId",
+"columnName": "user_id",
+"affinity": "TEXT"
+},
+{
+"fieldPath": "occurredAtUtcMillis",
+"columnName": "occurred_at_utc_millis",
+"affinity": "INTEGER",
+"notNull": true
+},
+{
+"fieldPath": "resultCode",
+"columnName": "result_code",
+"affinity": "TEXT",
+"notNull": true
+}
+],
+"primaryKey": {
+"autoGenerate": true,
+"columnNames": [
+"id"
+]
+},
+"indices": [
+{
+"name": "index_auth_audit_events_occurred_at_utc_millis",
+"unique": false,
+"columnNames": [
+"occurred_at_utc_millis"
+],
+"orders": [],
+"createSql": "CREATE INDEX IF NOT EXISTS `index_auth_audit_events_occurred_at_utc_millis` ON `${TABLE_NAME}` (`occurred_at_utc_millis`)"
+}
+]
+},
+{
+"tableName": "auth_security_state",
+"createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `failed_attempts` INTEGER NOT NULL, `window_started_at_utc_millis` INTEGER NOT NULL, `blocked_until_utc_millis` INTEGER, `last_observed_time_utc_millis` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+"fields": [
+{
+"fieldPath": "id",
+"columnName": "id",
+"affinity": "INTEGER",
+"notNull": true
+},
+{
+"fieldPath": "failedAttempts",
+"columnName": "failed_attempts",
+"affinity": "INTEGER",
+"notNull": true
+},
+{
+"fieldPath": "windowStartedAtUtcMillis",
+"columnName": "window_started_at_utc_millis",
+"affinity": "INTEGER",
+"notNull": true
+},
+{
+"fieldPath": "blockedUntilUtcMillis",
+"columnName": "blocked_until_utc_millis",
+"affinity": "INTEGER"
+},
+{
+"fieldPath": "lastObservedTimeUtcMillis",
+"columnName": "last_observed_time_utc_millis",
+"affinity": "INTEGER",
+"notNull": true
+}
+],
+"primaryKey": {
+"autoGenerate": false,
+"columnNames": [
+"id"
+]
+}
+},
+{
+"tableName": "stock_categories",
+"createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `name_normalized` TEXT NOT NULL, `is_active` INTEGER NOT NULL, `created_at_utc_millis` INTEGER NOT NULL, `updated_at_utc_millis` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+"fields": [
+{
+"fieldPath": "id",
+"columnName": "id",
+"affinity": "TEXT",
+"notNull": true
+},
+{
+"fieldPath": "name",
+"columnName": "name",
+"affinity": "TEXT",
+"notNull": true
+},
+{
+"fieldPath": "nameNormalized",
+"columnName": "name_normalized",
+"affinity": "TEXT",
+"notNull": true
+},
+{
+"fieldPath": "isActive",
+"columnName": "is_active",
+"affinity": "INTEGER",
+"notNull": true
+},
+{
+"fieldPath": "createdAtUtcMillis",
+"columnName": "created_at_utc_millis",
+"affinity": "INTEGER",
+"notNull": true
+},
+{
+"fieldPath": "updatedAtUtcMillis",
+"columnName": "updated_at_utc_millis",
+"affinity": "INTEGER",
+"notNull": true
+}
+],
+"primaryKey": {
+"autoGenerate": false,
+"columnNames": [
+"id"
+]
+},
+"indices": [
+{
+"name": "index_stock_categories_name_normalized",
+"unique": true,
+"columnNames": [
+"name_normalized"
+],
+"orders": [],
+"createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_stock_categories_name_normalized` ON `${TABLE_NAME}` (`name_normalized`)"
+}
+]
+},
+{
+"tableName": "stock_sectors",
+"createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `name_normalized` TEXT NOT NULL, `is_active` INTEGER NOT NULL, `created_at_utc_millis` INTEGER NOT NULL, `updated_at_utc_millis` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+"fields": [
+{
+"fieldPath": "id",
+"columnName": "id",
+"affinity": "TEXT",
+"notNull": true
+},
+{
+"fieldPath": "name",
+"columnName": "name",
+"affinity": "TEXT",
+"notNull": true
+},
+{
+"fieldPath": "nameNormalized",
+"columnName": "name_normalized",
+"affinity": "TEXT",
+"notNull": true
+},
+{
+"fieldPath": "isActive",
+"columnName": "is_active",
+"affinity": "INTEGER",
+"notNull": true
+},
+{
+"fieldPath": "createdAtUtcMillis",
+"columnName": "created_at_utc_millis",
+"affinity": "INTEGER",
+"notNull": true
+},
+{
+"fieldPath": "updatedAtUtcMillis",
+"columnName": "updated_at_utc_millis",
+"affinity": "INTEGER",
+"notNull": true
+}
+],
+"primaryKey": {
+"autoGenerate": false,
+"columnNames": [
+"id"
+]
+},
+"indices": [
+{
+"name": "index_stock_sectors_name_normalized",
+"unique": true,
+"columnNames": [
+"name_normalized"
+],
+"orders": [],
+"createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_stock_sectors_name_normalized` ON `${TABLE_NAME}` (`name_normalized`)"
+}
+]
+},
+{
+"tableName": "stock_products",
+"createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `name_normalized` TEXT NOT NULL, `code` TEXT, `code_normalized` TEXT, `category_id` TEXT NOT NULL, `base_unit` TEXT NOT NULL, `quantity_type` TEXT NOT NULL, `is_active` INTEGER NOT NULL, `created_at_utc_millis` INTEGER NOT NULL, `updated_at_utc_millis` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`category_id`) REFERENCES `stock_categories`(`id`) ON UPDATE RESTRICT ON DELETE RESTRICT )",
+"fields": [
+{
+"fieldPath": "id",
+"columnName": "id",
+"affinity": "TEXT",
+"notNull": true
+},
+{
+"fieldPath": "name",
+"columnName": "name",
+"affinity": "TEXT",
+"notNull": true
+},
+{
+"fieldPath": "nameNormalized",
+"columnName": "name_normalized",
+"affinity": "TEXT",
+"notNull": true
+},
+{
+"fieldPath": "code",
+"columnName": "code",
+"affinity": "TEXT"
+},
+{
+"fieldPath": "codeNormalized",
+"columnName": "code_normalized",
+"affinity": "TEXT"
+},
+{
+"fieldPath": "categoryId",
+"columnName": "category_id",
+"affinity": "TEXT",
+"notNull": true
+},
+{
+"fieldPath": "baseUnit",
+"columnName": "base_unit",
+"affinity": "TEXT",
+"notNull": true
+},
+{
+"fieldPath": "quantityType",
+"columnName": "quantity_type",
+"affinity": "TEXT",
+"notNull": true
+},
+{
+"fieldPath": "isActive",
+"columnName": "is_active",
+"affinity": "INTEGER",
+"notNull": true
+},
+{
+"fieldPath": "createdAtUtcMillis",
+"columnName": "created_at_utc_millis",
+"affinity": "INTEGER",
+"notNull": true
+},
+{
+"fieldPath": "updatedAtUtcMillis",
+"columnName": "updated_at_utc_millis",
+"affinity": "INTEGER",
+"notNull": true
+}
+],
+"primaryKey": {
+"autoGenerate": false,
+"columnNames": [
+"id"
+]
+},
+"indices": [
+{
+"name": "index_stock_products_category_id",
+"unique": false,
+"columnNames": [
+"category_id"
+],
+"orders": [],
+"createSql": "CREATE INDEX IF NOT EXISTS `index_stock_products_category_id` ON `${TABLE_NAME}` (`category_id`)"
+},
+{
+"name": "index_stock_products_name_normalized",
+"unique": false,
+"columnNames": [
+"name_normalized"
+],
+"orders": [],
+"createSql": "CREATE INDEX IF NOT EXISTS `index_stock_products_name_normalized` ON `${TABLE_NAME}` (`name_normalized`)"
+},
+{
+"name": "index_stock_products_code_normalized",
+"unique": true,
+"columnNames": [
+"code_normalized"
+],
+"orders": [],
+"createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_stock_products_code_normalized` ON `${TABLE_NAME}` (`code_normalized`)"
+}
+],
+"foreignKeys": [
+{
+"table": "stock_categories",
+"onDelete": "RESTRICT",
+"onUpdate": "RESTRICT",
+"columns": [
+"category_id"
+],
+"referencedColumns": [
+"id"
+]
+}
+]
+}
+],
+"setupQueries": [
+"CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+"INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '61086d78822bfbd6886520dc29207056')"
+]
+}
+}

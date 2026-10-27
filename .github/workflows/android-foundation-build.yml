@@ -15,6 +15,7 @@ on:
       - feat/apk-01-password-change
       - feat/fase-02-categorias
       - fix/experimental-apk-release-current-branch
+      - fix/room-v4-schema-persistence
   workflow_dispatch:
     inputs:
       publish_experimental_release:
@@ -111,6 +112,91 @@ jobs:
 
       - name: Compile debug variant
         run: gradle --no-daemon :app:assembleDebug
+
+      - name: Verify committed Room v4 schema matches generated schema
+        shell: bash
+        run: |
+          set -euo pipefail
+          schema="app/schemas/com.daboa.kamba.estoques.data.local.AppDatabase/4.json"
+          test -s "$schema"
+
+          python3 - "$schema" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          schema_path = Path(sys.argv[1])
+          document = json.loads(schema_path.read_text(encoding="utf-8"))
+          database = document.get("database", {})
+          assert database.get("version") == 4, "Room schema version must be 4"
+
+          entities = {
+              entity.get("tableName"): entity
+              for entity in database.get("entities", [])
+          }
+          required_tables = {
+              "auth_users",
+              "auth_audit_events",
+              "auth_security_state",
+              "stock_categories",
+              "stock_sectors",
+              "stock_products",
+          }
+          missing = required_tables - entities.keys()
+          assert not missing, f"Missing Room entities: {sorted(missing)}"
+
+          products = entities["stock_products"]
+          index_names = {
+              index.get("name")
+              for index in products.get("indices", [])
+          }
+          required_indices = {
+              "index_stock_products_category_id",
+              "index_stock_products_name_normalized",
+              "index_stock_products_code_normalized",
+          }
+          missing_indices = required_indices - index_names
+          assert not missing_indices, f"Missing product indices: {sorted(missing_indices)}"
+
+          expected_foreign_key = {
+              "table": "stock_categories",
+              "onDelete": "RESTRICT",
+              "onUpdate": "RESTRICT",
+              "columns": ["category_id"],
+              "referencedColumns": ["id"],
+          }
+          assert expected_foreign_key in products.get("foreignKeys", []), (
+              "stock_products.category_id must reference stock_categories.id "
+              "with RESTRICT update/delete rules"
+          )
+          print(
+              "Room schema JSON valid: version 4, six expected entities, "
+              "product indices and category foreign key verified."
+          )
+          PY
+
+          if ! git diff --quiet -- "$schema"; then
+            echo "::error::Generated Room v4 schema differs from the committed schema."
+            git --no-pager diff -- "$schema"
+            exit 1
+          fi
+
+          echo "Committed Room v4 schema matches the schema generated during this build."
+
+      - name: Upload generated Room schemas
+        id: upload-room-schemas
+        continue-on-error: true
+        if: always() && hashFiles('app/schemas/**/*.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: daboa-room-schemas
+          path: app/schemas/**/*.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Warn when Room schemas cannot be uploaded
+        if: always() && steps.upload-room-schemas.outcome == 'failure'
+        run: echo "::warning::Room schema files were found but could not be uploaded. Check GitHub Actions artifact storage quota and retention settings."
 
       - name: Upload debug APK artifact (best effort when quota permits)
         id: upload-debug-apk
