@@ -2,6 +2,8 @@ package com.daboa.kamba.estoques.data.local
 
 import android.content.Context
 import androidx.room.Room
+import androidx.sqlite.db.SupportSQLiteOpenHelper
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import android.database.sqlite.SQLiteDatabase
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -48,6 +50,112 @@ class SectorRepositoryInstrumentedTest {
     @Test fun searchFindsActiveSectorByNormalizedText() = runBlocking {
         repository.create("Depósito central")
         assertEquals(1, repository.search("DEPOSITO").size)
+    }
+
+
+    @Test fun migration1To2DirectlyCreatesCategoriesAndPreservesAuthentication() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val dbName = "isolated-migration-v1-v2-test.db"
+        context.deleteDatabase(dbName)
+
+        try {
+            val legacyDb = context.openOrCreateDatabase(dbName, Context.MODE_PRIVATE, null)
+            try {
+                createVersion1Schema(legacyDb)
+                legacyDb.execSQL(
+                    "INSERT INTO auth_users " +
+                        "(id, display_name, login_normalized, password_hash, password_salt, password_scheme, " +
+                        "password_cost, is_active, is_initial_admin, created_at_utc_millis, updated_at_utc_millis) " +
+                        "VALUES ('admin-1', 'Administrador', 'admin', X'01', X'02', 'PBKDF2-HMAC-SHA256', 120000, 1, 1, 10, 10)"
+                )
+                legacyDb.version = 1
+            } finally {
+                legacyDb.close()
+            }
+
+            val helper = openHistoricalDatabase(context, dbName, expectedVersion = 1)
+            try {
+                helper.writableDatabase.let { db ->
+                    AppDatabase.MIGRATION_1_2.migrate(db)
+                    assertTableExists(db, "stock_categories")
+                    assertIndexExists(db, "index_stock_categories_name_normalized", unique = true)
+                    val admin = db.query("SELECT display_name FROM auth_users WHERE id = 'admin-1'")
+                    admin.use {
+                        assertTrue("Authentication record must survive migration 1→2", it.moveToFirst())
+                        assertEquals("Administrador", it.getString(0))
+                    }
+                }
+            } finally {
+                helper.close()
+            }
+        } finally {
+            context.deleteDatabase(dbName)
+        }
+    }
+
+    @Test fun migration2To3DirectlyCreatesSectorsAndPreservesCategories() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val dbName = "isolated-migration-v2-v3-test.db"
+        context.deleteDatabase(dbName)
+
+        try {
+            val legacyDb = context.openOrCreateDatabase(dbName, Context.MODE_PRIVATE, null)
+            try {
+                createVersion2Schema(legacyDb)
+                legacyDb.execSQL(
+                    "INSERT INTO stock_categories " +
+                        "(id, name, name_normalized, is_active, created_at_utc_millis, updated_at_utc_millis) " +
+                        "VALUES ('category-2', 'Bebidas', 'bebidas', 1, 20, 20)"
+                )
+                legacyDb.version = 2
+            } finally {
+                legacyDb.close()
+            }
+
+            val helper = openHistoricalDatabase(context, dbName, expectedVersion = 2)
+            try {
+                helper.writableDatabase.let { db ->
+                    AppDatabase.MIGRATION_2_3.migrate(db)
+                    assertTableExists(db, "stock_sectors")
+                    assertIndexExists(db, "index_stock_sectors_name_normalized", unique = true)
+                    val category = db.query("SELECT name FROM stock_categories WHERE id = 'category-2'")
+                    category.use {
+                        assertTrue("Existing category must survive migration 2→3", it.moveToFirst())
+                        assertEquals("Bebidas", it.getString(0))
+                    }
+                }
+            } finally {
+                helper.close()
+            }
+        } finally {
+            context.deleteDatabase(dbName)
+        }
+    }
+
+    private fun openHistoricalDatabase(
+        context: Context,
+        dbName: String,
+        expectedVersion: Int
+    ): SupportSQLiteOpenHelper {
+        val callback = object : SupportSQLiteOpenHelper.Callback(expectedVersion) {
+            override fun onCreate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                throw AssertionError("The historical database must already exist")
+            }
+
+            override fun onUpgrade(
+                db: androidx.sqlite.db.SupportSQLiteDatabase,
+                oldVersion: Int,
+                newVersion: Int
+            ) {
+                throw AssertionError("Automatic migration is forbidden in isolated migration tests")
+            }
+        }
+        val configuration = SupportSQLiteOpenHelper.Configuration
+            .builder(context)
+            .name(dbName)
+            .callback(callback)
+            .build()
+        return FrameworkSQLiteOpenHelperFactory().create(configuration)
     }
 
     @Test fun migrationFromVersion2CreatesSectorsAndProductsAndPreservesCategories() {
