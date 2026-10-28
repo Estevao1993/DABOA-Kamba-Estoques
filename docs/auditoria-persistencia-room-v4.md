@@ -1,50 +1,67 @@
 # Auditoria da persistência Room/SQLite — fase 02
 
-**Data da verificação:** 2026-10-26  
-**Branch auditada:** `feat/fase-02-categorias`  
-**Commit-base auditado:** `fc107b9527a85ef9068fd6e3df24d719afc11b39`  
-**Âmbito:** versão Room 4, migrações, entidades do cadastro mestre, testes de migração e exportação de esquemas.  
-**Resultado:** auditoria concluída; a persistência do cadastro mestre tem evidência de CI verde, mas a cobertura completa das migrações e a presença dos esquemas exportados não estão demonstradas. Não declarar esta etapa de persistência globalmente homologada.
+**Auditoria inicial:** 2026-10-26  
+**Atualização de evidências:** 2026-10-28  
+**Branch de referência:** `feat/fase-02-categorias`  
+**Commit de referência após PR #11:** `3172afa01dbd5a7d885862c7eea454b3a57897ed`  
+**Âmbito:** Room v4, migrações 1→2, 2→3 e 3→4, esquema exportado e testes instrumentados.  
+**Estado atual:** as lacunas específicas identificadas na auditoria inicial foram posteriormente tratadas e verificadas por CI. Isto fecha o âmbito técnico desta auditoria de esquema/migrações; **não equivale à homologação global da persistência nem da aplicação**.
 
-## Evidência de execução existente
+## 1. Histórico e correção do estado anterior
 
-O workflow run `40291491536` (execução #93, commit `fc107b9`) concluiu com sucesso. Os passos reportados como bem-sucedidos incluem testes unitários, compilação das fontes de testes instrumentados, execução de testes instrumentados no emulador Android e compilação debug. O job de publicação experimental foi ignorado. A consulta de artefactos desse run devolveu uma lista vazia; portanto, não há APK/relatórios disponíveis nessa execução por meio dos artefactos consultados.
+A auditoria inicial, baseada no commit `fc107b9527a85ef9068fd6e3df24d719afc11b39` e na execução #93 (`40291491536`), registou corretamente, naquele momento, que o schema JSON não tinha sido localizado e que os testes dedicados das três transições não estavam demonstrados.
 
-## Estado do esquema
+Esse resultado é histórico e foi superado por alterações posteriores. Não deve ser usado como descrição do estado atual sem esta atualização.
 
-O ficheiro `app/src/main/java/com/daboa/kamba/estoques/data/local/AppDatabase.kt` (blob `5871fc27b117ebcd65556561c0ab42125a1ce24a`) declara:
-- `version = 4`;
-- `exportSchema = true`;
-- entidades de autenticação, categorias, setores e produtos;
-- migrações explícitas `MIGRATION_1_2`, `MIGRATION_2_3` e `MIGRATION_3_4`;
-- registo das três migrações no construtor da base de dados.
+## 2. Estado do esquema Room
 
-O `app/build.gradle.kts` (blob `c115f08a7a56169959e80121667b293ed4dba9aa`) configura o KSP com `room.schemaLocation = "$projectDir/schemas"`. Contudo, a árvore recursiva do commit auditado não apresentou ficheiros/caminhos de schema Room versionados. A tentativa anterior de obter `app/schemas/com.daboa.kamba.estoques.data.local.AppDatabase/4.json` também devolveu 404. Isto comprova que o esquema esperado não foi localizado no repositório nesse caminho; não prova, por si só, se a causa é uma regra de ignore, falta de geração ou outro caminho. É necessário resolver e verificar esse ponto.
+- O banco declara Room versão 4 e `exportSchema = true`.
+- A configuração KSP aponta para `app/schemas`.
+- O esquema versionado atual está em `app/schemas/com.daboa.kamba.estoques.data.local.AppDatabase/4.json`.
+- O blob do schema confirmado no repositório é `5d775eaf92f769e2967dbf2dc1c0f1af8a3e6e32`.
+- A execução de CI #108 confirmou a verificação do schema Room v4 sem divergência e executou o passo de publicação/upload do schema.
 
-## Matriz de cobertura das migrações
+Assim, a ausência de schema relatada em 26 de outubro deixou de ser uma lacuna no estado atual verificado.
 
-| Transição | Alteração confirmada no código | Teste encontrado | Resultado da auditoria |
+## 3. Matriz de cobertura das migrações
+
+| Transição | Teste instrumentado | Verificações principais | Estado |
 |---|---|---|---|
-| 1 → 2 | Cria `stock_categories` e índice único sobre `name_normalized` | Não foi identificado teste de migração dedicado nos ficheiros de teste examinados. Os testes de autenticação usam Room in-memory na versão atual e não demonstram esta transição. | Cobertura de migração não demonstrada. |
-| 2 → 3 | Cria `stock_sectors` e índice único sobre `name_normalized` | `SectorRepositoryInstrumentedTest.migrationFromVersion2CreatesSectorsAndProductsAndPreservesCategories` começa numa base v2 e aplica 2→3 e 3→4 em sequência. | Coberta apenas no percurso combinado v2→v4; não isola a transição. |
-| 3 → 4 | Cria `stock_products`, índices de categoria/nome/código normalizado e FK para categoria com RESTRICT | O mesmo teste cria uma base v2, aplica ambas as migrações e verifica tabela, índices, FK e `foreign_key_check`. | Evidência útil para o percurso combinado v2→v4, mas não isola 3→4. |
+| 1 → 2 | `migration1To2DirectlyCreatesCategoriesAndPreservesAuthentication()` | Aplica diretamente `MIGRATION_1_2`; verifica criação de categorias/índice e preservação dos dados de autenticação. | Coberta por teste dedicado; CI #107 passou. |
+| 2 → 3 | `migration2To3DirectlyCreatesSectorsAndPreservesCategories()` | Aplica diretamente `MIGRATION_2_3`; verifica criação de setores/índice e preservação das categorias. | Coberta por teste dedicado; CI #107 passou. |
+| 3 → 4 | `migrationFromVersion3CreatesProductsAndPreservesExistingMasterData()` | Parte de uma base v3; aplica `MIGRATION_3_4`; verifica preservação de categorias/setores, tabela e índices de produtos, FK com RESTRICT e `PRAGMA foreign_key_check`. | Coberta por teste dedicado; a suite instrumentada passou na CI #108. |
 
-O teste combinado também verifica a preservação de uma categoria já existente durante a passagem v2→v4. Os testes de repositório de categorias, setores e produtos usam bases in-memory da versão atual e não substituem testes de migração a partir de esquemas históricos.
+Os testes dedicados foram adicionados/confirmados na branch principal da fase 02 e executados pela CI associada. O teste 3→4 também verifica os elementos centrais da integridade referencial. A cobertura descrita aqui refere-se às verificações explícitas desses testes; não afirma que todos os cenários possíveis de migração ou todos os comportamentos dos repositórios estejam cobertos.
 
-## Coerência de entidades e migração 3 → 4
+## 4. Evidência de CI e integração
 
-A entidade `ProductEntity` e a migração 3→4 concordam nos campos essenciais observados: identificador, nome normalizado, código opcional e normalizado, categoria obrigatória, unidade-base, tipo de quantidade, estado ativo e timestamps. A FK de `category_id` para `stock_categories(id)` declara RESTRICT para atualização e eliminação. A migração cria índices para categoria, nome normalizado e código normalizado único.
+### PR #11 — testes diretos de migração
 
-O cadastro de produtos não armazena saldo e não cria movimentos, em coerência com o âmbito documental desta fase. A validação funcional de unidades/precisão permanece política documental e não está implementada apenas por existir `base_unit` e `quantity_type`.
+- PR: `test: cobrir transições SQL das migrações Room v4`.
+- Commit da branch de testes: `9b4b26b9ad5d8cd1421a0ccf40ec5e17cdb246c8`.
+- CI #107, run ID `40622269256`: sucesso.
+- O PR #11 foi integrado na branch `feat/fase-02-categorias` pelo merge commit `3172afa01dbd5a7d885862c7eea454b3a57897ed`.
 
-## Lacunas e ações para fechar a etapa de persistência
+### Verificação após integração
 
-1. **Esquemas Room:** identificar por que `app/schemas` não aparece versionado, confirmar regras de ignore e obter o JSON gerado pelo Room/KSP, sem o fabricar manualmente. Rever e versionar o esquema aprovado no local configurado, se essa for a convenção escolhida.
-2. **Migração 1→2:** criar teste a partir de uma base v1 realista, verificar a criação de categorias/índice e preservar os dados preexistentes de autenticação.
-3. **Migração 2→3:** adicionar teste isolado da transição v2→v3, incluindo tabela/índice e preservação dos dados anteriores.
-4. **Migração 3→4:** adicionar teste isolado da transição v3→v4, verificando colunas, índices, FK RESTRICT e integridade referencial. Manter também o teste combinado v2→v4 como proteção de percurso.
-5. **Verificação final:** executar o workflow na branch que contém as correções, confirmar testes unitários, instrumentados e compilação, inspecionar os relatórios reais e confirmar que os esquemas gerados estão presentes no commit.
+- CI #108, run ID `40623623843`, executada sobre o merge commit `3172afa01dbd5a7d885862c7eea454b3a57897ed`: sucesso.
+- Os passos observados incluíram testes unitários, compilação das fontes de testes instrumentados, testes instrumentados no emulador Android, compilação debug e verificação do schema Room v4.
+- O upload do schema foi executado. A publicação experimental do APK foi ignorada, conforme esperado; não é evidência de falha.
+- Esta atualização não afirma que foi produzido um APK de distribuição por essa execução.
+
+## 5. Limites da conclusão
+
+Com base nos ficheiros, testes e execuções de CI identificados acima, as três transições Room v4 e a presença/verificação do schema versionado já têm evidência positiva. Portanto, as lacunas específicas apontadas pela auditoria de 26 de outubro podem ser consideradas resolvidas dentro do âmbito definido.
+
+Isto **não** demonstra, por si só:
+- homologação global de toda a persistência da aplicação;
+- cobertura de todos os dados históricos, esquemas alternativos ou cenários de corrupção;
+- validação funcional completa dos repositórios de categorias, setores e produtos;
+- homologação dos movimentos de stock, inventário ou outras fases ainda fora deste âmbito;
+- publicação ou validação de um APK de distribuição.
 
 ## Conclusão
 
-A auditoria desta etapa está registada. A migração 3→4 tem implementação coerente com as entidades examinadas e há um teste instrumentado que valida o percurso combinado v2→v4; a execução #93 passou. Ainda assim, a etapa **não pode ser declarada tecnicamente fechada** enquanto a exportação/versionamento do esquema Room e a cobertura isolada das transições 1→2, 2→3 e 3→4 não forem resolvidos e verificados por CI. Nenhuma alteração de código foi feita durante a recolha destas evidências.
+**Âmbito desta auditoria: fechado com evidência de CI**, limitado à existência do schema Room v4 versionado, à verificação desse schema e aos testes instrumentados dedicados das transições 1→2, 2→3 e 3→4. A execução #108 passou no commit de integração `3172afa01dbd5a7d885862c7eea454b3a57897ed`.
+
+A conclusão antiga de que essas lacunas permaneciam abertas foi preservada como histórico, mas substituída pelo estado atual comprovado. Não foram alterados código da aplicação, entidades, SQL de migração ou comportamento funcional nesta atualização documental.
