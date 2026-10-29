@@ -1,8 +1,8 @@
 # Registo de decisões técnicas pendentes — DABOA Kamba Estoques v1.0
 
-**Estado:** instrumento de acompanhamento de decisões e pendências; algumas escolhas técnicas podem ser registadas sob delegação explícita do proprietário.
-**Finalidade:** concentrar as decisões que precisam de revisão antes de fechar a arquitetura e iniciar a modelagem de dados.
-**Regra:** nenhuma decisão é inferida por silêncio. A política de saldo negativo foi selecionada documentalmente após delegação explícita do proprietário; isso não autoriza implementação.
+**Estado atual (reconciliação de 2026-10-30):** a arquitetura-base foi aprovada pelo proprietário em 2026-10-25, incluindo Android nativo, Kotlin, Jetpack Compose e persistência local SQLite/Room. Este ficheiro conserva registos históricos e pendências funcionais; as formulações antigas que dizem que a arquitetura-base ou Room/SQLite ainda não foram aprovados antecedem essa decisão e não descrevem o estado atual.
+**Finalidade:** acompanhar decisões ainda abertas e os gates que continuam necessários antes de modelar ou implementar capacidades dependentes.
+**Regra:** nenhuma decisão é inferida por silêncio. A aprovação da base tecnológica não aprova o esquema físico, nem todos os contratos funcionais, nem autoriza implementação, testes ou homologação. Para os limites da decisão posterior, ver docs/pacote-aprovacao-arquitetura.md secção 9 e docs/decisoes-operacionais-fecho-a-d.md.
 
 ## A. Decisões técnicas já registadas
 
@@ -16,9 +16,11 @@
 
 ## B. Recomendações técnicas ainda não aprovadas
 
+A aprovação da arquitetura-base já decidiu Android nativo/Kotlin/Jetpack Compose e SQLite local com Room como tecnologia-base. As recomendações abaixo continuam por validar quando não estiverem cobertas por essa decisão; a aprovação tecnológica não fecha detalhes de implementação.
+
 | Tema | Recomendação para avaliar | Por que precisa de validação |
 |---|---|---|
-| Armazenamento | SQLite local com Room | É compatível com Android nativo e persistência local, mas ainda não foi aprovado como tecnologia definitiva. |
+| Armazenamento | SQLite local com Room — **APROVADO como tecnologia-base** | A decisão de 2026-10-25 substitui a formulação histórica de que esta tecnologia ainda não estava aprovada. O esquema físico, tipos, constraints, índices, migrações e transações continuam sujeitos a modelagem/revisão próprias. |
 | Camadas | Apresentação, aplicação, domínio e dados | Ajuda a isolar regras de estoque da interface e da persistência. |
 | Estado e tarefas | StateFlow e Coroutines | Proposta para estado observável e trabalho assíncrono; confirmar no desenho final. |
 | Navegação | Navigation Compose | Proposta para navegação nativa; ainda não aprovada como dependência final. |
@@ -87,15 +89,15 @@ O proprietário pode responder pelo número e pela escolha, e pode deixar qualqu
 ## E. Sequência recomendada
 
 1. **Concluído nesta passagem:** selecionar e registar documentalmente a política diferenciada de saldo negativo sob delegação explícita do proprietário.
-2. Concluído nesta revisão documental: alinhar requisitos, módulos, fluxos, política de conferência e proposta de dados ao corte temporal/delta; aprovação arquitetural, perfis e detalhes operacionais continuam pendentes.
-3. Reconciliar documentalmente a política de saldo negativo com a política de divergências/ajustes; depois rever as restantes decisões P0, começando por unidades/precisão e seguindo para cancelamentos/reversões, lotes/validades, conferência diária, permissões e correção de produtos.
-4. Submeter a arquitetura consolidada para aprovação explícita.
-5. Só depois da aprovação, iniciar o modelo de dados documental.
-6. Banco físico, código, execução de testes e homologação continuam dependentes de gates/autorização próprios.
+2. Concluído documentalmente: alinhar requisitos, módulos, fluxos, política de conferência e modelo conceptual ao corte temporal/delta; as decisões A–D constam do fecho operacional posterior.
+3. Reconciliar as formulações históricas deste registo com as decisões posteriores e continuar a resolver as pendências funcionais P0: unidades/precisão, cancelamentos/reversões, lotes/validades, conferência diária, permissões e correção de produtos.
+4. **Concluído:** a arquitetura-base foi aprovada em 2026-10-25. Não reabrir esse gate por causa de texto histórico desatualizado.
+5. Próximo gate: modelagem/revisão do esquema físico de dados, depois de verificar que os contratos das capacidades dependentes estão suficientemente definidos.
+6. Banco físico, código, execução de testes e homologação continuam dependentes de gates e autorização próprios.
 
 ## F. Limites atuais
 
-Este registo não aprova tecnologia de persistência definitiva, entidades/tabelas, esquema SQL, telas finais ou implementação de código. Também não declara qualquer funcionalidade como implementada, testada ou homologada.
+Este registo reconhece a aprovação da tecnologia-base SQLite/Room, mas não aprova entidades/tabelas finais, esquema SQL, telas finais ou implementação de código. Também não declara qualquer funcionalidade como implementada, testada ou homologada.
 
 
 ## G. Nova decisão documental — resolução de divergências de inventário
