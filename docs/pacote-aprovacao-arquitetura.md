@@ -1,9 +1,9 @@
 # Pacote para aprovação da arquitetura — DABOA Kamba Estoques v1.0
 
-**Estado:** preparado para revisão do proprietário — **NÃO APROVADO**.  
-**Data da consolidação:** 19 de outubro de 2026.  
-**Âmbito:** alinhar a arquitetura técnica e as decisões transversais antes do modelo de dados operacional.  
-**Limite:** não aprova automaticamente a tecnologia de persistência para toda a V1.0, não cria esquema físico e não autoriza implementação.
+**Estado do registo original (19 de outubro de 2026):** preparado para revisão do proprietário — **NÃO APROVADO À DATA**.  
+**Atualização de estado:** a arquitetura-base foi aprovada pelo proprietário em 2026-10-25; ver secção 9, que prevalece sobre os estados históricos deste pacote.  
+**Âmbito:** registar a arquitetura-base e distinguir a aprovação tecnológica dos gates do modelo físico e das capacidades dependentes.  
+**Limite:** a aprovação da base não fecha o esquema físico, não aprova automaticamente todos os contratos funcionais e não autoriza implementação.
 
 ## 1. Decisões já registadas
 
@@ -78,7 +78,7 @@ Uma pendência pode ser adiada apenas se a capacidade dependente ficar explicita
 ## 7. Critérios para aprovação arquitetural
 
 - [ ] Kotlin e Jetpack Compose estão corretamente registados como decisões.
-- [ ] A decisão sobre SQLite/Room para toda a V1.0 está explícita e separada da aprovação limitada à APK 0.1.
+- [x] A decisão sobre SQLite/Room como tecnologia-base da V1.0 está explícita e separada da aprovação limitada à APK 0.1 (decisão do proprietário em 2026-10-25).
 - [ ] A arquitetura interna e as bibliotecas essenciais foram revistas e aprovadas ou claramente adiadas.
 - [ ] Os invariantes de estoque, transferências, conferência e auditoria não apresentam contradições.
 - [ ] As pendências por capacidade estão identificadas e bloqueiam a modelagem/implementação dependente.
@@ -87,7 +87,7 @@ Uma pendência pode ser adiada apenas se a capacidade dependente ficar explicita
 
 ## 8. Limites e próxima etapa
 
-**Estado atual: NÃO APROVADO.** A consolidação prepara a decisão, mas não a toma pelo proprietário.
+**Estado histórico em 19 de outubro de 2026: NÃO APROVADO.** A aprovação posterior da arquitetura-base, em 2026-10-25, está registada na secção 9 e prevalece quanto à base tecnológica. Os restantes gates continuam sujeitos aos limites aí descritos.
 
 Após revisão e aprovação explícita da arquitetura e dos fluxos aplicáveis, poderá ser proposta uma etapa separada de modelo de dados documental. Essa etapa não cria automaticamente uma base física. A implementação continuará a exigir autorização própria, revisão, testes e evidências.
 
