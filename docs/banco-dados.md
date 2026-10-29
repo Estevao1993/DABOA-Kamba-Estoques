@@ -1,8 +1,8 @@
-# Banco de dados — proposta documental (NÃO IMPLEMENTADA)
+# Banco de dados — modelo conceptual (esquema físico NÃO APROVADO)
 
-**Nome de ficheiro candidato (apenas se SQLite for aprovado):** `daboa_kamba_estoques.db`  
-**Tecnologia de armazenamento:** SQLite local é uma proposta ainda não aprovada; Room também permanece como proposta de camada de persistência.  
-**Estado:** entidades e invariantes preliminares; sem tecnologia de persistência definitivamente aprovada, SQL aprovado, migração ou ficheiro de base criado.
+**Nome de ficheiro candidato:** `daboa_kamba_estoques.db` (identificador documental; não afirma o nome efetivo da base operacional).  
+**Tecnologia-base:** SQLite local com Room — **aprovada pelo proprietário em 2026-10-25**.  
+**Estado deste documento:** entidades e invariantes conceptuais; o esquema físico não está fechado/aprovado por este documento. Tipos, constraints, índices, migrações e transações exigem modelagem e revisão próprias. A existência de implementação Room em branches específicas deve ser verificada pela evidência de código dessa branch; este documento não declara implementação nem homologação.
 
 ## Entidades candidatas
 - `usuarios`, `papeis` / permissões e sessões (definir política).
@@ -27,7 +27,7 @@
 7. Operações de backup e restauração devem considerar transações pendentes e integridade.
 
 ## Questões a decidir antes de criar tabelas
-- UI/ponte nativa e biblioteca de acesso SQLite.
+- Detalhes de integração da UI/camadas com Room e contratos de acesso a dados, sem reabrir a decisão já tomada sobre a tecnologia-base.
 - Tipos e precisão de quantidades e unidades de medida.
 - **Preços:** decidir primeiro se pertencem ao âmbito funcional da V1.0; só depois definir tipos e precisão, caso sejam aprovados.
 - Saldos por setor e por lote; critérios de FEFO e expiração.
