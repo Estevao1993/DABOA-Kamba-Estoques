@@ -75,6 +75,17 @@ Comportamento proposto:
 
 **Estado desta sub-regra:** recomendação técnica apoiada pelo proprietário para continuidade do trabalho; ainda não registada como aprovação funcional definitiva. Deve ser consolidada com permissões, critérios de aceitação e ciclo de vida dos alertas antes da aprovação da arquitetura. Nenhum código ou teste foi autorizado por esta alteração.
 
+
+### 2.8 Reconciliação com divergências e regularizações de inventário
+
+- Uma saída, venda, perda, extravio ou desperdício efetivamente ocorrido continua a ser registado segundo a regra aplicável, mesmo quando produz saldo negativo; o alerta e a investigação não autorizam a criação de movimentos artificiais.
+- A contagem física apenas apresenta a divergência. Qualquer ajuste é um evento separado, autorizado, justificado e auditável.
+- Antes de confirmar uma regularização, revalidar o saldo corrente, o corte da conferência e todos os movimentos posteriores relevantes. Aplicar o delta validado ao saldo corrente; nunca substituir o saldo corrente por uma contagem antiga.
+- Se a regularização puder produzir saldo negativo inesperado, ou se movimentos posteriores tornarem o resultado incerto, impedir a confirmação automática e encaminhar para revisão autorizada.
+- Não resolver a divergência automaticamente por uma entrada posterior, por saldo entretanto positivo ou pela criação de perda/desperdício não comprovado. Preservar a referência entre conferência, divergência, ajuste e movimentos relacionados.
+- Esta salvaguarda não bloqueia o registo do acontecimento real que ocorreu; impede apenas uma regularização incerta ou artificial. Permissões concretas, escalonamento e critérios de teste continuam pendentes de aprovação.
+
+
 ## 3. Cancelamento, reversão e correção de movimentações
 
 ### 3.1 Princípio de rastreabilidade proposto

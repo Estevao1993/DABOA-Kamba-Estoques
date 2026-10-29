@@ -88,7 +88,7 @@ O proprietário pode responder pelo número e pela escolha, e pode deixar qualqu
 
 1. **Concluído nesta passagem:** selecionar e registar documentalmente a política diferenciada de saldo negativo sob delegação explícita do proprietário.
 2. Concluído nesta revisão documental: alinhar requisitos, módulos, fluxos, política de conferência e proposta de dados ao corte temporal/delta; aprovação arquitetural, perfis e detalhes operacionais continuam pendentes.
-3. Rever as restantes decisões P0, começando por unidades/precisão e depois cancelamentos/reversões, lotes/validades, conferência diária, permissões e correção de produtos.
+3. Reconciliar documentalmente a política de saldo negativo com a política de divergências/ajustes; depois rever as restantes decisões P0, começando por unidades/precisão e seguindo para cancelamentos/reversões, lotes/validades, conferência diária, permissões e correção de produtos.
 4. Submeter a arquitetura consolidada para aprovação explícita.
 5. Só depois da aprovação, iniciar o modelo de dados documental.
 6. Banco físico, código, execução de testes e homologação continuam dependentes de gates/autorização próprios.
@@ -113,7 +113,7 @@ Este registo não aprova tecnologia de persistência definitiva, entidades/tabel
 
 ### Próxima sequência atualizada
 
-1. Reconciliar a política de saldo negativo com a política de divergências/ajustes e manter explícitas as dependências ainda abertas.
+1. Registar e rever a reconciliação documental entre saldo negativo e divergências/ajustes; manter explícitas as dependências ainda abertas. A regra proposta impede regularização automática incerta ou que possa produzir saldo negativo inesperado, sem impedir o registo do acontecimento real.
 2. Decidir unidades e precisão das quantidades.
 3. Fechar cancelamentos/reversões, lotes/validades, corte e ciclo de vida da conferência diária e perfis/permissões.
 4. Repetir a leitura cruzada e apresentar a arquitetura consolidada para aprovação explícita.
