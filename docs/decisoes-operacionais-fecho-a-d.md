@@ -83,6 +83,10 @@
 - Transferências normais exigem saldo suficiente na origem no momento da confirmação.
 - Saídas, perdas, extravios e desperdício efetivamente ocorridos podem gerar saldo negativo, com alerta e rastreabilidade. Não usar esta exceção para simular transferências ou contornar ajustes.
 - Ajuste de inventário é evento próprio, autorizado, motivado e auditável; contagem não altera o saldo.
+- Antes de executar reversão ou ajuste corretivo, avaliar ajustes, reversões e outros eventos conhecidos potencialmente relacionados com a mesma causa. Coincidência de produto, quantidade ou data, isoladamente, não prova duplicação.
+- Se evidência suficiente demonstrar que a mesma causa já foi integralmente regularizada, impedir nova operação que duplique o efeito contabilístico. Perante sobreposição parcial ou relação indeterminada, suspender a execução automática até análise.
+- Qualquer correção adicional deve respeitar autorização, imutabilidade, atomicidade e auditoria. Não criar ajuste artificial para contornar bloqueios nem introduzir reversão parcial não permitida pela política.
+- Imediatamente antes da execução, revalidar eventos e condições relevantes. Alteração material que afete a análise ou autorização devolve o pedido à análise e exige nova aprovação quando aplicável. Preservar referências entre movimento original, ajustes, reversões e investigação.
 - Conferência mantém o corte temporal original. Antes de ajustar, revalidar movimentos posteriores e aplicar o delta ao saldo corrente; nunca substituir o saldo atual por uma contagem antiga.
 - Encerrar como **Encerrada com pendências** não significa resolver divergências. A investigação e o ajuste mantêm referências e estados próprios.
 
