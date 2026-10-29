@@ -33,6 +33,9 @@ Quando a operação for urgente e o ajuste ainda não estiver autorizado, a tran
 - Uma entrada posterior não fecha automaticamente uma divergência já aberta.
 - Contagem, ajuste e transferência são três eventos diferentes; não fundir os seus históricos.
 - Se a contagem mudar durante a revisão ou existirem movimentos concorrentes, recalcular/validar o saldo antes de confirmar o ajuste e novamente antes da transferência.
+- Antes de confirmar a regularização, revalidar o saldo corrente, o corte da conferência e os movimentos posteriores relevantes; aplicar o delta validado ao saldo corrente, nunca substituir o saldo atual por uma contagem antiga.
+- Se o ajuste puder produzir saldo negativo inesperado, ou se movimentos posteriores tornarem o resultado incerto, bloquear a confirmação automática e encaminhar para revisão autorizada. Isto não impede o registo do acontecimento real que causou a divergência segundo a política aplicável.
+- Não resolver automaticamente uma divergência por entrada posterior, saldo entretanto positivo ou motivo inventado; manter referências e investigação rastreáveis.
 - A autorização deve ser baseada em permissões ainda por definir. Até lá, não se presume que todo utilizador pode ajustar.
 - O fluxo deve funcionar offline; a auditoria fica persistida localmente, sujeita ao contrato de persistência ainda por aprovar.
 
@@ -54,6 +57,8 @@ Quando a operação for urgente e o ajuste ainda não estiver autorizado, a tran
 - **DIF-06:** falha durante transferência → nenhum estado parcial entre origem e destino.
 - **DIF-07:** correção de contagem submetida ou ajuste confirmado → preservar trilho e referência; não apagar histórico.
 - **DIF-08:** entrada posterior não fecha automaticamente a divergência anterior.
+- **DIF-09:** movimento posterior à contagem → revalidar a conferência e o saldo corrente; não substituir o saldo atual pelo físico contado no corte.
+- **DIF-10:** ajuste incerto ou que possa produzir saldo negativo inesperado → não confirmar automaticamente; encaminhar para revisão autorizada e preservar a possibilidade de registar o acontecimento real que ocorreu.
 
 **Evidência exigida quando os testes forem autorizados:** estado antes/depois, movimentos e auditoria persistidos, resultado da transferência e registo de APROVADO/REPROVADO/BLOQUEADO. Estes critérios ainda não foram executados.
 
