@@ -75,9 +75,11 @@ Uma pendência pode ser adiada apenas se a capacidade dependente ficar explicita
 - `docs/roadmap.md` — sequência e gates de desenvolvimento.
 - `docs/modelo-minimo-dados-apk-01.md` — modelo conceptual restrito à fundação experimental, distinguindo inspeção histórica e estrutura Android atual.
 
-## 7. Critérios para aprovação arquitetural
+## 7. Critérios históricos para revisão do pacote completo
 
-- [ ] Kotlin e Jetpack Compose estão corretamente registados como decisões.
+**Nota de estado:** esta checklist foi redigida antes da decisão de 2026-10-25. O item de tecnologia-base foi atualizado abaixo; os restantes itens são critérios de revisão dos detalhes e contratos aplicáveis, não uma indicação de que a aprovação já concedida à arquitetura-base foi anulada.
+
+- [x] Kotlin e Jetpack Compose estão corretamente registados como decisões.
 - [x] A decisão sobre SQLite/Room como tecnologia-base da V1.0 está explícita e separada da aprovação limitada à APK 0.1 (decisão do proprietário em 2026-10-25).
 - [ ] A arquitetura interna e as bibliotecas essenciais foram revistas e aprovadas ou claramente adiadas.
 - [ ] Os invariantes de estoque, transferências, conferência e auditoria não apresentam contradições.
@@ -89,7 +91,7 @@ Uma pendência pode ser adiada apenas se a capacidade dependente ficar explicita
 
 **Estado histórico em 19 de outubro de 2026: NÃO APROVADO.** A aprovação posterior da arquitetura-base, em 2026-10-25, está registada na secção 9 e prevalece quanto à base tecnológica. Os restantes gates continuam sujeitos aos limites aí descritos.
 
-Após revisão e aprovação explícita da arquitetura e dos fluxos aplicáveis, poderá ser proposta uma etapa separada de modelo de dados documental. Essa etapa não cria automaticamente uma base física. A implementação continuará a exigir autorização própria, revisão, testes e evidências.
+A arquitetura-base já foi aprovada. A próxima etapa é preparar a modelagem documental do esquema físico quando os contratos das capacidades dependentes estiverem suficientemente definidos e revistos. Essa etapa não cria automaticamente uma base física. A implementação continuará a exigir autorização própria, revisão, testes e evidências.
 
 Esta revisão não alterou código Kotlin, entidades Room, Gradle, workflows ou APK.
 
