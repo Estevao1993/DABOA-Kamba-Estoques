@@ -1,6 +1,6 @@
 # Requisitos — versão documental inicial
 
-**Estado:** consolidação preliminar sujeita à aprovação do proprietário.
+**Estado:** requisitos funcionais em consolidação preliminar, sujeitos à aprovação do proprietário. A arquitetura-base tecnológica (Android nativo, Kotlin, Jetpack Compose e persistência local offline com SQLite/Room) foi aprovada em 25/10/2026; essa aprovação não equivale à aprovação integral dos requisitos funcionais, do modelo físico, da implementação, dos testes ou da homologação.
 
 ## Funcionais
 - Autenticação local, utilizadores com papéis/permissões, mudança de palavra-passe e saída segura.
@@ -34,7 +34,7 @@ Por produto e setor, no período e com corte temporal definido:
 - APK Android real; funções essenciais 100% offline, sem dependência obrigatória de internet para a operação normal; dados persistentes no dispositivo.
 - Interface responsiva para smartphone, acessível e de baixo atrito.
 - Separação entre UI, domínio e dados; validação, erros tratados e testes.
-- Operações críticas transacionais; migrações versionadas do armazenamento local, conforme a tecnologia que vier a ser aprovada.
+- Operações críticas transacionais; migrações versionadas do armazenamento local SQLite/Room, cuja base tecnológica foi aprovada; a estratégia e o esquema de migrações continuam por definir e rever.
 - Credenciais armazenadas com derivação de chave e sal, nunca em texto simples.
 - Backup/restauração seguros, com proteção contra substituição de dados válidos por cópia inválida.
 - Sem dados reais, palavras-passe ou ficheiro de base operacional no GitHub.
@@ -43,7 +43,7 @@ Por produto e setor, no período e com corte temporal definido:
 
 - **Registado na arquitetura técnica:** aplicação Android nativa com Kotlin + Jetpack Compose.
 - **Recomendação técnica registada, validação pendente:** `minSdk = 26`; a compatibilidade efetiva depende das dependências, compilação e testes.
-- **Propostas ainda não definitivamente aprovadas:** SQLite como armazenamento local, Room como camada de persistência e restantes bibliotecas de apoio, conforme a matriz em `docs/arquitetura-tecnica.md`.
+- **Aprovado na arquitetura-base em 25/10/2026:** SQLite como armazenamento local offline e Room como camada de persistência Android. **Ainda pendentes:** modelo físico final, entidades/relações, constraints, índices, migrações, transações detalhadas e validação das restantes bibliotecas de apoio, conforme a matriz em `docs/arquitetura-tecnica.md`.
 - **Pendentes de decisão funcional/técnica:** papéis e permissões finais (incluindo autoaprovação condicional); granularidade de lotes e setores; limites de ajuste e dupla aprovação; limiar de alerta de validade; equipamentos e âmbito do scanner; política de backup/restauro; migrações; proteção/exportação de relatórios; critérios de teste e aceitação; necessidade de preços no cadastro de produtos. O corte temporal e o ciclo da conferência têm política proposta específica, mas aguardam aprovação no gate da arquitetura e futura validação.
 - A política de quantidades decimais, unidades, arredondamento, cancelamentos, alterações/exclusões e estoque inicial deverá ser definida antes de aprovar o modelo de dados.
 
