@@ -1,9 +1,9 @@
 # Arquitetura Técnica — DABOA Kamba Estoques v1.0
 
-**Estado do documento:** Em elaboração  
-**Decisão registada:** aplicação Android nativa com Kotlin + Jetpack Compose  
-**Âmbito:** consolidar as decisões técnicas antes do modelo de dados  
-**Limite:** este documento não autoriza implementação de código, criação da base de dados definitiva ou desenvolvimento de telas finais.
+**Estado do documento:** Arquitetura-base aprovada em 25/10/2026; arquitetura completa e modelo físico ainda em consolidação  
+**Decisão registada:** Android nativo, Kotlin, Jetpack Compose e persistência local offline com SQLite/Room (arquitetura-base aprovada)  
+**Âmbito:** consolidar as decisões complementares e o contrato do modelo de dados, sem confundir a aprovação da base com a aprovação do pacote completo  
+**Limite:** esta aprovação não autoriza, por si só, implementação adicional, criação do esquema físico definitivo ou desenvolvimento de telas finais.
 
 ## 1. Objetivo
 
@@ -54,8 +54,8 @@ A API 26 procura equilibrar o suporte a aparelhos antigos com a manutenção de 
 - Regras independentes da interface e da persistência, sempre que tecnicamente viável.
 
 ### 3.4 Dados e persistência
-- SQLite local como tecnologia de armazenamento proposta.
-- Room como camada de persistência Android proposta.
+- SQLite local como tecnologia de armazenamento e Room como camada de persistência Android, abrangidos pela aprovação da arquitetura-base de 25/10/2026.
+- O modelo físico definitivo, as entidades e relações finais, constraints, índices, migrações e contratos transacionais continuam sujeitos a modelagem e revisão próprias.
 - Repositórios para separar os casos de uso dos detalhes de armazenamento.
 - Operações que exijam atomicidade deverão ocorrer em transações de base de dados.
 
@@ -68,8 +68,8 @@ A API 26 procura equilibrar o suporte a aparelhos antigos com a manutenção de 
 | Linguagem | Kotlin | **Decidido** |
 | Interface Android | Jetpack Compose | **Decidido** |
 | Arquitetura por camadas | Apresentação, aplicação, domínio e dados | Proposta arquitetural a consolidar |
-| Armazenamento local | SQLite | Proposta para a arquitetura global; SQLite + Room está aprovado apenas para a fundação experimental APK 0.1, conforme registo específico. |
-| Camada de persistência | Room | Aprovado para a APK 0.1; proposta ainda não aprovada como decisão global da V1.0. |
+| Armazenamento local | SQLite | **Arquitetura-base aprovada em 25/10/2026** para persistência local offline; esquema físico definitivo pendente. |
+| Camada de persistência | Room | **Arquitetura-base aprovada em 25/10/2026**; entidades, relações, migrações e contratos finais continuam por modelar e rever. |
 | Operações assíncronas | Coroutines | Proposta |
 | Estado observável | StateFlow | Proposta |
 | Navegação | Navigation Compose | Proposta |
@@ -213,8 +213,8 @@ Esta matriz distingue escolhas registadas, recomendações de arquitetura e deci
 | Área | Direção atual | Estado e gate |
 |---|---|---|
 | Plataforma | Android nativo, Kotlin e Jetpack Compose | Kotlin/Compose registados como decididos; não prova de aplicação funcional. |
-| Operação | Offline-first e dados persistentes localmente | Requisito central; persistência concreta ainda por aprovar. |
-| Persistência | SQLite local + Room | Aprovado apenas para a fundação experimental APK 0.1; decisão global para a V1.0 ainda por aprovar. |
+| Operação | Offline-first e dados persistentes localmente | Requisito central; base SQLite/Room aprovada, modelo físico e contratos de persistência pendentes. |
+| Persistência | SQLite local + Room | Arquitetura-base aprovada em 25/10/2026; modelo físico, migrações, transações e estratégia detalhada continuam pendentes. |
 | Arquitetura interna | Apresentação, aplicação, domínio e dados; UI sem cálculo de saldo/SQL | Proposta a consolidar antes do modelo documental. |
 | Movimentações | Histórico rastreável; transferência atómica; contagem não ajusta stock | Invariantes funcionais documentadas; implementação/testes pendentes. |
 | Saldo negativo | Saídas/perdas reais podem produzir saldo negativo com alerta e rastreabilidade; transferência normal exige saldo suficiente | Regra base e direção geral do alerta aceites documentalmente; permissões, encerramento da investigação e critérios NEG-* pendentes. |
@@ -232,7 +232,7 @@ Esta matriz distingue escolhas registadas, recomendações de arquitetura e deci
 
 ### Gate seguinte
 
-A revisão cruzada identificou e corrigiu referências antigas sobre o corte temporal e sobre os estados da conferência. A arquitetura continua **EM ELABORAÇÃO**. Antes de iniciar o modelo de dados documental, devem ser revistos e aprovados explicitamente: arquitetura e persistência; políticas funcionais; granularidade de lotes; permissões e autoaprovação; cancelamentos/reversões; backup/restauro; relatórios; leitura de códigos; compatibilidade e plano de testes.
+A aprovação da arquitetura-base em 25/10/2026 não encerra a arquitetura completa. Antes de aprovar o pacote arquitetural e avançar para a modelagem física detalhada, devem ser fechadas ou explicitamente mantidas como condicionantes as decisões ainda pendentes: políticas funcionais; granularidade de lotes; permissões e autoaprovação; cancelamentos/reversões; backup/restauro; relatórios; leitura de códigos; compatibilidade e plano de testes. SQLite/Room já integra a base tecnológica aprovada; isso não aprova o esquema físico nem autoriza implementação.
 
 Nenhuma base física, código de aplicação ou APK é autorizado por esta secção. A revisão efetuada é documental e estática; não demonstra compilação, execução ou homologação.
 
@@ -254,17 +254,19 @@ O proprietário aceitou as recomendações gerais registadas na secção M de `d
 ### Pendências que bloqueiam a aprovação final
 A matriz concreta de permissões; autoaprovação e segunda aprovação; fecho/reabertura e encerramento com divergências; produtos que exigem lote obrigatório, prazos e exceções para vencidos; movimentos dependentes e fecho da investigação; granularidade por setor/produto/lote; filtros/permissões/destino dos relatórios; formato, proteção, destino e retenção do backup; eventuais necessidades reais de precisão superior; e validação da arquitetura técnica proposta.
 
-SQLite/Room, camadas detalhadas, Coroutines/StateFlow, Navigation Compose, parâmetros de SDK e distribuição continuam sujeitos à revisão e aprovação técnica indicadas neste documento. Esta reconciliação não cria modelo de dados, base física, código, testes ou APK e não declara qualquer funcionalidade implementada ou homologada.
+A base SQLite/Room está abrangida pela aprovação da arquitetura-base de 25/10/2026. Camadas internas detalhadas, Coroutines/StateFlow, Navigation Compose, parâmetros de SDK e distribuição continuam sujeitos à revisão e aprovação específicas indicadas neste documento. Esta reconciliação não cria modelo de dados, base física, código, testes ou APK e não declara qualquer funcionalidade implementada ou homologada.
 
 
 ## 15. Reconciliação de estado — 19 de outubro de 2026
+
+**Nota de leitura histórica:** esta secção regista o estado documental em 19/10/2026. A aprovação posterior da arquitetura-base em 25/10/2026, descrita na secção 16, atualiza o âmbito da decisão sobre SQLite/Room; os restantes limites e pendências desta secção mantêm-se quando não forem explicitamente atualizados.
 
 Esta atualização clarifica o estado documental após a existência da APK experimental 0.1 e a integração da reconciliação documental. Não aprova a arquitetura global nem altera a autorização de implementação.
 
 - **Decidido:** Android nativo, Kotlin e Jetpack Compose.
 - **Aprovado apenas para a fundação experimental APK 0.1:** SQLite com Room e o fluxo local de configuração inicial/login, conforme o registo específico de aprovações da APK 0.1. Isto não estende automaticamente a decisão a toda a V1.0.
 - **Aceite como direção funcional/documental:** política diferenciada de saldo negativo; unidades e precisão propostas; rastreio configurável de lotes, FEFO como sugestão e bloqueio padrão de saída normal de lote vencido; separação de funções críticas; correção após persistência por evento compensatório; conferência por corte temporal e regularização por delta validado; backup/restauro local sem restauro parcial; PDF e gráficos básicos como âmbito preliminar; leitor físico como prioridade e câmara opcional.
-- **Ainda por aprovar como arquitetura global:** persistência definitiva da V1.0, camadas internas, bibliotecas, navegação, migrações, compatibilidade final e estratégia de testes.
+- **Ainda por aprovar ou concluir:** camadas internas, bibliotecas complementares, navegação, modelo físico e migrações, compatibilidade final e estratégia de testes. A tecnologia-base SQLite/Room foi aprovada em 25/10/2026; essa decisão não aprova automaticamente os detalhes acima.
 - **Pendências por capacidade:** matriz detalhada de permissões; casos de autoaprovação e segunda aprovação; exceções de lote/validade; tratamento de movimentos dependentes; relógio offline; contrato completo de backup/restauro; filtros, permissões e destino dos relatórios; critérios de aceitação.
 - **Gate:** antes do modelo de dados operacional, o proprietário deve rever o pacote arquitetural e aprovar explicitamente a arquitetura e os fluxos funcionais aplicáveis. As capacidades com decisões pendentes devem permanecer fora da modelagem detalhada e da implementação até serem decididas.
 
