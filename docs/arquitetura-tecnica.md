@@ -259,6 +259,8 @@ A base SQLite/Room está abrangida pela aprovação da arquitetura-base de 25/10
 
 ## 15. Reconciliação de estado — 19 de outubro de 2026
 
+**Nota de leitura histórica:** esta secção regista o estado documental em 19/10/2026. A aprovação posterior da arquitetura-base em 25/10/2026, descrita na secção 16, atualiza o âmbito da decisão sobre SQLite/Room; os restantes limites e pendências desta secção mantêm-se quando não forem explicitamente atualizados.
+
 Esta atualização clarifica o estado documental após a existência da APK experimental 0.1 e a integração da reconciliação documental. Não aprova a arquitetura global nem altera a autorização de implementação.
 
 - **Decidido:** Android nativo, Kotlin e Jetpack Compose.
