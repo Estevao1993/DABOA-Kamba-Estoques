@@ -36,7 +36,7 @@ Quando a operação for urgente e o ajuste ainda não estiver autorizado, a tran
 - Antes de confirmar a regularização, revalidar o saldo corrente, o corte da conferência e os movimentos posteriores relevantes; aplicar o delta validado ao saldo corrente, nunca substituir o saldo atual por uma contagem antiga.
 - Se o ajuste puder produzir saldo negativo inesperado, ou se movimentos posteriores tornarem o resultado incerto, bloquear a confirmação automática e encaminhar para revisão autorizada. Isto não impede o registo do acontecimento real que causou a divergência segundo a política aplicável.
 - Não resolver automaticamente uma divergência por entrada posterior, saldo entretanto positivo ou motivo inventado; manter referências e investigação rastreáveis.
-- A autorização deve ser baseada em permissões ainda por definir. Até lá, não se presume que todo utilizador pode ajustar.
+- A autorização segue a matriz-base dos perfis Operador, Supervisor/Responsável e Administrador e o princípio de permissão explícita decididos documentalmente em A–D. A configuração por conta/âmbito, os limites e os critérios de segunda aprovação continuam por definir; não se presume que todo utilizador pode ajustar.
 - O fluxo deve funcionar offline; a auditoria fica persistida localmente, sujeita ao contrato de persistência ainda por aprovar.
 
 ## 5. Casos de diferença
@@ -62,14 +62,19 @@ Quando a operação for urgente e o ajuste ainda não estiver autorizado, a tran
 
 **Evidência exigida quando os testes forem autorizados:** estado antes/depois, movimentos e auditoria persistidos, resultado da transferência e registo de APROVADO/REPROVADO/BLOQUEADO. Estes critérios ainda não foram executados.
 
-## 7. Decisões ainda por fechar
+## 7. Parâmetros operacionais ainda por fechar
 
-- Perfis que podem submeter, rever e autorizar ajuste.
-- Quando uma divergência simples pode ser autorizada no próprio turno e quando exige segunda aprovação.
+A matriz-base dos perfis Operador, Supervisor/Responsável e Administrador e a exigência de autorização explícita para confirmar ajustes estão decididas documentalmente nas decisões A–D. A configuração por conta/âmbito não está concluída, e o Administrador não recebe poderes críticos automaticamente.
+
+Continuam pendentes:
+- Condições objetivas para autorização no próprio turno e casos que exigem segunda aprovação; autoaprovação pelo próprio conferente permanece desativada por omissão.
 - Lista final de motivos, exigência de observação e limites de valor/quantidade.
-- Reabertura de conferência e reversão de ajuste.
-- Fecho e aprovação dos parâmetros operacionais do corte temporal e do tratamento de movimentos durante a contagem; a direção proposta está descrita na [política de ciclo de vida da conferência diária](politica-ciclo-vida-conferencia-diaria.md) e prevê preservar o corte e aplicar eventual ajuste ao saldo corrente após revalidar movimentos posteriores.
+- Autoridade, condições e prazo para reabertura de conferência; tratamento de ajustes já confirmados por evento compensatório auditável.
+- Parâmetros operacionais do corte temporal e movimentos durante a contagem, mantendo a direção já decidida de preservar o corte e aplicar eventual delta ao saldo corrente após revalidar movimentos posteriores.
 - Regras por lote/unidade e concorrência.
+- Critérios para concluir a investigação de uma divergência, sem a encerrar automaticamente por entrada posterior ou saldo positivo.
+
+A decisão sobre quem pode submeter/rever/autorizar não deve ser confundida com a configuração final de permissões, limites e exceções por conta.
 
 ## 8. Limites
 
