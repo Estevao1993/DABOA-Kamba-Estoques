@@ -47,7 +47,7 @@ A saída da origem e a entrada no destino continuam a ser **atómicas**: ou amba
 - O histórico da operação que originou a divergência deve ser preservado.
 - Uma entrada posterior que torne o saldo positivo não encerra automaticamente a investigação.
 - Não se deve inventar uma entrada, alterar a quantidade histórica ou apagar um movimento para eliminar o saldo negativo.
-- O tratamento de permissões, cancelamentos, reversões e ajustes continua sujeito às decisões próprias ainda pendentes.
+- As regras-base de perfis, autorização explícita, cancelamento antes da confirmação e correção posterior por evento compensatório auditável estão decididas documentalmente em A–D. Configuração por conta/âmbito, limites de segunda aprovação e resolução de dependências continuam pendentes.
 - A política não substitui as regras específicas que possam ser necessárias para produtos com lote/validade, nem decide unidades e precisão.
 - A regra aplica-se ao saldo calculado por produto e setor/local e, se a rastreabilidade por lote vier a ser aprovada, deverá ser harmonizada com essa granularidade antes da modelagem definitiva.
 
@@ -133,8 +133,9 @@ Estes critérios ainda não foram executados nem aprovados.
 
 ## 5. Estado e próximo passo
 
-- **DECIDIDO DOCUMENTALMENTE:** política diferenciada de saldo negativo, escolhida sob delegação explícita do proprietário; detalhes na secção 2.
-- **PENDENTE:** cancelamentos/reversões, permissões, ajustes e critérios finais de aceitação.
-- **NÃO IMPLEMENTADO:** código, base de dados física, esquema definitivo ou telas.
-- **NÃO TESTADO/HOMOLOGADO:** todos os critérios NEG-* e REV-*.
-- **Próxima ação:** alinhar requisitos, registo de decisões, fluxos e auditoria com a política selecionada; depois continuar a revisão das restantes decisões P0.
+- **DECIDIDO DOCUMENTALMENTE:** política diferenciada de saldo negativo (secção 2) e regras-base de cancelamento/reversão da decisão C (secção 3).
+- **DECIDIDO COMO PADRÃO SEGURO:** perfis-base Operador, Supervisor/Responsável e Administrador, menor privilégio e autorização explícita para operações críticas, conforme decisão B.
+- **PENDENTE:** configuração de permissões por conta/âmbito, limites e critérios objetivos de segunda aprovação, resolução de movimentos dependentes e eventuais exceções de reversão parcial.
+- **NÃO IMPLEMENTADO:** código, base de dados física, esquema definitivo ou telas decorrentes desta política.
+- **NÃO TESTADO/HOMOLOGADO:** critérios NEG-* e REV-* não foram executados nem homologados.
+- **Próxima ação:** manter os parâmetros pendentes identificados e submetê-los aos gates próprios antes da modelagem/implementação das capacidades dependentes.
