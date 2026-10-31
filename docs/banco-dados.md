@@ -47,3 +47,15 @@ A modelagem futura deverá representar quantidade e unidade de forma inequívoca
 O modelo de dados conceptual e as invariantes foram consolidados em [Fecho documental das decisões operacionais A–D](decisoes-operacionais-fecho-a-d.md). O contrato de abertura inicial usa sessão e linhas de carga, confirmadas atomicamente e ligadas a eventos de abertura; entradas posteriores são movimentos normais. O saldo não é editável no cadastro do produto: a fonte contabilística é o conjunto de eventos confirmados e válidos.
 
 Esta consolidação **não fecha o esquema físico**. Nomes finais das tabelas, tipos de coluna, constraints, índices, migrações Room e eventual projeção/cache de saldo precisam de modelagem e validação próprias antes de implementação. O registo histórico desta página continua a descrever a implementação observada na branch indicada na respetiva secção; não deve ser interpretado como inventário do código atual de outra branch.
+
+## Reconciliação entre modelo conceptual e Room implementado — 2026-10-31
+
+A arquitetura-base SQLite local + Room foi aprovada pelo proprietário em 2026-10-25. O esquema físico global da V1.0, contudo, continua **NÃO APROVADO** e sujeito a modelagem e revisão próprias.
+
+Na branch feat/fase-02-categorias, a implementação parcial identificada é: AppDatabase com Room sobre SQLite, versão 4; base configurada como daboa_kamba_estoques.db; entidades de autenticação, categorias, setores e produtos; migrações 1→2, 2→3 e 3→4. Movimentos, saldos, transferências, perdas, lotes/validade, inventário, conferência diária, ajustes, relatórios e backup/restauro completos não são demonstrados por este inventário.
+
+**Evidência de CI:** a execução #108 validou o commit 3172afa01dbd5a7d885862c7eea454b3a57897ed. O HEAD atual da branch (6b3e09e93baae00dad7c509f338121ff754ac1dc) está três commits documentais à frente e zero commits atrás; a comparação identificou apenas alteração documental, sem alteração de código Android. A execução não deve ser descrita como execução direta do SHA atual.
+
+As entidades da secção conceptual continuam candidatas para o modelo global. A implementação parcial não aprova nomes finais, tipos, precisão, constraints, índices, relações, projeções de saldo, transações ou migrações futuras. A base de dados operacional não deve ser guardada no repositório.
+
+Esta secção substitui qualquer leitura desatualizada que trate Room/SQLite como tecnologia ainda não aprovada ou que confunda a implementação parcial com o esquema global V1.0. Não autoriza alterações físicas nem implementação adicional.
