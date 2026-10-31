@@ -34,22 +34,22 @@ Exemplo: saldo no corte 11, físico contado 13, diferença +2. Depois do corte o
 
 Se não for possível identificar de forma confiável o corte, a sequência de movimentos ou o delta aplicável, bloquear a regularização automática e encaminhar para revisão; não adivinhar nem substituir o saldo corrente.
 
-## 4. Permissões — matriz candidata
+## 4. Permissões e autorização
 
-Os nomes abaixo são funções propostas, não contas nem perfis já aprovados:
-- **Operador:** iniciar/contar e submeter conferência; consultar resultado próprio conforme configuração.
-- **Revisor:** analisar diferença, corrigir uma contagem submetida com trilho de auditoria e encaminhar casos.
-- **Responsável autorizado:** confirmar ajuste de stock e encerrar/reabrir conferência conforme limites autorizados.
-- **Administrador:** gerir utilizadores/configurações e executar operações administrativas explicitamente permitidas; não recebe automaticamente autorização para apagar histórico.
+Aplicam-se os perfis-base **Operador, Supervisor/Responsável e Administrador**, conforme a matriz mínima decidida documentalmente nas decisões A–D e na [matriz de perfis e permissões](matriz-proposta-perfis-permissoes.md). As designações antigas “Revisor” e “Responsável autorizado” não constituem perfis adicionais.
 
-Para reduzir burocracia, a mesma pessoa poderá contar e rever divergências pequenas apenas se o proprietário aprovar essa regra. Como recomendação de controlo, ajustes devem sempre exigir permissão explícita; segunda aprovação por limite permanece pendente até se definir o limite e o risco operacional. A interface deve explicar o que o utilizador pode fazer a seguir quando não tem permissão.
+- **Operador:** pode contar e submeter conferências no âmbito atribuído; pode rever/encaminhar uma divergência sem que isso lhe conceda autorização para ajustar.
+- **Supervisor/Responsável:** pode rever e executar apenas as ações para as quais tenha permissão explícita, incluindo eventual confirmação de ajuste e encerramento com pendências.
+- **Administrador:** gere utilizadores/configurações atribuídas; não recebe automaticamente poderes de ajuste, reversão, encerramento com pendências ou restauro.
+
+A contagem e o ajuste são eventos separados. A autorização é validada no ponto de confirmação. A autoaprovação pelo próprio conferente permanece desativada por omissão. Quando a política de risco exigir segunda aprovação, esta deve ser feita por pessoa diferente do solicitante. Configuração por conta/âmbito, limites objetivos e critérios de segunda aprovação continuam por especificar.
 
 ## 5. Correções, encerramento e reabertura
 
 - Antes da submissão, permitir editar ou cancelar o rascunho, registando o motivo quando aplicável; cancelar a conferência não cria movimento de estoque.
 - Após início/submissão, eventual cancelamento deve seguir permissão e motivo explícitos, preservando o histórico e sem apagar movimentos ou ajustes já confirmados.
 - Depois da submissão, preservar a versão submetida; correções devem registar valor anterior, valor novo, motivo, autor e instante.
-- Encerrar só quando os campos obrigatórios e a revisão definida estiverem completos. Divergências podem ficar pendentes se a política aprovada permitir; devem permanecer visíveis e rastreáveis.
+- Encerrar só quando os campos obrigatórios e a revisão definida estiverem completos. Uma conferência com divergência não resolvida só pode ser encerrada como **“Encerrada com pendências”** mediante permissão específica, motivo e responsável; o encerramento não resolve nem apaga a investigação. Se esse estado distinto não puder ser representado, manter a conferência em revisão.
 - Reabrir exige permissão e motivo, preservando encerramento e histórico anteriores.
 - Uma entrada posterior ou saldo positivo não encerra automaticamente uma divergência antiga.
 - A conferência não cria ajuste automaticamente; o ajuste é um evento separado.
@@ -70,16 +70,17 @@ Para reduzir burocracia, a mesma pessoa poderá contar e rever divergências peq
 
 Os critérios não foram executados nem homologados.
 
-## 7. Decisões de negócio ainda pendentes
+## 7. Parâmetros operacionais ainda pendentes
 
-- Aprovação dos perfis e permissões concretos.
-- Se a mesma pessoa pode contar e autorizar um ajuste simples.
-- Se há limites de quantidade/valor que exigem segunda aprovação.
-- Se conferências podem ser encerradas com divergências não resolvidas.
-- Prazo/condição para reabertura e retenção do histórico.
-- Se a V1.0 exige contagem por produto, setor, lote ou combinação destes.
-- Tratamento específico de produtos/unidades e movimentos sem instante confiável.
-- Fuso horário, relógio do dispositivo e política de correção temporal em operação offline.
+As decisões A–D já estabeleceram os perfis-base, a autorização explícita para operações críticas e a possibilidade de encerramento **com pendências**, desde que exista permissão específica e a pendência permaneça visível e rastreável. Portanto, estes princípios não estão globalmente em aberto.
+
+Continuam por definir:
+- Configuração concreta das permissões por conta/âmbito e responsáveis por cada etapa do fluxo.
+- Condições e limites objetivos para eventual segunda aprovação; autoaprovação continua desativada por omissão.
+- Prazo, condições e autoridade para reabertura, preservando o corte e o histórico anterior.
+- Granularidade da conferência por produto, setor e, quando aplicável, lote.
+- Tratamento de produtos/unidades e movimentos sem instante confiável.
+- Fuso horário, relógio do dispositivo e correção temporal em operação offline.
 
 ## 8. Limites
 
@@ -98,6 +99,6 @@ O registo de auditoria deve identificar a contagem e a aprovação, mesmo quando
 
 O proprietário aceitou a direção geral recomendada: corte temporal explícito; separação entre estados do ciclo de vida e resultados da comparação; contagem sem alteração automática do saldo; regularização separada, autorizada, justificada e auditável; revalidação dos movimentos posteriores e aplicação do delta ao saldo corrente, nunca substituição do saldo corrente por uma contagem antiga. Se a sequência temporal ou o delta não forem fiáveis, a regularização automática fica bloqueada e segue para revisão.
 
-**Continuam pendentes antes de fechar esta capacidade:** matriz concreta de permissões; quem submete, revê, encerra e reabre; se é permitido encerrar com divergência não resolvida; granularidade por setor/produto/lote; política de autoaprovação (não autorizada por omissão); e regras de relógio/fuso horário para casos operacionais concretos.
+**Continuam pendentes antes de fechar esta capacidade:** configuração por conta/âmbito; limites e critérios de segunda aprovação; autoridade e condições de reabertura; granularidade por setor/produto/lote; e regras de relógio/fuso horário. A matriz-base, a separação entre contagem e ajuste e o encerramento com pendências mediante permissão específica já estão decididos documentalmente.
 
 **Estado atualizado em 2026-10-31:** direção geral aceite documentalmente; o ciclo operacional completo e os parâmetros ainda pendentes não estão integralmente aprovados. A arquitetura-base aprovada não fecha automaticamente corte temporal, granularidade, permissões ou encerramento com divergências. Não implementado, testado ou homologado.
