@@ -278,3 +278,16 @@ A existência de código, entidades Room ou uma APK experimental não equivale a
 O proprietário aprovou a **arquitetura-base** em 2026-10-25. As secções históricas anteriores que indicam que toda a arquitetura continua “EM ELABORAÇÃO” refletem o estado documental anterior e devem ser lidas com esta atualização. A base tecnológica adotada é Android nativo, Kotlin, Jetpack Compose e persistência local offline com SQLite/Room, sem credenciais administrativas embutidas.
 
 O âmbito desta aprovação é a base arquitetural, não um esquema físico completo nem uma autorização geral para implementar todas as capacidades. O modelo físico Room/SQLite — entidades e relações finais, tipos, constraints, índices, migrações, transações e eventual projeção de saldos — ainda deve ser modelado e revisto antes da implementação. Capacidades dependentes de decisões em aberto continuam condicionadas pelos documentos de política. A PR documental A–D consolida os contratos operacionais sem declarar código, build, testes ou homologação novos.
+
+## Reconciliação do estado real da arquitetura e da implementação — 2026-10-31
+
+Esta secção prevalece sobre formulações históricas anteriores que descrevam SQLite/Room apenas como recomendação ou afirmem genericamente que não existe implementação de persistência. O histórico é preservado; o estado atual é:
+
+- **Arquitetura-base aprovada em 2026-10-25:** Android nativo, Kotlin, Jetpack Compose e persistência local offline com SQLite/Room.
+- **Implementação parcial identificada na branch feat/fase-02-categorias:** AppDatabase Room/SQLite versão 4; entidades de autenticação, categorias, setores e produtos; migrações 1→2, 2→3 e 3→4; base local daboa_kamba_estoques.db.
+- **Evidência de execução:** CI #108 validou o commit 3172afa01dbd5a7d885862c7eea454b3a57897ed. A comparação com o HEAD atual da branch (6b3e09e93baae00dad7c509f338121ff754ac1dc) indicou três commits apenas documentais à frente e nenhum atrás; a diferença não alterou código Android. Isto não transforma o HEAD atual num commit diretamente executado pelo CI.
+- **Limite de âmbito:** não se demonstram movimentos de estoque, saldos, lotes, validade, transferências, inventário, conferência diária, relatórios ou backup/restauro completos.
+- **Modelo físico global V1.0:** continua por consolidar e aprovar. A implementação parcial não aprova o esquema global nem as entidades futuras.
+- **Estado global:** arquitetura-base aprovada; arquitetura detalhada e contratos das capacidades ainda em consolidação. Implementação parcial não equivale a homologação funcional.
+
+As secções históricas devem ser interpretadas à luz desta reconciliação e da decisão de 25/10/2026. Esta atualização é documental; não altera código, esquema Room, testes ou workflows.
