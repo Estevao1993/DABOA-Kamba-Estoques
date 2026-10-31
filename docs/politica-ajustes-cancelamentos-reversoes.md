@@ -1,6 +1,6 @@
 # Política proposta — ajustes, cancelamentos e reversões
 
-**Estado:** proposta técnica documental para consolidação da arquitetura; não implementada, testada ou homologada. Não autoriza código nem base de dados física.
+**Estado documental atualizado (2026-10-31):** a arquitetura-base Android/Kotlin/Jetpack Compose com Room/SQLite foi aprovada em 25 de outubro de 2026. Esta política reúne direções funcionais documentadas, mas os detalhes operacionais ainda pendentes não ficam automaticamente aprovados. Não implementada, testada ou homologada; não autoriza, por si só, código nem esquema físico.
 
 ## 1. Objetivo
 
@@ -95,7 +95,7 @@ Continuam por definir, antes da capacidade correspondente, as permissões para i
 **Estado atualizado:** direção geral aceite documentalmente; política operacional completa e arquitetura ainda dependem de consolidação e aprovação. Sem implementação, testes ou homologação.
 
 
-## Reconciliação de estado — ciclo de vida decidido documentalmente (2026-10-26)
+## Reconciliação de estado — regras-base de ajustes e reversões (2026-10-31)
 
 O ciclo de vida mínimo da V1.0 foi consolidado no [fecho documental das decisões operacionais A–D](decisoes-operacionais-fecho-a-d.md): rascunhos podem ser cancelados sem evento contabilístico; movimentos confirmados são imutáveis no fluxo normal; correções após confirmação usam eventos compensatórios ligados ao original; transferências e reversões de transferência são atómicas; reversão parcial não é permitida por omissão; movimentos posteriores dependentes, conferências encerradas ou possível saldo negativo exigem revisão controlada e autorização explícita.
 
