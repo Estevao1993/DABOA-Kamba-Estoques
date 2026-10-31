@@ -1,6 +1,6 @@
 # Política proposta — ciclo de vida da conferência diária
 
-**Estado:** proposta para consolidação da arquitetura; não implementada, testada ou homologada. Não aprova esquema físico nem código.
+**Estado documental atualizado (2026-10-31):** a arquitetura-base Android/Kotlin/Jetpack Compose com Room/SQLite foi aprovada em 25 de outubro de 2026. A direção funcional geral desta política foi aceite documentalmente, mas os detalhes operacionais explicitamente pendentes continuam por fechar. Não implementada, testada ou homologada; não aprova esquema físico nem código.
 
 ## 1. Objetivo
 
@@ -100,4 +100,4 @@ O proprietário aceitou a direção geral recomendada: corte temporal explícito
 
 **Continuam pendentes antes de fechar esta capacidade:** matriz concreta de permissões; quem submete, revê, encerra e reabre; se é permitido encerrar com divergência não resolvida; granularidade por setor/produto/lote; política de autoaprovação (não autorizada por omissão); e regras de relógio/fuso horário para casos operacionais concretos.
 
-**Estado atualizado:** direção geral aceite documentalmente; ciclo operacional completo ainda não aprovado como parte da arquitetura e não implementado/testado/homologado.
+**Estado atualizado em 2026-10-31:** direção geral aceite documentalmente; o ciclo operacional completo e os parâmetros ainda pendentes não estão integralmente aprovados. A arquitetura-base aprovada não fecha automaticamente corte temporal, granularidade, permissões ou encerramento com divergências. Não implementado, testado ou homologado.
