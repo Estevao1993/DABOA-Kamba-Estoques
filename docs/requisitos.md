@@ -78,3 +78,15 @@ O proprietário aceitou as direções gerais de engenharia registadas em `docs/d
 **Continuam pendentes:** matriz operacional final de permissões; ciclo de fecho/reabertura da conferência; regras de divergências não resolvidas; produtos que exigem lote obrigatório e exceções de produto vencido; movimentos dependentes e autoridade de fecho da investigação; granularidade por setor/produto/lote; filtros/permissões/destino de relatórios; formato/proteção/destino/retenção do backup; exceções reais de precisão superior; e aprovação da arquitetura técnica.
 
 **Estado:** requisitos ainda em consolidação preliminar; esta aceitação não significa implementação, teste, homologação ou autorização para criar modelo/base física ou código.
+
+## Reconciliação do estado dos requisitos e da implementação — 2026-10-31
+
+A arquitetura-base tecnológica foi aprovada em 2026-10-25: Android nativo, Kotlin, Jetpack Compose e persistência local offline com SQLite/Room. Esta aprovação não transforma a lista funcional num pacote de requisitos integralmente aprovado.
+
+**Implementação parcial identificada na branch feat/fase-02-categorias:** autenticação local e gestão de categorias, setores e produtos, apoiadas por Room/SQLite v4, com migrações 1→2, 2→3 e 3→4. A base configurada no código é daboa_kamba_estoques.db. A evidência de CI #108 corresponde ao commit 3172afa01dbd5a7d885862c7eea454b3a57897ed; o HEAD atual da branch (6b3e09e93baae00dad7c509f338121ff754ac1dc) está três commits documentais à frente, sem alterações de código Android identificadas na comparação. Não se declara o HEAD atual diretamente testado.
+
+**Não inferir implementação** de movimentos, cálculo de saldo, estoque inicial, transferências, perdas, lotes/validade, inventário, conferência diária, regularizações, relatórios, gráficos ou backup/restauro completos. Requisitos, políticas, testes escritos ou propostas de fluxo não provam implementação, execução ou homologação.
+
+**Estado dos requisitos:** consolidação preliminar. As decisões operacionais A–D estão fechadas documentalmente apenas nos limites de docs/decisoes-operacionais-fecho-a-d.md; a política de saldo negativo tem direção base selecionada documentalmente. Matriz final de permissões, lotes/FEFO e exceções, critérios objetivos de segunda aprovação, contrato de backup/restauro e parâmetros finais de relatórios continuam pendentes. Preços/moeda permanecem por confirmar e CSV permanece fora até confirmação. PDF e gráficos básicos são âmbito preliminar, não funcionalidades homologadas.
+
+Esta atualização reconcilia estados documentais; não aprova requisitos funcionais globais, não altera código e não autoriza novas implementações.
