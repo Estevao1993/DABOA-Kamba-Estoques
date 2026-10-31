@@ -38,14 +38,20 @@ Os três perfis iniciais — Operador, Supervisor/Responsável e Administrador �
 - Evitar dupla aprovação para toda operação simples. Avaliar segunda aprovação apenas para limites ou operações de risco que o proprietário defina.
 - A falta de permissão deve permitir guardar/encaminhar a divergência sem autorizar o ajuste.
 
-## 4. Decisões do proprietário necessárias
+## 4. Configuração e decisões operacionais ainda necessárias
 
-1. Fechar a atribuição concreta de cada ação aos três perfis aceites, incluindo entradas, saídas e transferências e eventuais limites.
-2. Definir condições e limites verificáveis para eventual autoaprovação limitada; até lá, permanece desativada por omissão.
-3. Definir os casos de segunda aprovação obrigatória e os respetivos critérios de risco.
-4. Definir quem pode reverter movimentos, encerrar/reabrir conferências ou investigações e restaurar backups.
-5. Definir se os relatórios contêm informação restrita e as permissões de exportação.
-6. Definir o procedimento de perda de acesso e recuperação da conta administrativa.
+A matriz-base dos perfis Operador, Supervisor/Responsável e Administrador e as atribuições padrão indicadas na secção 2 estão **decididas documentalmente** nos limites das decisões A–D. Não se deve voltar a tratar toda a atribuição de ações como se estivesse por decidir.
+
+Continuam por especificar antes da configuração operacional ou da implementação das capacidades dependentes:
+
+1. Configuração concreta por conta, perfil, setor/âmbito e exceções autorizadas, respeitando a matriz-base.
+2. Limites quantitativos/monetários e condições verificáveis para operações sujeitas a controlo reforçado.
+3. Casos objetivos de segunda aprovação e respetivos critérios de risco; quando exigida, a aprovação cabe a pessoa diferente do solicitante.
+4. Autoridades e procedimentos específicos para investigar movimentos dependentes, reabrir conferências e restaurar backups.
+5. Classificação de informação dos relatórios e permissões de consulta/exportação.
+6. Procedimento de perda de acesso e recuperação da conta administrativa.
+
+A autoaprovação de ajuste permanece desativada por omissão. Nenhum limite ou poder crítico deve ser presumido a partir do título de Administrador.
 
 ## 5. Critérios candidatos
 
