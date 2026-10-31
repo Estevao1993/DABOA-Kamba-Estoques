@@ -13,15 +13,15 @@ Os três perfis iniciais — Operador, Supervisor/Responsável e Administrador �
 | Ação | Operador | Supervisor/Responsável | Administrador |
 |---|---|---|---|
 | Consultar produtos e saldo | Sim | Sim | Sim |
-| Registar entrada/saída real | Sim, conforme atribuição | Sim | Não automaticamente; depende de atribuição explícita |
-| Registar transferência normal | Sim, com validação de saldo | Sim | Não automaticamente; depende de atribuição explícita |
-| Iniciar e realizar contagem | Sim | Sim | Não automaticamente; depende de atribuição explícita |
-| Submeter conferência | Sim | Sim | Não automaticamente; depende de atribuição explícita |
-| Rever divergência | Encaminhar; sem autorização implícita para ajustar | Sim | Só se também receber essa permissão |
-| Confirmar ajuste de estoque | Não por omissão | Sim, se autorizado | Só com permissão explícita |
-| Reverter movimento confirmado | Não por omissão | Permissão específica, motivo e auditoria | Permissão específica, motivo e auditoria |
+| Registar entrada/saída real | Sim, no âmbito atribuído | Sim | Apenas se também autorizado |
+| Registar transferência normal | Sim, com validação de saldo e no âmbito atribuído | Sim | Apenas se também autorizado |
+| Iniciar e realizar contagem | Sim, no âmbito atribuído | Sim | Apenas se também autorizado |
+| Contar e submeter conferência | Sim, no âmbito atribuído | Sim | Apenas se também autorizado |
+| Rever/encaminhar divergência | Sim, sem autorização implícita para ajustar | Sim, se autorizado | Se autorizado |
+| Confirmar ajuste de stock | Não por omissão | Só com permissão explícita | Só com permissão explícita |
+| Reverter movimento confirmado sem dependências | Não por omissão | Permissão específica | Permissão específica |
 | Corrigir produto | Campos não sensíveis conforme política aprovada | Campos sensíveis mediante fluxo controlado | Gestão de cadastro conforme permissão explícita |
-| Encerrar/reabrir conferência | Não por omissão | Sim, conforme regra aprovada | Só com permissão explícita |
+| Encerrar conferência com pendências | Não por omissão | Permissão específica | Permissão específica |
 | Exportar relatórios | Conforme atribuição | Sim | Sim, conforme atribuição |
 | Restaurar backup | Não | Não por omissão | Permissão específica e confirmação reforçada |
 | Gerir utilizadores/perfis | Não | Apenas se autorizado | Sim, conforme política de administração |
