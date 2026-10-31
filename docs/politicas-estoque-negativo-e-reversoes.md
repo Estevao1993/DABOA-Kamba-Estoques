@@ -1,14 +1,14 @@
 # Propostas de política — estoque negativo, cancelamentos e correções
 
-**Estado:** política técnica selecionada e registada após delegação explícita do proprietário para escolher a alternativa mais coerente com o produto; sujeita a revisão futura, sem autorização de implementação.  
+**Estado documental atualizado (2026-10-31):** política diferenciada de saldo negativo selecionada documentalmente; regras-base de cancelamento/reversão alinhadas à decisão C do fecho A–D. Parâmetros operacionais remanescentes continuam pendentes. Sem autorização de implementação, testes ou homologação.  
 **Finalidade:** explicitar decisões que afetam a integridade do estoque e o futuro modelo de dados.  
 **Limite:** este documento não autoriza implementação, criação de esquema físico, alteração de regras já aprovadas ou homologação.
 
 ## 1. Regras de leitura
 
-- As alternativas abaixo são opções de decisão, não requisitos aprovados.
-- A política da secção 2.5 foi selecionada no âmbito da delegação explícita do proprietário; não foi escolhida por silêncio nem por conveniência técnica.
-- A decisão define a regra funcional candidata para consolidação documental; não autoriza código, esquema físico, APK ou testes de homologação.
+- As regras decididas documentalmente nas secções 2 e 3 prevalecem sobre alternativas e propostas históricas deste documento.
+- A decisão da política de saldo negativo decorreu de delegação explícita do proprietário; as regras-base de cancelamento/reversão foram posteriormente fechadas na decisão C de A–D.
+- O registo define direção funcional/documental; não autoriza código, esquema físico, APK, testes ou homologação.
 - O estoque esperado continua derivado das movimentações válidas; não pode existir ajuste silencioso para “corrigir” um saldo.
 
 ## 2. Política de estoque negativo
@@ -88,32 +88,28 @@ Comportamento proposto:
 
 ## 3. Cancelamento, reversão e correção de movimentações
 
-### 3.1 Princípio de rastreabilidade proposto
+### 3.1 Princípio de rastreabilidade decidido documentalmente
 
-Uma movimentação confirmada não deve desaparecer silenciosamente do histórico. Cancelar uma operação ainda não confirmada é diferente de reverter uma movimentação já persistida. A forma exata de implementar esta distinção depende da decisão do proprietário e da modelagem posterior.
+A decisão C do fecho operacional A–D estabeleceu a regra-base: um rascunho pode ser cancelado antes da confirmação, sem evento contabilístico; depois de confirmado, o movimento é imutável no fluxo normal e um erro é corrigido por evento compensatório auditável ligado ao original, com motivo, autor e instante. Não se apaga nem se altera silenciosamente o movimento confirmado. A modelagem e a implementação permanecem sujeitas aos respetivos gates.
 
-### 3.2 Alternativas para movimentos já confirmados
+### 3.2 Regra-base de correção e salvaguardas
 
-| Opção | Comportamento proposto | Consequência / risco |
-|---|---|---|
-| **A — Reversão compensatória** | Preservar o movimento original e criar um movimento inverso ligado a ele, com motivo, autor e data/hora. | Mantém trilha explícita; exige regras para reversão parcial, transferências e efeitos já consumidos por outras operações. |
-| **B — Anulação lógica auditada** | Preservar o registo, marcar estado de anulado e recalcular o saldo apenas conforme regra formal de exclusão lógica. | Pode ser mais simples para consulta, mas precisa definir como manter o livro de movimentos consistente e como tratar relações dependentes. |
-| **C — Reversão ou correção conforme o tipo de operação** | Definir um procedimento distinto por tipo de movimento, sempre sem apagar o histórico original. | Mais preciso, porém amplia a complexidade das regras, testes e permissões. |
+- Corrigir movimento confirmado por evento compensatório integral, ligado ao original e com motivo, autor e instante; se necessário, registar o movimento correto como novo evento.
+- Impedir dupla compensação acidental do mesmo movimento.
+- Transferência e reversão de transferência são atómicas: origem e destino são tratados juntos, nunca apenas uma perna.
+- Reversão parcial permanece desativada por omissão na V1.0.
+- Se existirem movimentos posteriores dependentes, impacto em lote ou conferência encerrada, não executar reversão automática simples; encaminhar para revisão controlada.
+- Se a reversão puder produzir saldo negativo, bloquear a execução automática e exigir análise/autorização específica. Esta regra não impede o registo de uma saída, perda, extravio ou desperdício que realmente ocorreu, nos termos da política de saldo negativo.
+- A autorização é explícita e validada no ponto de confirmação; o título de Administrador não concede automaticamente essa permissão.
 
-**Recomendação técnica para discussão, não decisão:** evitar eliminação física de movimentos confirmados. Reversão compensatória explícita é uma alternativa auditável, mas ainda exige definir os efeitos de movimentos dependentes e transferências.
+### 3.3 Parâmetros ainda por definir
 
-### 3.3 Casos que devem ser decididos
-
-- Operação em rascunho/pendente versus operação confirmada e persistida.
-- Quem pode cancelar antes da confirmação e quem pode autorizar reversão depois dela.
-- Motivo obrigatório, referência ao movimento original, responsável e data/hora.
-- Reversão integral versus parcial; se parcial for permitida, como validar quantidade e saldo.
-- Transferência: reversão coerente das duas pernas, sem deixar origem/destino inconsistentes.
-- Movimentos posteriores que já dependam do saldo alterado.
-- Correção de dados descritivos versus correção de quantidade/efeito no estoque.
-- Efeito da reversão em inventários, conferências, relatórios e auditoria.
-- Operações não reversíveis e procedimento de exceção.
-- Proteção contra dupla reversão, repetição de pedido e concorrência.
+- Configuração por conta/âmbito das permissões para solicitar, rever e confirmar operações corretivas.
+- Critérios objetivos de segunda aprovação e limites de risco; quando exigida, a aprovação deve ser de pessoa diferente do solicitante.
+- Autoridade e procedimento para concluir a revisão de movimentos posteriores dependentes, lotes ou conferências encerradas.
+- Eventuais exceções de reversão parcial; permanece desativada por omissão.
+- Efeitos detalhados em relatórios e demais projeções, a fechar na modelagem e nas políticas específicas.
+- Critérios finais de aceitação e plano de teste, ainda não aprovados/executados.
 
 ### 3.4 Critérios de aceitação propostos
 
@@ -129,12 +125,11 @@ Estes critérios ainda não foram executados nem aprovados.
 
 ## 4. Decisões e pendências remanescentes
 
-1. **Registado:** política diferenciada de saldo negativo conforme a secção 2. A transferência normal exige saldo suficiente na origem; saídas operacionais efetivamente ocorridas podem produzir saldo negativo com alerta e rastreabilidade.
-2. **Pendente:** perfis e permissões concretos, incluindo quem pode registar cada tipo de operação e autorizar ajustes.
-3. **Pendente:** política de cancelamento antes da confirmação.
-4. **Pendente:** política de reversão após persistência, integral/parcial e tratamento de movimentos posteriores.
-5. **Pendente:** efeitos formais das reversões em transferências, inventários, conferências, relatórios e auditoria.
-6. **Pendente:** transformar NEG/REV em critérios finais, aprovar plano de teste e recolher evidência quando a execução for autorizada.
+1. **Decidido documentalmente:** política diferenciada de saldo negativo conforme a secção 2.
+2. **Decidido documentalmente (decisão C):** cancelamento apenas antes da confirmação; correção de movimento confirmado por evento compensatório auditável, sem apagar o original; transferências/reversões atómicas; revisão controlada para movimentos dependentes.
+3. **Decidido como padrão seguro (decisão B):** perfis-base Operador, Supervisor/Responsável e Administrador; permissões críticas explícitas; Administrador sem poderes críticos automáticos.
+4. **Ainda por especificar:** configuração por conta/âmbito, limites e critérios de segunda aprovação, autoridade para resolver dependências e eventuais exceções de reversão parcial.
+5. **Ainda por aprovar/testar:** critérios finais NEG/REV, plano de testes e evidências de execução/homologação.
 
 ## 5. Estado e próximo passo
 
