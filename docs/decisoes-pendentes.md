@@ -366,3 +366,32 @@ Registo detalhado: [Fecho documental das decisões operacionais A–D](decisoes-
 **Atualização do estado:** a arquitetura-base foi aprovada pelo proprietário em 2026-10-25. Esta decisão posterior substitui as frases históricas anteriores que descrevem a arquitetura como totalmente “EM ELABORAÇÃO” ou ainda não aprovada. Essas frases são preservadas como registo do estado anterior à aprovação e não devem ser usadas isoladamente para descrever o estado atual.
 
 A aprovação da arquitetura-base não significa que o modelo físico de dados esteja fechado, que todos os contratos de capacidade estejam decididos, nem que qualquer código novo esteja autorizado. Room/SQLite é a tecnologia-base adotada; entidades/tabelas finais, tipos, constraints, índices, estratégia de migrações e eventuais projeções de saldo continuam sujeitos à modelagem e ao respetivo gate. As decisões A–D do documento [Fecho documental das decisões operacionais A–D](decisoes-operacionais-fecho-a-d.md) estão fechadas documentalmente nos limites nele declarados. Preços/CSV, critérios finais de lotes/FEFO, backup/restauro detalhado, relógio offline e limites numéricos de segunda aprovação permanecem pendentes para as capacidades dependentes.
+
+## Reconciliação consolidada de estados e evidências — 2026-10-31
+
+Esta atualização prevalece sobre formulações históricas contraditórias quanto ao estado atual, sem apagar o histórico.
+
+### Estados confirmados
+
+1. **Arquitetura-base — APROVADA (2026-10-25):** Android nativo, Kotlin, Jetpack Compose e persistência local offline com SQLite/Room.
+2. **Decisões operacionais A–D — FECHADAS DOCUMENTALMENTE (2026-10-26):** apenas nos limites de docs/decisoes-operacionais-fecho-a-d.md. O fecho conceptual D não aprova o esquema físico global.
+3. **Política base de saldo negativo — DIREÇÃO SELECIONADA DOCUMENTALMENTE:** saídas e ocorrências reais de perda/extravio/desperdício podem gerar saldo negativo com alerta e rastreabilidade; transferências normais exigem saldo suficiente; contagem não ajusta saldo. Critérios completos e testes continuam pendentes.
+4. **Implementação parcial — IDENTIFICADA NO CÓDIGO da branch feat/fase-02-categorias:** Room/SQLite v4, base daboa_kamba_estoques.db, entidades de autenticação, categorias, setores e produtos, migrações 1→2, 2→3 e 3→4.
+5. **Execução de CI — EVIDÊNCIA REGISTADA:** CI #108 executado no commit 3172afa01dbd5a7d885862c7eea454b3a57897ed. A comparação com o HEAD 6b3e09e93baae00dad7c509f338121ff754ac1dc mostrou três commits documentais à frente e nenhum atrás, sem alteração de código Android nessa diferença. Não declarar o SHA atual como diretamente executado.
+6. **Homologação global — NÃO CONFIRMADA:** a execução técnica indicada não homologa o produto, os fluxos operacionais completos nem o uso em equipamentos reais.
+
+### Pendências que permanecem abertas
+
+- Modelo físico global V1.0: entidades finais, relações, tipos, precisão, constraints, índices, transações e migrações futuras.
+- Matriz final de permissões e critérios verificáveis de segunda aprovação; autoaprovação de ajuste permanece desativada por omissão.
+- Lotes obrigatórios por produto, parâmetros de validade/alerta e exceções autorizadas para produto vencido.
+- Movimentos dependentes, autoridade para concluir investigação e critérios completos de ajustes/reversões.
+- Contrato completo de backup/restauro: formato, destino, proteção, retenção, permissões e recuperação após falha.
+- Parâmetros finais de relatórios e exportação; preços/moeda por confirmar; CSV fora até confirmação.
+- Critérios de aceitação e homologação por capacidade e em equipamentos representativos.
+
+### Regra de leitura
+
+Usar os estados **proposta**, **direção aceite documentalmente**, **critério aprovado documentalmente**, **arquitetura aprovada**, **implementado**, **testado/executado** e **homologado** com os significados definidos no início deste documento. Não promover uma capacidade de estado por inferência. Código existente prova implementação identificável; execução com resultado prova apenas o âmbito e o commit executados; homologação exige aceitação formal sustentada por evidências próprias.
+
+Esta reconciliação é documental e não altera código, base Room, workflows, branches de implementação, testes ou releases. Não constitui autorização para modelagem física, implementação, merge ou homologação.
