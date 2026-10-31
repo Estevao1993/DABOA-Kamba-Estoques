@@ -61,14 +61,19 @@ A política diferenciada de saldo negativo aplica-se ao registo de factos operac
 
 Os critérios são propostas e não foram executados.
 
-## 7. Decisões ainda necessárias antes de fechar a arquitetura
+## 7. Parâmetros operacionais ainda necessários
 
-- Perfis concretos autorizados a submeter, rever e confirmar ajustes e reversões.
-- Se ajustes acima de um limite exigem segunda aprovação; o limite e a unidade desse limite.
-- Se e quando uma divergência fica encerrada ou continua sob investigação depois do ajuste.
-- Como tratar reversões quando já existem movimentos posteriores, inventários fechados ou lotes afetados.
-- Se haverá exceções de reversão parcial.
-- Corte temporal, reabertura e tratamento de movimentos durante a conferência diária.
+As regras-base de cancelamento e correção já estão decididas documentalmente na decisão C: rascunho pode ser cancelado antes da confirmação; movimento confirmado não é apagado nem alterado silenciosamente e o erro é corrigido por evento compensatório auditável ligado ao original; transferências e respetivas reversões são atómicas; movimentos dependentes seguem para revisão controlada. Não se deve voltar a classificar estas regras-base como totalmente pendentes.
+
+Continuam por especificar:
+- Configuração por conta/âmbito das permissões para solicitar, rever e confirmar ajustes/reversões, respeitando a matriz-base A–D.
+- Limites e critérios objetivos para segunda aprovação; quando exigida, deve ser feita por pessoa diferente do solicitante.
+- Critérios para manter ou concluir a investigação de uma divergência após ajuste, sem inferir resolução automática.
+- Procedimento de revisão e autoridade para resolver reversões com movimentos posteriores, inventários encerrados ou lotes afetados.
+- Eventuais exceções de reversão parcial; permanece desativada por omissão.
+- Parâmetros de corte temporal, reabertura e movimentos durante a conferência, conforme a política própria.
+
+A política não autoriza implementação, nem define ainda todos os parâmetros de execução ou teste.
 - Regras específicas de lotes/validade e unidades de medida.
 
 ## 8. Referências e limites
