@@ -1,14 +1,14 @@
-# Matriz proposta — perfis e permissões da V1.0
+# Matriz de perfis e permissões — DABOA Kamba Estoques V1.0
 
-**Estado:** proposta para decisão do proprietário durante aprovação da arquitetura. Não cria contas, permissões técnicas nem implementação.
+**Estado documental atualizado (2026-10-31):** os perfis iniciais Operador, Supervisor/Responsável e Administrador, o princípio do menor privilégio e a exigência de autorização explícita para operações críticas foram aceites documentalmente. A matriz de atribuições abaixo é uma referência mínima, não uma configuração técnica final. Não cria contas, não ativa permissões no código e não demonstra implementação, teste ou homologação.
 
 ## 1. Objetivo
 
 Evitar que qualquer utilizador possa, por omissão, alterar dados críticos. Ao mesmo tempo, permitir que a operação diária seja simples e que os casos sem autorização sejam encaminhados sem repetição de trabalho.
 
-## 2. Perfis candidatos
+## 2. Perfis iniciais aceites e atribuições sujeitas a especificação
 
-Os perfis são uma proposta mínima para discussão, não uma decisão de negócio aprovada.
+Os três perfis iniciais — Operador, Supervisor/Responsável e Administrador — foram aceites documentalmente. As atribuições indicadas na tabela devem ser lidas em conjunto com as decisões operacionais A–D; os detalhes por conta, os limites e os fluxos ainda pendentes não ficam aprovados por esta matriz.
 
 | Ação | Operador | Supervisor/Responsável | Administrador |
 |---|---|---|---|
@@ -40,13 +40,12 @@ Os perfis são uma proposta mínima para discussão, não uma decisão de negóc
 
 ## 4. Decisões do proprietário necessárias
 
-1. Aprovar os nomes e quantidade de perfis.
-2. Definir se operador pode registar entradas, saídas e transferências, e se existem limites.
-3. Definir se a mesma pessoa pode contar e autorizar ajustes simples.
-4. Definir quais ajustes exigem segunda aprovação e os limites aplicáveis.
-5. Definir quem pode reverter movimentos e restaurar backup.
-6. Definir se exportar relatórios contém informação restrita.
-7. Definir o procedimento para perda de acesso e recuperação da conta administrativa.
+1. Fechar a atribuição concreta de cada ação aos três perfis aceites, incluindo entradas, saídas e transferências e eventuais limites.
+2. Definir condições e limites verificáveis para eventual autoaprovação limitada; até lá, permanece desativada por omissão.
+3. Definir os casos de segunda aprovação obrigatória e os respetivos critérios de risco.
+4. Definir quem pode reverter movimentos, encerrar/reabrir conferências ou investigações e restaurar backups.
+5. Definir se os relatórios contêm informação restrita e as permissões de exportação.
+6. Definir o procedimento de perda de acesso e recuperação da conta administrativa.
 
 ## 5. Critérios candidatos
 
