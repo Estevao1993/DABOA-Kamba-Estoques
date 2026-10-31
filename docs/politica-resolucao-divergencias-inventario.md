@@ -1,6 +1,6 @@
 # Política proposta — resolução simples de divergências de inventário
 
-**Estado:** recomendação selecionada documentalmente sob delegação técnica do proprietário; aguarda revisão no gate da arquitetura. **Não implementada, testada ou homologada.**  
+**Estado documental atualizado (2026-10-31):** recomendação funcional selecionada documentalmente sob delegação técnica do proprietário. A arquitetura-base foi aprovada em 25 de outubro de 2026, mas isso não aprova automaticamente esta política completa nem os seus parâmetros pendentes. **Não implementada, testada ou homologada.**  
 **Objetivo:** permitir resolver diferenças comuns de contagem no local de trabalho com poucos passos, sem sacrificar rastreabilidade nem alterar o saldo silenciosamente.
 
 ## 1. Regra prática
@@ -68,7 +68,7 @@ Quando a operação for urgente e o ajuste ainda não estiver autorizado, a tran
 - Quando uma divergência simples pode ser autorizada no próprio turno e quando exige segunda aprovação.
 - Lista final de motivos, exigência de observação e limites de valor/quantidade.
 - Reabertura de conferência e reversão de ajuste.
-- Aprovação arquitetural do corte temporal e tratamento de movimentos durante a contagem; a proposta atual está descrita na [política de ciclo de vida da conferência diária](politica-ciclo-vida-conferencia-diaria.md) e prevê preservar o corte e aplicar eventual ajuste ao saldo corrente após revalidar movimentos posteriores.
+- Fecho e aprovação dos parâmetros operacionais do corte temporal e do tratamento de movimentos durante a contagem; a direção proposta está descrita na [política de ciclo de vida da conferência diária](politica-ciclo-vida-conferencia-diaria.md) e prevê preservar o corte e aplicar eventual ajuste ao saldo corrente após revalidar movimentos posteriores.
 - Regras por lote/unidade e concorrência.
 
 ## 8. Limites
