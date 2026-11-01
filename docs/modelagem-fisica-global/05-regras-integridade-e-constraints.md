@@ -146,7 +146,13 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 - `offline_eventos.external_id` é a chave idempotente do evento e não muda entre tentativas; `payload_sha256` detecta reutilização indevida da mesma chave com conteúdo diferente.
 - `external_id` nas entidades de negócio é um identificador externo estável, único dentro da respectiva tabela; não presumir unicidade global entre tabelas diferentes.
 - `referencia_externa` é referência de negócio/importação, não chave idempotente. Não aplicar UNIQUE isolado nem assumir que valores iguais de origens diferentes representam a mesma operação. Uma futura integração que precise de deduplicar referências exige namespace `origem_externa` e constraint composta.
-- Para o mesmo `offline_eventos.external_id` e mesmo hash, devolver o resultado já registado sem reaplicar efeitos. Para a mesma chave com hash diferente, marcar `suspeito`, registar conflito e não aplicar.
+- Calcular `envelope_sha256` sobre identidade completa e conteúdo imutável do evento, não apenas sobre `payload_json`.
+- Para o mesmo `external_id` e mesmo envelope hash, devolver resultado/ack anterior sem reaplicar efeitos. Se a chave for igual com hash diferente, ou `(dispositivo_id, sequencia_local)` colidir com outro evento, inserir `offline_eventos_conflitos`; nunca substituir envelope/resultado original.
+- Se evento conflitante ainda não foi processado, marcar o evento original `suspeito`; se já foi `processado`, preservar estado e ack e anexar apenas o conflito.
+- Alocar `sequencia_local` a partir de `dispositivos_local.ultima_sequencia + 1` e inserir evento/incrementar contador na mesma transacção Room.
+- Worker só pode finalizar com `lease_token` actual. Lease expirada pode ser reclamada; worker antigo não pode confirmar resultado.
+- Processar em ordem por dispositivo. Não iniciar N+1 enquanto N não estiver `processado`; `falhou`/`suspeito` bloqueia a fila desse dispositivo até resolução explícita.
+- `sequencia_local` (outbox por dispositivo) é distinta de `sequencia_livro` (ordem do livro local); nunca comparar nem usar uma como substituta da outra.
 - Criar a alteração local de negócio e o respectivo evento de sincronização na mesma transacção Room; `external_id`, hash e sequência são imutáveis após criação.
 - Worker deve adquirir lease exclusiva por transacção, incrementar `tentativas`, processar eventos em sequência por dispositivo e recuperar leases expiradas. Falha transitória usa backoff; conflito de payload/stock requer revisão.
 - O servidor futuro deve persistir a mesma chave idempotente, hash e resultado atomicamente. Se a resposta de rede se perder após aceitação remota, a repetição da mesma chave/hash devolve o resultado anterior.
