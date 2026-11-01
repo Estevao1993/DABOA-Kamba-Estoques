@@ -41,7 +41,7 @@ Garantias:
 
 **Lacuna estrutural identificada:** o dicionário actual não declara FK/vínculo entre `estoque_inicial_sessao` e o cabeçalho `saldo_inicial`, nem entre `estoque_inicial_item` e `movimento_linhas`. A correspondência acima é requisito de integridade ainda não representado no schema e deve ser resolvida antes da aprovação física. A recomendação técnica é um vínculo único de sessão para cabeçalho e vínculo único de item para linha, com FKs e triggers que provem a pertença e a igualdade dos campos operacionais.
 
-**Lacuna funcional que exige decisão do Product Owner:** `estoque_inicial_item.localizacao_id` é anulável, mas uma linha `saldo_inicial` exige `localizacao_destino_id NOT NULL`. Um item positivo sem localização não pode ser representado no livro actual. Não converter NULL silenciosamente, nem inventar localização; definir se a localização passa a obrigatória ou se haverá localização operacional explícita de stock não alocado.
+**PO-03 fechada:** cada item positivo de abertura exige localizacao_id válida e activa; a coluna é NOT NULL. Linhas zero são rejeitadas e não criam movimento.
 
 ## 6.4 Operação crítica: confirmação de entrada
 
@@ -87,11 +87,13 @@ Fluxo:
 7. na recepção, confirmar que a saída e entrada são os dois movimentos apontados pelo agregado, com o mesmo produto, lote e quantidade-base; exigir destino diferente da origem
 8. se houver falta, excesso, lote divergente ou destino divergente, não confirmar a recepção integral: registar divergência e encaminhar para ajuste autorizado
 
-Recomendação:
+Representação física adoptada pelo Coordenador Técnico — DEC-FIS-TRANSIT-03:
 
-- “em trânsito” é estado da transferência, não resolve por si só a representação contabilística/física da quantidade expedida e ainda não recebida;
-- **regra PO-02 aprovada:** a expedição debita a origem e credita um balde de custódia em trânsito no mesmo estabelecimento e livro; a recepção confirmada debita esse balde e credita o destino. A quantidade em trânsito permanece reconciliável por produto/lote e não fica disponível no destino antes da recepção.
-- não deve existir uma tabela separada de saldo em trânsito como fonte de verdade
+- cada estabelecimento tem um armazém lógico de sistema, único, do tipo transito_sistema e oculto das operações normais;
+- cada transferência cria uma localização lógica exclusiva, tipo transito_transferencia, dentro desse armazém; a localização é ligada ao cabeçalho da transferência e não pode ser reutilizada;
+- a expedição debita a localização física de origem e credita a localização transitória exclusiva; a recepção debita essa mesma localização e credita o destino físico;
+- o balde é saldo do livro de movimentos, não uma tabela/saldo paralelo; fica excluído da disponibilidade física normal e é apresentado separadamente como stock em trânsito;
+- recepção é integral na V1.0. Divergência de quantidade/lote/dano/rejeição bloqueia a recepção e mantém custódia em trânsito até resolução explícita; recepção parcial não está activa.
 
 ### Efeitos de saldo da expedição e da recepção — PO-02
 
@@ -303,3 +305,14 @@ Antes de confirmar qualquer débito, a transacção de escrita recalcula o saldo
 ## 6.16 Lote vencido — baseline V1.0
 
 A data de validade é inclusiva até ao fim do dia local. Depois desse dia, o lote não pode ser seleccionado para saída ou transferência normal e não existe override genérico na V1.0. A escolha manual fora da ordem FEFO só é permitida entre lotes ainda elegíveis, com permissão, motivo e auditoria. Perdas e reversões preservam o histórico, mas continuam sujeitas à regra de saldo não negativo.
+
+
+## 6.17 Fluxo de custódia de trânsito — DEC-FIS-TRANSIT-03
+
+1. Ao criar a transferência, validar origem/destino distintos no mesmo estabelecimento e obter o armazém lógico de trânsito do estabelecimento.
+2. Criar uma localização transitória exclusiva para a transferência e ligar a localização ao cabeçalho; criação e vínculos são atómicos.
+3. Antes da expedição, validar saldo suficiente por produto/lote/localização e comparar quantidade planeada com o total das linhas.
+4. Confirmar expedição: numa transacção, debitar a origem e creditar a localização transitória; confirmar cabeçalho de saída, etapa, sequência do livro e auditoria.
+5. Durante trânsito, saldo fica apenas no balde lógico da transferência; não pertence ao stock disponível de origem ou destino.
+6. Confirmar recepção integral: validar correspondência exacta por produto/lote/quantidade, debitar o balde transitório e creditar localização de destino numa transacção; fechar transferência e auditar.
+7. Se houver divergência, rejeitar recepção integral e manter stock no balde até resolução autorizada. Não usar recepção parcial nem crédito silencioso ao destino na V1.0.
