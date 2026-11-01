@@ -55,7 +55,9 @@ Garantias:
 
 ## 6.5 Operação crítica: confirmação de saída
 
-- validar saldo suficiente quando a regra exigir;
+- validar saldo suficiente antes de confirmar qualquer movimento que retire stock; a verificação deve ocorrer dentro da mesma transacção de escrita que confirma o movimento, depois de obter a reserva/lock de escrita, nunca numa leitura prévia fora da transacção;
+- a confirmação deve recalcular o saldo canónico do balde (produto, lote NULL-safe, localização) dentro da transacção; duas saídas concorrentes não podem consumir o mesmo saldo disponível;
+- **política de saldo negativo ainda não aprovada:** o texto actual admite excepções para saída/perda, mas não define operações abrangidas, permissões, limites, motivo obrigatório, aprovação, nem tratamento do saldo negativo em FEFO/inventário. Não inferir uma excepção geral nem confirmar débito que deixe saldo negativo até decisão explícita do Product Owner;
 - se `produtos.exige_lote=1`, exigir lote em cada linha;
 - sugerir/alocar por FEFO; lote escolhido fora da ordem exige autorização, motivo e auditoria;
 - bloquear lote vencido (data local de confirmação posterior a `data_validade`), bloqueado ou fechado; só lote vencido admite excepção autorizada, nunca lote bloqueado/fechado;
@@ -68,7 +70,7 @@ Garantias:
 - não deve ser confundida com saída normal
 - guardar motivo, categoria e referência
 - manter rastreabilidade do impacto no saldo
-- em regra diferenciada de saldo negativo, pode existir saldo negativo registrado com alerta e motivo
+- não confirmar perda/desperdício que deixe saldo negativo enquanto a política de excepção não estiver definida e aprovada; registar a ocorrência como pendente/rejeitada sem alterar o livro
 
 ## 6.7 Operação crítica: transferência
 
@@ -87,7 +89,8 @@ Fluxo:
 
 Recomendação:
 
-- “em trânsito” é estado da transferência
+- “em trânsito” é estado da transferência, não resolve por si só a representação contabilística/física da quantidade expedida e ainda não recebida;
+- **lacuna a decidir:** com a saída já lançada na origem e a entrada apenas lançada na recepção, uma transferência em trânsito deixa temporariamente a quantidade fora dos baldes de localização. A V1.0 precisa definir se usa uma localização/balde de trânsito no mesmo estabelecimento ou uma representação explícita de custódia em trânsito reconciliável com o livro. Não criar saldo paralelo não reconciliável nem considerar a quantidade recebida antes da confirmação.
 - não deve existir uma tabela separada de saldo em trânsito como fonte de verdade
 
 ## 6.8 Operação crítica: recepção de transferência
