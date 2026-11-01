@@ -566,7 +566,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `acao TEXT NOT NULL`
   - `payload_version INTEGER NOT NULL`
   - `payload_json TEXT NOT NULL`
-  - `payload_sha256 TEXT NOT NULL`
+  - `envelope_sha256 TEXT NOT NULL`
   - `status TEXT NOT NULL DEFAULT 'pendente'`
   - `tentativas INTEGER NOT NULL DEFAULT 0`
   - `proxima_tentativa_em TEXT NULL`
@@ -582,10 +582,11 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 - FKs: `dispositivo_id -> dispositivos_local.id`
 - UNIQUE: `external_id`, `(dispositivo_id, sequencia_local)`
 - CHECK: `acao IN ('create','update','delete','revert')`; `status IN ('pendente','processando','processado','falhou','suspeito')`; `sequencia_local > 0`; `payload_version > 0`; `tentativas >= 0`.
-- Regras: payload JSON serializado de forma canónica UTF-8, com chaves ordenadas e representação numérica estável; `payload_sha256` calculado sobre essa representação e versão. O mesmo `external_id` + mesmo hash é repetição idempotente e devolve o resultado já guardado; o mesmo `external_id` + hash diferente é conflito, marca `suspeito` e não aplica o payload.
+- Regras: `envelope_sha256` é SHA-256 do envelope canónico UTF-8 que inclui `external_id`, `dispositivo_id`, `sequencia_local`, `entidade`, `entidade_id`, `acao`, `payload_version` e `payload_json`; chaves ordenadas, números com representação estável e NULLs explícitos. Não incluir campos mutáveis de processamento (status, tentativas, lease, erros ou resultado). O mesmo `external_id` e envelope hash devolve o resultado anterior sem reaplicar efeitos; chave repetida com hash diferente, ou sequência do dispositivo reutilizada por outro evento, gera registo em `offline_eventos_conflitos` e não aplica payload.
 - Ciclo de vida: `pendente` → `processando` por lease exclusivo → `processado`; falha transitória regressa a `pendente` com `proxima_tentativa_em`; erro definitivo vai para `falhou`; conflito de identidade/payload ou conflito de stock vai para `suspeito`.
-- `processado` exige guardar resultado/ack; leases expiradas podem ser recuperadas por outro worker sem gerar segunda aplicação.
-- `sequencia_local` é monotónica por instalação e é alocada/incrementada na mesma transacção que insere o evento. Não ordenar eventos entre dispositivos por `source_clock` ou `created_at`.
+- `processado` exige guardar resultado/ack; leases expiradas podem ser recuperadas por outro worker sem gerar segunda aplicação. Só o worker que conserva o `lease_token` actual pode finalizar; token antigo é rejeitado.
+- `sequencia_local` é monotónica por instalação e é alocada/incrementada na mesma transacção que insere o evento. Não ordenar eventos entre dispositivos por `source_clock` ou `created_at`. A fila não ultrapassa uma sequência anterior ainda não `processado`; `falhou`/`suspeito` bloqueia as seguintes até revisão explícita.
+- Se chave/seq entrar em conflito com evento ainda não processado, marcar o evento existente `suspeito`; se já estiver `processado`, preservar o estado/ack original e apenas anexar o conflito. Nunca reescrever resultado válido já confirmado.
 - Índices: `(status, proxima_tentativa_em, sequencia_local)`, `(dispositivo_id, sequencia_local)`, `(created_at)`.
 
 ## 3.36 Entidade: `dispositivos_local`
@@ -707,3 +708,26 @@ Complemento de permissões: usuario_permissoes tem perfil_id anulável. Quando p
 - Índices: `(revertes_movimento_id)`, `(movimento_original_id, linha_original_id)`, `(movimento_reversao_id, linha_reversao_id)`.
 
 A relação `movimento_dependencias` com `tipo_relacao='saldo'` é criada no momento de confirmação de um movimento normal para cada movimento já confirmado que partilhe pelo menos um balde de stock (produto, lote NULL-safe e localização). É uma guarda conservadora de ordem de reversão: se houver dependência `saldo` activa, o movimento anterior não pode ser revertido até os dependentes serem revertidos e as respectivas relações passarem a `resolvida`.
+
+
+## 3.37 Entidade: `offline_eventos_conflitos`
+
+- Finalidade: registar tentativas de reutilização de `external_id` ou `(dispositivo_id, sequencia_local)` com envelope diferente, sem apagar nem sobrescrever o evento original.
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `evento_existente_id INTEGER NOT NULL`
+  - `external_id_recebido TEXT NOT NULL`
+  - `dispositivo_id_recebido TEXT NOT NULL`
+  - `sequencia_local_recebida INTEGER NOT NULL`
+  - `envelope_sha256_recebido TEXT NOT NULL`
+  - `envelope_json_recebido TEXT NOT NULL`
+  - `motivo TEXT NOT NULL`
+  - `estado TEXT NOT NULL DEFAULT 'aberto'`
+  - `resolvido_por INTEGER NULL`
+  - `resolvido_em TEXT NULL`
+  - `created_at TEXT NOT NULL`
+- FKs: `evento_existente_id -> offline_eventos.id`, `resolvido_por -> usuarios.id`.
+- UNIQUE: `(evento_existente_id, external_id_recebido, envelope_sha256_recebido)` para não duplicar o mesmo conflito recebido.
+- CHECK: `estado IN ('aberto','resolvido','descartado')`; `sequencia_local_recebida > 0`.
+- Regra: payload/envelope recebido é append-only; apenas estado/resolução podem mudar com actor, instante e auditoria. O conflito nunca aplica stock nem altera o ack original.
+- Índices: `(evento_existente_id)`, `(estado)`, `(dispositivo_id_recebido, sequencia_local_recebida)`.
