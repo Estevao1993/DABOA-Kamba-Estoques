@@ -335,7 +335,8 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 - FKs: `movimento_id -> movimentos_estoque.id`, `produto_id -> produtos.id`, `lote_id -> lotes_produto.id`, `localizacao_origem_id -> localizacoes.id`, `localizacao_destino_id -> localizacoes.id`, `(produto_id, apresentacao_id) -> apresentacoes_produto(produto_id, id)`, `(produto_id, apresentacao_id, conversao_id) -> conversoes_produto(produto_id, apresentacao_id, id)`
 - CHECK: apresentação e conversão devem estar ambas NULL ou ambas preenchidas: `CHECK((apresentacao_id IS NULL AND conversao_id IS NULL) OR (apresentacao_id IS NOT NULL AND conversao_id IS NOT NULL))`
 - Regra: quando preenchidas, as FKs compostas garantem que apresentação e conversão pertencem ao mesmo produto indicado na linha.
-- UNIQUE: `(movimento_id, produto_id, lote_id, localizacao_origem_id, localizacao_destino_id)`
+- Identidade lógica da linha: `(movimento_id, produto_id, lote_id, localizacao_origem_id, localizacao_destino_id, apresentacao_id, conversao_id)`; cada componente participa na comparação, incluindo valores NULL.
+- Unicidade desta identidade garantida por triggers SQLite `BEFORE INSERT` e `BEFORE UPDATE` com comparação NULL-safe (`IS`) de cada coluna; em UPDATE, excluir a própria linha (`id <> NEW.id`). Não confiar num índice `UNIQUE` simples sobre colunas anuláveis, porque SQLite considera NULL distinto de NULL em constraints UNIQUE.
 - CHECK: `quantidade_escala <> 0`
 - Índices: `(movimento_id)`, `(produto_id, localizacao_origem_id)`, `(produto_id, localizacao_destino_id)`, `(lote_id)`, `(produto_id, apresentacao_id)`, `(produto_id, apresentacao_id, conversao_id)`
 
