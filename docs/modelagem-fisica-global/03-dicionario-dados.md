@@ -650,7 +650,7 @@ Complemento de permissões: usuario_permissoes tem perfil_id anulável. Quando p
   - FK `(movimento_reversao_id, linha_reversao_id) -> movimento_linhas(movimento_id, id)`.
 - UNIQUE: `linha_original_id`, `linha_reversao_id`; cada linha original e cada linha compensatória só pode participar numa correspondência.
 - Regras: a linha original pertence ao cabeçalho original; a compensatória pertence ao cabeçalho de reversão; produto, lote NULL-safe, quantidade_escala, quantidade_original, apresentação, conversão e snapshots são iguais; origem e destino são exactamente invertidas. Os cabeçalhos original e compensatório devem ter o mesmo `transferencia_id` (ambos NULL para movimento normal, ambos iguais para cada perna de transferência).
-- Ciclo de vida: inserir/alterar correspondências apenas enquanto o cabeçalho de reversão está em `rascunho`; após confirmação, relação e mapa ficam imutáveis.
+- Ciclo de vida: inserir/alterar/apagar correspondências apenas enquanto o cabeçalho de reversão está em `rascunho`; após confirmação, mapas ficam imutáveis. A relação de cabeçalhos pode apenas transitar de `pendente` para `aprovada`, depois de o cabeçalho compensatório estar confirmado e o mapa completo; os restantes campos ficam imutáveis.
 - A confirmação exige que todas as linhas do original e todas as linhas da reversão tenham exactamente uma correspondência. Não aceitar linhas extra, em falta ou duplicadas.
 - Índices: `(revertes_movimento_id)`, `(movimento_original_id, linha_original_id)`, `(movimento_reversao_id, linha_reversao_id)`.
 
