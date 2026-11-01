@@ -182,7 +182,7 @@
 - CHECK: `fator_denominador > 0`
 - Regra: a fracção deve estar reduzida (máximo divisor comum igual a 1), validada pela aplicação antes da gravação.
 - CHECK: `estado IN ('ativo','inativo','historico')`
-- Índices: `(apresentacao_id, estado)`, `(produto_id, vigente_desde)`
+- Índices: `(apresentacao_id, estado)`, `(produto_id, vigente_desde)`, `(produto_id, apresentacao_id)`
 
 ## 3.12 Entidade: `lotes_produto`
 
@@ -337,7 +337,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 - Regra: quando preenchidas, as FKs compostas garantem que apresentação e conversão pertencem ao mesmo produto indicado na linha.
 - UNIQUE: `(movimento_id, produto_id, lote_id, localizacao_origem_id, localizacao_destino_id)`
 - CHECK: `quantidade_escala <> 0`
-- Índices: `(movimento_id)`, `(produto_id, localizacao_origem_id)`, `(produto_id, localizacao_destino_id)`, `(lote_id)`
+- Índices: `(movimento_id)`, `(produto_id, localizacao_origem_id)`, `(produto_id, localizacao_destino_id)`, `(lote_id)`, `(produto_id, apresentacao_id)`, `(produto_id, apresentacao_id, conversao_id)`
 
 ## 3.21 Entidade: `transferencias_estoque`
 
