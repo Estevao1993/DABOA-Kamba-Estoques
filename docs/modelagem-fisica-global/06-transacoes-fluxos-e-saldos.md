@@ -45,12 +45,13 @@ Garantias:
 
 ## 6.5 Operação crítica: confirmação de saída
 
-- validar saldo suficiente quando a regra exigir
-- bloquear a operação se houver lote vencido sem exceção autorizada
-- inserir registo em `movimentos_estoque`
-- inserir registos em `movimento_linhas` com origem obrigatória e destino NULL
-- validar localização activa, lote e saldo conforme política
-- se a operação falhar, cancelar a transação inteira
+- validar saldo suficiente quando a regra exigir;
+- se `produtos.exige_lote=1`, exigir lote em cada linha;
+- sugerir/alocar por FEFO; lote escolhido fora da ordem exige autorização, motivo e auditoria;
+- bloquear lote vencido (data local de confirmação posterior a `data_validade`), bloqueado ou fechado; só lote vencido admite excepção autorizada, nunca lote bloqueado/fechado;
+- inserir registo em `movimentos_estoque` e linhas com origem obrigatória e destino NULL;
+- validar localização activa, pertença do lote ao produto, estado/validade do lote e saldo na mesma transacção;
+- se qualquer validação falhar, cancelar a transacção inteira
 
 ## 6.6 Operação crítica: perda ou desperdício
 
@@ -218,3 +219,8 @@ Ao confirmar um movimento normal (não `reversao`), a mesma transacção procura
 ### Ordem e conflitos entre dispositivos
 
 A sequência local só é comparável dentro do mesmo `dispositivo_id`. Eventos de dispositivos diferentes podem chegar fora de ordem; o serviço remoto futuro deve atribuir ordem de aceitação e validar o saldo corrente na transacção do servidor. Se o movimento ficar inválido por concorrência ou saldo insuficiente, marcar como `suspeito` para reconciliação; nunca sobrescrever com last-write-wins. O transporte/servidor de sincronização não é declarado implementado nesta fase.
+
+
+### Política FEFO e lotes sem validade
+
+A consulta de alocação considera apenas lotes com saldo positivo na origem e estado elegível. Ordena primeiro lotes com `data_validade` preenchida pela menor data; lotes sem validade ficam depois. Empates são resolvidos pela primeira sequência positiva do livro para o lote (FIFO) e, por fim, pelo ID do lote. A sugestão FEFO não mistura lotes: cada lote gera linha própria. Override manual fica registado no mesmo movimento/auditoria com utilizador, motivo e permissão.
