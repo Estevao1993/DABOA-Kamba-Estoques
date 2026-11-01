@@ -112,6 +112,25 @@ Este plano tem como objetivo validar a integridade, a precisão, as transações
 - divergência é reportada sem invalidar o histórico
 - cache de saldo é sempre reconcilável
 
+### 9.2.16 Abertura de stock e reconciliação por balde
+
+- sessão de abertura confirmada sem movimento `saldo_inicial` correspondente, quando existam itens positivos → rejeitada;
+- item positivo sem exactamente uma linha `saldo_inicial` correspondente → rejeitado;
+- linha `saldo_inicial` sem item de abertura correspondente → rejeitada;
+- tentativa de ligar item a linha de outro cabeçalho/sessão → rejeitada;
+- produto, lote NULL-safe, localização ou quantidade divergente entre item e linha → rejeitada;
+- item com lote de outro produto, armazém/sector/localização fora da sessão ou produto de outro estabelecimento → rejeitado;
+- repetição da confirmação com a mesma chave idempotente → devolve o mesmo resultado e mantém um único movimento;
+- falha ao inserir vínculo, linha ou auditoria → rollback da sessão, cabeçalho e todas as linhas;
+- duas sessões tentam confirmar abertura para o mesmo conjunto de stock → serialização/validação impede duplicação silenciosa; a política de múltiplas sessões deve ser respeitada;
+- item positivo com `localizacao_id NULL` → permanece bloqueado até decisão explícita sobre localização obrigatória ou localização de stock não alocado;
+- item com quantidade zero não gera linha de movimento; confirmar que a sessão não cria linha de quantidade zero;
+- saldo por balde é exactamente soma de destinos menos soma de origens, com lote comparado NULL-safe;
+- transferência reduz o balde de origem e aumenta o de destino sem criar saldo adicional agregado;
+- reversão exacta anula o efeito líquido das linhas originais sem apagar o evento original;
+- cache de lote coincide com a soma dos baldes do lote; cache divergente é reportada e nunca substitui o livro;
+- somar `estoque_inicial_item` ou `inventario_contagem` ao livro depois do movimento correspondente → teste detecta dupla contagem.
+
 ## 9.3 Comportamento esperado
 
 Em todos os testes, o comportamento esperado inclui:
