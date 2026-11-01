@@ -59,7 +59,8 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 - o “trânsito” é um estado da transferência e não um saldo paralelo
 - origem e destino devem manter ligação explícita ao mesmo `transferencia_id`
 - o cabeçalho de saída deve ser exactamente `movimento_saida_id` e ter tipo `transferencia_saida`; o cabeçalho de entrada deve ser exactamente `movimento_entrada_id` e ter tipo `transferencia_entrada`
-- a recepção só pode ser confirmada se a saída correspondente estiver confirmada e as linhas coincidirem por produto, lote (incluindo NULL), quantidade-base e apresentação/conversão; a localização de destino da entrada não pode ser a mesma localização de origem da saída
+- a recepção só pode ser confirmada se a saída correspondente estiver confirmada e as linhas coincidirem por produto, lote (incluindo NULL), quantidade-base e apresentação/conversão; a localização de destino da entrada não pode ser a mesma localização de origem da saída;
+- a quantidade expedida e ainda não recebida deve permanecer reconciliável durante o estado `em_transito`; a modelagem actual não declara um balde de trânsito. A escolha entre localização de trânsito e representação explícita de custódia em trânsito fica pendente de decisão funcional, sem criar saldo paralelo não reconciliável
 - a soma das quantidades expedidas e recebidas por produto/lote deve coincidir; não permitir recepção superior nem inferior sem processo explícito de divergência e ajuste
 
 ### Inventário
@@ -88,6 +89,19 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 - FEFO é a ordem padrão de sugestão/alocação: menor `data_validade` primeiro; lotes sem validade depois dos datados; desempate FIFO pela primeira sequência positiva do livro e depois `lotes_produto.id`. Se o utilizador escolher outro lote elegível, exigir autorização de override, motivo e auditoria.
 - Linhas com lotes diferentes permanecem separadas; nunca compensar falta de um lote com excesso de outro.
 - `quantidade_ativa_escala` em `lotes_produto` é cache/projecção; o livro confirmado continua a ser a fonte de verdade e a cache deve ser reconciliável.
+
+### Concorrência e saldo disponível
+
+- Toda confirmação que debite stock deve obter a transacção de escrita antes de ler o saldo; calcular novamente o saldo canónico do balde dentro da mesma transacção que insere linhas e confirma o cabeçalho.
+- Não aceitar validação de saldo feita apenas na UI, num ViewModel ou numa leitura anterior à transacção.
+- Confirmações concorrentes para o mesmo balde devem ser serializadas pelo mecanismo de escrita SQLite/Room; a segunda confirmação reavalia o saldo já actualizado pela primeira.
+- Se o saldo disponível for insuficiente, rejeitar a confirmação integralmente, sem sequência de livro, linhas confirmadas, actualização de cache ou evento de auditoria de sucesso.
+- A atribuição de `sequencia_livro` e a confirmação do cabeçalho devem ocorrer na mesma transacção; UNIQUE protege colisões de sequência, mas não substitui a validação concorrente de saldo.
+
+### Saldo negativo
+
+- A documentação não define ainda uma política de excepção completa para saldo negativo. Até decisão expressa do Product Owner, não confirmar movimentos de débito que produzam saldo negativo, incluindo saída, perda, desperdício ou ajuste negativo.
+- Uma eventual excepção futura exige escopo de tipos de movimento, permissão específica, motivo obrigatório, actor, instante, auditoria, limites e regras de aprovação/reconciliação. Não tratar alerta isolado como autorização.
 
 ### Usuários e permissões
 
