@@ -296,10 +296,10 @@ A sessão de abertura é um rascunho único até confirmação. Cada linha conta
 A permissão é calculada por actor activo + capacidade explícita + escopo de estabelecimento e, quando aplicável, armazém/sector. A negação explícita prevalece sobre concessões directas e por perfil. A decisão é revalidada dentro da transacção imediatamente antes de escrever. Operações protegidas exigem solicitante e aprovador distintos; a aprovação vincula-se ao payload congelado e qualquer alteração material exige nova aprovação. Sem actor autorizado, escopo demonstrável ou aprovação exigida, não há efeito contabilístico. Não se inventam limiares numéricos.
 
 
-## 6.13 Contenção de saldo negativo — baseline V1.0
+## 6.15 Contenção de saldo negativo — baseline V1.0
 
 Antes de confirmar qualquer débito, a transacção de escrita recalcula o saldo canónico do balde produto/lote/localização. Se o resultado ficar abaixo de zero, rejeitar toda a operação sem confirmar cabeçalho, linhas ou sequência de livro. A regra aplica-se a saída, transferência expedida, perda, desperdício, ajuste negativo e reversão. Uma ocorrência física que exceda o saldo contabilístico é registada como incidente/auditoria sem efeito no livro, até investigação; a regularização posterior limita-se ao saldo contabilístico demonstrado e não fabrica quantidade negativa.
 
-## 6.14 Lote vencido — baseline V1.0
+## 6.16 Lote vencido — baseline V1.0
 
 A data de validade é inclusiva até ao fim do dia local. Depois desse dia, o lote não pode ser seleccionado para saída ou transferência normal e não existe override genérico na V1.0. A escolha manual fora da ordem FEFO só é permitida entre lotes ainda elegíveis, com permissão, motivo e auditoria. Perdas e reversões preservam o histórico, mas continuam sujeitas à regra de saldo não negativo.
