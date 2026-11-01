@@ -303,7 +303,7 @@ O trigger BEFORE UPDATE de `transferencias_estoque.estado` para `revertida` deve
 - Se a troca ou reabertura falhar, recuperar a cópia pré-restauração; nunca combinar ficheiro principal e sidecars de gerações diferentes.
 - Depois de restaurar, exigir autenticação nova e rever/revogar sessões/tokens locais conforme política de segurança aprovada; não ressuscitar credenciais ou permissões obsoletas sem decisão explícita.
 - Os testes devem cobrir WAL activo, crash/interrupção, espaço cheio, ficheiro truncado/adulterado, chave/hash inválidos, versões antigas/futuras, falha no swap, rollback, restauro noutro dispositivo e reconciliação de eventos offline.
-- A estratégia concreta de cifragem, chaves, destino externo e política de sessão permanece dependente de decisão do Product Owner; esta secção define requisitos, não escolhe serviço cloud nem algoritmo de gestão de chaves.
+- A cifragem, gestão/recuperação de chaves e formato final do backup permanecem bloqueados para implementação até especificação de segurança própria pelo Coordenador Técnico; esta secção define requisitos, não escolhe serviço cloud nem presume sincronização.
 
 ## 7.19 Estado de implementação e aprovação
 
