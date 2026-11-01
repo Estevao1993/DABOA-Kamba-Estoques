@@ -147,10 +147,22 @@ Contagens validadas e snapshots são imutáveis. Sessão fechada não é reabert
 
 ## 6.12 Operação crítica: alteração de permissões
 
-- usar transação especial sobre `usuario_permissoes`
-- manter log de auditoria
-- impedir alteração silenciosa de permissões críticas
-- aplicar segunda aprovação quando a política assim exigir
+- autenticar e validar que o actor está activo;
+- validar autorização específica para gerir utilizadores, perfis e permissões, sem inferir poderes pelo rótulo `admin`;
+- executar alteração e evento append-only de auditoria na mesma transacção;
+- registar actor, utilizador-alvo, permissões/perfis afectados, valores anteriores e novos, resultado e motivo quando aplicável;
+- impedir alteração silenciosa, auto-elevação ou remoção de controlos críticos; a regra exacta de auto-gestão, protecção do último administrador e segunda aprovação fica pendente de decisão funcional;
+- se a auditoria ou qualquer validação falhar, fazer rollback integral;
+- não permitir editar/apagar eventos de auditoria através desta operação.
+
+## 6.12A Autorização de operações críticas
+
+- obter o actor da sessão autenticada e revalidar estado activo e permissão no instante da confirmação;
+- validar o escopo operacional (estabelecimento/armazém/localização) assim que o modelo de escopo for definido; até lá, não presumir acesso universal;
+- exigir autorização positiva inequívoca; conflitos de concessões/negações não podem ser resolvidos por suposição;
+- para ajustes, reversões, override FEFO/validade, gestão de permissões, backup/restauro e exportação, registar a autorização efectivamente avaliada e o resultado;
+- quando houver aprovação separada, identificar solicitante e aprovador distintos, impedir que o solicitante aprove a própria operação e confirmar operação, aprovação e auditoria atomicamente;
+- a exigência de segunda aprovação e as excepções de autoaprovação continuam dependentes de decisão do Product Owner; não activar autoaprovação por defeito.
 
 ## 6.13 Riscos e mitigação
 
