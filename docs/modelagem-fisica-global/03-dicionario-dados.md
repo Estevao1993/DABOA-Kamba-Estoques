@@ -37,11 +37,14 @@
   - `estabelecimento_id INTEGER NOT NULL`
   - `codigo TEXT NOT NULL`
   - `nome TEXT NOT NULL`
+  - `tipo_armazem TEXT NOT NULL DEFAULT 'fisico'`
+  - `is_system_managed INTEGER NOT NULL DEFAULT 0`
   - `estado TEXT NOT NULL DEFAULT 'ativo'`
   - `created_at TEXT NOT NULL`
 - FK: `estabelecimento_id -> estabelecimentos.id`
 - UNIQUE: `(estabelecimento_id, codigo)`, `(estabelecimento_id, id)` (chave candidata para validar o estabelecimento proprietário)
-- CHECK: `estado IN ('ativo','inativo')`
+- CHECK: `estado IN ('ativo','inativo')`; `tipo_armazem IN ('fisico','transito_sistema')`; `is_system_managed IN (0,1)`
+- Índice único parcial: um único armazém `transito_sistema` por estabelecimento; o registo deve ter `is_system_managed=1`
 - Índices: `(estabelecimento_id, codigo)`, `(estado)`
 
 ## 3.4 Entidade: `sectores`
@@ -68,11 +71,13 @@
   - `codigo TEXT NOT NULL`
   - `nome TEXT NOT NULL`
   - `tipo_localizacao TEXT NOT NULL DEFAULT 'geral'`
+  - `is_system_managed INTEGER NOT NULL DEFAULT 0`
   - `estado TEXT NOT NULL DEFAULT 'ativo'`
 - FKs: `armazem_id -> armazens.id`, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando `sector_id` não é NULL
 - UNIQUE: `(armazem_id, sector_id, codigo)`, `(armazem_id, id)`; a primeira também exige triggers NULL-safe porque sector_id é anulável
-- CHECK: `tipo_localizacao IN ('geral','prateleira','balcao','zona','outro')`
-- CHECK: `estado IN ('ativo','inativo')`
+- CHECK: `tipo_localizacao IN ('geral','prateleira','balcao','zona','outro','transito_transferencia')`
+- CHECK: `is_system_managed IN (0,1)`; `estado IN ('ativo','inativo')`
+- Regra: `transito_transferencia` exige armazém do tipo `transito_sistema`, is_system_managed=1, sector NULL e ligação única a uma transferência; não pode ser usada em movimentos normais nem contagens.
 - Índices: `(armazem_id, sector_id, codigo)`
 
 ## 3.6 Entidade: `categorias`
@@ -290,7 +295,7 @@
   - `produto_id INTEGER NOT NULL`
   - `lote_id INTEGER NULL`
   - `localizacao_id INTEGER NOT NULL`
-  - `quantidade_escala INTEGER NOT NULL`
+  - `quantidade_planeada_escala INTEGER NOT NULL`
   - `quantidade_original TEXT NOT NULL`
   - `created_at TEXT NOT NULL`
 - FKs: `sessao_id -> estoque_inicial_sessao.id`, `produto_id -> produtos.id`, `(produto_id, lote_id) -> lotes_produto(produto_id, id)`, `localizacao_id -> localizacoes.id`; compatibilidade de estabelecimento/armazém/sector e estado activo validada por trigger
@@ -366,6 +371,11 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `id INTEGER PRIMARY KEY AUTOINCREMENT`
   - `external_id TEXT UNIQUE NOT NULL`
   - `produto_id INTEGER NOT NULL`
+  - `estabelecimento_id INTEGER NOT NULL`
+  - `armazem_origem_id INTEGER NOT NULL`
+  - `armazem_destino_id INTEGER NOT NULL`
+  - `armazem_transito_id INTEGER NOT NULL`
+  - `localizacao_transito_id INTEGER NOT NULL`
   - `movimento_saida_id INTEGER NOT NULL`
   - `movimento_entrada_id INTEGER NOT NULL`
   - `usuario_solicitante_id INTEGER NOT NULL`
@@ -375,10 +385,11 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `observacao TEXT NULL`
   - `data_operacao TEXT NOT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `produto_id -> produtos.id`, `movimento_saida_id -> movimentos_estoque.id`, `movimento_entrada_id -> movimentos_estoque.id`, `usuario_solicitante_id -> usuarios.id`, `usuario_confirmou_id -> usuarios.id`
+- FKs: `produto_id -> produtos.id`, `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_origem_id) -> armazens(estabelecimento_id, id)`, `(estabelecimento_id, armazem_destino_id) -> armazens(estabelecimento_id, id)`, `(estabelecimento_id, armazem_transito_id) -> armazens(estabelecimento_id, id)`, `(armazem_transito_id, localizacao_transito_id) -> localizacoes(armazem_id, id)`, `movimento_saida_id -> movimentos_estoque.id`, `movimento_entrada_id -> movimentos_estoque.id`, `usuario_solicitante_id -> usuarios.id`, `usuario_confirmou_id -> usuarios.id`
 - UNIQUE: `external_id`
 - CHECK: `estado IN ('agendada','expedida','em_transito','recebida','cancelada','rejeitada','revertida')`
-- CHECK: `movimento_saida_id <> movimento_entrada_id`
+- CHECK: `movimento_saida_id <> movimento_entrada_id`; `armazem_origem_id <> armazem_destino_id`; `armazem_transito_id NOT IN (armazem_origem_id, armazem_destino_id)`; `quantidade_planeada_escala > 0`
+- UNIQUE: `localizacao_transito_id` (uma localização de custódia por transferência)
 - Regra de reversão: `revertida` só é permitido quando existem duas relações totais aprovadas, uma para cada perna original, com cabeçalhos compensatórios confirmados e mapas completos; ambos os cabeçalhos compensatórios usam o mesmo `transferencia_id`.
 - Regra de saldo: movimentos `reversao` ligados a uma transferência só entram no saldo quando o agregado está `revertida`; antes disso, nenhuma das duas pernas compensatórias altera o saldo.
 - Índices: `(estado)`, `(produto_id, data_operacao)`, `(usuario_solicitante_id)`
@@ -398,7 +409,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `observacao TEXT NULL`
   - `created_at TEXT NOT NULL`
 - FKs: `transferencia_id -> transferencias_estoque.id`, `armazem_id -> armazens.id`, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando sector_id não é NULL, `(armazem_id, localizacao_id) -> localizacoes(armazem_id, id)`, `usuario_id -> usuarios.id`
-- CHECK: `tipo_etapa IN ('solicitacao','expedicao','transito','recepcao')`
+- CHECK: `tipo_etapa IN ('solicitacao','expedicao','transito','recepcao','divergencia','rejeicao','devolucao')`
 - CHECK: `estado IN ('registrado','concluido','cancelado')`
 - Índices: `(transferencia_id, tipo_etapa)`, `(usuario_id)`
 
@@ -770,3 +781,13 @@ A confirmação deve criar uma correspondência 1:1 entre cada item positivo e u
 
 
 Nota de modelagem: o estado e o motivo da aprovação não substituem o evento de auditoria. aprovacoes_operacao conserva pedido, hash e decisão; auditoria_eventos conserva a trilha append-only da solicitação, aprovação/rejeição e execução.
+
+
+### Regras físicas de custódia de trânsito — DEC-FIS-TRANSIT-03
+
+- Cada estabelecimento tem exactamente um armazém lógico transito_sistema, oculto das operações normais e gerido pelo sistema.
+- Cada transferência tem exactamente uma localizacao_transito_id exclusiva, criada no armazém lógico do mesmo estabelecimento, com tipo_localizacao=transito_transferencia, is_system_managed=1 e sector_id NULL.
+- movimentos_estoque/ movimento_linhas: a perna transferencia_saida tem origem física e destino na localização exclusiva de trânsito; a perna transferencia_entrada tem origem nessa mesma localização e destino físico. Ambas pertencem ao mesmo transferencia_id.
+- A localização de trânsito não é contada nem movimentada manualmente; apenas as pernas de transferência e compensações autorizadas a podem usar.
+- A recepção é integral na V1.0. Divergência bloqueia a confirmação e mantém a quantidade em trânsito até resolução explícita. Não há recepção parcial nesta versão.
+- Triggers validam propriedade do estabelecimento, armazéns de origem/destino distintos, armazém transitório de sistema, localização exclusiva, correspondência dos dois movimentos, produto/lote/quantidade e estados. A quantidade planeada é comparada com o total das linhas antes da expedição; o livro permanece a fonte de verdade.
