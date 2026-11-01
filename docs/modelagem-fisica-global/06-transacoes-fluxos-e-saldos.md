@@ -285,3 +285,12 @@ A consulta de alocação considera apenas lotes com saldo positivo na origem e e
 - `sequencia_local` da outbox é por dispositivo; `sequencia_livro` é a ordem de confirmação na base local. São domínios de sequência distintos e não comparáveis.
 
 - Evento outbox e conflito são históricos: não apagar eventos; após `processado`, preservar imutavelmente o ack e instante. Conflitos guardam envelope recebido e só admitem resolução auditada.
+
+
+## 6.11 Abertura inicial — PO-03
+
+A sessão de abertura é um rascunho único até confirmação. Cada linha contabilística tem quantidade estritamente positiva, produto válido e localização activa pertencente ao armazém da sessão; se houver sector definido na sessão, a localização tem de pertencer a esse sector. Linha com zero é rejeitada e omitida; quantidade negativa é proibida. A sessão sem pelo menos uma linha positiva não confirma. A confirmação revalida todos os itens e, numa única transacção, cria o movimento saldo_inicial, as linhas, os vínculos 1:1 item→linha e a auditoria. Falha em qualquer validação faz rollback integral. Correcções após confirmação são novos movimentos autorizados, nunca reabertura da sessão.
+
+## 6.12 Autorização e segunda aprovação — PO-04/PO-05
+
+A permissão é calculada por actor activo + capacidade explícita + escopo de estabelecimento e, quando aplicável, armazém/sector. A negação explícita prevalece sobre concessões directas e por perfil. A decisão é revalidada dentro da transacção imediatamente antes de escrever. Operações protegidas exigem solicitante e aprovador distintos; a aprovação vincula-se ao payload congelado e qualquer alteração material exige nova aprovação. Sem actor autorizado, escopo demonstrável ou aprovação exigida, não há efeito contabilístico. Não se inventam limiares numéricos.
