@@ -101,3 +101,10 @@ O proprietário aceitou a direção geral recomendada: corte temporal explícito
 **Continuam pendentes antes de fechar esta capacidade:** matriz concreta de permissões; quem submete, revê, encerra e reabre; se é permitido encerrar com divergência não resolvida; granularidade por setor/produto/lote; política de autoaprovação (não autorizada por omissão); e regras de relógio/fuso horário para casos operacionais concretos.
 
 **Estado atualizado:** direção geral aceite documentalmente; ciclo operacional completo ainda não aprovado como parte da arquitetura e não implementado/testado/homologado.
+
+
+## Reconciliação normativa — 2026-11-01
+
+A direcção geral desta política foi aceite documentalmente e consolidada no fecho A–D: cada conferência tem corte temporal explícito; estado do ciclo de vida é distinto do resultado da contagem; a contagem não altera saldo; qualquer regularização é separada, autorizada, justificada e auditável; movimentos posteriores são revalidados e o delta é aplicado ao saldo corrente, nunca substituindo-o por uma contagem antiga. Se a ordem temporal relevante não for fiável, a regularização automática fica bloqueada e segue para revisão.
+
+**Não confundir direcção aceite com ciclo operacional integralmente fechado.** Permanecem pendentes: perfis e autoridades para abrir/submeter/rever/encerrar/reabrir; possibilidade de encerrar com divergência não resolvida e estado correspondente; granularidade por produto/setor/lote; retoma de rascunho e prevenção de conferências sobrepostas; regras detalhadas de relógio/fuso horário offline. Autoaprovação pelo próprio conferente não fica activa por omissão. Critérios CONF-* são candidatos até aprovação e execução. Não há implementação nem homologação demonstrada.
