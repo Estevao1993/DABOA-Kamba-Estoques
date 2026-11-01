@@ -375,9 +375,9 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `armazem_origem_id INTEGER NOT NULL`
   - `armazem_destino_id INTEGER NOT NULL`
   - `armazem_transito_id INTEGER NOT NULL`
-  - `localizacao_transito_id INTEGER NOT NULL`
-  - `movimento_saida_id INTEGER NOT NULL`
-  - `movimento_entrada_id INTEGER NOT NULL`
+  - `localizacao_transito_id INTEGER NULL` (preenchida antes da expedição)
+  - `movimento_saida_id INTEGER NULL` (preenchido após criação do cabeçalho de saída)
+  - `movimento_entrada_id INTEGER NULL` (preenchido após criação do cabeçalho de entrada)
   - `usuario_solicitante_id INTEGER NOT NULL`
   - `usuario_confirmou_id INTEGER NULL`
   - `estado TEXT NOT NULL DEFAULT 'agendada'`
@@ -388,8 +388,9 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 - FKs: `produto_id -> produtos.id`, `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_origem_id) -> armazens(estabelecimento_id, id)`, `(estabelecimento_id, armazem_destino_id) -> armazens(estabelecimento_id, id)`, `(estabelecimento_id, armazem_transito_id) -> armazens(estabelecimento_id, id)`, `(armazem_transito_id, localizacao_transito_id) -> localizacoes(armazem_id, id)`, `movimento_saida_id -> movimentos_estoque.id`, `movimento_entrada_id -> movimentos_estoque.id`, `usuario_solicitante_id -> usuarios.id`, `usuario_confirmou_id -> usuarios.id`
 - UNIQUE: `external_id`
 - CHECK: `estado IN ('agendada','expedida','em_transito','recebida','cancelada','rejeitada','revertida')`
-- CHECK: `movimento_saida_id <> movimento_entrada_id`; `armazem_origem_id <> armazem_destino_id`; `armazem_transito_id NOT IN (armazem_origem_id, armazem_destino_id)`; `quantidade_planeada_escala > 0`
-- UNIQUE: `localizacao_transito_id` (uma localização de custódia por transferência)
+- CHECK: `movimento_saida_id IS NULL OR movimento_entrada_id IS NULL OR movimento_saida_id <> movimento_entrada_id`; `armazem_origem_id <> armazem_destino_id`; `armazem_transito_id NOT IN (armazem_origem_id, armazem_destino_id)`; `quantidade_planeada_escala > 0`
+- CHECK de estado: `agendada` pode manter localizacao_transito_id/movimento_saida_id/movimento_entrada_id NULL durante a criação; `expedida`, `em_transito`, `recebida`, `rejeitada` e `revertida` exigem os três vínculos preenchidos.
+- UNIQUE: `localizacao_transito_id` (uma localização de custódia por transferência, quando NOT NULL); `movimento_saida_id` e `movimento_entrada_id` também únicos quando NOT NULL.
 - Regra de reversão: `revertida` só é permitido quando existem duas relações totais aprovadas, uma para cada perna original, com cabeçalhos compensatórios confirmados e mapas completos; ambos os cabeçalhos compensatórios usam o mesmo `transferencia_id`.
 - Regra de saldo: movimentos `reversao` ligados a uma transferência só entram no saldo quando o agregado está `revertida`; antes disso, nenhuma das duas pernas compensatórias altera o saldo.
 - Índices: `(estado)`, `(produto_id, data_operacao)`, `(usuario_solicitante_id)`
@@ -791,3 +792,6 @@ Nota de modelagem: o estado e o motivo da aprovação não substituem o evento d
 - A localização de trânsito não é contada nem movimentada manualmente; apenas as pernas de transferência e compensações autorizadas a podem usar.
 - A recepção é integral na V1.0. Divergência bloqueia a confirmação e mantém a quantidade em trânsito até resolução explícita. Não há recepção parcial nesta versão.
 - Triggers validam propriedade do estabelecimento, armazéns de origem/destino distintos, armazém transitório de sistema, localização exclusiva, correspondência dos dois movimentos, produto/lote/quantidade e estados. A quantidade planeada é comparada com o total das linhas antes da expedição; o livro permanece a fonte de verdade.
+
+
+Nota de criação da transferência: os vínculos para localização e movimentos são temporariamente NULL apenas enquanto estado=agendada, para evitar dependência circular entre transferencias_estoque, localizacoes e movimentos_estoque. A criação do cabeçalho, localização de trânsito, cabeçalhos de movimento em rascunho e preenchimento dos vínculos ocorre numa única transacção; a transição para expedida é impossível enquanto qualquer vínculo estiver NULL.
