@@ -100,3 +100,18 @@ Continuam por definir, antes da capacidade correspondente, as permissões para i
 O ciclo de vida mínimo da V1.0 foi consolidado no [fecho documental das decisões operacionais A–D](decisoes-operacionais-fecho-a-d.md): rascunhos podem ser cancelados sem evento contabilístico; movimentos confirmados são imutáveis no fluxo normal; correções após confirmação usam eventos compensatórios ligados ao original; transferências e reversões de transferência são atómicas; reversão parcial não é permitida por omissão; movimentos posteriores dependentes, conferências encerradas ou possível saldo negativo exigem revisão controlada e autorização explícita.
 
 Esta decisão documental não equivale a implementação, teste ou homologação. Os limites concretos de segunda aprovação e os detalhes de lotes/conferências continuam sujeitos aos gates específicos.
+
+
+## Reconciliação normativa — 2026-11-01
+
+A direcção geral desta política deixou de ser apenas uma alternativa em discussão: foi aceite pelo proprietário como recomendação de engenharia na secção M de `decisoes-pendentes.md` e consolidada no fecho operacional A–D. Assim, para a V1.0:
+
+- Rascunho não confirmado pode ser cancelado sem evento contabilístico.
+- Movimento confirmado não é apagado nem editado silenciosamente; a correcção é feita por evento compensatório auditável ligado ao original.
+- Transferência e reversão de transferência são atómicas; ambas as pernas são confirmadas juntas.
+- Repetição do pedido não pode gerar compensação duplicada.
+- Reversão parcial não é permitida por omissão.
+- Movimentos posteriores dependentes, conferência encerrada ou impacto de lote exigem revisão controlada; não há cascata automática.
+- Ajustes de inventário são eventos separados, autorizados, justificados e auditáveis; corte original preservado e delta aplicado ao saldo corrente após revalidação.
+
+**Ainda por definir:** quem pode executar/cancelar cada tipo de operação; autoridade e critérios para fechar revisão de dependências; tratamento de cada classe de dependência em relatórios/conferências/lotes; eventuais excepções futuras à reversão parcial. Os critérios REV/ajuste ainda carecem de aprovação como plano de testes e execução. O esquema físico e a implementação não estão aprovados por este aditamento.
