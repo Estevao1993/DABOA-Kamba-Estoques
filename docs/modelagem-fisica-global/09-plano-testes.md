@@ -286,3 +286,21 @@ Um segundo protótipo SQL mínimo em SQLite 3.46.1 validou a FK composta e a gua
 ### Evidência de protótipo isolado — lote obrigatório, validade e FEFO
 
 Foi executado um protótipo SQL mínimo em SQLite 3.46.1 para obrigatoriedade de lote, propriedade produto/lote, validade inclusiva, bloqueio por expiração, excepção autorizada com motivo, bloqueio absoluto de lote bloqueado e ordenação FEFO com lotes sem validade no fim. Resultado: **9/9 verificações passaram**. O protótipo não valida o schema completo, a camada Room/Android, migrações nem a fiabilidade do relógio do dispositivo.
+
+
+## 9.11 Testes de idempotência e fila offline
+
+- mesmo `external_id` e mesmo envelope hash → devolver resultado/ack anterior sem segunda aplicação.
+- mesmo `external_id` com hash diferente → conflito append-only; não substituir evento nem aplicar payload.
+- mesmo `(dispositivo_id, sequencia_local)` com outro `external_id`/hash → conflito append-only.
+- hash muda se mudar entidade, entidade_id, acção, versão, dispositivo, sequência ou payload.
+- alteração de status, lease, tentativas ou resultado não altera o envelope hash.
+- conflito de evento pendente marca o original `suspeito`; conflito após `processado` preserva status e ack original.
+- dois workers tentam reclamar a mesma linha → apenas um lease/token vence.
+- lease expirada permite nova reclamação; worker antigo com token anterior não pode finalizar.
+- sequência N+1 não é processada enquanto N estiver pendente, processando, falhou ou suspeito.
+- falha transitória regressa a pendente com backoff; falha definitiva/suspeita bloqueia fila até revisão.
+- criação da alteração local e outbox é atómica; rollback não deixa só um dos dois.
+- resposta remota perdida após aceitação → retry com mesma chave/hash devolve ack original no servidor futuro.
+- `sequencia_local` de dispositivo diferente não é comparada; `source_clock` não ordena eventos globais.
+- migração com hash ausente, colisão ou envelope legado ambíguo → quarentena/revisão; não fabricar hash nem reprocessar automaticamente.
