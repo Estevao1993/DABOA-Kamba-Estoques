@@ -239,7 +239,7 @@ O trigger BEFORE UPDATE de `transferencias_estoque.estado` para `revertida` deve
 
 - Criar `DispositivoLocalEntity` com UUIDv4 persistente e `ultima_sequencia`; incrementar o contador e inserir `OfflineEventoEntity` na mesma transacção.
 - `OfflineEventoEntity` declara UNIQUE em `external_id` e `(dispositivo_id, sequencia_local)`, FK para `DispositivoLocalEntity`, CHECKs de estado/versão/tentativas e índices de fila.
-- `envelope_sha256` é calculado sobre envelope canónico UTF-8 (`external_id`, `dispositivo_id`, `sequencia_local`, `entidade`, `entidade_id`, `acao`, `payload_version`, `payload_json`); não recalcular nem alterar envelope/hash em retries.
+- `envelope_sha256` é calculado sobre envelope canónico UTF-8 (`external_id`, `dispositivo_id`, `sequencia_local`, `entidade`, `entidade_id`, `acao`, `payload_version`, `payload_json`, `source_clock`, `created_at`); não recalcular nem alterar envelope/hash em retries.
 - Criar `OfflineEventoConflitoEntity` para colisão de `external_id` ou `(dispositivo_id, sequencia_local)` com envelope diferente; armazenar envelope recebido e motivo append-only.
 - Repetição com mesma chave/hash retorna `resultado_entidade_id`/`resultado_json`; chave ou sequência repetida com hash diferente não executa domínio nem sobrescreve ack.
 - Claim do worker: numa transacção, mudar `pendente` ou `processando` com lease expirada para `processando`, atribuir `lease_token` e `lease_expira_em`, incrementar tentativas. A finalização exige comparação do token actual; token antigo é rejeitado.
