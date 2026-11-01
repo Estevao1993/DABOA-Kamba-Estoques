@@ -87,8 +87,9 @@ A duplicação de identidade e de quantidade deve ser evitada:
 ## Limites desta proposta
 
 - Não substitui decisões de Product Owner
-- Não valida permissões finais, autoaprovação, lote obrigatório por produto nem backup/restauro completo
-- Não cria código, não altera ficheiros Kotlin, nem migrações reais
+- Não fecha a matriz final de permissões, âmbito de acesso, autoaprovação, excepções de lote, representação de trânsito, política de custos/valorização nem política de backup externo/encriptação.
+- Define requisitos documentais de backup/restauro e migração segura, mas não contém implementação Room/SQLite, cadeia real de migrações, schemas exportados nem testes instrumentados executados.
+- Não cria código, não altera ficheiros Kotlin, nem migrações reais.
 - Mantém explícito o que é “proposta a validar” versus “decisão consolidada”
 
 ## Status final recomendado
