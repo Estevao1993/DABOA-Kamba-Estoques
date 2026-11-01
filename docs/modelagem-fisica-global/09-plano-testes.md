@@ -217,7 +217,7 @@ Este plano de testes é uma proposta para garantia e homologação futuras. Não
 - movimento original com dependência `saldo` activa → reversão rejeitada até a dependência ser resolvida.
 
 - cabeçalho original e compensatório com `transferencia_id` diferentes → mapa rejeitado.
-- UPDATE/DELETE de mapa ou relação aprovada → rejeitado.
+- UPDATE/DELETE de mapa após confirmação do cabeçalho compensatório → rejeitado; alteração dos campos de conteúdo ou DELETE da relação após confirmação → rejeitado; transição `pendente` → `aprovada` com mapa completo → aceite.
 - relação aprovada antes de o cabeçalho compensatório estar confirmado → rejeitada.
 - transferência com apenas uma perna revertida não altera saldo; só a transição validada do agregado para `revertida` activa as duas compensações.
 
