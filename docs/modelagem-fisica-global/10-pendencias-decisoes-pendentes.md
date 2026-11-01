@@ -114,6 +114,6 @@ As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02, DEC-FIS-SCOPE-03, DEC-FIS
 - Activar a obrigatoriedade é bloqueado enquanto existir saldo positivo sem lote.
 - Validade é inclusiva até ao fim de `data_validade`; bloqueio ocorre quando a data local de confirmação for posterior.
 - FEFO ordena por validade ascendente, lotes sem validade no fim, desempate FIFO pela primeira sequência positiva e ID.
-- Saída/transferência normal de lote vencido, bloqueado ou fechado é bloqueada; excepção só para vencido e sempre autorizada/auditada. Perda, desperdício, ajuste negativo e reversão continuam possíveis.
+- Saída/transferência normal de lote vencido, bloqueado ou fechado é bloqueada; excepção só para vencido e sempre autorizada/auditada. Perda, desperdício, ajustes positivos/negativos e reversão continuam possíveis.
 - A data local é uma limitação offline, não uma fonte de tempo inviolável; sincronização futura deverá tratar anomalias de relógio.
 - Esta proposta técnica é conservadora e fica sinalizada para revisão funcional do Product Owner; não aprova o modelo global.
