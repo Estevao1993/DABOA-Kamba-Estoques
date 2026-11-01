@@ -10,6 +10,8 @@
 - a precisão decimal máxima é `3`, sem arredondamento silencioso em qualquer cálculo
 - qualquer operação que exceda a precisão permitida ou o intervalo seguro do `INTEGER` falha explicitamente antes de gravar
 - todos os cálculos de stock usam escala `1000`, sem `Float` nem `Double`, com resultados inteiros e exactos
+- conversões representam unidades-base por unidade de apresentação como fracção positiva reduzida (`fator_numerador / fator_denominador`)
+- a aplicação usa `BigInteger` nos cálculos intermediários e só grava em SQLite `INTEGER` após validar o intervalo assinado de 64 bits
 
 ## 3.2 Entidade: `estabelecimentos`
 
@@ -160,22 +162,24 @@
 
 ## 3.11 Entidade: `conversoes_produto`
 
-- Finalidade: factor directo de conversão em versão
+- Finalidade: factor directo e versionado de unidades-base por unidade de apresentação
 - Campos:
   - `id INTEGER PRIMARY KEY AUTOINCREMENT`
   - `produto_id INTEGER NOT NULL`
   - `apresentacao_id INTEGER NOT NULL`
   - `versao INTEGER NOT NULL`
-  - `fator_escala INTEGER NOT NULL DEFAULT 1000`
-  - `fator_base INTEGER NOT NULL`
+  - `fator_numerador INTEGER NOT NULL`
+  - `fator_denominador INTEGER NOT NULL`
   - `vigente_desde TEXT NOT NULL`
   - `vigente_ate TEXT NULL`
   - `estado TEXT NOT NULL DEFAULT 'ativo'`
   - `created_by INTEGER NULL`
+- Semântica: uma unidade da apresentação equivale a `fator_numerador / fator_denominador` unidades-base; exemplo: 1 caixa = 12 unidades-base usa `12/1`.
 - FKs: `produto_id -> produtos.id`, `apresentacao_id -> apresentacoes_produto.id`, `created_by -> usuarios.id`
 - UNIQUE: `(apresentacao_id, versao)`
-- CHECK: `fator_base > 0`
-- CHECK: `fator_escala > 0`
+- CHECK: `fator_numerador > 0`
+- CHECK: `fator_denominador > 0`
+- Regra: a fracção deve estar reduzida (máximo divisor comum igual a 1), validada pela aplicação antes da gravação.
 - CHECK: `estado IN ('ativo','inativo','historico')`
 - Índices: `(apresentacao_id, estado)`, `(produto_id, vigente_desde)`
 
@@ -324,7 +328,8 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `quantidade_original TEXT NOT NULL`
   - `apresentacao_id INTEGER NULL`
   - `conversao_id INTEGER NULL`
-  - `fator_snapshot TEXT NULL`
+  - `fator_snapshot_numerador INTEGER NULL`
+  - `fator_snapshot_denominador INTEGER NULL`
   - `observacao TEXT NULL`
 - FKs: `movimento_id -> movimentos_estoque.id`, `produto_id -> produtos.id`, `lote_id -> lotes_produto.id`, `localizacao_origem_id -> localizacoes.id`, `localizacao_destino_id -> localizacoes.id`, `apresentacao_id -> apresentacoes_produto.id`, `conversao_id -> conversoes_produto.id`
 - UNIQUE: `(movimento_id, produto_id, lote_id, localizacao_origem_id, localizacao_destino_id)`
@@ -535,7 +540,8 @@ A proposta recomenda que após confirmação de operação crítica estes campos
 - `movimento_linhas.quantidade_escala`
 - `movimento_linhas.apresentacao_id`
 - `movimento_linhas.conversao_id`
-- `movimento_linhas.fator_snapshot`
+- `movimento_linhas.fator_snapshot_numerador`
+- `movimento_linhas.fator_snapshot_denominador`
 - `movimentos_estoque.data_operacao`
 - `movimentos_estoque.transferencia_id`
 - `transferencias_estoque.movimento_saida_id`
