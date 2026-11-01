@@ -309,3 +309,8 @@ Foi executado um protótipo SQL mínimo em SQLite 3.46.1 para obrigatoriedade de
 - alterar/apagar evento outbox ou ack já processado → trigger rejeita.
 - alterar envelope recebido de conflito ou apagar conflito → trigger rejeita; resolução sem actor/instante → rejeitada.
 - colisão de sequência do mesmo dispositivo é detectada mesmo quando `external_id` recebido é diferente.
+
+
+### Evidência de protótipo isolado — idempotência offline
+
+Foi executado um protótipo SQL mínimo em SQLite 3.46.1 para sequência por dispositivo, hash do envelope semântico, replay idempotente, registo de conflito append-only, preservação do ack processado, lease/token, rejeição de worker obsoleto, bloqueio de sequência posterior, colisão de sequência, imutabilidade e proibição de eliminação. Resultado: **18/18 verificações passaram**. É protótipo isolado; não representa servidor remoto, sincronização real, implementação Room/Android ou CI.
