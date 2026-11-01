@@ -224,3 +224,8 @@ Acrescentar TR_USUARIO_PERMISSOES_UNICA_BI e TR_USUARIO_PERMISSOES_UNICA_BU à i
 - Para transferência, criar e validar as duas reversões no mesmo `RoomDatabase.withTransaction`; actualizar o agregado para `revertida` apenas depois de ambos os cabeçalhos estarem confirmados e os mapas completos. Trigger BEFORE UPDATE do estado do agregado valida os dois pares de cabeçalhos e mapas. A consulta de saldo inclui reversões de transferência apenas quando `transferencias_estoque.estado='revertida'`.
 - Falha de qualquer validação ou de qualquer perna deve reverter todos os INSERT/UPDATE da operação. Não usar chamadas separadas fora da mesma transacção.
 - Instalar os triggers em `RoomDatabase.Callback.onCreate` e nas migrações aplicáveis. Migrações devem detectar relações históricas ambíguas ou reversões já existentes sem mapa e encaminhar para revisão; nunca fabricar pares por ordem.
+
+
+### Guarda de activação da reversão de transferência
+
+O trigger BEFORE UPDATE de `transferencias_estoque.estado` para `revertida` deve rejeitar a alteração se não existirem exactamente duas relações totais aprovadas, uma para `movimento_saida_id` e outra para `movimento_entrada_id`; os dois cabeçalhos compensatórios têm de estar `confirmado`, `tipo_movimento='reversao'`, com `transferencia_id` igual ao agregado, e cada mapa tem de cobrir todas as linhas dos respectivos cabeçalhos original e compensatório. A consulta de saldo deve filtrar os movimentos compensatórios de transferência por `transferencias_estoque.estado='revertida'`, activando as duas pernas em conjunto.
