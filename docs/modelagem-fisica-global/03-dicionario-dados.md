@@ -317,7 +317,7 @@
 - Um movimento sem linhas pode permanecer em `rascunho` ou ser cancelado; nunca pode ser confirmado nem afectar o saldo.
 - Matriz obrigatória de localização por tipo: `entrada`, `transferencia_entrada`, `ajuste_pos` e `saldo_inicial` exigem `localizacao_origem_id IS NULL` e `localizacao_destino_id IS NOT NULL`; `saida`, `transferencia_saida`, `perda`, `desperdicio` e `ajuste_neg` exigem `localizacao_origem_id IS NOT NULL` e `localizacao_destino_id IS NULL`.
 - `inventario` não pode ser usado para novos movimentos confirmados que alterem stock; contagens são registadas em `inventario_contagem` e diferenças aprovadas geram movimentos `ajuste_pos`/`ajuste_neg`.
-- `reversao` exige vínculo a um movimento original confirmado e replica integralmente as suas linhas, invertendo origem e destino, mantendo produto, lote, quantidade e apresentação/conversão aplicáveis. Reversão parcial permanece bloqueada por omissão.
+- `reversao` exige vínculo 1:1 a um movimento original confirmado e correspondência completa em `reversao_linhas`; V1.0 só permite reversão integral, com produto, lote, quantidade, apresentação/conversão e snapshots preservados e origem/destino invertidos.
 - Para `transferencia_saida`, a origem é obrigatória e o destino é NULL; para `transferencia_entrada`, a origem é NULL e o destino é obrigatório. A recepção deve corresponder à expedição do mesmo `transferencia_id`, com produto, lote e quantidade-base correspondentes e localizações distintas.
 - Índices: `(usuario_id, data_operacao)`, `(transferencia_id)`, `(estado)`
 
