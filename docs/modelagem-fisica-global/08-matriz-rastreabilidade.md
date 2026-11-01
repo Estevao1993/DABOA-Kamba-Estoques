@@ -63,3 +63,10 @@ Se faltar um destes elementos, a decisão deve continuar a ser tratada como reco
 ## 8.4 Rastreabilidade das regras de propriedade e transferência V1.0
 
 As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02 e DEC-FIS-SCOPE-03 estão detalhadas em 10-pendencias-decisoes-pendentes.md e ligadas às constraints das secções 3.33 e 5.8–5.10, aos fluxos da secção 6.15, às instruções Room da secção 7.12 e aos casos de teste das secções 9.5–9.6.
+
+
+## 8.5 Rastreabilidade de unicidade NULL-safe
+
+- localizações: identidade armazém/sector/código, com sector NULL-safe; triggers INSERT/UPDATE; testar duplicado no sector NULL e em sector preenchido.
+- estoque inicial: identidade sessão/produto/lote/localização, com lote e localização NULL-safe; triggers INSERT/UPDATE; testar lote NULL, localização NULL e ambos NULL.
+- inventário: identidade sessão/produto/lote/localização, com lote NULL-safe; triggers INSERT/UPDATE; testar duas contagens equivalentes sem lote.
