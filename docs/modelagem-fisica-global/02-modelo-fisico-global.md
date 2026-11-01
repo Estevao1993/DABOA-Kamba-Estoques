@@ -106,3 +106,8 @@ Na V1.0, cada agregado de transferência movimenta um único produto, podendo ab
 ### Reversões e dependências do livro de movimentos
 
 A reversão V1.0 é integral e exige correspondência persistida, um-para-um, entre cada linha original e a sua linha compensatória. `reversao_linhas` é a prova relacional dessa correspondência; a comparação por semelhança de valores ou ordem de linhas não é suficiente. Movimentos posteriores que tocaram o mesmo saldo produto/lote/localização bloqueiam a reversão até serem compensados primeiro. Uma transferência é revertida como operação única, nunca por uma das pernas isoladamente.
+
+
+### Eventos offline, idempotência e ordenação
+
+Cada evento offline tem identificador de idempotência estável, hash do payload canónico, versão do payload, dispositivo de origem e sequência monotónica local. Repetições com o mesmo identificador e mesmo hash devolvem o resultado anterior; o mesmo identificador com payload diferente é conflito suspeito, nunca uma actualização silenciosa. A sequência só ordena eventos do mesmo dispositivo; relógios locais não definem ordem global. Conflitos de stock não usam last-write-wins.
