@@ -17,7 +17,7 @@
 
 - Finalidade: registrar um ou mais estabelecimentos
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `id TEXT NOT NULL PRIMARY KEY`
   - `external_id TEXT UNIQUE NOT NULL`
   - `codigo TEXT NOT NULL UNIQUE`
   - `nome TEXT NOT NULL`
@@ -25,7 +25,7 @@
   - `created_at TEXT NOT NULL`
   - `created_by INTEGER NULL`
   - `updated_at TEXT NULL`
-- FK: `created_by -> usuarios.id`
+- FK: `created_by -> auth_users.id`
 - CHECK: `estado IN ('ativo','inativo','em_analise')`
 - Índices: `(codigo)`, `(estado)`
 
@@ -33,8 +33,8 @@
 
 - Finalidade: armazéns do estabelecimento
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-  - `estabelecimento_id INTEGER NOT NULL`
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `estabelecimento_id TEXT NOT NULL`
   - `codigo TEXT NOT NULL`
   - `nome TEXT NOT NULL`
   - `tipo_armazem TEXT NOT NULL DEFAULT 'fisico'`
@@ -51,8 +51,8 @@
 
 - Finalidade: divisões internas do armazém
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-  - `armazem_id INTEGER NOT NULL`
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `armazem_id TEXT NOT NULL`
   - `codigo TEXT NOT NULL`
   - `nome TEXT NOT NULL`
   - `estado TEXT NOT NULL DEFAULT 'ativo'`
@@ -65,9 +65,9 @@
 
 - Finalidade: posições internas no armazém/setor
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-  - `armazem_id INTEGER NOT NULL`
-  - `sector_id INTEGER NULL`
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `armazem_id TEXT NOT NULL`
+  - `sector_id TEXT NULL`
   - `codigo TEXT NOT NULL`
   - `nome TEXT NOT NULL`
   - `tipo_localizacao TEXT NOT NULL DEFAULT 'geral'`
@@ -84,8 +84,8 @@
 
 - Finalidade: classificação de produtos
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-  - `estabelecimento_id INTEGER NOT NULL`
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `estabelecimento_id TEXT NOT NULL`
   - `codigo TEXT NOT NULL`
   - `nome TEXT NOT NULL`
   - `estado TEXT NOT NULL DEFAULT 'ativo'`
@@ -98,7 +98,7 @@
 
 - Finalidade: classe dimensional da unidade (massa, volume, contagem, etc.)
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `id TEXT NOT NULL PRIMARY KEY`
   - `codigo TEXT NOT NULL UNIQUE`
   - `nome TEXT NOT NULL`
   - `estado TEXT NOT NULL DEFAULT 'ativo'`
@@ -108,8 +108,8 @@
 
 - Finalidade: unidades de medida suportadas
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-  - `dimensao_id INTEGER NOT NULL`
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `dimensao_id TEXT NOT NULL`
   - `codigo TEXT NOT NULL`
   - `nome TEXT NOT NULL`
   - `simbolo TEXT NOT NULL`
@@ -124,10 +124,10 @@
 
 - Finalidade: catálogo principal de produtos
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-  - `estabelecimento_id INTEGER NOT NULL`
-  - `categoria_id INTEGER NULL`
-  - `unidade_base_id INTEGER NOT NULL`
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `estabelecimento_id TEXT NOT NULL`
+  - `categoria_id TEXT NULL`
+  - `unidade_base_id TEXT NOT NULL`
   - `codigo_interno TEXT NOT NULL`
   - `codigo_barras TEXT NULL`
   - `nome TEXT NOT NULL`
@@ -139,7 +139,7 @@
   - `created_at TEXT NOT NULL`
   - `created_by INTEGER NULL`
   - `updated_at TEXT NULL`
-- FKs: `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, categoria_id) -> categorias(estabelecimento_id, id)` quando categoria_id não é NULL, `unidade_base_id -> unidades_medida.id`, `created_by -> usuarios.id`
+- FKs: `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, categoria_id) -> categorias(estabelecimento_id, id)` quando categoria_id não é NULL, `unidade_base_id -> unidades_medida.id`, `created_by -> auth_users.id`
 - UNIQUE: `(estabelecimento_id, codigo_interno)`, `(estabelecimento_id, codigo_barras)` where not null, `(estabelecimento_id, id)`
 - CHECK: `tipo_quantidade IN ('contavel','mensuravel')`
 - CHECK: `precisao_decimal BETWEEN 0 AND 3`
@@ -151,15 +151,15 @@
 
 - Finalidade: embalagens e apresentações específicas do produto
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-  - `produto_id INTEGER NOT NULL`
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `produto_id TEXT NOT NULL`
   - `codigo TEXT NOT NULL`
   - `nome TEXT NOT NULL`
   - `tipo_apresentacao TEXT NOT NULL DEFAULT 'outro'`
   - `estado TEXT NOT NULL DEFAULT 'ativo'`
   - `created_at TEXT NOT NULL`
   - `created_by INTEGER NULL`
-- FKs: `produto_id -> produtos.id`, `created_by -> usuarios.id`
+- FKs: `produto_id -> produtos.id`, `created_by -> auth_users.id`
 - UNIQUE: `(produto_id, codigo)`, `(produto_id, id)` (chave candidata composta para referências que validam a propriedade do produto)
 - CHECK: `tipo_apresentacao IN ('embalagem','dose','caixa','unidade','outro')`
 - CHECK: `estado IN ('ativo','inativo','historico')`
@@ -169,9 +169,9 @@
 
 - Finalidade: factor directo e versionado de unidades-base por unidade de apresentação
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-  - `produto_id INTEGER NOT NULL`
-  - `apresentacao_id INTEGER NOT NULL`
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `produto_id TEXT NOT NULL`
+  - `apresentacao_id TEXT NOT NULL`
   - `versao INTEGER NOT NULL`
   - `fator_numerador INTEGER NOT NULL`
   - `fator_denominador INTEGER NOT NULL`
@@ -180,7 +180,7 @@
   - `estado TEXT NOT NULL DEFAULT 'ativo'`
   - `created_by INTEGER NULL`
 - Semântica: uma unidade da apresentação equivale a `fator_numerador / fator_denominador` unidades-base; exemplo: 1 caixa = 12 unidades-base usa `12/1`.
-- FKs: `produto_id -> produtos.id`, `(produto_id, apresentacao_id) -> apresentacoes_produto(produto_id, id)`, `created_by -> usuarios.id`
+- FKs: `produto_id -> produtos.id`, `(produto_id, apresentacao_id) -> apresentacoes_produto(produto_id, id)`, `created_by -> auth_users.id`
 - UNIQUE: `(apresentacao_id, versao)`, `(produto_id, apresentacao_id, id)` (chave candidata composta para referências que validam a propriedade do produto)
 - Regra: a apresentação referenciada tem de pertencer ao mesmo `produto_id` da conversão; a FK composta torna esta condição obrigatória no SQLite.
 - CHECK: `fator_numerador > 0`
@@ -193,8 +193,8 @@
 
 - Finalidade: rastreabilidade por lote/validade
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-  - `produto_id INTEGER NOT NULL`
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `produto_id TEXT NOT NULL`
   - `codigo_lote TEXT NOT NULL`
   - `data_fabricacao TEXT NULL`
   - `data_validade TEXT NULL`
@@ -209,28 +209,31 @@
 - Regra: `estado='vencido'` é estado operacional/projecção; a validação de validade consulta sempre `data_validade` no instante de confirmação, mesmo que o estado ainda esteja `ativo`.
 - Índices: `(produto_id, estado)`, `(data_validade)`
 
-## 3.13 Entidade: `usuarios`
+## 3.13 Entidade física: `auth_users` (conceito lógico: utilizadores)
 
-- Finalidade: utilizadores do sistema
+- Finalidade: identidade e autenticação local; preserva a tabela já existente no Room v4.
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-  - `external_id TEXT UNIQUE NOT NULL`
-  - `username TEXT NOT NULL UNIQUE`
-  - `nome TEXT NOT NULL`
-  - `email TEXT NULL UNIQUE`
-  - `senha_hash TEXT NOT NULL`
-  - `salt TEXT NOT NULL`
-  - `estado TEXT NOT NULL DEFAULT 'ativo'`
-  - `ultimo_login TEXT NULL`
-  - `created_at TEXT NOT NULL`
-- CHECK: `estado IN ('ativo','inativo','bloqueado')`
-- Índices: `(username)`, `(email)`
+  - `id TEXT NOT NULL PRIMARY KEY` (UUID canónico)
+  - `display_name TEXT NOT NULL`
+  - `login_normalized TEXT NOT NULL`
+  - `password_hash BLOB NOT NULL`
+  - `password_salt BLOB NOT NULL`
+  - `password_scheme TEXT NOT NULL`
+  - `password_cost INTEGER NOT NULL`
+  - `is_active INTEGER NOT NULL`
+  - `is_initial_admin INTEGER NOT NULL`
+  - `created_at_utc_millis INTEGER NOT NULL`
+  - `updated_at_utc_millis INTEGER NOT NULL`
+- UNIQUE: `login_normalized`.
+- CHECK: `is_active IN (0,1)`; `is_initial_admin IN (0,1)`; `password_cost > 0`.
+- Índices: `(login_normalized)`, `(is_active)`.
+- Compatibilidade: a tabela auth_users e os IDs TEXT existentes são preservados na migração. Perfil e permissões são entidades separadas; is_initial_admin não concede permissões críticas implicitamente.
 
 ## 3.14 Entidade: `perfis`
 
 - Finalidade: perfis de autorização
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `id TEXT NOT NULL PRIMARY KEY`
   - `codigo TEXT NOT NULL UNIQUE`
   - `nome TEXT NOT NULL`
   - `descricao TEXT NULL`
@@ -241,7 +244,7 @@
 
 - Finalidade: catálog de permissões por operação
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `id TEXT NOT NULL PRIMARY KEY`
   - `codigo TEXT NOT NULL UNIQUE`
   - `nome TEXT NOT NULL`
   - `descricao TEXT NULL`
@@ -254,16 +257,16 @@
 
 - Finalidade: associação entre utilizadores, perfis e permissões; perfil_id NULL representa atribuição directa e perfil_id preenchido representa concessão associada ao perfil ao utilizador indicado; perfil_id NULL representa atribuição directa e perfil_id preenchido representa concessão associada ao perfil ao utilizador indicado
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-  - `usuario_id INTEGER NOT NULL`
-  - `perfil_id INTEGER NULL`
-  - `permissao_id INTEGER NOT NULL`
-  - `estabelecimento_id INTEGER NOT NULL`
-  - `armazem_id INTEGER NULL`
-  - `sector_id INTEGER NULL`
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `usuario_id TEXT NOT NULL`
+  - `perfil_id TEXT NULL`
+  - `permissao_id TEXT NOT NULL`
+  - `estabelecimento_id TEXT NOT NULL`
+  - `armazem_id TEXT NULL`
+  - `sector_id TEXT NULL`
   - `valor INTEGER NOT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `usuario_id -> usuarios.id`, `perfil_id -> perfis.id`, `permissao_id -> permissoes.id`, `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id)` quando armazem_id não é NULL, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando sector_id não é NULL
+- FKs: `usuario_id -> auth_users.id`, `perfil_id -> perfis.id`, `permissao_id -> permissoes.id`, `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id)` quando armazem_id não é NULL, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando sector_id não é NULL
 - CHECK: `valor IN (0,1)` (0 = negação explícita; 1 = concessão); `sector_id IS NULL OR armazem_id IS NOT NULL`
 - UNIQUE lógico NULL-safe: `(usuario_id, perfil_id, permissao_id, estabelecimento_id, armazem_id, sector_id)`, implementado com triggers porque perfil_id/armazem_id/sector_id podem ser NULL
 - Sem escopo global implícito: estabelecimento_id é obrigatório; armazem_id/sector_id restringem progressivamente o alcance
@@ -273,17 +276,17 @@
 
 - Finalidade: sessão de abertura de stock
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-  - `estabelecimento_id INTEGER NOT NULL`
-  - `armazem_id INTEGER NOT NULL`
-  - `sector_id INTEGER NULL`
-  - `usuario_id INTEGER NOT NULL`
-  - `movimento_id INTEGER NULL` (vínculo único para o cabeçalho saldo_inicial, preenchido na confirmação)
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `estabelecimento_id TEXT NOT NULL`
+  - `armazem_id TEXT NOT NULL`
+  - `sector_id TEXT NULL`
+  - `usuario_id TEXT NOT NULL`
+  - `movimento_id TEXT NULL` (vínculo único para o cabeçalho saldo_inicial, preenchido na confirmação)
   - `observacao TEXT NULL`
   - `estado TEXT NOT NULL DEFAULT 'rascunho'`
   - `data_operacao TEXT NOT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id)`, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando sector_id não é NULL, `usuario_id -> usuarios.id`, `movimento_id -> movimentos_estoque.id`
+- FKs: `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id)`, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando sector_id não é NULL, `usuario_id -> auth_users.id`, `movimento_id -> movimentos_estoque.id`
 - CHECK: `estado IN ('rascunho','confirmado','cancelado')`; estado `confirmado` exige movimento_id NOT NULL
 - UNIQUE: `movimento_id` quando NOT NULL (um cabeçalho saldo_inicial por sessão)
 - Índices: `(armazem_id, data_operacao)`, `(usuario_id)`
@@ -292,12 +295,12 @@
 
 - Finalidade: cada linha de abertura de stock
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-  - `sessao_id INTEGER NOT NULL`
-  - `produto_id INTEGER NOT NULL`
-  - `lote_id INTEGER NULL`
-  - `localizacao_id INTEGER NOT NULL`
-  - `movimento_linha_id INTEGER NULL` (vínculo único para a linha saldo_inicial, preenchido na confirmação)
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `sessao_id TEXT NOT NULL`
+  - `produto_id TEXT NOT NULL`
+  - `lote_id TEXT NULL`
+  - `localizacao_id TEXT NOT NULL`
+  - `movimento_linha_id TEXT NULL` (vínculo único para a linha saldo_inicial, preenchido na confirmação)
   - `quantidade_escala INTEGER NOT NULL`
   - `quantidade_original TEXT NOT NULL`
   - `created_at TEXT NOT NULL`
@@ -311,20 +314,20 @@
 
 - Finalidade: livro de movimentos de stock, contendo apenas o cabeçalho do evento
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `id TEXT NOT NULL PRIMARY KEY`
   - `external_id TEXT UNIQUE NOT NULL`
-  - `transferencia_id INTEGER NULL`
+  - `transferencia_id TEXT NULL`
   - `tipo_movimento TEXT NOT NULL`
   - `operacao TEXT NULL`
   - `motivo TEXT NULL`
   - `referencia_externa TEXT NULL`
-  - `usuario_id INTEGER NOT NULL`
+  - `usuario_id TEXT NOT NULL`
   - `estado TEXT NOT NULL DEFAULT 'rascunho'`
   - `data_operacao TEXT NOT NULL`
   - `created_at TEXT NOT NULL`
   - `sequencia_livro INTEGER NULL` (NULL enquanto rascunho; atribuído na confirmação)
   - `observacao TEXT NULL`
-- FKs: `transferencia_id -> transferencias_estoque.id`, `usuario_id -> usuarios.id`
+- FKs: `transferencia_id -> transferencias_estoque.id`, `usuario_id -> auth_users.id`
 - UNIQUE: `external_id`
 - CHECK: `tipo_movimento IN ('entrada','saida','transferencia_saida','transferencia_entrada','perda','desperdicio','ajuste_pos','ajuste_neg','inventario','reversao','saldo_inicial')` (`inventario` fica reservado para compatibilidade histórica e não deve ser usado em novos movimentos confirmados com impacto no saldo; a contagem pertence a `inventario_sessao`/`inventario_contagem`, e a diferença aprovada gera `ajuste_pos` ou `ajuste_neg`).
 - CHECK: `estado IN ('rascunho','confirmado','cancelado','pendente_revisao','revertido')`
@@ -346,16 +349,16 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 
 - Finalidade: detalhar um movimento por linha de produto/localização/lote
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-  - `movimento_id INTEGER NOT NULL`
-  - `produto_id INTEGER NOT NULL`
-  - `lote_id INTEGER NULL`
-  - `localizacao_origem_id INTEGER NULL`
-  - `localizacao_destino_id INTEGER NULL`
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `movimento_id TEXT NOT NULL`
+  - `produto_id TEXT NOT NULL`
+  - `lote_id TEXT NULL`
+  - `localizacao_origem_id TEXT NULL`
+  - `localizacao_destino_id TEXT NULL`
   - `quantidade_escala INTEGER NOT NULL`
   - `quantidade_original TEXT NOT NULL`
-  - `apresentacao_id INTEGER NULL`
-  - `conversao_id INTEGER NULL`
+  - `apresentacao_id TEXT NULL`
+  - `conversao_id TEXT NULL`
   - `fator_snapshot_numerador INTEGER NULL`
   - `fator_snapshot_denominador INTEGER NULL`
   - `observacao TEXT NULL`
@@ -372,24 +375,24 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 
 - Finalidade: agregador lógico de uma transferência
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `id TEXT NOT NULL PRIMARY KEY`
   - `external_id TEXT UNIQUE NOT NULL`
-  - `produto_id INTEGER NOT NULL`
-  - `estabelecimento_id INTEGER NOT NULL`
-  - `armazem_origem_id INTEGER NOT NULL`
-  - `armazem_destino_id INTEGER NOT NULL`
-  - `armazem_transito_id INTEGER NOT NULL`
-  - `localizacao_transito_id INTEGER NULL` (preenchida antes da expedição)
-  - `movimento_saida_id INTEGER NULL` (preenchido após criação do cabeçalho de saída)
-  - `movimento_entrada_id INTEGER NULL` (preenchido após criação do cabeçalho de entrada)
-  - `usuario_solicitante_id INTEGER NOT NULL`
-  - `usuario_confirmou_id INTEGER NULL`
+  - `produto_id TEXT NOT NULL`
+  - `estabelecimento_id TEXT NOT NULL`
+  - `armazem_origem_id TEXT NOT NULL`
+  - `armazem_destino_id TEXT NOT NULL`
+  - `armazem_transito_id TEXT NOT NULL`
+  - `localizacao_transito_id TEXT NULL` (preenchida antes da expedição)
+  - `movimento_saida_id TEXT NULL` (preenchido após criação do cabeçalho de saída)
+  - `movimento_entrada_id TEXT NULL` (preenchido após criação do cabeçalho de entrada)
+  - `usuario_solicitante_id TEXT NOT NULL`
+  - `usuario_confirmou_id TEXT NULL`
   - `estado TEXT NOT NULL DEFAULT 'agendada'`
   - `quantidade_planeada_escala INTEGER NOT NULL`
   - `observacao TEXT NULL`
   - `data_operacao TEXT NOT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `produto_id -> produtos.id`, `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_origem_id) -> armazens(estabelecimento_id, id)`, `(estabelecimento_id, armazem_destino_id) -> armazens(estabelecimento_id, id)`, `(estabelecimento_id, armazem_transito_id) -> armazens(estabelecimento_id, id)`, `(armazem_transito_id, localizacao_transito_id) -> localizacoes(armazem_id, id)`, `movimento_saida_id -> movimentos_estoque.id`, `movimento_entrada_id -> movimentos_estoque.id`, `usuario_solicitante_id -> usuarios.id`, `usuario_confirmou_id -> usuarios.id`
+- FKs: `produto_id -> produtos.id`, `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_origem_id) -> armazens(estabelecimento_id, id)`, `(estabelecimento_id, armazem_destino_id) -> armazens(estabelecimento_id, id)`, `(estabelecimento_id, armazem_transito_id) -> armazens(estabelecimento_id, id)`, `(armazem_transito_id, localizacao_transito_id) -> localizacoes(armazem_id, id)`, `movimento_saida_id -> movimentos_estoque.id`, `movimento_entrada_id -> movimentos_estoque.id`, `usuario_solicitante_id -> auth_users.id`, `usuario_confirmou_id -> auth_users.id`
 - UNIQUE: `external_id`
 - CHECK: `estado IN ('agendada','expedida','em_transito','recebida','cancelada','rejeitada','revertida')`
 - CHECK: `movimento_saida_id IS NULL OR movimento_entrada_id IS NULL OR movimento_saida_id <> movimento_entrada_id`; `armazem_origem_id <> armazem_destino_id`; `armazem_transito_id NOT IN (armazem_origem_id, armazem_destino_id)`; `quantidade_planeada_escala > 0`
@@ -403,17 +406,17 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 
 - Finalidade: histórico de etapas da transferência
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-  - `transferencia_id INTEGER NOT NULL`
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `transferencia_id TEXT NOT NULL`
   - `tipo_etapa TEXT NOT NULL`
-  - `armazem_id INTEGER NULL`
-  - `sector_id INTEGER NULL`
-  - `localizacao_id INTEGER NULL`
-  - `usuario_id INTEGER NOT NULL`
+  - `armazem_id TEXT NULL`
+  - `sector_id TEXT NULL`
+  - `localizacao_id TEXT NULL`
+  - `usuario_id TEXT NOT NULL`
   - `estado TEXT NOT NULL DEFAULT 'registrado'`
   - `observacao TEXT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `transferencia_id -> transferencias_estoque.id`, `armazem_id -> armazens.id`, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando sector_id não é NULL, `(armazem_id, localizacao_id) -> localizacoes(armazem_id, id)`, `usuario_id -> usuarios.id`
+- FKs: `transferencia_id -> transferencias_estoque.id`, `armazem_id -> armazens.id`, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando sector_id não é NULL, `(armazem_id, localizacao_id) -> localizacoes(armazem_id, id)`, `usuario_id -> auth_users.id`
 - CHECK: `tipo_etapa IN ('solicitacao','expedicao','transito','recepcao','divergencia','rejeicao','devolucao')`
 - CHECK: `estado IN ('registrado','concluido','cancelado')`
 - Índices: `(transferencia_id, tipo_etapa)`, `(usuario_id)`
@@ -422,9 +425,9 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 
 - Finalidade: anexar relacionamentos entre movimentos e eventos dependentes
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-  - `movimento_origem_id INTEGER NOT NULL`
-  - `movimento_dependente_id INTEGER NOT NULL`
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `movimento_origem_id TEXT NOT NULL`
+  - `movimento_dependente_id TEXT NOT NULL`
   - `tipo_relacao TEXT NOT NULL`
   - `estado TEXT NOT NULL DEFAULT 'ativa'`
   - `created_at TEXT NOT NULL`
@@ -439,10 +442,10 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 
 - Finalidade: sessão de conferência/inventário
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-  - `estabelecimento_id INTEGER NOT NULL`
-  - `armazem_id INTEGER NOT NULL`
-  - `usuario_id INTEGER NOT NULL`
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `estabelecimento_id TEXT NOT NULL`
+  - `armazem_id TEXT NOT NULL`
+  - `usuario_id TEXT NOT NULL`
   - `corte_inicial TEXT NOT NULL`
   - `corte_final TEXT NULL`
   - `corte_inicial_sequencia INTEGER NOT NULL`
@@ -450,7 +453,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `estado TEXT NOT NULL DEFAULT 'aberta'`
   - `observacao TEXT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id)`, `usuario_id -> usuarios.id`
+- FKs: `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id)`, `usuario_id -> auth_users.id`
 - CHECK: `estado IN ('aberta','em_contagem','fechada','reaberta','cancelada')`; `reaberta` fica reservado para compatibilidade e não pode ser produzido em novos fluxos V1.0.
 - Semântica: `aberta` representa rascunho; `em_contagem` representa recolha activa; `fechada` representa sessão encerrada e imutável; `cancelada` é terminal. Os rótulos operacionais `submetida` e `em_revisao` são derivados do estado das contagens/divergências e não valores persistidos nesta coluna.
 - Regra: sessão `fechada` não pode voltar a `aberta`, `em_contagem` ou `reaberta`; nova conferência exige nova sessão.
@@ -461,20 +464,20 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 
 - Finalidade: contagem física por linha
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-  - `sessao_id INTEGER NOT NULL`
-  - `produto_id INTEGER NOT NULL`
-  - `lote_id INTEGER NULL`
-  - `localizacao_id INTEGER NOT NULL`
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `sessao_id TEXT NOT NULL`
+  - `produto_id TEXT NOT NULL`
+  - `lote_id TEXT NULL`
+  - `localizacao_id TEXT NOT NULL`
   - `quantidade_esperada_escala INTEGER NOT NULL`
   - `quantidade_contada_escala INTEGER NOT NULL`
   - `diferenca_escala INTEGER NOT NULL`
   - `sequencia_contagem INTEGER NOT NULL`
   - `contado_em TEXT NOT NULL`
   - `estado TEXT NOT NULL DEFAULT 'pendente'`
-  - `usuario_id INTEGER NOT NULL`
+  - `usuario_id TEXT NOT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `sessao_id -> inventario_sessao.id`, `produto_id -> produtos.id`, `(produto_id, lote_id) -> lotes_produto(produto_id, id)`, `localizacao_id -> localizacoes.id`, `usuario_id -> usuarios.id`; compatibilidade com estabelecimento/armazém da sessão validada por trigger
+- FKs: `sessao_id -> inventario_sessao.id`, `produto_id -> produtos.id`, `(produto_id, lote_id) -> lotes_produto(produto_id, id)`, `localizacao_id -> localizacoes.id`, `usuario_id -> auth_users.id`; compatibilidade com estabelecimento/armazém da sessão validada por trigger
 - UNIQUE: `(sessao_id, produto_id, lote_id, localizacao_id)`; complementar com triggers NULL-safe porque lote_id é anulável
 - CHECK: `estado IN ('pendente','valida','rejeitada')`
 - CHECK: `quantidade_contada_escala >= 0`
@@ -485,15 +488,15 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 
 - Finalidade: detalhar divergência e revisão
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-  - `sessao_id INTEGER NOT NULL`
-  - `contagem_id INTEGER NOT NULL`
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `sessao_id TEXT NOT NULL`
+  - `contagem_id TEXT NOT NULL`
   - `quantidade_diferenca_escala INTEGER NOT NULL`
   - `motivo TEXT NOT NULL`
   - `estado TEXT NOT NULL DEFAULT 'aberta'`
-  - `responsavel_id INTEGER NULL`
+  - `responsavel_id TEXT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `sessao_id -> inventario_sessao.id`, `contagem_id -> inventario_contagem.id`, `responsavel_id -> usuarios.id`
+- FKs: `sessao_id -> inventario_sessao.id`, `contagem_id -> inventario_contagem.id`, `responsavel_id -> auth_users.id`
 - UNIQUE: `(contagem_id)`; no máximo uma divergência por contagem.
 - CHECK: `quantidade_diferenca_escala <> 0`
 - CHECK: `estado IN ('aberta','em_revisao','resolvida','rejeitada')`
@@ -504,18 +507,18 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 
 - Finalidade: registrar ajuste autorizado associado a um movimento de stock
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-  - `movimento_id INTEGER NOT NULL`
-  - `movimento_linha_id INTEGER NOT NULL`
-  - `divergencia_id INTEGER NULL`
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `movimento_id TEXT NOT NULL`
+  - `movimento_linha_id TEXT NOT NULL`
+  - `divergencia_id TEXT NULL`
   - `tipo_ajuste TEXT NOT NULL`
   - `motivo TEXT NOT NULL`
   - `estado TEXT NOT NULL DEFAULT 'pendente'`
-  - `usuario_id INTEGER NOT NULL`
+  - `usuario_id TEXT NOT NULL`
   - `aprovado_por INTEGER NULL`
   - `aprovado_em TEXT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `movimento_id -> movimentos_estoque.id`, `(movimento_id, movimento_linha_id) -> movimento_linhas(movimento_id, id)`, `divergencia_id -> inventario_divergencia.id`, `usuario_id -> usuarios.id`, `aprovado_por -> usuarios.id`
+- FKs: `movimento_id -> movimentos_estoque.id`, `(movimento_id, movimento_linha_id) -> movimento_linhas(movimento_id, id)`, `divergencia_id -> inventario_divergencia.id`, `usuario_id -> auth_users.id`, `aprovado_por -> auth_users.id`
 - CHECK: `tipo_ajuste IN ('correcao','ajuste_inventario','reclassificacao')`
 - CHECK: `estado IN ('pendente','aprovado','rejeitado','cancelado')`
 - UNIQUE: `(movimento_id)`, `(movimento_linha_id)` e UNIQUE parcial `(divergencia_id)` quando NOT NULL; um movimento, uma linha e uma divergência não podem ser aplicados por dois registos de ajuste.
@@ -526,15 +529,15 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 
 - Finalidade: registrar a reversão de um movimento original
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-  - `movimento_original_id INTEGER NOT NULL`
-  - `movimento_reversao_id INTEGER NOT NULL`
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `movimento_original_id TEXT NOT NULL`
+  - `movimento_reversao_id TEXT NOT NULL`
   - `tipo_reversao TEXT NOT NULL`
   - `motivo TEXT NOT NULL`
   - `estado TEXT NOT NULL DEFAULT 'pendente'`
-  - `usuario_id INTEGER NOT NULL`
+  - `usuario_id TEXT NOT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `movimento_original_id -> movimentos_estoque.id`, `movimento_reversao_id -> movimentos_estoque.id`, `usuario_id -> usuarios.id`
+- FKs: `movimento_original_id -> movimentos_estoque.id`, `movimento_reversao_id -> movimentos_estoque.id`, `usuario_id -> auth_users.id`
 - UNIQUE: `(movimento_original_id, movimento_reversao_id)`, `(movimento_original_id)`, `(movimento_reversao_id)`, `(id, movimento_original_id, movimento_reversao_id)`
 - CHECK: `tipo_reversao = 'total'` (V1.0; parcial e compensatória avulsa não são permitidas por esta entidade)
 - CHECK: `estado IN ('pendente','aprovada','rejeitada','cancelada')`
@@ -545,28 +548,28 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 
 - Finalidade: trilha append-only de acções de segurança, negócio e administração.
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `id TEXT NOT NULL PRIMARY KEY`
   - `event_uuid TEXT NOT NULL UNIQUE`
   - `actor_type TEXT NOT NULL`
-  - `usuario_id INTEGER NULL`
+  - `usuario_id TEXT NULL`
   - `origem_tecnica TEXT NULL`
   - `tipo_evento TEXT NOT NULL`
   - `acao TEXT NOT NULL`
   - `resultado TEXT NOT NULL`
   - `entidade TEXT NOT NULL`
-  - `entidade_id INTEGER NULL`
-  - `estabelecimento_id INTEGER NULL`
-  - `armazem_id INTEGER NULL`
-  - `sector_id INTEGER NULL`
+  - `entidade_id TEXT NULL`
+  - `estabelecimento_id TEXT NULL`
+  - `armazem_id TEXT NULL`
+  - `sector_id TEXT NULL`
   - `motivo TEXT NULL`
   - `correlation_id TEXT NOT NULL`
   - `operacao_id TEXT NULL`
-  - `aprovacao_id INTEGER NULL`
+  - `aprovacao_id TEXT NULL`
   - `before_json TEXT NULL`
   - `after_json TEXT NULL`
   - `payload_sha256 TEXT NULL`
   - `data_evento TEXT NOT NULL` (instante UTC ISO-8601)
-- FKs: `usuario_id -> usuarios.id`, `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id)` quando armazem_id não é NULL, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando sector_id não é NULL, `aprovacao_id -> aprovacoes_operacao.id`.
+- FKs: `usuario_id -> auth_users.id`, `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id)` quando armazem_id não é NULL, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando sector_id não é NULL, `aprovacao_id -> aprovacoes_operacao.id`.
 - CHECK: `actor_type IN ('usuario','sistema')`; actor usuario exige usuario_id NOT NULL e origem_tecnica NULL; actor sistema exige usuario_id NULL e origem_tecnica NOT NULL; `resultado IN ('sucesso','falha','rejeitado')`; sector_id exige armazem_id.
 - Motivo obrigatório por trigger para ajuste, reversão, cancelamento protegido, alteração de permissões, aprovação/rejeição, restauro e resolução de divergência.
 - Imutabilidade: bloquear UPDATE e DELETE por triggers; correcções criam novo evento relacionado por correlation_id/operacao_id.
@@ -579,7 +582,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 
 - Finalidade: manifesto e metadados de cópia de segurança/restauro; não representa o conteúdo da cópia nem prova isoladamente que é recuperável.
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `id TEXT NOT NULL PRIMARY KEY`
   - `external_id TEXT UNIQUE NOT NULL`
   - `tipo_backup TEXT NOT NULL`
   - `destino_tipo TEXT NOT NULL`
@@ -597,9 +600,9 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `criado_em TEXT NOT NULL`
   - `verificado_em TEXT NULL`
   - `restaurado_em TEXT NULL`
-  - `backup_pre_restauro_id INTEGER NULL`
+  - `backup_pre_restauro_id TEXT NULL`
   - `resultado_json TEXT NULL`
-- FKs: `criado_por -> usuarios.id`, `backup_pre_restauro_id -> backup_metadados.id`.
+- FKs: `criado_por -> auth_users.id`, `backup_pre_restauro_id -> backup_metadados.id`.
 - CHECK: `tipo_backup IN ('manual_exportado','copia_local','pre_restauro')`; `destino_tipo IN ('saf','local')`; `formato_versao > 0`; `schema_versao > 0`; `tamanho_bytes > 0`; `sha256_algoritmo = 'SHA-256'`; `length(sha256) = 64`; `estado IN ('criado','validado','falhou','restaurado')`.
 - CHECK de estado: validado exige verificado_em NOT NULL; restaurado exige restaurado_em NOT NULL; pre_restauro não pode apontar para si próprio.
 - Índices: `(criado_por)`, `(estado)`, `(tipo_backup, criado_em)`, `(instalacao_id, schema_versao)`.
@@ -613,12 +616,12 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 
 - Finalidade: fila persistente de eventos locais para sincronização/reprocessamento idempotente.
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `id TEXT NOT NULL PRIMARY KEY`
   - `external_id TEXT UNIQUE NOT NULL` (UUIDv4 aleatório, gerado uma vez e preservado em todas as tentativas)
   - `dispositivo_id TEXT NOT NULL`
   - `sequencia_local INTEGER NOT NULL`
   - `entidade TEXT NOT NULL`
-  - `entidade_id INTEGER NULL`
+  - `entidade_id TEXT NULL`
   - `acao TEXT NOT NULL`
   - `payload_version INTEGER NOT NULL`
   - `payload_json TEXT NOT NULL`
@@ -630,7 +633,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `lease_expira_em TEXT NULL`
   - `ultimo_erro_codigo TEXT NULL`
   - `ultimo_erro_detalhe TEXT NULL`
-  - `resultado_entidade_id INTEGER NULL`
+  - `resultado_entidade_id TEXT NULL`
   - `resultado_json TEXT NULL`
   - `source_clock TEXT NOT NULL` (hora original do dispositivo, ISO-8601 com offset)
   - `created_at TEXT NOT NULL` (instante capturado e normalizado em UTC)
@@ -745,12 +748,12 @@ Complemento de permissões: usuario_permissoes tem perfil_id anulável. Quando p
 
 - Finalidade: provar a correspondência exacta, individual e obrigatória entre cada linha do movimento original e cada linha do movimento de reversão.
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-  - `revertes_movimento_id INTEGER NOT NULL`
-  - `movimento_original_id INTEGER NOT NULL`
-  - `linha_original_id INTEGER NOT NULL`
-  - `movimento_reversao_id INTEGER NOT NULL`
-  - `linha_reversao_id INTEGER NOT NULL`
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `revertes_movimento_id TEXT NOT NULL`
+  - `movimento_original_id TEXT NOT NULL`
+  - `linha_original_id TEXT NOT NULL`
+  - `movimento_reversao_id TEXT NOT NULL`
+  - `linha_reversao_id TEXT NOT NULL`
   - `created_at TEXT NOT NULL`
 - Chaves candidatas e FKs:
   - `movimento_linhas` declara `UNIQUE(movimento_id, id)` para suportar referências compostas.
@@ -771,8 +774,8 @@ A relação `movimento_dependencias` com `tipo_relacao='saldo'` é criada no mom
 
 - Finalidade: registar tentativas de reutilização de `external_id` ou `(dispositivo_id, sequencia_local)` com envelope diferente, sem apagar nem sobrescrever o evento original.
 - Campos:
-  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-  - `evento_existente_id INTEGER NOT NULL`
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `evento_existente_id TEXT NOT NULL`
   - `external_id_recebido TEXT NOT NULL`
   - `dispositivo_id_recebido TEXT NOT NULL`
   - `sequencia_local_recebida INTEGER NOT NULL`
@@ -783,7 +786,7 @@ A relação `movimento_dependencias` com `tipo_relacao='saldo'` é criada no mom
   - `resolvido_por INTEGER NULL`
   - `resolvido_em TEXT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `evento_existente_id -> offline_eventos.id`, `resolvido_por -> usuarios.id`.
+- FKs: `evento_existente_id -> offline_eventos.id`, `resolvido_por -> auth_users.id`.
 - UNIQUE: `(evento_existente_id, external_id_recebido, envelope_sha256_recebido)` para não duplicar o mesmo conflito recebido.
 - CHECK: `estado IN ('aberto','resolvido','descartado')`; `sequencia_local_recebida > 0`.
 - CHECK: estado `aberto` exige `resolvido_por` e `resolvido_em` NULL; `resolvido`/`descartado` exigem ambos preenchidos.
@@ -801,8 +804,8 @@ A confirmação deve criar uma correspondência 1:1 entre cada item positivo e u
 ## 3.38 Entidade: aprovacoes_operacao
 
 - Finalidade: pedido e decisão auditável de segunda aprovação para operações protegidas, sem produzir efeitos de stock enquanto estiver pendente.
-- Campos candidatos: id INTEGER PRIMARY KEY AUTOINCREMENT; tipo_operacao TEXT NOT NULL; entidade_tipo TEXT NOT NULL; entidade_id INTEGER NOT NULL; payload_json TEXT NOT NULL; payload_sha256 TEXT NOT NULL; payload_versao INTEGER NOT NULL; solicitante_id INTEGER NOT NULL; aprovador_id INTEGER NULL; estabelecimento_id INTEGER NOT NULL; armazem_id INTEGER NULL; sector_id INTEGER NULL; motivo TEXT NOT NULL; estado TEXT NOT NULL DEFAULT 'pendente'; solicitado_em TEXT NOT NULL; decidido_em TEXT NULL; executado_em TEXT NULL; resultado TEXT NULL.
-- FKs: solicitante_id/aprovador_id -> usuarios.id; estabelecimento_id -> estabelecimentos.id; (estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id) quando armazem_id não é NULL; (armazem_id, sector_id) -> sectores(armazem_id, id) quando sector_id não é NULL.
+- Campos candidatos: id TEXT NOT NULL PRIMARY KEY; tipo_operacao TEXT NOT NULL; entidade_tipo TEXT NOT NULL; entidade_id TEXT NOT NULL; payload_json TEXT NOT NULL; payload_sha256 TEXT NOT NULL; payload_versao INTEGER NOT NULL; solicitante_id TEXT NOT NULL; aprovador_id TEXT NULL; estabelecimento_id TEXT NOT NULL; armazem_id TEXT NULL; sector_id TEXT NULL; motivo TEXT NOT NULL; estado TEXT NOT NULL DEFAULT 'pendente'; solicitado_em TEXT NOT NULL; decidido_em TEXT NULL; executado_em TEXT NULL; resultado TEXT NULL.
+- FKs: solicitante_id/aprovador_id -> auth_users.id; estabelecimento_id -> estabelecimentos.id; (estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id) quando armazem_id não é NULL; (armazem_id, sector_id) -> sectores(armazem_id, id) quando sector_id não é NULL.
 - CHECK: estado IN ('pendente','aprovada','rejeitada','cancelada','invalidada','executada'); aprovador_id IS NULL OR aprovador_id <> solicitante_id; sector_id IS NULL OR armazem_id IS NOT NULL; payload_versao > 0.
 - UNIQUE/índices: (tipo_operacao, entidade_tipo, entidade_id, payload_sha256); (estado, solicitado_em); (solicitante_id, estado); (aprovador_id, estado).
 - Integridade polimórfica: entidade_tipo + entidade_id é validado por trigger contra a tabela-alvo permitida para cada tipo_operacao; não aceitar tipo/tabela fora da lista V1.0.
@@ -827,3 +830,10 @@ Nota de criação da transferência: os vínculos para localização e movimento
 
 
 Regra de vínculo de abertura: estoque_inicial_sessao.movimento_id referencia exactamente um cabeçalho movimentos_estoque do tipo saldo_inicial; cada estoque_inicial_item.movimento_linha_id referencia exactamente uma movimento_linhas pertencente a esse cabeçalho. Triggers validam que todos os itens positivos de uma sessão confirmada têm uma linha ligada, que não existem linhas extra, e que produto/lote/localização/quantidade coincidem exactamente. Os vínculos são NULL apenas em rascunho; a confirmação preenche tudo na mesma transacção.
+
+
+## 3.39 Convenção de identidade e mapeamento Room v4 — DEC-FIS-ID-01
+
+Todas as PKs e FKs de domínio são TEXT UUID canónico, gerado na aplicação. INTEGER fica reservado a quantidades escaladas, sequências, versões, timestamps, contadores e tamanhos. O dicionário usa nomes lógicos em português; as entidades já existentes preservam as tabelas físicas Room v4: utilizadores → auth_users; categorias → stock_categories; sectores → stock_sectors; produtos → stock_products. auth_audit_events e auth_security_state permanecem preservadas como tabelas de autenticação/segurança existentes; auditoria_eventos é a nova trilha geral.
+
+As tabelas novas usam UUID TEXT nas suas PKs e nas FKs correspondentes. A migração v4 atribui catálogo legado sem escopo a um estabelecimento/armazém placeholder único, assinalado para revisão, e mapeia unidades-base legadas por código suportado. Não inventar IDs numéricos, não recriar registos nem perder IDs existentes.
