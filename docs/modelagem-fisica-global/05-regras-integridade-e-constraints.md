@@ -245,3 +245,30 @@ Em usuario_permissoes, perfil_id NULL representa atribuição directa da permiss
 - Transferência só pode ser revertida como agregado: criar uma reversão integral para a perna de saída e outra para a perna de entrada, ambas com o mesmo `transferencia_id`, cada uma com seu `revertes_movimento` e `reversao_linhas`. Confirmar as duas e alterar `transferencias_estoque.estado` para `revertida` na mesma transacção Room.
 - A transferência só passa a `revertida` quando ambos os cabeçalhos de reversão estão confirmados e ambos os mapas são completos. A consulta de saldo só inclui as linhas de reversão de transferência quando o agregado está `revertida`; assim, uma perna confirmada isoladamente não altera o saldo antes da conclusão do par. Falha em qualquer passo deve provocar rollback integral.
 - Bloquear reversão das duas pernas se qualquer uma tiver dependência `saldo` activa. A operação de reversão de transferência nunca pode reverter apenas saída ou apenas entrada.
+
+
+## 5.13 Integridade temporal de inventário e aplicação de delta
+
+### Sequência do livro local
+
+- `movimentos_estoque.sequencia_livro` é NULL apenas em rascunhos/cancelados e é preenchida na mesma transacção da confirmação, como próximo inteiro monotónico do livro local. Criar índice UNIQUE parcial para valores não NULL.
+- A atribuição usa a transacção de escrita Room/SQLite; não usar `data_operacao`, `created_at` nem relógio do dispositivo para ordenar saldo.
+- Depois de atribuída, a sequência não pode ser alterada nem removida. Movimentos confirmados permanecem append-only.
+- A sequência é local à base SQLite. Não é uma ordem global entre instalações; eventos recebidos de outras instalações exigem política futura de aceitação/ordenação do servidor.
+
+### Corte e contagem
+
+- Ao abrir sessão, capturar `corte_inicial_sequencia = MAX(sequencia_livro)` confirmado no mesmo snapshot transaccional.
+- Cada contagem física captura `sequencia_contagem` e calcula `quantidade_esperada_escala` do livro até essa sequência, no mesmo acto transaccional. Guardar `contado_em` apenas como informação auditável; a sequência é a referência de ordenação.
+- Exigir `corte_inicial_sequencia <= sequencia_contagem <= corte_final_sequencia` quando a sessão fechar. `corte_final_sequencia` é capturado no fecho.
+- Validar `diferenca_escala = quantidade_contada_escala - quantidade_esperada_escala`; contagem física não pode ser negativa. O esperado pode ser negativo se a política de stock negativo tiver permitido movimentos anteriores.
+- Contagem validada e seus campos de snapshot são imutáveis. Uma divergência só existe quando a diferença é diferente de zero; no máximo uma divergência por contagem e a quantidade da divergência tem de ser igual ao delta da contagem.
+
+### Aprovação e aplicação do ajuste
+
+- Diferença positiva: criar movimento `ajuste_pos`, com destino e quantidade `ABS(delta)`. Diferença negativa: criar `ajuste_neg`, com origem e quantidade `ABS(delta)`. Nunca guardar quantidade de movimento negativa.
+- O ajuste aplica o delta ao saldo corrente no momento da confirmação, não substitui o saldo corrente por `quantidade_contada_escala` nem reescreve o snapshot esperado. Assim, movimentos confirmados depois de `sequencia_contagem` permanecem no livro e não são apagados pelo inventário.
+- Um registo de ajuste aponta para uma divergência e um movimento únicos. A aprovação do ajuste, a confirmação do movimento, a resolução da divergência e o registo de auditoria ocorrem numa única transacção; falha em qualquer validação provoca rollback.
+- `inventario_divergencia` só passa a `resolvida` se existir ajuste aprovado com movimento confirmado e delta exacto; divergência rejeitada não altera stock.
+- Fecho da sessão exige que todas as contagens estejam `valida` ou `rejeitada` e todas as divergências estejam `resolvida` ou `rejeitada`. Não fechar com contagens pendentes nem divergências abertas/em revisão.
+- Sessão fechada não é reaberta para editar snapshots ou apagar ajustes. Para nova verificação, criar nova sessão; correcções posteriores são novos movimentos auditáveis. O estado legado `reaberta` fica reservado e não deve ser usado na V1.0.
