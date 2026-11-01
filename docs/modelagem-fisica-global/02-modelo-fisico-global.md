@@ -101,3 +101,8 @@ A proposta está pronta para revisão independente, mas continua dependente de v
 O escopo físico respeita uma fronteira única de estabelecimento: produtos, armazéns e localizações usados no mesmo movimento devem pertencer ao mesmo estabelecimento. Lotes pertencem a um único produto; sectores e localizações pertencem a um único armazém. As sessões de estoque inicial e inventário são sempre vinculadas a um armazém do mesmo estabelecimento.
 
 Na V1.0, cada agregado de transferência movimenta um único produto, podendo abranger vários lotes e localizações internas. A origem e o destino são armazéns diferentes do mesmo estabelecimento. Transferência entre estabelecimentos e transferência multi-produto não são implicitamente permitidas.
+
+
+### Reversões e dependências do livro de movimentos
+
+A reversão V1.0 é integral e exige correspondência persistida, um-para-um, entre cada linha original e a sua linha compensatória. `reversao_linhas` é a prova relacional dessa correspondência; a comparação por semelhança de valores ou ordem de linhas não é suficiente. Movimentos posteriores que tocaram o mesmo saldo produto/lote/localização bloqueiam a reversão até serem compensados primeiro. Uma transferência é revertida como operação única, nunca por uma das pernas isoladamente.
