@@ -229,3 +229,5 @@ A consulta de alocação considera apenas lotes com saldo positivo na origem e e
 
 
 - `sequencia_local` da outbox é por dispositivo; `sequencia_livro` é a ordem de confirmação na base local. São domínios de sequência distintos e não comparáveis.
+
+- Evento outbox e conflito são históricos: não apagar eventos; após `processado`, preservar imutavelmente o ack e instante. Conflitos guardam envelope recebido e só admitem resolução auditada.
