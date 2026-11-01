@@ -406,6 +406,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 - UNIQUE: `(movimento_origem_id, movimento_dependente_id, tipo_relacao)`
 - CHECK: `tipo_relacao IN ('reversao','ajuste','inventario','transferencia','consumo','saldo')`
 - CHECK: `estado IN ('ativa','resolvida','bloqueada')`
+- Regra `saldo`: ao confirmar movimento normal, criar uma aresta para cada movimento anteriormente confirmado que partilhe pelo menos um balde `(produto_id, lote_id NULL-safe, localizacao_id)`; uma aresta por par de cabeçalhos é suficiente. A aresta bloqueia a reversão do movimento anterior enquanto estiver activa.
 - Índices: `(movimento_origem_id)`, `(movimento_dependente_id)`
 
 ## 3.24 Entidade: `inventario_sessao`
@@ -648,7 +649,7 @@ Complemento de permissões: usuario_permissoes tem perfil_id anulável. Quando p
   - FK `(movimento_original_id, linha_original_id) -> movimento_linhas(movimento_id, id)`.
   - FK `(movimento_reversao_id, linha_reversao_id) -> movimento_linhas(movimento_id, id)`.
 - UNIQUE: `linha_original_id`, `linha_reversao_id`; cada linha original e cada linha compensatória só pode participar numa correspondência.
-- Regras: a linha original pertence ao cabeçalho original; a compensatória pertence ao cabeçalho de reversão; produto, lote NULL-safe, quantidade_escala, quantidade_original, apresentação, conversão e snapshots são iguais; origem e destino são exactamente invertidas.
+- Regras: a linha original pertence ao cabeçalho original; a compensatória pertence ao cabeçalho de reversão; produto, lote NULL-safe, quantidade_escala, quantidade_original, apresentação, conversão e snapshots são iguais; origem e destino são exactamente invertidas. Os cabeçalhos original e compensatório devem ter o mesmo `transferencia_id` (ambos NULL para movimento normal, ambos iguais para cada perna de transferência).
 - Ciclo de vida: inserir/alterar correspondências apenas enquanto o cabeçalho de reversão está em `rascunho`; após confirmação, relação e mapa ficam imutáveis.
 - A confirmação exige que todas as linhas do original e todas as linhas da reversão tenham exactamente uma correspondência. Não aceitar linhas extra, em falta ou duplicadas.
 - Índices: `(revertes_movimento_id)`, `(movimento_original_id, linha_original_id)`, `(movimento_reversao_id, linha_reversao_id)`.
