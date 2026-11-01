@@ -43,6 +43,12 @@ A evolução futura para sincronização entre dispositivos é uma direcção de
 
 Esta decisão de âmbito não aprova o modelo físico global nem autoriza implementação antes da aprovação formal.
 
+## Representação do stock em trânsito — decisão PO-02
+
+Na V1.0, o stock expedido e ainda não recebido permanece representado no mesmo livro de movimentos, num balde de custódia em trânsito controlado pelo sistema e pertencente ao mesmo estabelecimento. A expedição debita a localização de origem e credita o balde de trânsito; a recepção confirmada debita o trânsito e credita a localização de destino. O destino não recebe saldo disponível antes da confirmação da recepção.
+
+O balde é uma posição lógica de custódia reconciliável por produto, lote e quantidade, não uma segunda fonte de verdade nem um saldo paralelo fora do livro. A representação física exacta (por exemplo, como será identificada e protegida no schema) e o tratamento de diferenças, rejeições e devoluções continuam a ser detalhados na revisão física e nos fluxos, sem alterar esta regra funcional aprovada. Cada etapa aplica os seus efeitos atomicamente e mantém ligação auditável à transferência.
+
 ## Decisão principal da proposta
 
 A proposta baseia-se na regra de que o histórico de movimentos confirmados é a fonte de verdade. Saldos e projecções são visões derivadas do histórico, nunca fontes independentes.
