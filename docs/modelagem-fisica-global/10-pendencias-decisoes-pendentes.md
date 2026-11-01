@@ -1,57 +1,74 @@
 # 10. Pendências e decisões dependentes de aprovação
 
-## 10.1 Resumo das pendências que afectam a estrutura física
+## 10.1 Decisões técnicas fechadas nesta etapa por delegação do Product Owner
 
-1. Matriz detalhada de permissões e autorizações por operação
-2. Produtos que exigem lote obrigatório e uma política de validade/FEFO
-3. Reversão de movimentos com dependências posteriores
-4. Relógio offline e ordenação temporal confiável
-5. Correção de produtos e desativação sem perder histórico
-6. Backup/restauro detalhado e verificação de integridade
-7. Regras finais de segunda aprovação e autoaprovação
-8. Exceções reais à precisão máxima de 3 casas decimais
-9. Definição final do modelo Room/SQLite e nomes de `Entity`/DAO
-10. Critérios finais e plano de testes de homologação
+As duas ambiguidades de modelagem abaixo foram resolvidas pelo arquitecto, ao abrigo da delegação explícita do Product Owner para escolher a alternativa que melhor favorece a V1.0. Estas decisões fecham apenas a ambiguidade técnica/documental; não aprovam o esquema físico global nem autorizam implementação.
 
-## 10.2 Recomendações técnicas sem declarar aprovação
+### DEC-FIS-TRANSFER-01 — Cardinalidade de transferência
+
+- Decisão: um agregado transferencias_estoque representa um único produto.
+- Permissão: várias linhas, vários lotes e várias localizações internas, desde que todas pertençam ao mesmo produto e aos mesmos armazéns de origem/destino.
+- Fundamento: a tabela existente contém um único produto_id e uma única quantidade_escala; impor coerência a esta estrutura é mais simples, auditável e menos arriscado do que introduzir agora uma tabela de linhas de transferência e redesenhar os fluxos.
+- Limite: transferência multi-produto fica fora da V1.0 e exigirá entidade de linhas de transferência e revisão específica.
+
+### DEC-FIS-TRANSFER-02 — Transferência entre estabelecimentos
+
+- Decisão: bloquear transferência entre estabelecimentos na V1.0.
+- Permissão: transferência apenas entre dois armazéns distintos do mesmo estabelecimento, com produto pertencente a esse estabelecimento.
+- Fundamento: não existe ainda modelo explícito de propriedade, catálogo, autorização, equivalência de produtos, auditoria e consolidação entre estabelecimentos. Permitir cruzamento agora criaria ambiguidades de stock e de responsabilidade.
+- Limite: transferências entre estabelecimentos exigem desenho próprio e aprovação posterior.
+
+### DEC-FIS-SCOPE-03 — Integridade de propriedade
+
+- Lotes pertencem ao produto; sectores e localizações pertencem ao armazém; armazéns pertencem ao estabelecimento.
+- Estoque inicial e inventário ficam limitados ao armazém da respectiva sessão.
+- Cada movimento confirmado fica dentro de um único estabelecimento; produto e localização têm de pertencer ao mesmo estabelecimento.
+- A integridade deve ser garantida por FKs compostas onde possível e triggers SQLite para regras entre tabelas.
+
+## 10.2 Pendências que continuam abertas
+
+1. Matriz detalhada de permissões e autorizações por operação.
+2. Produtos que exigem lote obrigatório e política de validade/FEFO.
+3. Reversão de movimentos com dependências posteriores e correspondência por linha.
+4. Relógio offline e ordenação temporal confiável.
+5. Correção de produtos e desativação sem perder histórico.
+6. Backup/restauro detalhado e verificação de integridade.
+7. Regras finais de segunda aprovação e autoaprovação.
+8. Excepções reais à precisão máxima de 3 casas decimais.
+9. Definição final do modelo Room/SQLite e nomes de Entity/DAO.
+10. Critérios finais e plano de testes de homologação.
+
+## 10.3 Recomendações técnicas ainda não aprovadas
 
 ### Permissões
 
 - separar permissões de leitura, escrita, ajuste, reversão e restauração
 - exigir autorização explícita para ações críticas
-- `admin` não deve conceder permissões críticas por omissão
+- admin não deve conceder permissões críticas por omissão
 
 ### Lotes e validade
 
 - tornar o lote obrigatório por produto quando o negócio exigir
 - bloquear saída normal de lote vencido por defeito
-- manter registo de exceção autorizada e auditada
+- manter registo de excepção autorizada e auditada
 
 ### Reversões
 
-- usar `revertes_movimento` como registo de compensação e manter `movimento_original_id`
+- usar revertes_movimento como registo de compensação e manter movimento_original_id
 - bloquear reversão parcial por omissão
 - encaminhar dependências para revisão e não automatizar cascata
 
 ### Offline
 
-- guardar `created_at` local e `source_clock` quando aplicável
+- guardar created_at local e source_clock quando aplicável
 - manter ordem interna e sinalizar eventos com relógio suspeito
 
 ### Backup/restauro
 
-- usar `sha256` e verificação
+- usar sha256 e verificação
 - permitir restauração apenas após confirmação reforçada
 - manter cópia de segurança da base atual antes da restauração
 
-## 10.3 Pontos que continuam em proposta a validar
-
-- autoaprovação limitada do conferente
-- segunda aprovação em divergências críticas
-- qual o tipo de lote obrigatório por categoria de produto
-- como o backup/restauro deve ser registado no dispositivo
-- limiares de alerta e thresholds sem inventar regras de negócio
-
 ## 10.4 Conclusão da fase documental
 
-A proposta física apresentada está pronta para revisão independente. Não substitui a aprovação do Product Owner nem a homologação técnica final. O desenho foi construído para refletir as decisões consolidadas em documentação e para eliminar ambiguidades de modelagem, sem transformar recomendações técnicas em decisões aprovadas.
+As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02 e DEC-FIS-SCOPE-03 estão registadas por delegação explícita do Product Owner. A proposta física continua sujeita a revisão independente, validação de coerência integral e aprovação formal do Product Owner. Nenhuma implementação, migração real, teste instrumentado ou homologação é declarada por este documento.
