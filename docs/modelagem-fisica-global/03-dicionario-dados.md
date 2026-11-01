@@ -309,7 +309,6 @@
   - `observacao TEXT NULL`
 - FKs: `transferencia_id -> transferencias_estoque.id`, `usuario_id -> usuarios.id`
 - UNIQUE: `external_id`
-- UNIQUE: `(id, transferencia_id)` quando necessário para FKs compostas de contexto de transferência.
 - CHECK: `tipo_movimento IN ('entrada','saida','transferencia_saida','transferencia_entrada','perda','desperdicio','ajuste_pos','ajuste_neg','inventario','reversao','saldo_inicial')` (`inventario` fica reservado para compatibilidade histórica e não deve ser usado em novos movimentos confirmados com impacto no saldo; a contagem pertence a `inventario_sessao`/`inventario_contagem`, e a diferença aprovada gera `ajuste_pos` ou `ajuste_neg`).
 - CHECK: `estado IN ('rascunho','confirmado','cancelado','pendente_revisao','revertido')`
 - Regra de ciclo de vida: o cabeçalho nasce em `rascunho`; não pode ser inserido directamente em `confirmado`.
@@ -370,6 +369,8 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 - UNIQUE: `external_id`
 - CHECK: `estado IN ('agendada','expedida','em_transito','recebida','cancelada','rejeitada','revertida')`
 - CHECK: `movimento_saida_id <> movimento_entrada_id`
+- Regra de reversão: `revertida` só é permitido quando existem duas relações totais aprovadas, uma para cada perna original, com cabeçalhos compensatórios confirmados e mapas completos; ambos os cabeçalhos compensatórios usam o mesmo `transferencia_id`.
+- Regra de saldo: movimentos `reversao` ligados a uma transferência só entram no saldo quando o agregado está `revertida`; antes disso, nenhuma das duas pernas compensatórias altera o saldo.
 - Índices: `(estado)`, `(produto_id, data_operacao)`, `(usuario_solicitante_id)`
 
 ## 3.22 Entidade: `transferencia_etapas`
@@ -485,7 +486,6 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `movimento_original_id INTEGER NOT NULL`
   - `movimento_reversao_id INTEGER NOT NULL`
   - `tipo_reversao TEXT NOT NULL`
-  - `quantidade_escala INTEGER NOT NULL`
   - `motivo TEXT NOT NULL`
   - `estado TEXT NOT NULL DEFAULT 'pendente'`
   - `usuario_id INTEGER NOT NULL`
