@@ -84,7 +84,7 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 - `produtos.exige_lote=1` exige `lote_id` em novas linhas de entrada, saída, transferência, estoque inicial e inventário; quando 0, o lote continua opcional. A regra é aplicada na confirmação, não retroactivamente sobre movimentos históricos.
 - Antes de alterar `exige_lote` de 0 para 1, verificar saldo positivo sem lote; se existir, bloquear a alteração até reconciliação explícita, para não deixar stock sem rastreabilidade.
 - `data_validade` usa ISO `YYYY-MM-DD` e é inclusiva até ao fim do dia; lote é vencido quando a data local no momento de confirmação for posterior à validade. Não confiar apenas em `estado='vencido'`, pois a data pode ter passado sem actualização do estado.
-- Lote vencido, bloqueado ou fechado bloqueia `saida` e `transferencia_saida` normais. A excepção para lote vencido exige permissão específica, motivo e auditoria; lote bloqueado/fechado não admite override normal. `perda`, `desperdicio`, `ajuste_neg`, `ajuste_pos` e `reversao` mantêm-se possíveis para registar baixa, reconciliação ou compensação histórica; o lote continua indisponível para saída normal.
+- Lote vencido, bloqueado ou fechado bloqueia `saida` e `transferencia_saida` normais. Não existe override genérico para lote vencido na V1.0; lote bloqueado/fechado também não admite override normal. Perdas, desperdícios, ajustes e reversões continuam sujeitos à disponibilidade do saldo e à autorização própria.
 - Entrada de lote já vencido pode ser registada para não perder a realidade recebida, mas o lote deve ficar `vencido`/indisponível para saída normal. Lote bloqueado mantém o bloqueio após entrada/transferência.
 - FEFO é a ordem padrão de sugestão/alocação: menor `data_validade` primeiro; lotes sem validade depois dos datados; desempate FIFO pela primeira sequência positiva do livro e depois `lotes_produto.id`. Se o utilizador escolher outro lote elegível, exigir autorização de override, motivo e auditoria.
 - Linhas com lotes diferentes permanecem separadas; nunca compensar falta de um lote com excesso de outro.
@@ -100,8 +100,8 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 
 ### Saldo negativo
 
-- A documentação não define ainda uma política de excepção completa para saldo negativo. Até decisão expressa do Product Owner, não confirmar movimentos de débito que produzam saldo negativo, incluindo saída, perda, desperdício ou ajuste negativo.
-- Uma eventual excepção futura exige escopo de tipos de movimento, permissão específica, motivo obrigatório, actor, instante, auditoria, limites e regras de aprovação/reconciliação. Não tratar alerta isolado como autorização.
+- Política V1.0: nenhum movimento de débito pode produzir saldo negativo, incluindo saída, transferência expedida, perda, desperdício, ajuste negativo ou reversão. A confirmação que exceda o saldo disponível é rejeitada integralmente dentro da transacção. Uma ocorrência física superior ao saldo contabilístico é registada como incidente/auditoria sem efeito no livro até investigação e reconciliação; nunca se usa saldo negativo para representar a diferença.
+- Qualquer futura excepção exige decisão específica, tipos de movimento abrangidos, permissões, limites, motivo, actor, auditoria e regras de aprovação/reconciliação; não faz parte da V1.0.
 
 ### Usuários e permissões
 
@@ -363,3 +363,14 @@ Em usuario_permissoes, perfil_id NULL representa atribuição directa da permiss
 - A aprovação fica ligada a uma versão/hash imutável do payload; qualquer alteração material invalida a aprovação.
 - Pedido pendente não altera stock, permissões ou estado contabilístico.
 - Limites numéricos não configurados não podem ser substituídos por constantes inventadas; os fluxos que dependem deles permanecem bloqueados/revistos.
+
+
+## 5.19 Constraints de escopo e aprovação
+
+- usuario_permissoes exige estabelecimento_id; armazem_id e sector_id são opcionais e só restringem, nunca ampliam, o escopo.
+- sector_id preenchido exige armazem_id preenchido e relação válida ao mesmo armazém; armazem_id preenchido tem de pertencer ao estabelecimento indicado.
+- A decisão de autorização agrega concessões aplicáveis, mas qualquer negação explícita aplicável prevalece. Falta de concessão, actor/perfil/permissão inactivo ou escopo não comprovado implica negação.
+- A identidade de usuario_permissoes é NULL-safe nas colunas opcionais; triggers BEFORE INSERT/UPDATE rejeitam duplicados.
+- aprovacoes_operacao impede solicitante_id = aprovador_id; pedido pendente não pode confirmar operação protegida.
+- O payload aprovado é congelado por payload_sha256 + payload_versao; mudança de entidade/linhas/quantidades/lote/localização/motivo/escopo invalida a aprovação.
+- tipo_operacao e entidade_tipo devem pertencer a uma lista fechada V1.0; triggers validam a existência da entidade-alvo. A execução e auditoria são atómicas com a transição para executada.
