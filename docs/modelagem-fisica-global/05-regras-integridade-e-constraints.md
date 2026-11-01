@@ -18,6 +18,10 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 ### Conversões
 
 - `conversoes_produto` guarda o factor directo e positivo de unidades-base por unidade de apresentação como fracção `fator_numerador / fator_denominador`
+- cada conversão deve referenciar uma apresentação do mesmo produto; esta regra é garantida por FK composta `(produto_id, apresentacao_id)` para `(produto_id, id)` em `apresentacoes_produto`
+- em `movimento_linhas`, apresentação e conversão são opcionais apenas em conjunto: ambas NULL para operação directa na unidade-base, ou ambas preenchidas; nunca aceitar apenas uma delas
+- quando preenchidas, as FKs compostas `(produto_id, apresentacao_id)` e `(produto_id, apresentacao_id, conversao_id)` garantem a propriedade da apresentação e da conversão pelo mesmo produto da linha
+- as colunas referenciadas no lado pai devem possuir chaves UNIQUE compostas na mesma ordem das colunas da FK; não basta que os IDs isolados existam
 - numerador e denominador devem ser inteiros positivos e a fracção deve estar reduzida (máximo divisor comum igual a 1); a aplicação valida esta condição antes da gravação
 - fórmula: `quantidade_base_escala = (quantidade_apresentacao_escala * fator_numerador) / fator_denominador`; a divisão deve ser exacta e o resultado inteiro
 - exemplo: 1 caixa = 12 unidades-base corresponde a `12/1`; 1 apresentação = meia unidade-base corresponde a `1/2`
@@ -77,6 +81,13 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 
 ### Relacionamentos
 
+- `CHECK((apresentacao_id IS NULL AND conversao_id IS NULL) OR (apresentacao_id IS NOT NULL AND conversao_id IS NOT NULL))` em `movimento_linhas`
+- `UNIQUE(produto_id, id)` em `apresentacoes_produto`, para suportar a FK composta de propriedade do produto
+- `UNIQUE(produto_id, apresentacao_id, id)` em `conversoes_produto`, para suportar a FK composta de propriedade do produto
+- FK composta `conversoes_produto(produto_id, apresentacao_id) -> apresentacoes_produto(produto_id, id)`
+- FK composta `movimento_linhas(produto_id, apresentacao_id) -> apresentacoes_produto(produto_id, id)`
+- FK composta `movimento_linhas(produto_id, apresentacao_id, conversao_id) -> conversoes_produto(produto_id, apresentacao_id, id)`
+- as FKs compostas devem usar a mesma ordem de colunas das chaves UNIQUE referenciadas; manter índices nas colunas filhas para suportar verificações e joins
 - `CHECK(movimento_saida_id <> movimento_entrada_id)` em `transferencias_estoque`
 - `CHECK(movimento_original_id <> movimento_reversao_id)` em `revertes_movimento`
 - `CHECK((estado = 'confirmado' AND usuario_id IS NOT NULL) OR estado <> 'confirmado')` em movimentos e sessões críticas
