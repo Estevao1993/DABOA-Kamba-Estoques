@@ -107,7 +107,9 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 - triggers `BEFORE INSERT`, `BEFORE UPDATE` e `BEFORE DELETE` em `movimento_linhas` devem rejeitar a escrita quando o movimento pai não estiver em `rascunho`, usando `RAISE(ABORT, 'movimento_fechado')`; no UPDATE, verificar tanto o movimento pai antigo como o novo
 - a confirmação e a gravação de todas as linhas devem ocorrer na mesma transacção de escrita; a transição final do cabeçalho para `confirmado` é o último passo dessa transacção
 - `CHECK(estado IN ('agendada','expedida','em_transito','recebida','cancelada','rejeitada'))` em `transferencias_estoque`
-- `CHECK(estado IN ('aberta','em_contagem','fechada','reaberta','cancelada'))` em `inventario_sessao`
+- `CHECK(estado IN ('aberta','em_contagem','fechada','reaberta','cancelada'))` em `inventario_sessao`; `reaberta` fica reservado/legado e é proibido nos novos fluxos V1.0.
+- `aberta` corresponde ao rascunho e `em_contagem` à recolha activa; `submetida` e `em_revisao` são estados operacionais derivados das contagens/divergências, não valores desta coluna.
+- A transição para `fechada` é terminal na V1.0: triggers devem rejeitar qualquer tentativa posterior de alterar estado ou snapshots da sessão; nova conferência cria nova sessão. `cancelada` também é terminal.
 
 ### Relacionamentos
 
