@@ -39,7 +39,7 @@ Garantias:
 - confirmação do movimento e da sessão na mesma transacção, com rollback integral se qualquer validação falhar;
 - auditoria do responsável.
 
-**Lacuna estrutural identificada:** o dicionário actual não declara FK/vínculo entre `estoque_inicial_sessao` e o cabeçalho `saldo_inicial`, nem entre `estoque_inicial_item` e `movimento_linhas`. A correspondência acima é requisito de integridade ainda não representado no schema e deve ser resolvida antes da aprovação física. A recomendação técnica é um vínculo único de sessão para cabeçalho e vínculo único de item para linha, com FKs e triggers que provem a pertença e a igualdade dos campos operacionais.
+**Vínculos físicos definidos:** estoque_inicial_sessao.movimento_id UNIQUE referencia o cabeçalho saldo_inicial; estoque_inicial_item.movimento_linha_id UNIQUE referencia a linha correspondente. Triggers validam pertença ao cabeçalho da sessão e igualdade exacta de produto/lote/localização/quantidade. Os vínculos são preenchidos na confirmação, em conjunto com cabeçalho, linhas e auditoria, numa única transacção.
 
 **PO-03 fechada:** cada item positivo de abertura exige localizacao_id válida e activa; a coluna é NOT NULL. Linhas zero são rejeitadas e não criam movimento.
 
