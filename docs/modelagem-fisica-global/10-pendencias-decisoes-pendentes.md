@@ -38,14 +38,14 @@ As ambiguidades e regras técnicas de escopo abaixo foram resolvidas pelo arquit
 
 1. Matriz detalhada de permissões e autorizações por operação.
 2. Produtos que exigem lote obrigatório e política de validade/FEFO.
-3. Reversão de movimentos com dependências posteriores e correspondência por linha.
-4. Relógio offline e ordenação temporal confiável.
-5. Correção de produtos e desativação sem perder histórico.
-6. Backup/restauro detalhado e verificação de integridade.
-7. Regras finais de segunda aprovação e autoaprovação.
-8. Excepções reais à precisão máxima de 3 casas decimais.
-9. Definição final do modelo Room/SQLite e nomes de Entity/DAO.
-10. Critérios finais e plano de testes de homologação.
+3. Relógio offline e ordenação temporal confiável entre instalações.
+4. Correção de produtos e desativação sem perder histórico.
+5. Backup/restauro detalhado e verificação de integridade.
+6. Regras finais de segunda aprovação e autoaprovação.
+7. Excepções reais à precisão máxima de 3 casas decimais.
+8. Definição final do modelo Room/SQLite e nomes de Entity/DAO.
+9. Critérios finais e plano de testes de homologação.
+10. Reconciliação de histórico legado quando a ordem cronológica não puder ser comprovada.
 
 
 ## 10.3 Recomendações técnicas ainda não aprovadas
@@ -93,5 +93,17 @@ As ambiguidades e regras técnicas de escopo abaixo foram resolvidas pelo arquit
 
 ## 10.4 Conclusão da fase documental
 
-As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02, DEC-FIS-SCOPE-03, DEC-FIS-UNIQUE-04 e DEC-FIS-REVERSAL-01 estão registadas por delegação explícita do Product Owner. A proposta física continua sujeita a revisão independente, validação de coerência integral e aprovação formal do Product Owner. Foi validado um protótipo SQL isolado para a regra de reversão (21/21 verificações), mas nenhuma implementação, migração real, teste instrumentado Room/Android ou homologação é declarada por este documento.
+As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02, DEC-FIS-SCOPE-03, DEC-FIS-UNIQUE-04, DEC-FIS-REVERSAL-01 e DEC-FIS-INVENTORY-02 estão registadas por delegação explícita do Product Owner. A proposta física continua sujeita a revisão independente, validação de coerência integral e aprovação formal do Product Owner. Foi validado um protótipo SQL isolado para a regra de reversão (21/21 verificações), mas nenhuma implementação, migração real, teste instrumentado Room/Android ou homologação é declarada por este documento.
 
+
+
+### DEC-FIS-INVENTORY-02 — Corte temporal e aplicação de delta
+
+- Cada movimento confirmado recebe `sequencia_livro` monotónica e imutável na base SQLite local.
+- Sessão guarda watermark inicial/final; cada contagem guarda sequência própria, instante de registo e saldo esperado derivado até essa sequência.
+- `diferenca_escala = quantidade_contada_escala - quantidade_esperada_escala`.
+- Diferença positiva gera `ajuste_pos`; negativa gera `ajuste_neg`; quantidade do movimento é sempre absoluta.
+- Ajuste aprovado aplica apenas delta ao saldo corrente. Movimentos posteriores à contagem não são apagados nem substituídos pelo snapshot antigo.
+- Divergência e ajuste têm cardinalidade 1:0..1; o mesmo ajuste/movimento não pode ser aplicado duas vezes.
+- Fecho exige contagens e divergências em estados finais. Sessão fechada não é reaberta para alterar histórico; nova contagem exige nova sessão.
+- Sequência só ordena a base local; não representa ordem global entre dispositivos offline.
