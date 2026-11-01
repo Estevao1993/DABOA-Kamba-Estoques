@@ -1,0 +1,59 @@
+# Reconciliação técnica das branches e estado Room — DABOA Kamba Estoques
+
+**Data da consulta:** 2026-11-01  
+**Branch documental:** docs/modelagem-fisica-global-2026-11-01  
+**Natureza:** diagnóstico read-only; nenhuma branch foi integrada, reescrita ou apagada.
+
+## 1. Referências observadas
+
+| Branch | HEAD observado | Estado Room observado | Evidência Actions mais recente consultada |
+|---|---|---|---|
+| feat/fase-02-categorias | 6b3e09e93baae00dad7c509f338121ff754ac1dc | AppDatabase v4; MIGRATION_1_2, 2_3 e 3_4; schema exportado 4.json | run 40654352486 — completed/success, push, SHA 6b3e09e |
+| feat/fase-02-produtos-arquitetura | ae10fafbd69bd3b2001c7a247c0864d5971aa147 | AppDatabase v4; mesma cadeia 1→2→3→4 | run 40289629502 — completed/success, push, SHA ae10faf |
+| feat/fase-02-setores | 4757fa04a41e430562bda97a5e9f82a38ebc3092 | AppDatabase v3; categorias e sectores; sem migração de produtos v3→v4 | run 40125469859 — completed/success, pull_request, SHA 4757fa0 |
+
+Os resultados acima demonstram que existiram execuções Actions concluídas com sucesso para os SHAs indicados. Não substituem uma nova execução no SHA documental actual nem provam que todos os testes planeados para o modelo global existam.
+
+## 2. Comparação entre categorias e produtos
+
+A comparação GitHub entre feat/fase-02-categorias e feat/fase-02-produtos-arquitetura devolveu histórico divergente (31 commits à frente e 20 atrás, relativamente ao ponto de comparação; merge-base 9fa92888ec5b49f4e14d46e57f8f3132447ab95c). Isto impede tratar uma branch como simples fast-forward da outra.
+
+Apesar da divergência histórica, os seguintes artefactos de código foram lidos nas duas branches e têm o mesmo blob SHA, portanto o conteúdo actual é idêntico:
+
+- AppDatabase.kt — 5871fc27b117ebcd65556561c0ab42125a1ce24a
+- ProductRepository.kt — 558aac8a50acf58c2acd5a169433013035b19568
+- ProductManagementScreen.kt — d57e5577e4885d5518cf28abc0ca13bed9ae7d89
+- ProductRepositoryInstrumentedTest.kt — 7e23c0175f39881321d81617e44d8fb45023154e
+
+A branch feat/fase-02-categorias contém também app/schemas/com.daboa.kamba.estoques.data.local.AppDatabase/4.json (blob 5d775eaf92f769e2967dbf2dc1c0f1af8a3e6e32). O caminho equivalente não foi encontrado na branch de produtos durante esta consulta; por isso, a branch de categorias oferece a evidência documental Room v4 mais completa.
+
+A comparação reporta diferenças adicionais em workflow, README, AuthPreparationScreen, testes de sectores e documentos. Estas diferenças têm de ser revistas antes de qualquer integração; não devem ser descartadas com um merge automático.
+
+## 3. Estado da branch de sectores
+
+feat/fase-02-setores está em Room v3 e não contém ProductEntity/ProductRepository nem MIGRATION_3_4. A branch de categorias já contém sectores, produtos, AppDatabase v4 e migração contínua. Assim, feat/fase-02-setores é referência histórica para a implementação de sectores, mas não é baseline adequada para continuar o modelo físico integrado.
+
+## 4. Baseline de código recomendada para a modelagem
+
+Para leitura e reconciliação do estado implementado, adoptar provisoriamente feat/fase-02-categorias no SHA 6b3e09e como baseline de evidência, porque reúne Room v4, schema exportado v4, catálogo de categorias/sectores/produtos e uma execução Actions concluída com sucesso. A branch feat/fase-02-produtos-arquitetura mantém-se como linha divergente a reconciliar; não se declara descartada nem integrada.
+
+Esta selecção é apenas uma referência de análise, não uma decisão de merge. Nenhuma branch deve ser fundida ou apagada sem autorização específica.
+
+## 5. Limites encontrados face ao modelo físico global
+
+O código v4 observado implementa autenticação, categorias, sectores e cadastro de produtos. O AppDatabase contém AuthUserEntity, AuthAuditEventEntity, AuthSecurityStateEntity, CategoryEntity, SectorEntity e ProductEntity. ProductEntity guarda nome/código normalizados, categoria, unidade-base, tipo de quantidade e estado activo.
+
+Não foram observadas, nestas entidades v4, as tabelas globais propostas para estabelecimentos/armazéns/localizações, lotes, estoque inicial, livro de movimentos/linhas, transferências/trânsito, inventário/contagens/divergências/ajustes, permissões com escopo, auditoria operacional geral ou backup/restauro. Portanto, Room v4 é uma fundação de catálogo, não a implementação do modelo físico global.
+
+Há ainda uma diferença conceptual relevante: ProductEntity actual guarda base_unit como texto e quantity_type, enquanto a proposta global usa unidade-base referenciada e precisão/configuração por produto. A evolução terá de preservar dados e desenhar migração explícita; não se deve alterar a entidade actual por simples alinhamento documental.
+
+## 6. Decisão de coordenação e próximos passos
+
+1. Usar feat/fase-02-categorias@6b3e09e como baseline de leitura para modelar a integração futura, sem merge.
+2. Reconciliar as diferenças exclusivas de workflow, AuthPreparationScreen, testes e documentação entre categorias e produtos.
+3. Confirmar o schema exportado v4 contra as entidades e MIGRATION_3_4; a presença do JSON é evidência de exportação, não prova de testes de migração completos.
+4. Produzir o esquema físico candidato como evolução versionada a partir de Room v4, preservando autenticação, categorias, sectores e produtos existentes.
+5. Mapear cada entidade proposta para migração, constraints, triggers, índices, DAO/repositório e testes Room instrumentados.
+6. Só depois da revisão integrada e aprovação formal do esquema físico iniciar implementação global.
+
+**Conclusão:** há uma fundação funcional Room v4 com CI de branch bem-sucedido, mas o modelo físico global ainda não está implementado. A divergência histórica das branches é real, porém os principais ficheiros actuais de catálogo são idênticos nas branches de categorias e produtos. Não foi efectuado merge, alteração de código, build ou teste nesta auditoria.
