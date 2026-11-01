@@ -413,3 +413,14 @@ Em usuario_permissoes, perfil_id NULL representa atribuição directa da permiss
 - Auditoria de operação transaccional ocorre na mesma transacção do efeito; falha de auditoria provoca rollback. Restauro usa journal de fases e registos antes/depois.
 - A aprovação associada é referenciada por FK; correlação agrupa pedido, decisão e execução sem permitir alteração de eventos anteriores.
 - Não persistir dados de autenticação sensíveis nem payload pessoal desnecessário em snapshots.
+
+
+## 5.22 Integridade do manifesto de backup
+
+- Manifesto identifica formato/schema/app/instalação, tamanho, corte do livro quando aplicável, destino, hash e estado de validação/restauro.
+- SHA-256 é calculado sobre os bytes finais fechados; hash não substitui autenticação do manifesto nem cifragem.
+- Estado validado exige verificado_em; estado restaurado exige restaurado_em; transições são auditadas e controladas.
+- backup_pre_restauro_id referencia cópia válida da base activa antes da troca; não pode apontar para o próprio registo.
+- A última cópia válida não pode ser apagada automaticamente; retenção antiga só por acção explícita após nova cópia validada.
+- Restauro valida staging, hash, tamanho, formato, versão, integrity_check e foreign_key_check antes da troca; falha deve recuperar a cópia pré-restauro.
+- Cifragem e recuperação de chave permanecem bloqueadas até especificação de segurança; não implementar formato final antes desse gate.
