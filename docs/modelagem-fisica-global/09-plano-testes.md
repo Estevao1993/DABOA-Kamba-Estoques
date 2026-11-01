@@ -123,3 +123,45 @@ Em todos os testes, o comportamento esperado inclui:
 ## 9.4 Observações finais
 
 Este plano de testes é uma proposta para garantia e homologação futuras. Não deve ser interpretado como evidência de testes executados na main do repositório.
+
+
+## 9.5 Testes de propriedade e escopo operacional
+
+### Estrutura e FKs compostas
+
+- localização com sector do mesmo armazém → aceite; sector de outro armazém → rejeitado.
+- sessão de estoque inicial com armazém do mesmo estabelecimento → aceite; armazém de outro estabelecimento → rejeitado.
+- sessão de inventário com armazém de outro estabelecimento → rejeitada.
+- linha/item/contagem com lote do mesmo produto → aceite; lote de produto diferente → rejeitado; lote NULL → aceite quando permitido.
+
+### Produto, estabelecimento e localização
+
+- movimento com produto e localização do mesmo estabelecimento → aceite.
+- movimento com produto de estabelecimento A e localização de estabelecimento B → rejeitado.
+- cabeçalho com duas linhas de estabelecimentos diferentes → rejeitado.
+- item de estoque inicial com produto de outro estabelecimento → rejeitado.
+- item de estoque inicial com localização de outro armazém → rejeitado.
+- contagem com produto de outro estabelecimento ou localização de outro armazém → rejeitada.
+- localização inactiva no momento da confirmação → confirmação rejeitada.
+
+### Etapas de transferência
+
+- etapa com armazém, sector e localização coerentes → aceite.
+- sector de outro armazém → rejeitado.
+- localização de outro armazém → rejeitada.
+- sector indicado diferente do sector da localização → rejeitado.
+
+## 9.6 Testes de cardinalidade e escopo de transferência
+
+- transferência com um produto e um lote → aceite.
+- transferência com um produto e vários lotes → aceite se quantidades totais e por lote coincidirem.
+- transferência com linhas de produtos diferentes sob o mesmo agregado → rejeitada.
+- transferência cuja saída usa mais de um armazém de origem → rejeitada.
+- transferência cuja entrada usa mais de um armazém de destino → rejeitada.
+- origem e destino no mesmo armazém → rejeitada.
+- origem/destino em estabelecimentos diferentes → rejeitada.
+- produto não pertencente ao estabelecimento dos dois armazéns → rejeitado.
+- soma do agregado diferente da soma das linhas de saída ou entrada → rejeitada.
+- total igual, mas quantidade divergente entre lotes → rejeitada.
+- recepção antes da saída confirmada → rejeitada.
+- falha de validação durante recepção → rollback integral, sem saldo parcial.
