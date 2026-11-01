@@ -80,11 +80,6 @@ As ambiguidades e regras técnicas de escopo abaixo foram resolvidas pelo arquit
 - permitir restauração apenas após confirmação reforçada
 - manter cópia de segurança da base atual antes da restauração
 
-## 10.4 Conclusão da fase documental
-
-As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02, DEC-FIS-SCOPE-03, DEC-FIS-UNIQUE-04 e DEC-FIS-REVERSAL-01 estão registadas por delegação explícita do Product Owner. A proposta física continua sujeita a revisão independente, validação de coerência integral e aprovação formal do Product Owner. Nenhuma implementação, migração real, teste instrumentado ou homologação é declarada por este documento.
-
-
 ### DEC-FIS-REVERSAL-01 — Correspondência explícita e reversão integral
 
 - V1.0 permite apenas reversão integral, nunca parcial.
@@ -95,3 +90,8 @@ As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02, DEC-FIS-SCOPE-03, DEC-FIS
 - Movimentos posteriores no mesmo balde produto/lote/localização geram dependências `saldo`; devem ser revertidos primeiro. Não existe cascata automática.
 - Transferências são revertidas pelas duas pernas na mesma transacção e só passam a `revertida` quando ambos os mapas e cabeçalhos estão completos.
 - A quantidade total da reversão é derivada das linhas; não se guarda uma quantidade agregada redundante em `revertes_movimento`.
+
+## 10.4 Conclusão da fase documental
+
+As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02, DEC-FIS-SCOPE-03, DEC-FIS-UNIQUE-04 e DEC-FIS-REVERSAL-01 estão registadas por delegação explícita do Product Owner. A proposta física continua sujeita a revisão independente, validação de coerência integral e aprovação formal do Product Owner. Nenhuma implementação, migração real, teste instrumentado ou homologação é declarada por este documento.
+
