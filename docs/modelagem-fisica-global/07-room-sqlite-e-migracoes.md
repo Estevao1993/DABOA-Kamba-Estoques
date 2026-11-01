@@ -201,7 +201,7 @@ Implementar os triggers definidos na secção 3.34 em RoomDatabase.Callback.onCr
 
 - TR_LOCALIZACOES_UNICA_BI e TR_LOCALIZACOES_UNICA_BU.
 - TR_ESTOQUE_INICIAL_ITEM_UNICO_BI e TR_ESTOQUE_INICIAL_ITEM_UNICO_BU.
-- TR_INVENTARIO_CONTAGEM_UNICA_BI e TR_INVENTARIO_CONTAGEM_UNICO_BU.
+- TR_INVENTARIO_CONTAGEM_UNICA_BI e TR_INVENTARIO_CONTAGEM_UNICA_BU.
 
 Os triggers devem comparar todas as colunas de identidade, usando IS nas colunas anuláveis. Os UPDATE devem excluir a própria linha. Antes da instalação em bases existentes, localizar grupos duplicados com a mesma identidade NULL-safe e encaminhar cada conflito para revisão explícita; não somar quantidades, apagar linhas ou escolher um registo automaticamente.
 
