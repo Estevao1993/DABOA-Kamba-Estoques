@@ -108,19 +108,27 @@ Fluxo sugerido:
 
 ## 6.10 Operação crítica: fecho de inventário
 
-A contagem permanece em `inventario_sessao` e `inventario_contagem`; não deve gerar directamente um movimento `inventario` com impacto no saldo. Após revisão, uma diferença positiva gera `ajuste_pos` com localização de destino; uma diferença negativa gera `ajuste_neg` com localização de origem. O ajuste preserva a sessão, a contagem e a divergência que lhe deram origem.
+A contagem permanece em `inventario_sessao` e `inventario_contagem`; não gera directamente movimento `inventario` com impacto no saldo. A sessão captura watermark do livro no início e no fecho. Cada linha fixa o seu próprio `sequencia_contagem`, `contado_em` e saldo esperado calculado até essa sequência, permitindo que movimentos continuem a ocorrer durante a contagem sem misturar momentos diferentes.
 
-- congelar `inventario_sessao`
-- registrar `corte_inicial` e `corte_final`
-- impedir alteração de contagens já validadas
-- gerar divergência sem ajustar saldo automaticamente
+Fluxo:
+
+1. abrir sessão e capturar `corte_inicial_sequencia` no mesmo snapshot transaccional;
+2. ao registar cada quantidade física, capturar `sequencia_contagem` e calcular o esperado do livro até essa sequência na mesma transacção;
+3. calcular `diferenca_escala = quantidade_contada_escala - quantidade_esperada_escala` e validar a contagem;
+4. diferença zero não gera divergência; diferença não-zero gera uma única `inventario_divergencia` com o mesmo delta;
+5. rever e autorizar a divergência; não ajustar stock automaticamente;
+6. no fecho, capturar `corte_final_sequencia` e exigir que todas as contagens/divergências estejam em estados finais.
+
+Contagens validadas e snapshots são imutáveis. Sessão fechada não é reaberta para editar ou apagar contagens/ajustes; nova verificação usa nova sessão.
 
 ## 6.11 Operação crítica: aplicação de ajuste
 
-- só depois de revisão autorizada
-- registrar novo movimento ou ajuste relacionado à divergência
-- aplicar delta ao saldo corrente após revalidar movimentos posteriores
-- preservar o histórico original
+- só depois de revisão/autorização registada em `ajustes_estoque`;
+- delta positivo gera `ajuste_pos` com destino e quantidade absoluta; delta negativo gera `ajuste_neg` com origem e quantidade absoluta;
+- revalidar saldo corrente na transacção de confirmação, mas aplicar apenas o delta da contagem, nunca substituir o saldo corrente pelo valor físico antigo;
+- movimentos posteriores à sequência da contagem permanecem no livro e no saldo;
+- confirmar movimento, aprovar ajuste, resolver divergência e auditar na mesma transacção;
+- rejeição da divergência não produz movimento nem altera stock.
 
 ## 6.12 Operação crítica: alteração de permissões
 
