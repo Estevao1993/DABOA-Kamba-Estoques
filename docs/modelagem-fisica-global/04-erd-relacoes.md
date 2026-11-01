@@ -43,8 +43,8 @@ O ERD estrutura a base em cinco grupos principais:
 ### 4.2.4 Inventário e divergência
 
 - `inventario_sessao` 1:N `inventario_contagem`
-- `inventario_contagem` 1:N `inventario_divergencia`
-- `movimentos_estoque` 1:N `ajustes_estoque`
+- `inventario_contagem` 1:0..1 `inventario_divergencia`
+- `movimentos_estoque` 1:0..1 `ajustes_estoque`
 - `movimentos_estoque` 1:0..1 `revertes_movimento` (original)
 - `movimentos_estoque` 1:0..1 `revertes_movimento` (reversão)
 - `revertes_movimento` 1:N `reversao_linhas`
