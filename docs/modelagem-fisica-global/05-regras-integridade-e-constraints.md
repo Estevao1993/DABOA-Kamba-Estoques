@@ -373,4 +373,4 @@ Em usuario_permissoes, perfil_id NULL representa atribuição directa da permiss
 - A identidade de usuario_permissoes é NULL-safe nas colunas opcionais; triggers BEFORE INSERT/UPDATE rejeitam duplicados.
 - aprovacoes_operacao impede solicitante_id = aprovador_id; pedido pendente não pode confirmar operação protegida.
 - O payload aprovado é congelado por payload_sha256 + payload_versao; mudança de entidade/linhas/quantidades/lote/localização/motivo/escopo invalida a aprovação.
-- tipo_operacao e entidade_tipo devem pertencer a uma lista fechada V1.0; triggers validam a existência da entidade-alvo. A execução e auditoria são atómicas com a transição para executada.
+- tipo_operacao e entidade_tipo devem pertencer a uma lista fechada V1.0; triggers validam a existência da entidade-alvo. Para operações transaccionais, execução e auditoria são atómicas com a transição para executada; restauro de backup segue staging/journal/rollback e regista fases auditáveis sem presumir atomicidade SQLite através da troca do ficheiro.
