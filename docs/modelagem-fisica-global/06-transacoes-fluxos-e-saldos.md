@@ -92,16 +92,19 @@ Recomendação:
 A reversão não substitui o movimento original. A proposta usa duas camadas:
 
 1. `movimentos_estoque`: mantém o evento original e cria um novo movimento compensatório
-2. `revertes_movimento`: regista relação entre original e compensação
+2. `revertes_movimento`: regista relação 1:1 entre cabeçalho original e compensação
+3. `reversao_linhas`: prova a correspondência 1:1 entre cada linha original e a sua linha compensatória
 
 Fluxo sugerido:
 
 - criar movimento de compensação com `tipo_movimento='reversao'`
-- para cada linha original, criar linha compensatória com mesmo produto, lote, quantidade-base e apresentação/conversão, invertendo exactamente origem e destino
-- registrar `revertes_movimento` com `movimento_original_id`, `movimento_reversao_id`, `tipo_reversao`, motivo e responsável
-- se não for possível associar inequivocamente as linhas originais às compensatórias, bloquear a confirmação; não inferir correspondências
-- bloquear reversão parcial por omissão
-- reportar dependências em `movimento_dependencias`
+- verificar que o original está confirmado, ainda não foi revertido e não tem dependências `saldo` activas
+- criar um cabeçalho `reversao` em rascunho e uma relação `revertes_movimento` do tipo `total`
+- para cada linha original, criar exactamente uma linha compensatória com o mesmo produto, lote, quantidade-base, texto de quantidade, apresentação/conversão e snapshots, invertendo origem/destino
+- gravar o par de linhas em `reversao_linhas`; não inferir correspondências por ordem ou semelhança
+- antes da confirmação, provar que todas as linhas originais e compensatórias têm exactamente um par
+- confirmar o cabeçalho e aprovar a relação na mesma transacção; resolver dependências em que o original era dependente
+- bloquear reversão parcial, segunda reversão do mesmo cabeçalho e reversão com dependências activas
 
 ## 6.10 Operação crítica: fecho de inventário
 
@@ -183,3 +186,10 @@ Na V1.0, um agregado de transferência contém um único produto, mas pode conte
 A quantidade do agregado é a soma das linhas do produto. Na recepção, comparar saída e entrada por lote, quantidade-base exacta e apresentação/conversão/snapshot, além da soma total. Não compensar falta de um lote com excesso de outro. Qualquer divergência bloqueia a confirmação integral da recepção.
 
 Transferência multi-produto e transferência entre estabelecimentos ficam fora da V1.0. Uma necessidade futura dessas operações exige modelagem própria, incluindo linhas de transferência ou mapeamento de produtos entre estabelecimentos, e nova revisão de integridade.
+
+
+### Reversão de transferência
+
+Uma transferência é uma operação de duas pernas e não pode ser desfeita parcialmente. A reversão cria dois cabeçalhos compensatórios, um para a saída e outro para a entrada, ambos associados ao mesmo `transferencia_id`, com relação e mapa de linhas próprios. As duas reversões, a aprovação das relações e a mudança do agregado para `revertida` ocorrem numa única transacção Room. Até o agregado chegar a `revertida`, as linhas compensatórias das pernas de transferência não entram no cálculo do saldo. Qualquer falha faz rollback de toda a operação.
+
+Antes de reverter, ambas as pernas devem estar sem dependências `saldo` activas. Os movimentos dependentes são revertidos primeiro, em ordem inversa; não há cascata automática.
