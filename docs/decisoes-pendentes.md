@@ -400,3 +400,18 @@ Esta secção prevalece sobre formulações históricas contraditórias das sec�
 4. Submeter o modelo físico a aprovação própria antes de alterar entidades Room ou migrações.
 
 A documentação desta secção não autoriza implementação, testes, APK ou release. A arquitectura-base e o modelo conceptual A–D não devem ser reabertos apenas porque existem textos históricos anteriores.
+
+
+### O.4 Fecho técnico E–M — 2026-11-01
+
+Por delegação expressa do Product Owner ao Coordenador Técnico Principal, os contratos operacionais e parâmetros técnicos E–M foram fechados como baseline documental da V1.0 em [Fecho técnico das decisões operacionais E–M](decisoes-operacionais-fecho-e-m.md). Esta decisão substitui, para a baseline de modelagem, as listas históricas que ainda apresentavam estes temas como decisões inteiramente abertas.
+
+**Fechado como baseline:** rastreio configurável e obrigatório por produto quando activado; validade inclusiva e bloqueio padrão de saída de lote vencido sem override genérico; FEFO apenas como sugestão; conferência com corte imutável, estados persistidos mínimos e sem reabertura de sessão fechada; divergências resolvidas antes do encerramento; reversão integral idempotente e revisão controlada de dependências; ordenação local offline por sequência persistida, com UTC e detecção de anomalias de relógio; correcção cadastral sem reescrever histórico e sem apagar produtos com movimentos; relatórios operacionais PDF sem custos/CSV; precisão máxima de três casas; plano de rastreabilidade e testes.
+
+**Capacidades deliberadamente bloqueadas até contrato específico:** limites numéricos de segunda aprovação e alertas; excepções a lote vencido; reversão parcial; cifragem/recuperação de chave e formato final de backup; sincronização/restauro multi-dispositivo; precisão superior a três casas; encerramento de conferência com divergência não resolvida; custos, preços, margens e CSV.
+
+O backup manual local, snapshot consistente, staging, verificação SHA-256/integridade e rollback são requisitos de segurança definidos; a implementação permanece bloqueada até fechar cifragem e recuperação de chave. Nenhuma pendência bloqueada pode ser implicitamente activada.
+
+**Próxima sequência:** (1) produzir o esquema físico Room/SQLite candidato; (2) mapear requisito → entidade → relação/constraint → transacção → teste; (3) comparar o candidato com código nas branches e rever migrações; (4) efectuar revisão integrada única; (5) submeter o modelo físico à aprovação formal própria. Não alterar entidades Room, migrações ou código antes desse gate.
+
+Este fecho é documental. Não declara testes executados, build, APK, integração em main ou homologação.
