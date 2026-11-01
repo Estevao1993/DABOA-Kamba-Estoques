@@ -83,3 +83,6 @@ As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02 e DEC-FIS-SCOPE-03 estão 
 - reversão parcial e segunda reversão do mesmo original: rejeitadas na V1.0.
 - dependências de saldo: qualquer movimento posterior no mesmo balde produto/lote/localização bloqueia a reversão até ser compensado.
 - transferência: duas pernas revertidas em conjunto; o estado `revertida` é a barreira de activação das duas compensações no saldo.
+
+| corte temporal de inventário | saldo esperado congelado no instante de cada contagem | movimentos_estoque + inventario_sessao + inventario_contagem | sequencia_livro, corte_inicial_sequencia, sequencia_contagem, quantidade_esperada_escala | abertura/registo/fecho | movimentos posteriores não alteram o snapshot; ordem não depende do relógio |
+| ajuste por delta | diferença física é aplicada ao saldo corrente sem apagar movimentos posteriores | inventario_contagem + inventario_divergencia + ajustes_estoque + movimentos_estoque | diferenca_escala, movimento_id, divergencia_id, sequencia_livro | aprovação/confirmacão | delta exacto, tipo e sinal correctos, transacção atómica, sem substituição do saldo |
