@@ -274,16 +274,13 @@ Um segundo protótipo SQL mínimo em SQLite 3.46.1 validou a FK composta e a gua
 - lote vencido com excepção sem permissão/motivo/auditoria → rejeitado; com autorização registada → aceite conforme política.
 - lote `bloqueado` ou `fechado` → saída/transferência normal bloqueada sem override.
 - entrada de lote já vencido é registada e lote permanece indisponível para saída normal.
-- perda/desperdício/ajuste negativo/reversão em lote vencido/bloqueado preserva o histórico e aplica o efeito permitido.
+- perda/desperdício/ajuste positivo/ajuste negativo/reversão em lote vencido/bloqueado preserva o histórico e aplica o efeito permitido.
 - FEFO ordena datas mais próximas primeiro; lote sem validade fica depois; empate usa primeira sequência positiva e ID.
 - selecção manual de lote posterior ao primeiro elegível sem autorização/motivo → rejeitada; com override auditado → aceite.
 - cada lote seleccionado gera linha independente; quantidades de lotes diferentes nunca se compensam.
 - cache `quantidade_ativa_escala` divergente do livro é detectada pela reconciliação e não altera o saldo oficial.
 
-- ajuste positivo de inventário em lote vencido/bloqueado pode corrigir a quantidade física, mas não torna o lote elegível para saída normal.
-
 - entrada/recepção de lote com validade passada é registada, muda estado `ativo` para `vencido` e não o torna elegível para saída normal; `bloqueado` nunca é reactivado.
-- ajuste positivo de inventário em lote vencido/bloqueado pode corrigir a quantidade física, mas não torna o lote elegível para saída normal.
 
 
 ### Evidência de protótipo isolado — lote obrigatório, validade e FEFO
