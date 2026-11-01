@@ -247,7 +247,7 @@
 
 ## 3.16 Entidade: `usuario_permissoes`
 
-- Finalidade: associação entre utilizadores, perfis e permissões
+- Finalidade: associação entre utilizadores, perfis e permissões; perfil_id NULL representa atribuição directa e perfil_id preenchido representa concessão associada ao perfil ao utilizador indicado
 - Campos:
   - `id INTEGER PRIMARY KEY AUTOINCREMENT`
   - `usuario_id INTEGER NOT NULL`
@@ -259,7 +259,7 @@
   - `valor INTEGER NOT NULL`
   - `created_at TEXT NOT NULL`
 - FKs: `usuario_id -> usuarios.id`, `perfil_id -> perfis.id`, `permissao_id -> permissoes.id`, `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id)` quando armazem_id não é NULL, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando sector_id não é NULL
-- CHECK: `valor IN (0,1)`; `sector_id IS NULL OR armazem_id IS NOT NULL`
+- CHECK: `valor IN (0,1)` (0 = negação explícita; 1 = concessão); `sector_id IS NULL OR armazem_id IS NOT NULL`
 - UNIQUE lógico NULL-safe: `(usuario_id, perfil_id, permissao_id, estabelecimento_id, armazem_id, sector_id)`, implementado com triggers porque perfil_id/armazem_id/sector_id podem ser NULL
 - Sem escopo global implícito: estabelecimento_id é obrigatório; armazem_id/sector_id restringem progressivamente o alcance
 - Índices: `(usuario_id, estabelecimento_id)`, `(permissao_id, estabelecimento_id)`, `(armazem_id, sector_id)`
@@ -750,7 +750,7 @@ A relação `movimento_dependencias` com `tipo_relacao='saldo'` é criada no mom
 - Índices: `(evento_existente_id)`, `(estado)`, `(dispositivo_id_recebido, sequencia_local_recebida)`.
 
 
-## 3.24 Reforço PO-03 — abertura de stock com localização obrigatória
+## Nota de integridade PO-03 — abertura de stock com localização obrigatória
 
 Em estoque_inicial_item, localizacao_id é NOT NULL para todas as linhas contabilísticas. Cada linha deve ter quantidade_escala > 0; linhas zero são rejeitadas e não criam movimento. A localização deve estar activa, pertencer ao armazém da sessão e, se a sessão estiver limitada a sector, pertencer também a esse sector. O produto deve pertencer ao estabelecimento da sessão. A sessão não pode ser confirmada sem pelo menos uma linha positiva válida.
 
@@ -767,3 +767,6 @@ A confirmação deve criar uma correspondência 1:1 entre cada item positivo e u
 - Integridade polimórfica: entidade_tipo + entidade_id é validado por trigger contra a tabela-alvo permitida para cada tipo_operacao; não aceitar tipo/tabela fora da lista V1.0.
 - Imutabilidade: tipo, referência, payload, hash, versão, solicitante, escopo, motivo e solicitado_em são imutáveis após criação. Só a decisão e execução podem avançar por transições controladas e auditadas; qualquer alteração material do payload cria novo pedido/hash e invalida o anterior.
 - Atomicidade: aprovação, revalidação do hash/escopo/permissões, execução da operação e auditoria ocorrem na mesma transacção. Pedido pendente/rejeitado/cancelado/invalidado não altera stock nem permissões.
+
+
+Nota de modelagem: o estado e o motivo da aprovação não substituem o evento de auditoria. aprovacoes_operacao conserva pedido, hash e decisão; auditoria_eventos conserva a trilha append-only da solicitação, aprovação/rejeição e execução.
