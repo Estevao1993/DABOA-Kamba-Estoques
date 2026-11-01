@@ -105,9 +105,16 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 
 ### Usuários e permissões
 
-- `admin` não concede poderes críticos por omissão
-- validação da permissão deve ser feita no ponto de confirmação
-- auditoria deve guardar actor, ação e contexto
+- `admin` não concede poderes críticos por omissão; o nome/código do perfil nunca substitui uma permissão explícita.
+- Validar autorização no ponto de confirmação, dentro da mesma transacção que grava a operação crítica; não confiar apenas em menus, UI, ViewModel ou permissões carregadas anteriormente.
+- O utilizador tem de estar activo; a permissão tem de existir e estar activa; qualquer perfil usado na decisão tem de estar activo. Utilizador bloqueado/inactivo, permissão inactiva ou perfil inactivo não autoriza a operação.
+- Aplicar princípio fail-closed: ausência de autorização positiva inequívoca significa rejeição. Não inferir permissões a partir do cargo, nome de perfil ou comportamento visual da aplicação.
+- **Precedência ainda por decidir:** `usuario_permissoes.valor=0`, concessões directas e concessões herdadas de vários perfis podem entrar em conflito. Não assumir que uma negação directa substitui uma concessão de perfil, nem o inverso, antes de existir regra formal de precedência e testes.
+- **Escopo ainda por decidir:** `usuario_permissoes` não contém estabelecimento/armazém/sector. Não assumir que uma permissão global autoriza automaticamente todos os estabelecimentos ou localizações; definir o âmbito e a forma de o persistir antes da aprovação física.
+- Alterações a permissões/perfis e acções críticas devem registar actor, alvo, autorização avaliada, resultado, motivo quando aplicável e contexto suficiente em auditoria append-only.
+- A operação de negócio e o respectivo evento de auditoria devem confirmar na mesma transacção; se a auditoria obrigatória falhar, a operação também faz rollback.
+- Nenhum evento de auditoria pode ser actualizado ou apagado por operações normais. Eventos autenticados exigem actor válido; eventos sem utilizador devem identificar explicitamente origem de sistema/recuperação.
+- Nunca incluir credenciais, PIN, hashes de senha, tokens ou segredos em payloads de auditoria.
 
 ## 5.3 Constraints recomendadas
 
@@ -183,7 +190,15 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 - O servidor futuro deve persistir a mesma chave idempotente, hash e resultado atomicamente. Se a resposta de rede se perder após aceitação remota, a repetição da mesma chave/hash devolve o resultado anterior.
 - Movimentos confirmados são append-only: `update`/`delete` offline não podem alterar histórico confirmado; correcção exige evento de reversão/ajuste. Não usar last-write-wins para saldo.
 
-## 5.6 Regra de preservação histórica
+## 5.6A Integridade da auditoria
+
+- Criar triggers SQLite `BEFORE UPDATE` e `BEFORE DELETE` em `auditoria_eventos`, abortando qualquer alteração ou remoção.
+- Operações críticas devem inserir o evento de auditoria na mesma transacção Room/SQLite da alteração de negócio; falha ao inserir auditoria aborta a operação inteira.
+- O actor de uma acção autenticada deve ser resolvido da sessão autenticada no momento da confirmação, não aceite livremente de um campo enviado pela UI.
+- A auditoria deve distinguir sucesso, rejeição e falha técnica, sem gravar dados secretos nem transformar tentativa rejeitada em operação de negócio confirmada.
+- A política de retenção, exportação e acesso à auditoria precisa de definição própria; não conceder permissão de apagar ou editar logs a administradores operacionais.
+
+## 5.6B Regra de preservação histórica
 
 Nenhuma linha de histórico comprovado deve ser alterada em operação normal. A correção passa pela criação de um novo evento associado ao original ou pela compensação explícita.
 
