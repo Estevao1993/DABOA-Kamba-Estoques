@@ -239,12 +239,14 @@ O trigger BEFORE UPDATE de `transferencias_estoque.estado` para `revertida` deve
 
 - Criar `DispositivoLocalEntity` com UUIDv4 persistente e `ultima_sequencia`; incrementar o contador e inserir `OfflineEventoEntity` na mesma transacção.
 - `OfflineEventoEntity` declara UNIQUE em `external_id` e `(dispositivo_id, sequencia_local)`, FK para `DispositivoLocalEntity`, CHECKs de estado/versão/tentativas e índices de fila.
-- `payload_sha256` é calculado sobre JSON canónico UTF-8 e `payload_version`; não recalcular nem alterar payload/hash em retries.
-- Repetição com mesma chave/hash retorna `resultado_entidade_id`/`resultado_json`; chave repetida com hash diferente é conflito suspeito e não executa o domínio.
-- Claim do worker: numa transacção, mudar `pendente` ou `processando` com lease expirada para `processando`, atribuir `lease_token` e `lease_expira_em`, incrementar tentativas. Só o worker com lease/token válido pode concluir a linha.
+- `envelope_sha256` é calculado sobre envelope canónico UTF-8 (`external_id`, `dispositivo_id`, `sequencia_local`, `entidade`, `entidade_id`, `acao`, `payload_version`, `payload_json`); não recalcular nem alterar envelope/hash em retries.
+- Criar `OfflineEventoConflitoEntity` para colisão de `external_id` ou `(dispositivo_id, sequencia_local)` com envelope diferente; armazenar envelope recebido e motivo append-only.
+- Repetição com mesma chave/hash retorna `resultado_entidade_id`/`resultado_json`; chave ou sequência repetida com hash diferente não executa domínio nem sobrescreve ack.
+- Claim do worker: numa transacção, mudar `pendente` ou `processando` com lease expirada para `processando`, atribuir `lease_token` e `lease_expira_em`, incrementar tentativas. A finalização exige comparação do token actual; token antigo é rejeitado.
 - Falha transitória: limpar lease e agendar `proxima_tentativa_em` com backoff; erro definitivo: `falhou`; colisão ou conflito de stock: `suspeito` para revisão.
 - A alteração local de stock e a criação do evento devem ser atómicas. A sincronização remota, quando existir, precisa de chave idempotente persistida no servidor; a base Android actual não comprova serviço/backend remoto.
-- `source_clock` é preservado para auditoria, mas não define ordem global. `sequencia_local` ordena apenas a instalação de origem.
+- `source_clock` é preservado para auditoria, mas não define ordem global. `sequencia_local` ordena apenas a instalação de origem e não é comparável a `sequencia_livro`.
+- O worker não ultrapassa evento anterior do mesmo dispositivo; `falhou`/`suspeito` exige resolução explícita antes de processar sequência posterior.
 - Triggers/serviços rejeitam `update`/`delete` de movimento confirmado; a acção `revert` só pode executar o fluxo `revertes_movimento` + `reversao_linhas`.
 - Migrações devem detectar external_ids duplicados, sequência de dispositivo repetida, payload sem hash/versão e eventos em estado incompatível; não inventar hashes nem reprocessar automaticamente dados ambíguos.
 
