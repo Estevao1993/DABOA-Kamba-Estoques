@@ -121,3 +121,8 @@ O livro local recebe `sequencia_livro` monotónica e imutável no instante de co
 ### Lotes obrigatórios, validade e FEFO (proposta V1.0)
 
 `produtos.exige_lote` controla novas operações: quando activo, toda a nova entrada, saída, transferência, abertura de stock e contagem exige `lote_id`; reversões históricas reproduzem o lote original e não são bloqueadas por alteração posterior desta configuração. A validade é inclusiva até ao fim da data `data_validade`; considera-se vencido quando a data de confirmação local é posterior à data de validade. FEFO é a sugestão/ordem padrão: lotes elegíveis com validade mais próxima primeiro, sem validade depois dos datados, desempate FIFO pela primeira sequência positiva do livro e, por fim, ID estável. Escolha manual fora da ordem exige autorização específica, motivo e auditoria. Lotes vencidos, bloqueados ou fechados não podem sair por operação normal nem transferência; perdas, desperdícios, ajustes negativos e reversões continuam permitidos para preservar rastreabilidade. A regra usa relógio local no modo offline e não constitui prova temporal inviolável.
+
+
+### Idempotência e fila offline
+
+`offline_eventos` é uma outbox persistente, não uma segunda fonte de stock. A identidade/hash do evento cobre o envelope semântico completo; repetições idênticas devolvem o resultado anterior, enquanto reutilização de chave ou sequência com conteúdo diferente gera conflito append-only e nunca reaplica efeitos. A ordem é garantida apenas dentro de cada instalação; sequências locais de dispositivos diferentes não são comparáveis. O worker usa lease/token e não ultrapassa evento anterior pendente, falhado ou suspeito.
