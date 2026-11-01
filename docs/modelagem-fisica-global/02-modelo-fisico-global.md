@@ -101,14 +101,14 @@ A duplicação de identidade e de quantidade deve ser evitada:
 ## Limites desta proposta
 
 - Não substitui decisões de Product Owner
-- Não fecha a matriz final de permissões, âmbito de acesso, autoaprovação, excepções de lote, representação de trânsito, política de custos/valorização nem política de backup externo/encriptação.
+- As políticas funcionais PO-01 a PO-13 estão fechadas como baseline documental nos registos de decisões; a representação física do trânsito, cifragem/recuperação de chave do backup e parâmetros numéricos de risco continuam bloqueados para implementação até especificação própria.
 - Define requisitos documentais de backup/restauro e migração segura, mas não contém implementação Room/SQLite, cadeia real de migrações, schemas exportados nem testes instrumentados executados.
 - Não cria código, não altera ficheiros Kotlin, nem migrações reais.
-- Mantém explícito o que é “proposta a validar” versus “decisão consolidada”
+- Mantém explícito o que é “proposta a validar” versus “decisão consolidada”. A baseline funcional não equivale à aprovação do esquema físico.
 
 ## Status final recomendado
 
-A proposta está pronta para revisão independente, mas continua dependente de validação funcional dos pontos listados no documento de pendências.
+A baseline funcional PO-01 a PO-13 está consolidada. O próximo gate é produzir e rever o esquema físico candidato, reconciliado com a fundação Room v4 existente; a proposta continua NÃO APROVADA até aprovação formal.
 
 
 ## Limites de propriedade e transferência na V1.0
@@ -141,3 +141,11 @@ O livro local recebe `sequencia_livro` monotónica e imutável no instante de co
 ### Idempotência e fila offline
 
 `offline_eventos` é uma outbox persistente, não uma segunda fonte de stock. A identidade/hash do evento cobre o envelope semântico completo; repetições idênticas devolvem o resultado anterior, enquanto reutilização de chave ou sequência com conteúdo diferente gera conflito append-only e nunca reaplica efeitos. A ordem é garantida apenas dentro de cada instalação; sequências locais de dispositivos diferentes não são comparáveis. O worker usa lease/token e não ultrapassa evento anterior pendente, falhado ou suspeito.
+
+
+## Regras vinculativas PO-03 a PO-05 para a modelagem
+
+- Abertura inicial: cada linha com quantidade positiva exige localização física activa pertencente ao armazém da sessão e ao estabelecimento do produto; se a sessão definir sector, a localização pertence a esse sector. Quantidade zero é rejeitada como linha contabilística e não gera movimento. A sessão só confirma com pelo menos uma linha positiva.
+- Permissões: atribuições explícitas por capacidade e escopo de estabelecimento, com restrição opcional a armazém/sector; fail-closed; negação explícita prevalece sobre qualquer concessão; nenhuma capacidade crítica é implícita pelo perfil Administrador.
+- Segunda aprovação: autoaprovação desactivada; separação de funções para operações críticas definidas no fecho PO-03 a PO-05; limites numéricos não são inventados e automações dependentes permanecem desactivadas enquanto não configuradas.
+- A estrutura física tem de garantir correspondência única entre item de abertura positivo e linha saldo_inicial, e a confirmação de sessão/itens/movimentos/vínculos/auditoria ocorre atomicamente.
