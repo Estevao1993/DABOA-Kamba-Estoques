@@ -285,11 +285,11 @@
   - `sessao_id INTEGER NOT NULL`
   - `produto_id INTEGER NOT NULL`
   - `lote_id INTEGER NULL`
-  - `localizacao_id INTEGER NULL`
+  - `localizacao_id INTEGER NOT NULL`
   - `quantidade_escala INTEGER NOT NULL`
   - `quantidade_original TEXT NOT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `sessao_id -> estoque_inicial_sessao.id`, `produto_id -> produtos.id`, `(produto_id, lote_id) -> lotes_produto(produto_id, id)`, `localizacao_id -> localizacoes.id`; compatibilidade de estabelecimento/armazém/localização validada por trigger
+- FKs: `sessao_id -> estoque_inicial_sessao.id`, `produto_id -> produtos.id`, `(produto_id, lote_id) -> lotes_produto(produto_id, id)`, `localizacao_id -> localizacoes.id`; compatibilidade de estabelecimento/armazém/sector e estado activo validada por trigger
 - UNIQUE: `(sessao_id, produto_id, lote_id, localizacao_id)`; complementar com triggers NULL-safe porque lote_id e localizacao_id são anuláveis
 - CHECK: `quantidade_escala >= 0`
 - Índices: `(sessao_id)`, `(produto_id)`
@@ -744,3 +744,10 @@ A relação `movimento_dependencias` com `tipo_relacao='saldo'` é criada no mom
 - CHECK: estado `aberto` exige `resolvido_por` e `resolvido_em` NULL; `resolvido`/`descartado` exigem ambos preenchidos.
 - Regra: payload/envelope recebido é append-only; apenas estado/resolução podem mudar com actor, instante e auditoria. O conflito nunca aplica stock nem altera o ack original. Campos de conteúdo do conflito e evento processado são imutáveis; evento e conflito não podem ser apagados.
 - Índices: `(evento_existente_id)`, `(estado)`, `(dispositivo_id_recebido, sequencia_local_recebida)`.
+
+
+## 3.24 Reforço PO-03 — abertura de stock com localização obrigatória
+
+Em estoque_inicial_item, localizacao_id é NOT NULL para todas as linhas contabilísticas. Cada linha deve ter quantidade_escala > 0; linhas zero são rejeitadas e não criam movimento. A localização deve estar activa, pertencer ao armazém da sessão e, se a sessão estiver limitada a sector, pertencer também a esse sector. O produto deve pertencer ao estabelecimento da sessão. A sessão não pode ser confirmada sem pelo menos uma linha positiva válida.
+
+A confirmação deve criar uma correspondência 1:1 entre cada item positivo e uma linha de movimento saldo_inicial, com FKs/UNIQUE e triggers que provem a pertença à sessão/cabeçalho, produto, lote, localização e igualdade exacta da quantidade. A sessão, itens, movimento, linhas, vínculos e auditoria são confirmados na mesma transacção. Esta regra de abertura não altera a entidade inventario_contagem nem o fluxo de contagem regular.
