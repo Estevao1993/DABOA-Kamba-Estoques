@@ -37,7 +37,7 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 - cabeçalhos sem linhas podem permanecer em `rascunho` ou ser cancelados, mas nunca podem ser confirmados nem participar no saldo
 - linhas só podem ser inseridas, alteradas ou removidas enquanto o movimento pai estiver em `rascunho`; após sair desse estado, o detalhe é imutável e correcções são registadas por evento compensatório
 - `quantidade_escala`, `fator_snapshot_numerador` e `fator_snapshot_denominador` não devem mudar após confirmação
-- idempotência de cada pedido/evento é protegida por `offline_eventos.external_id` e `payload_sha256`; `external_id` de entidades de negócio permanece único na respectiva tabela.
+- idempotência de cada pedido/evento é protegida por `offline_eventos.external_id` e `envelope_sha256`; `external_id` de entidades de negócio permanece único na respectiva tabela.
 - `entrada`, `transferencia_entrada`, `ajuste_pos` e `saldo_inicial` exigem destino preenchido e origem NULL
 - `saida`, `transferencia_saida`, `perda`, `desperdicio` e `ajuste_neg` exigem origem preenchida e destino NULL
 - `inventario` fica reservado para compatibilidade histórica; novas contagens usam `inventario_sessao`/`inventario_contagem`, e só uma divergência aprovada gera movimento `ajuste_pos` ou `ajuste_neg`
@@ -143,7 +143,7 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 
 ## 5.5 Regras de unicidade e idempotência
 
-- `offline_eventos.external_id` é a chave idempotente do evento e não muda entre tentativas; `payload_sha256` detecta reutilização indevida da mesma chave com conteúdo diferente.
+- `offline_eventos.external_id` é a chave idempotente do evento e não muda entre tentativas; `envelope_sha256` detecta reutilização indevida da mesma chave com conteúdo diferente.
 - `external_id` nas entidades de negócio é um identificador externo estável, único dentro da respectiva tabela; não presumir unicidade global entre tabelas diferentes.
 - `referencia_externa` é referência de negócio/importação, não chave idempotente. Não aplicar UNIQUE isolado nem assumir que valores iguais de origens diferentes representam a mesma operação. Uma futura integração que precise de deduplicar referências exige namespace `origem_externa` e constraint composta.
 - Calcular `envelope_sha256` sobre identidade completa e conteúdo imutável do evento, não apenas sobre `payload_json`.
