@@ -309,6 +309,7 @@
   - `observacao TEXT NULL`
 - FKs: `transferencia_id -> transferencias_estoque.id`, `usuario_id -> usuarios.id`
 - UNIQUE: `external_id`
+- UNIQUE: `(id, transferencia_id)` quando necessário para FKs compostas de contexto de transferência.
 - CHECK: `tipo_movimento IN ('entrada','saida','transferencia_saida','transferencia_entrada','perda','desperdicio','ajuste_pos','ajuste_neg','inventario','reversao','saldo_inicial')` (`inventario` fica reservado para compatibilidade histórica e não deve ser usado em novos movimentos confirmados com impacto no saldo; a contagem pertence a `inventario_sessao`/`inventario_contagem`, e a diferença aprovada gera `ajuste_pos` ou `ajuste_neg`).
 - CHECK: `estado IN ('rascunho','confirmado','cancelado','pendente_revisao','revertido')`
 - Regra de ciclo de vida: o cabeçalho nasce em `rascunho`; não pode ser inserido directamente em `confirmado`.
@@ -367,7 +368,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `created_at TEXT NOT NULL`
 - FKs: `produto_id -> produtos.id`, `movimento_saida_id -> movimentos_estoque.id`, `movimento_entrada_id -> movimentos_estoque.id`, `usuario_solicitante_id -> usuarios.id`, `usuario_confirmou_id -> usuarios.id`
 - UNIQUE: `external_id`
-- CHECK: `estado IN ('agendada','expedida','em_transito','recebida','cancelada','rejeitada')`
+- CHECK: `estado IN ('agendada','expedida','em_transito','recebida','cancelada','rejeitada','revertida')`
 - CHECK: `movimento_saida_id <> movimento_entrada_id`
 - Índices: `(estado)`, `(produto_id, data_operacao)`, `(usuario_solicitante_id)`
 
@@ -402,7 +403,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `created_at TEXT NOT NULL`
 - FKs: `movimento_origem_id -> movimentos_estoque.id`, `movimento_dependente_id -> movimentos_estoque.id`
 - UNIQUE: `(movimento_origem_id, movimento_dependente_id, tipo_relacao)`
-- CHECK: `tipo_relacao IN ('reversao','ajuste','inventario','transferencia','consumo')`
+- CHECK: `tipo_relacao IN ('reversao','ajuste','inventario','transferencia','consumo','saldo')`
 - CHECK: `estado IN ('ativa','resolvida','bloqueada')`
 - Índices: `(movimento_origem_id)`, `(movimento_dependente_id)`
 
@@ -467,7 +468,6 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `movimento_id INTEGER NOT NULL`
   - `divergencia_id INTEGER NULL`
   - `tipo_ajuste TEXT NOT NULL`
-  - `quantidade_escala INTEGER NOT NULL`
   - `motivo TEXT NOT NULL`
   - `estado TEXT NOT NULL DEFAULT 'pendente'`
   - `usuario_id INTEGER NOT NULL`
@@ -491,9 +491,10 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `usuario_id INTEGER NOT NULL`
   - `created_at TEXT NOT NULL`
 - FKs: `movimento_original_id -> movimentos_estoque.id`, `movimento_reversao_id -> movimentos_estoque.id`, `usuario_id -> usuarios.id`
-- UNIQUE: `(movimento_original_id, movimento_reversao_id)`
-- CHECK: `tipo_reversao IN ('total','parcial','compensatoria')`
+- UNIQUE: `(movimento_original_id, movimento_reversao_id)`, `(movimento_original_id)`, `(movimento_reversao_id)`, `(id, movimento_original_id, movimento_reversao_id)`
+- CHECK: `tipo_reversao = 'total'` (V1.0; parcial e compensatória avulsa não são permitidas por esta entidade)
 - CHECK: `estado IN ('pendente','aprovada','rejeitada','cancelada')`
+- Regra: original e reversão são cabeçalhos distintos; o original permanece `confirmado` no livro, e a relação aprovada indica que foi integralmente compensado. O estado `revertido` do cabeçalho não deve ser usado para retirar o original do cálculo do saldo.
 - Índices: `(movimento_original_id)`, `(movimento_reversao_id)`
 
 ## 3.29 Entidade: `auditoria_eventos`
@@ -627,3 +628,29 @@ A quantidade não faz parte da identidade. Se o mesmo produto/lote/localização
 
 
 Complemento de permissões: usuario_permissoes tem perfil_id anulável. Quando perfil_id é NULL, a linha representa uma permissão atribuída directamente ao utilizador. A identidade (usuario_id, perfil_id, permissao_id) também precisa de triggers NULL-safe INSERT/UPDATE, para impedir duplicação de uma permissão directa ou de uma permissão associada ao mesmo perfil.
+
+
+## 3.35 Entidade: `reversao_linhas`
+
+- Finalidade: provar a correspondência exacta, individual e obrigatória entre cada linha do movimento original e cada linha do movimento de reversão.
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `revertes_movimento_id INTEGER NOT NULL`
+  - `movimento_original_id INTEGER NOT NULL`
+  - `linha_original_id INTEGER NOT NULL`
+  - `movimento_reversao_id INTEGER NOT NULL`
+  - `linha_reversao_id INTEGER NOT NULL`
+  - `created_at TEXT NOT NULL`
+- Chaves candidatas e FKs:
+  - `movimento_linhas` declara `UNIQUE(movimento_id, id)` para suportar referências compostas.
+  - `revertes_movimento` declara `UNIQUE(id, movimento_original_id, movimento_reversao_id)`.
+  - FK `(revertes_movimento_id, movimento_original_id, movimento_reversao_id) -> revertes_movimento(id, movimento_original_id, movimento_reversao_id)`.
+  - FK `(movimento_original_id, linha_original_id) -> movimento_linhas(movimento_id, id)`.
+  - FK `(movimento_reversao_id, linha_reversao_id) -> movimento_linhas(movimento_id, id)`.
+- UNIQUE: `linha_original_id`, `linha_reversao_id`; cada linha original e cada linha compensatória só pode participar numa correspondência.
+- Regras: a linha original pertence ao cabeçalho original; a compensatória pertence ao cabeçalho de reversão; produto, lote NULL-safe, quantidade_escala, quantidade_original, apresentação, conversão e snapshots são iguais; origem e destino são exactamente invertidas.
+- Ciclo de vida: inserir/alterar correspondências apenas enquanto o cabeçalho de reversão está em `rascunho`; após confirmação, relação e mapa ficam imutáveis.
+- A confirmação exige que todas as linhas do original e todas as linhas da reversão tenham exactamente uma correspondência. Não aceitar linhas extra, em falta ou duplicadas.
+- Índices: `(revertes_movimento_id)`, `(movimento_original_id, linha_original_id)`, `(movimento_reversao_id, linha_reversao_id)`.
+
+A relação `movimento_dependencias` com `tipo_relacao='saldo'` é criada no momento de confirmação de um movimento normal para cada movimento já confirmado que partilhe pelo menos um balde de stock (produto, lote NULL-safe e localização). É uma guarda conservadora de ordem de reversão: se houver dependência `saldo` activa, o movimento anterior não pode ser revertido até os dependentes serem revertidos e as respectivas relações passarem a `resolvida`.
