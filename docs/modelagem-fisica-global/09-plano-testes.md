@@ -66,28 +66,28 @@ Este plano tem como objetivo validar a integridade, a precisão, as transações
 
 ### 9.2.8 Estoque negativo
 
-- qualquer débito que produza saldo negativo é rejeitado na contenção V1.0 actual, incluindo saída, perda, desperdício e ajuste negativo;
-- nenhuma excepção é activada até decisão explícita do Product Owner sobre tipos, limites, permissões, motivo, aprovação e auditoria;
-- o teste de saldo negativo só pode ser alterado depois da decisão funcional formal; não inferir permissão a partir de alerta ou perfil.
+- qualquer débito que produza saldo negativo é rejeitado na V1.0, incluindo saída, transferência, perda, desperdício, ajuste negativo e reversão;
+- não existe excepção de saldo negativo na V1.0; ocorrência física excedente é registada sem efeito no livro até investigação e reconciliação.
 
-### 9.2.8A Concorrência de saldo e política negativa
+### 9.2.8A Concorrência de saldo e política não-negativa
 
 - saldo disponível 10; duas saídas concorrentes de 7 para o mesmo balde → apenas uma confirma; a segunda relê o saldo sob transacção de escrita e é rejeitada;
 - duas confirmações concorrentes de 6 e 4 sobre saldo 10 → ambas podem confirmar serialmente e saldo final é zero;
 - tentativa de confirmar débito após leitura de saldo desactualizada → transacção revalida e rejeita se o saldo já foi consumido;
 - saldo insuficiente não atribui sequência de livro, não confirma cabeçalho/linhas, não actualiza cache nem regista auditoria de sucesso;
-- perda, desperdício ou ajuste negativo que produza saldo negativo → rejeitados enquanto não existir política de excepção aprovada;
+- perda, desperdício ou ajuste negativo que produza saldo negativo → rejeitados em todos os casos V1.0;
 - UI/ViewModel informar saldo suficiente não permite confirmar débito quando a verificação transaccional encontrar saldo insuficiente;
 - falha após obtenção do lock, durante escrita de linhas ou antes da confirmação → rollback integral e nenhum saldo parcial.
 
-### 9.2.8B Transferência em trânsito e conservação — bloqueado por decisão de produto
+### 9.2.8B Transferência em trânsito e conservação — baseline documental decidida, execução pendente
 
-- depois de aprovada a representação de trânsito (localização/balde próprio ou custódia explicitamente ligada às linhas expedidas), testar que a saída confirmada permanece reconciliável como trânsito e não como stock disponível na origem/destino;
-- depois da recepção confirmada, testar entrada exactamente uma vez e baixa correspondente da custódia/trânsito;
-- cancelamento/rejeição antes da expedição não altera o livro;
-- falha ou repetição da recepção não duplica a entrada;
-- total por estabelecimento reconcilia stock em localizações e custódia em trânsito sem duplicação;
-- até a representação ser aprovada, estes casos são critérios pendentes, não testes aprovados nem comportamento implementado.
+- após expedição, saldo deve permanecer na localização transitória exclusiva da transferência, sem disponibilidade na origem/destino;
+- recepção integral debita a mesma localização transitória e credita destino exactamente uma vez;
+- cancelamento antes da expedição não altera o livro; cancelamento depois da expedição é rejeitado;
+- falha/repetição de expedição ou recepção não duplica efeitos;
+- total por estabelecimento reconcilia localizações físicas e baldes transitórios sem duplicação;
+- divergência bloqueia recepção e mantém custódia; recepção parcial é rejeitada na V1.0;
+- estes são critérios de teste planeados; não constituem testes executados nem comportamento já implementado.
 
 ### 9.2.9 Lotes e validade
 
