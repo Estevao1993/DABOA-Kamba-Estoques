@@ -171,3 +171,16 @@ Este plano de testes é uma proposta para garantia e homologação futuras. Não
 
 - produto com categoria do mesmo estabelecimento → aceite; categoria de outro estabelecimento → rejeitado; categoria NULL → aceite.
 - sessão de estoque inicial limitada a sector do próprio armazém → aceite; sector de outro armazém → rejeitado; sector NULL → aceite.
+
+
+## 9.7 Testes de unicidade NULL-safe
+
+- duas localizações no mesmo armazém, sem sector, com o mesmo código → segunda rejeitada.
+- duas localizações no mesmo armazém e mesmo sector, com o mesmo código → segunda rejeitada.
+- mesmo código em sectores diferentes do mesmo armazém → aceite, se a política de código for local ao sector.
+- UPDATE de localização para identidade já existente → rejeitado; actualizar a própria linha sem colisão → aceite.
+- dois itens de estoque inicial com mesma sessão/produto e lote NULL/localização NULL → segundo rejeitado.
+- dois itens de estoque inicial com mesma sessão/produto/lote e localização NULL → segundo rejeitado.
+- item com mesma sessão/produto/lote mas localização diferente → aceite.
+- duas contagens com mesma sessão/produto/localização e lote NULL → segunda rejeitada.
+- UPDATE que transforma uma identidade distinta numa identidade duplicada → rejeitado.
