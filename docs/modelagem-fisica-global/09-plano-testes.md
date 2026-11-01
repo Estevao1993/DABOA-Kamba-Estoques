@@ -160,6 +160,23 @@ Em todos os testes, o comportamento esperado inclui:
 - ausência de edição silenciosa
 - transação atómica ou rollback total
 
+## 9.3A Testes de autorização, separação de funções e auditoria
+
+- utilizador inactivo/bloqueado tenta confirmar operação → rejeitada mesmo que a UI apresente a acção;
+- permissão inactiva ou perfil inactivo → não autoriza operação;
+- ausência de concessão positiva inequívoca → rejeitada (fail-closed);
+- permissão directa e permissões herdadas de perfis entram em conflito → resultado segue apenas a precedência formal aprovada; enquanto não definida, teste permanece bloqueado como decisão funcional, sem assumir precedência;
+- permissão atribuída para um estabelecimento não autoriza outro escopo quando o modelo de escopo estiver definido;
+- actor sem permissão tenta ajustar, reverter, alterar permissões, executar override FEFO/validade, exportar ou restaurar → rejeitado e auditado;
+- alteração de permissões regista actor, alvo, estado anterior/novo, resultado e motivo; falha na auditoria faz rollback da alteração;
+- tentativa de UPDATE ou DELETE em `auditoria_eventos` → trigger rejeita;
+- falha ao inserir evento de auditoria de uma operação crítica → rollback integral da operação;
+- acção autenticada sem actor válido → rejeitada; evento de sistema sem utilizador identifica origem técnica;
+- payload de auditoria não contém senha, hash de senha, PIN, token ou segredo;
+- solicitante tenta aprovar a própria operação quando separação de funções estiver activa → rejeitado;
+- segundo aprovador distinto aprova operação pendente → aceite apenas quando a política de segunda aprovação estiver formalmente definida;
+- tentativa de auto-elevação de privilégios ou remoção do último administrador → comportamento bloqueado até política formal de gestão de emergência/recuperação ser aprovada.
+
 ## 9.4 Observações finais
 
 Este plano de testes é uma proposta para garantia e homologação futuras. Não deve ser interpretado como evidência de testes executados na main do repositório.
