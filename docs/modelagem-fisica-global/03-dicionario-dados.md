@@ -247,7 +247,7 @@
 
 ## 3.16 Entidade: `usuario_permissoes`
 
-- Finalidade: associação entre utilizadores, perfis e permissões; perfil_id NULL representa atribuição directa e perfil_id preenchido representa concessão associada ao perfil ao utilizador indicado
+- Finalidade: associação entre utilizadores, perfis e permissões; perfil_id NULL representa atribuição directa e perfil_id preenchido representa concessão associada ao perfil ao utilizador indicado; perfil_id NULL representa atribuição directa e perfil_id preenchido representa concessão associada ao perfil ao utilizador indicado
 - Campos:
   - `id INTEGER PRIMARY KEY AUTOINCREMENT`
   - `usuario_id INTEGER NOT NULL`
