@@ -209,3 +209,18 @@ Os testes instrumentados devem validar INSERT e UPDATE em todas as combinações
 
 
 Acrescentar TR_USUARIO_PERMISSOES_UNICA_BI e TR_USUARIO_PERMISSOES_UNICA_BU à instalação de triggers em onCreate e às migrações que criem/alterem usuario_permissoes. Antes de instalar, identificar duplicados NULL-safe e encaminhar para revisão, sem apagar atribuições automaticamente.
+
+
+## 7.14 Implementação Room de correspondência e reversão
+
+- `MovimentoLinhaEntity` declara `Index(value = ["movimento_id", "id"], unique = true)` para ser chave candidata das FKs compostas.
+- `RevertesMovimentoEntity` declara índices UNIQUE individuais em `movimento_original_id` e `movimento_reversao_id`, além de UNIQUE `(id, movimento_original_id, movimento_reversao_id)`; `tipo_reversao` limitado a `total` na V1.0.
+- Criar `ReversaoLinhaEntity` com FKs compostas para `revertes_movimento(id, movimento_original_id, movimento_reversao_id)` e para `movimento_linhas(movimento_id,id)` em ambos os lados. Índices UNIQUE em `linha_original_id` e `linha_reversao_id`.
+- Triggers BEFORE INSERT/UPDATE em `reversao_linhas` verificam a pertença das linhas aos cabeçalhos relacionados, original confirmado, compensação em rascunho, igualdade de produto/lote/quantidade/texto/apresentação/conversão/snapshot e inversão exacta das localizações.
+- Trigger BEFORE UPDATE OF estado para confirmar uma reversão exige contagem de correspondências igual à contagem de linhas dos dois cabeçalhos; não pode existir linha sem par.
+- Triggers impedem UPDATE/DELETE de relações e mapas após a confirmação. O cabeçalho original mantém `confirmado`; não usar `revertido` para excluir o evento do livro.
+- Na confirmação de movimento normal, inserir relações `movimento_dependencias` de tipo `saldo` com todos os movimentos já confirmados que partilhem produto, lote NULL-safe e localização. A criação ocorre na mesma transacção e usa `INSERT ... SELECT ... WHERE EXISTS` para detectar qualquer intersecção entre linhas; uma relação por par de cabeçalhos é suficiente.
+- A confirmação de reversão é bloqueada se existir dependência `saldo` activa do original. Ao aprovar, resolver as dependências em que o original era `movimento_dependente_id`.
+- Para transferência, criar e validar as duas reversões no mesmo `RoomDatabase.withTransaction`; actualizar o agregado para `revertida` apenas depois de ambos os cabeçalhos estarem confirmados e os mapas completos. Trigger BEFORE UPDATE do estado do agregado valida os dois pares de cabeçalhos e mapas. A consulta de saldo inclui reversões de transferência apenas quando `transferencias_estoque.estado='revertida'`.
+- Falha de qualquer validação ou de qualquer perna deve reverter todos os INSERT/UPDATE da operação. Não usar chamadas separadas fora da mesma transacção.
+- Instalar os triggers em `RoomDatabase.Callback.onCreate` e nas migrações aplicáveis. Migrações devem detectar relações históricas ambíguas ou reversões já existentes sem mapa e encaminhar para revisão; nunca fabricar pares por ordem.
