@@ -543,21 +543,26 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 
 ## 3.30 Entidade: `backup_metadados`
 
-- Finalidade: metadados de cópia de segurança e restauração
-- Campos:
+- Finalidade: manifesto e metadados de cópia de segurança e restauração; não representa o conteúdo da cópia nem prova, isoladamente, que ela é recuperável.
+- Campos actualmente propostos:
   - `id INTEGER PRIMARY KEY AUTOINCREMENT`
   - `external_id TEXT UNIQUE NOT NULL`
   - `tipo_backup TEXT NOT NULL`
   - `arquivo_path TEXT NOT NULL`
   - `sha256 TEXT NOT NULL`
   - `estado TEXT NOT NULL DEFAULT 'criado'`
-  - `criado_por INTEGER NOT NULL`
+  - `criado_por INTEGER NULL`
   - `criado_em TEXT NOT NULL`
   - `verificado_em TEXT NULL`
-- FK: `criado_por -> usuarios.id`
+- FK: `criado_por -> usuarios.id` (NULL apenas para execução genuinamente automática/sistema, cuja origem técnica deve ser registada).
 - CHECK: `tipo_backup IN ('manual','automatico','recuperacao')`
 - CHECK: `estado IN ('criado','validado','falhou','restaurado')`
 - Índices: `(criado_por)`, `(estado)`
+- Integridade: SHA-256 calculado sobre os bytes exactos do ficheiro final, depois de concluída a escrita; nunca sobre caminho, nome ou conteúdo ainda em escrita.
+- Lacunas de manifesto: versão de schema/aplicação, versão de formato, tamanho em bytes, instante/corte consistente, identificador de instalação/base, algoritmo de hash versionado, origem/destino do backup, resultado detalhado de validação e referência à cópia anterior à restauração não estão modelados.
+- `arquivo_path` é caminho local e não garante sobrevivência à perda/avaria do dispositivo; a política de destino externo, exportação e retenção está pendente.
+- A entidade não define encriptação, gestão/recuperação de chaves, nem protecção contra substituição maliciosa do ficheiro e do próprio SHA-256. Hash de integridade não é assinatura/autenticação.
+- Estados `validado` e `restaurado` precisam de transições e evidências distintas: validação do ficheiro não significa restauração concluída, e restauração concluída não substitui o manifesto original.
 
 ## 3.31 Entidade: `offline_eventos`
 
