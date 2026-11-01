@@ -57,14 +57,13 @@ A arquitectura física tenta reduzir ambiguidade, preservar histórico, impedir 
 
 ## Regras de representação decimal exacta em SQLite
 
-- Não usar Float nem Double para stock.
-- Preferir Integer escalado por produto e por unidade-base.
-- Escala recomendada para V1.0: 3 casas decimais na unidade-base.
-- Quantidade em stock armazenada como `quantidade_escala = quantidade_base * 1000` quando a quantidade tiver precisão até 3 casas decimais.
-- Para contagem inteira, `quantidade_escala` é equivalente a `quantidade`.
-- `quantidade_escala` deve ser sempre inteiro.
-- Cada produto ou unidade-base define a sua precisão permitida, com limite de 0 a 3 casas decimais.
-- Se a operação gerar mais do que a precisão permitida, a operação falha explicitamente, sem arredondamento silencioso.
+- Não usar `Float` nem `Double` para stock.
+- Todas as quantidades, incluindo contáveis, mensuráveis e de lote, devem guardar-se em `INTEGER` escalado por unidade-base com factor de escala `1000`.
+- Regra de escala: `quantidade_escala = quantidade_base * 1000` para qualquer valor com precisão até 3 casas decimais.
+- Em contagem inteira, `quantidade_escala` continua em escala 1000; por exemplo: `13` unidades => `13000` e `1` unidade => `1000`.
+- Cálculo exacto: todas as operações de soma, subtracção, conversão, saldo e comparação usam inteiros em escala 1000; nunca `Float`/`Double`.
+- Precisão limite: `0` a `3` casas decimais. Qualquer resultado fora desse limite falha explicitamente, sem arredondamento nem truncamento silencioso.
+- Overflow: validar antes da gravação; se a soma, conversão ou saldo exceder o intervalo seguro do `INTEGER` em SQLite, a operação é bloqueada.
 - Qualquer valor fora da escala 1000 deve ser rejeitado antes de gravar.
 
 ## Separação entre cabeçalho e linhas de movimento
@@ -78,7 +77,9 @@ A duplicação de identidade e de quantidade deve ser evitada:
 
 - o cabeçalho guarda o contexto do movimento;
 - a linha guarda o detalhe do item movimentado;
-- a quantidade e o produto não devem aparecer em ambos os níveis como dados redundantes.
+- o cabeçalho não repete produto, lote, localização nem quantidade;
+- o valor operacional vive apenas em `movimento_linhas` em escala 1000;
+- a agregação do detalhe é a fonte para saldo, reversão e auditoria.
 
 ## Limites desta proposta
 

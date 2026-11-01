@@ -2,12 +2,14 @@
 
 ## 3.1 Convenções do dicionário
 
-- todas as quantidades em stock mantêm-se em `INTEGER` escalado na unidade-base
+- todas as quantidades em stock mantêm-se em `INTEGER` escalado na unidade-base, com factor de escala `1000` em todas as quantidades, incluindo contáveis, mensuráveis e de lote
 - `NULL` significa “sem valor” e não “zero”
 - `DEFAULT` assume valor de caso normal
 - cada tabela deve ter índices em campos de pesquisa e filtros comuns
 - todas as FK devem ser validadas por integridade referencial
 - a precisão decimal máxima é `3`, sem arredondamento silencioso em qualquer cálculo
+- qualquer operação que exceda a precisão permitida ou o intervalo seguro do `INTEGER` falha explicitamente antes de gravar
+- todos os cálculos de stock usam escala `1000`, sem `Float` nem `Double`, com resultados inteiros e exactos
 
 ## 3.2 Entidade: `estabelecimentos`
 
@@ -306,7 +308,7 @@
 - CHECK: `estado IN ('rascunho','confirmado','cancelado','pendente_revisao','revertido')`
 - Índices: `(usuario_id, data_operacao)`, `(transferencia_id)`, `(estado)`
 
-Observação: os dados de produto, lote, localização e quantidade de stock ficam em `movimento_linhas`; o cabeçalho não repete os dados operacionais do detalhe.
+Observação: os dados de produto, lote, localização e quantidade de stock ficam em `movimento_linhas`; o cabeçalho não repete os dados operacionais do detalhe. Em todas as linhas de stock a quantidade e as conversões são tratadas em escala `INTEGER × 1000`, nunca em `FLOAT`.
 
 ## 3.20 Entidade: `movimento_linhas`
 
@@ -324,7 +326,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `conversao_id INTEGER NULL`
   - `fator_snapshot TEXT NULL`
   - `observacao TEXT NULL`
-- FKs: `movimento_id -> movimentos_estoque.id`, `produto_id -> produtos.id`, `lote_id -> lotes_produto.id`, `localizacao_origem_id -> localizacoes.id`, `localizacao_destino_id -> localizacoes.id`, `apresentacao_id -> apresentacoes_produto.id`, `conversao_id -> conversoes_produto.id`
+- FKs: `movimento_id -> movimentos_estoque.id`, `produto_id -> produtos.id`, `lote_id -> lotes_produto.id`, `localizacao_origem_id -> localizacoes.id`, `localizacao_destino_id -> localizacoes.id`
 - UNIQUE: `(movimento_id, produto_id, lote_id, localizacao_origem_id, localizacao_destino_id)`
 - CHECK: `quantidade_escala <> 0`
 - Índices: `(movimento_id)`, `(produto_id, localizacao_origem_id)`, `(produto_id, localizacao_destino_id)`, `(lote_id)`
