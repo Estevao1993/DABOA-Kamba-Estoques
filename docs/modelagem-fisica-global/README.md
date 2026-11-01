@@ -85,3 +85,5 @@ A proposta incorpora a decisão técnica de propriedade e escopo operacional e a
 - inventário temporal: sequência local imutável do livro, snapshot esperado por linha de contagem e ajuste por delta sobre o saldo corrente
 
 - lotes: obrigatoriedade por produto, validade inclusiva, bloqueio de saída vencida e sugestão FEFO com override auditado
+
+- fila offline idempotente por envelope completo, conflitos append-only, lease/token e ordenação local por instalação
