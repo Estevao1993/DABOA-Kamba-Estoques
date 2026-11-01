@@ -28,6 +28,8 @@ O ERD estrutura a base em cinco grupos principais:
 - `apresentacoes_produto` 1:N `conversoes_produto`
 - `produtos` 1:N `lotes_produto`
 - `produtos` 1:N `estoque_inicial_item`
+- `estoque_inicial_sessao` 1:0..1 `movimentos_estoque` (cabeçalho saldo_inicial via movimento_id)
+- `estoque_inicial_item` 1:0..1 `movimento_linhas` (via movimento_linha_id; obrigatório após confirmação)
 - `produtos` 1:N `movimento_linhas`
 
 ### 4.2.3 Operações de stock
@@ -173,3 +175,10 @@ ERD note: `sequencia_livro` is a temporal watermark, not a foreign-key relations
 - `transferencias_estoque` 1:1 `localizacoes` de trânsito por `localizacao_transito_id` (UNIQUE); cada localização pertence ao armazém transitório do mesmo estabelecimento.
 - `movimento_linhas` da expedição liga localização física de origem à localização transitória; linhas de recepção ligam a mesma localização transitória ao destino físico.
 - Recepção integral é obrigatória na V1.0; divergência mantém a transferência em custódia até resolução explícita, sem crédito parcial ao destino.
+
+
+### 4.2.9 Correspondência da abertura inicial
+
+- `estoque_inicial_sessao` referencia no máximo um cabeçalho `movimentos_estoque` por movimento_id UNIQUE; quando confirmada, a referência é obrigatória e o cabeçalho tem tipo saldo_inicial.
+- Cada `estoque_inicial_item` referencia no máximo uma `movimento_linhas` por movimento_linha_id UNIQUE; quando a sessão é confirmada, cada item positivo tem exactamente uma linha.
+- Triggers provam que a linha pertence ao cabeçalho da sessão e que produto/lote/localização/quantidade coincidem; não pode haver linhas extra nem itens sem linha.
