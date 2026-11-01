@@ -6,13 +6,17 @@ O sistema deve tratar cada operação crítica como uma transação atómica. A 
 
 ## 6.2 Cálculo do saldo
 
-A recomendação para a V1.0 é:
+A regra canónica para a V1.0 é calcular o saldo por balde de stock, identificado por `(produto_id, lote_id NULL-safe, localizacao_id)`, a partir exclusivamente das linhas de movimentos confirmados:
 
-- `saldo_efectivo = somatório de movimentos confirmados normalizados`
-- `esperado = estoque_inicial + entradas + recebimentos − saídas − perdas − desperdícios − ajustes negativos + ajustes positivos`
-- `diferenca = contado − esperado`
+- cada linha cuja localização de destino corresponde ao balde soma `quantidade_escala`;
+- cada linha cuja localização de origem corresponde ao balde subtrai `quantidade_escala`;
+- `saldo_balde = soma(destinos) - soma(origens)`, usando sempre quantidades normalizadas em escala inteira;
+- `saldo_produto_armazem` e `saldo_produto_estabelecimento` são agregações dos baldes incluídos no respectivo escopo, nunca fontes de verdade independentes;
+- `diferenca_inventario = quantidade_contada_escala - quantidade_esperada_escala`; a contagem não entra directamente no livro.
 
-O histórico de `movimentos_estoque` continua a ser a fonte de verdade. Tabelas ou cache de saldo apenas materializam informação derivada.
+O tipo do movimento valida a direcção permitida, mas o sinal do saldo resulta da posição da linha (origem/destino), evitando somar duas vezes transferências, recebimentos ou abertura de stock. `saldo_inicial`, entradas, transferências recebidas e ajustes positivos acrescentam no destino; saídas, transferências expedidas, perdas, desperdícios e ajustes negativos retiram na origem; reversões usam a inversão exacta das linhas originais.
+
+O histórico de `movimentos_estoque`/`movimento_linhas` continua a ser a única fonte de verdade. `estoque_inicial_item`, contagens, relações de ajuste e caches são contexto/projecções e nunca podem ser somados novamente ao livro. A cache `lotes_produto.quantidade_ativa_escala` deve reconciliar com a soma dos baldes desse lote, sem substituir o livro.
 
 ## 6.3 Operação crítica: criação do estoque inicial
 
@@ -28,10 +32,16 @@ Transação:
 
 Garantias:
 
-- atomicidade
-- consistência
-- idempotência por `external_id`
-- auditoria do responsável
+- atomicidade de sessão, movimento, linhas, vínculos e auditoria;
+- idempotência por `external_id` e prevenção de uma segunda abertura confirmada para a mesma sessão;
+- correspondência explícita e exacta entre cada item de abertura com quantidade positiva e uma linha `saldo_inicial`; cada linha do movimento deve corresponder a um item, sem linhas extra, em falta ou duplicadas;
+- igualdade NULL-safe de produto/lote/localização e igualdade exacta da quantidade normalizada;
+- confirmação do movimento e da sessão na mesma transacção, com rollback integral se qualquer validação falhar;
+- auditoria do responsável.
+
+**Lacuna estrutural identificada:** o dicionário actual não declara FK/vínculo entre `estoque_inicial_sessao` e o cabeçalho `saldo_inicial`, nem entre `estoque_inicial_item` e `movimento_linhas`. A correspondência acima é requisito de integridade ainda não representado no schema e deve ser resolvida antes da aprovação física. A recomendação técnica é um vínculo único de sessão para cabeçalho e vínculo único de item para linha, com FKs e triggers que provem a pertença e a igualdade dos campos operacionais.
+
+**Lacuna funcional que exige decisão do Product Owner:** `estoque_inicial_item.localizacao_id` é anulável, mas uma linha `saldo_inicial` exige `localizacao_destino_id NOT NULL`. Um item positivo sem localização não pode ser representado no livro actual. Não converter NULL silenciosamente, nem inventar localização; definir se a localização passa a obrigatória ou se haverá localização operacional explícita de stock não alocado.
 
 ## 6.4 Operação crítica: confirmação de entrada
 
