@@ -285,3 +285,7 @@ Em usuario_permissoes, perfil_id NULL representa atribuição directa da permiss
 - Sessão fechada não é reaberta para editar snapshots ou apagar ajustes. Para nova verificação, criar nova sessão; correcções posteriores são novos movimentos auditáveis. O estado legado `reaberta` fica reservado e não deve ser usado na V1.0.
 
 - Para `ajustes_estoque` de inventário, a FK composta `(movimento_id, movimento_linha_id)` prova que a linha pertence ao cabeçalho indicado. Exigir exactamente uma linha no movimento de ajuste; a linha deve corresponder ao produto/lote/localização da contagem, com lote comparado por `IS`, origem/destino conforme o sinal e `quantidade_escala = ABS(delta)`. Rejeitar linhas extra, produto/lote/localização divergentes ou cabeçalho de outro tipo.
+
+- `offline_eventos` não pode ser apagado. Depois de `processado`, estado, `processed_at` e `resultado_json` são imutáveis; não remover nem substituir ack já confirmado.
+- `offline_eventos_conflitos` é append-only: impedir UPDATE de `evento_existente_id`, chave recebida, hash, envelope, motivo e `created_at`; permitir apenas transição controlada do estado de resolução, com actor/instante, e impedir DELETE.
+- O envelope hash inclui `source_clock` e `created_at` originais, que são capturados uma vez e não mudam em retries; não incluir status, lease, tentativas, erro ou resultado.
