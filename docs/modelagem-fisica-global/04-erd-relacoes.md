@@ -55,7 +55,10 @@ O ERD estrutura a base em cinco grupos principais:
 
 - `usuarios` 1:N `auditoria_eventos`
 - `usuarios` 0..N `backup_metadados` (`criado_por` é NULL apenas para backup automático genuinamente executado pelo sistema; a origem técnica fica auditada).
-- `usuarios` N:N `permissoes` via `usuario_permissoes`
+- `usuarios` N:N `permissoes` via `usuario_permissoes`, com escopo de estabelecimento/armazém/sector
+- `usuarios` 1:N `aprovacoes_operacao` como solicitante
+- `usuarios` 0..N `aprovacoes_operacao` como aprovador
+- `estabelecimentos` 1:N `usuario_permissoes` e `aprovacoes_operacao`; `armazens`/`sectores` restringem o escopo quando preenchidos
 
 ## 4.3 Diagrama textual do ERD
 
@@ -148,3 +151,12 @@ ERD note: `sequencia_livro` is a temporal watermark, not a foreign-key relations
 
 - `dispositivos_local` 1:N `offline_eventos`
 - `offline_eventos` 1:N `offline_eventos_conflitos` (evento original e tentativas de envelope conflitante)
+
+
+### 4.2.7 Aprovação e escopo de autorização
+
+- `estabelecimentos` 1:N `usuario_permissoes`; cada atribuição pertence obrigatoriamente a um estabelecimento.
+- `armazens` 0..N `usuario_permissoes`; quando preenchido, restringe a atribuição ao armazém.
+- `sectores` 0..N `usuario_permissoes`; quando preenchido, restringe a atribuição ao sector do armazém indicado.
+- `usuarios` 1:N `aprovacoes_operacao` como solicitante e 0..N como aprovador; solicitante e aprovador têm de ser distintos.
+- `aprovacoes_operacao` referencia a operação protegida por tipo + entidade_tipo + entidade_id, validada por trigger, e conserva hash/versionamento do payload aprovado.
