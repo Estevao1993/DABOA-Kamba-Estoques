@@ -453,3 +453,12 @@ Foi executado um protótipo SQL mínimo em SQLite 3.46.1 para sequência por dis
 - falha ao criar localização ou cabeçalho de movimento → rollback da transferência e de todos os recursos criados;
 - associar movimento de outra transferência ou usar o mesmo cabeçalho como saída e entrada → rejeitado;
 - cancelar transferência agendada → sem efeito no livro; cancelar depois de expedida → rejeitado.
+
+
+- sessão confirmada sem movimento_id → rejeitada;
+- item de sessão confirmada sem movimento_linha_id → rejeitado;
+- movimento_id que não referencia cabeçalho saldo_inicial → rejeitado;
+- movimento_linha_id pertencente a outro cabeçalho → rejeitado;
+- item e linha com produto/lote/localização/quantidade divergentes → rejeitado;
+- movimento saldo_inicial com linha extra ou item sem linha → rollback;
+- tentativa de reutilizar movimento_id ou movimento_linha_id noutra sessão/item → UNIQUE rejeita.
