@@ -1,105 +1,118 @@
-# 05. Regras de integridade e constraints
+# 04. ERD e relações
 
-## 5.1 Princípio geral
+## 4.1 Visão geral
 
-A base deve garantir que qualquer operação de negócio seja consistente, auditável e reversível. O sistema deve rejeitar operações que violam regras de domínio e preservar o histórico do que já foi confirmado.
+O ERD estrutura a base em cinco grupos principais:
 
-## 5.2 Regras de integridade por domínio
+1. Catálogo institucional
+2. Catálogo de produto e unidades
+3. Operações de stock
+4. Inventário e ajustes
+5. Segurança e auditoria
 
-### Quantidades e precisão
+## 4.2 Cardinalidades principais
 
-- Nenhuma quantidade em estoque deve ser armazenada em `Float` ou `Double`
-- A conversão deve operar em escala decimal exacta
-- O produto define a precisão máxima aceitável
-- Qualquer valor fora do intervalo válido deve falhar a transação
-- O saldo nunca deve ser calculado fora do contexto do movimento histórico
+### 4.2.1 Estabelecimentos e estruturas organizacionais
 
-### Conversões
+- `estabelecimentos` 1:N `armazens`
+- `armazens` 1:N `sectores`
+- `armazens` 1:N `localizacoes`
+- `sectores` 1:N `localizacoes`
+- `estabelecimentos` 1:N `categorias`
+- `estabelecimentos` 1:N `produtos`
 
-- `conversoes_produto` guarda factor exacto e versionado
-- `fator_base` deve ser positivo
-- a versão de conversão usada em movimento confirmado é imutável
-- conversão de dimensão diferente deve ser rejeitada sem regra específica validada
+### 4.2.2 Produtos, unidades e conversões
 
-### Movimentos
+- `dimensoes` 1:N `unidades_medida`
+- `produtos` 1:N `apresentacoes_produto`
+- `apresentacoes_produto` 1:N `conversoes_produto`
+- `produtos` 1:N `lotes_produto`
+- `produtos` 1:N `estoque_inicial_item`
+- `produtos` 1:N `movimentos_estoque`
 
-- `movimentos_estoque.estado` não pode ser alterado para `confirmado` em operação de revisão sem registo de reversão adicional
-- `quantidade_escala` em movimento confirmado nunca pode ser alterado
-- não deve existir duplicação pela mesma referência externa sem idempotência
+### 4.2.3 Operações de stock
 
-### Transferências
+- `movimentos_estoque` 1:N `movimento_linhas`
+- `movimentos_estoque` N:1 `usuarios`
+- `movimentos_estoque` N:1 `transferencias_estoque` (opcional, para transferências)
+- `transferencias_estoque` 1:N `transferencia_etapas`
+- `transferencias_estoque` 1:2 `movimentos_estoque` por meio de `movimento_saida_id` e `movimento_entrada_id`
+- `movimentos_estoque` 1:N `movimento_dependencias` (origem)
+- `movimentos_estoque` 1:N `movimento_dependencias` (dependente)
 
-- a operação deve ser atómica entre origem e destino
-- a etapa `transito` deve manter a identidade da transferência
-- a origem e o destino devem referenciar o mesmo `transferencia_id`
+### 4.2.4 Inventário e divergência
 
-### Inventário
+- `inventario_sessao` 1:N `inventario_contagem`
+- `inventario_contagem` 1:N `inventario_divergencia`
+- `movimentos_estoque` 1:N `ajustes_estoque`
+- `movimentos_estoque` 1:N `revertes_movimento` (movimento original)
+- `movimentos_estoque` 1:N `revertes_movimento` (movimento reverter)
 
-- contagem e ajuste são separadas
-- a contagem nunca deve reescrever movimentos anteriores
-- o ajuste deve preservar o corte da sessão e revalidar movimentos seguintes
+### 4.2.5 Segurança e auditoria
 
-### Lotes e validade
+- `usuarios` 1:N `auditoria_eventos`
+- `usuarios` 1:N `backup_metadados`
+- `usuarios` N:N `permissoes` via `usuario_permissoes`
 
-- lote deve ser opcional por produto, mas quando exigido deve ser obrigatório em movimento e contagem
-- lote vencido deve bloquear saída normal por defeito
-- a saída por lote não deve misturar lote diferente num agregado sem intenção explícita
+## 4.3 Diagrama textual do ERD
 
-### Usuários e permissões
+```text
+ESTABELECIMENTOS
+  ├── ARMAZENS
+  │    ├── SECTORES
+  │    │    └── LOCALIZACOES
+  │    └── LOCALIZACOES
+  ├── CATEGORIAS
+  └── PRODUTOS
+        ├── APRESENTACOES_PRODUTO
+        │     └── CONVERSOES_PRODUTO
+        ├── LOTES_PRODUTO
+        ├── ESTOQUE_INICIAL_ITEM
+        ├── MOVIMENTOS_ESTOQUE
+        │     ├── MOVIMENTO_LINHAS
+        │     ├── AJUSTES_ESTOQUE
+        │     ├── REVERTES_MOVIMENTO
+        │     └── MOVIMENTO_DEPENDENCIAS
+        └── MOVIMENTO_DEPENDENCIAS
 
-- ser administrador não concede permissões críticas por omissão
-- a validação de autorização deve acontecer no ponto de confirmação
-- o log de auditoria deve registar quem autorizou a ação e em que momento
+TRANSFERENCIAS_ESTOQUE
+  ├── MOVIMENTOS_ESTOQUE (saida)
+  ├── MOVIMENTOS_ESTOQUE (entrada)
+  └── TRANSFERENCIA_ETAPAS
 
-## 5.3 CHECK constraints recomendados
+INVENTARIO_SESSAO
+  └── INVENTARIO_CONTAGEM
+        └── INVENTARIO_DIVERGENCIA
 
-### Genericos
+USUARIOS
+  ├── PERFIS
+  ├── PERMISSOES
+  ├── USUARIO_PERMISSOES
+  ├── AUDITORIA_EVENTOS
+  ├── BACKUP_METADADOS
+  └── OFFLINE_EVENTOS
+```
 
-- `CHECK(estado IN (...))`
-- `CHECK(created_at IS NOT NULL)`
-- `CHECK(data_operacao IS NOT NULL)`
-- `CHECK(length(external_id) > 0)` quando aplicável
+## 4.4 Relações críticas e regras de desenho
 
-### Quantidades
+### 4.4.1 Sem duplicação do stock em cada tabela
 
-- `CHECK(quantidade_escala >= 0)` para valores de inventário em movimento de entrada/saída, salvo quando a natureza do movimento requer diferença positiva/negativa
-- `CHECK(precisao_decimal BETWEEN 0 AND 3)`
-- `CHECK(fator_base > 0)`
+O stock não é duplicado em `transferencias_estoque`, `revertes_movimento`, `ajustes_estoque` ou `inventario_contagem` como fonte de verdade. Essas tabelas guardam informação de contexto, vínculo e autorização, mas o saldo real é derivado de `movimentos_estoque` e `movimento_linhas`.
 
-### Inventário
+### 4.4.2 Transferência e trânsito
 
-- `CHECK(diferenca_escala = quantidade_contada_escala - quantidade_esperada_escala)` quando implementado
+Uma transferência é representada por:
 
-### Fluxos de autorização
+- um registo em `transferencias_estoque`
+- dois registos em `movimentos_estoque`
+- uma série de `transferencia_etapas`
 
-- `CHECK((estado = 'confirmado' AND usuario_id IS NOT NULL) OR estado <> 'confirmado')`
+O “trânsito” é um estado da transferência, não um stock paralelo ou tabela duplicada.
 
-## 5.4 Índices críticos
+### 4.4.3 Ajuste e reversão
 
-- `idx_produtos_estabelecimento_codigo`
-- `idx_movimentos_produto_data`
-- `idx_movimentos_lote_data`
-- `idx_transferencias_estado`
-- `idx_inventario_sessao_estado`
-- `idx_auditoria_eventos_entidade_data`
-- `idx_online_eventos_status`
+Ajuste e reversão não substituem o histórico; ambos ligam-se ao movimento original por FK. O movimento compensatório também permanece em `movimentos_estoque`.
 
-## 5.5 Regras de unicidade e idempotência
+## 4.5 Recomendação de relacionamento Room
 
-- `external_id` único em entidades de integração
-- referência externa única para operações de mesmo pedido
-- na criação de movimento, a idempotência deve ser protegida por `reference_key`
-
-## 5.6 Regra de preservação histórica
-
-Nenhuma linha de histórico comprovado deve ser alterada em operação normal. Apesar de existir “estado” atualizado, a entidade histórica deve manter o valor original e criar novos registros de correção ou reversão.
-
-## 5.7 Risco de integridade principal
-
-O maior risco é permitir que um ajuste ou uma reversão crie inconsistência financeira/operacional sem preservar ligação ao evento base. A estrutura da proposta mitiga isso com:
-
-- `movimento_origem_id`
-- `conversao_id` snapshot
-- `data_operacao` estável
-- `usuario_id` responsável
-- `external_id` para idempotência
+No Room, as entidades devem estar separadas e os relacionamentos `@Relation` devem ser usados apenas em queries de leitura. Não devem existir entidades “resumo de saldo” como fonte de verdade; as vistas de saldo devem ser derivadas de queries ou caches explícitos, nunca assumidas como registos primários.

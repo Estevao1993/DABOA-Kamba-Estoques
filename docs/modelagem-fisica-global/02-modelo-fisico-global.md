@@ -1,150 +1,122 @@
-# 02. Modelo físico global proposto
+# 01. Diagnóstico do estado actual
 
-## 2.1 Premissas estruturais
+## 1.1 Sumário executivo
 
-A proposta parte dos seguintes princípios:
+A main do repositório foi analisada no SHA `c2622bd28d9ee3613440105f078455fd4d49309a`. O estado actual confirma que a base tecnológica foi aprovada e que as políticas de negócio essenciais foram consolidadas documentalmente. No entanto, o esquema físico da base de dados continua sem aprovação final.
 
-- o histórico de movimentos confirmados é a única fonte de verdade
-- cada operação crítica deve ser transaccional
-- cada movimento precisa de preservar snapshot do contexto que o criou
-- qualquer saldo ou projeção deve ser derivado do histórico
-- não existem alterações silenciosas em eventos confirmados
+A revisão documental foi ajustada para remover ambiguidade na estrutura de movimentos, transferências e reversões. A proposta física mantém o escopo documental e separa claramente o que está consolidado do que é apenas recomendação técnica a validar.
 
-## 2.2 Visão geral da arquitectura de dados
+## 1.2 Estado da main
 
-A base deve cobrir as seguintes camadas de persistência:
+### Decisão funcional consolidada
 
-1. Administração institucional
-   - estabelecimentos
-   - armazéns
-   - sectores
-   - localizações
+- Android nativo
+- Kotlin
+- Jetpack Compose
+- SQLite local com Room como tecnologia-base
+- Funcionamento essencial offline
+- Autenticação local e controlo de acesso local
+- Modelo lógico de unidades e conversões documentado e integrado
 
-2. Catálogo
-   - categorias
-   - unidades de medida
-   - dimensões
-   - produtos
-   - apresentações
-   - versões de conversão
+### Decisão funcional ainda pendente ou dependente de validação
 
-3. Operações de estoque
-   - sessões de estoque inicial
-   - movimentos
-   - linhas de movimento
-   - transferências
-   - lotes e validades
+- matriz detalhada de permissões por operação
+- lotes obrigatórios e regras de validade/FEFO por produto
+- reversões com movimentos posteriores dependentes
+- ordenação temporal em operação offline
+- correção e desativação de produtos
+- backup/restauro detalhado e seguro
+- precisão excepcional acima de 3 casas decimais
 
-4. Inventário e conferência
-   - sessões de inventário
-   - contagens físicas
-   - divergências
-   - ajustes
+### Estrutura já existente na main
 
-5. Segurança e auditoria
-   - utilizadores
-   - perfis e permissões
-   - eventos de auditoria
-   - log de sincronização/futuro backup
+Com base na análise documental, a main contém:
 
-6. Backup e restauração
-   - metadados de cópia
-   - integrações e verificação de integridade
+- documentação formal dos requisitos
+- consolidação de decisões operacionais
+- modelo lógico de quantidades e conversões
+- propostas de políticas de saldo, conferência, inventário e reversões
 
-## 2.3 Estrutura física sugerida
+Não há evidência na main de entidades Room completas, DAOs, AppDatabase final, migrações aprovadas, nem testes de persistência implementados.
 
-### Entidades principais
+### Estrutura existente apenas noutras branches
 
-- `estabelecimentos`
-- `armazens`
-- `sectores`
-- `localizacoes`
-- `categorias`
-- `dimensoes`
-- `unidades_medida`
-- `produtos`
-- `apresentacoes_produto`
-- `conversoes_produto`
-- `lotes_produto`
-- `usuarios`
-- `perfis`
-- `permissoes`
-- `usuarios_permissoes`
-- `estoque_inicial_sessao`
-- `estoque_inicial_item`
-- `movimentos_estoque`
-- `linhas_movimento`
-- `transferencias_estoque`
-- `transferencia_etapas`
-- `inventario_sessao`
-- `inventario_contagem`
-- `inventario_divergencia`
-- `ajustes_estoque`
-- `revertes_movimento`
-- `auditoria_eventos`
-- `backup_metadados`
-- `offline_eventos`
+A branch `feat/fase-02-produtos-arquitetura` mostra um ponto de partida de produto com campos como `base_unit` e `quantity_type` e uma `AppDatabase` v4. Esse material não demonstra integração em main e não cobre a totalidade do modelo físico proposto.
 
-## 2.4 Regras de design
+## 1.3 Diagnóstico por categoria
 
-### Design lógico recomendado
+### 1.3.1 Produtos, categorias e sectores
 
-- Todos os movimentos usam a unidade-base normalizada internamente.
-- Cada linha de movimento guarda o snapshot de apresentação e factor usados.
-- O saldo deve ser calculado por agregação do histórico, e não escrito como fonte primária.
-- Cada entidade crítica contém `created_at`, `created_by`, `updated_at`, `updated_by` quando aplicável.
-- Registros históricos nunca devem ser apagados por operações normais.
+- requisito documental presente
+- ausência de estrutura física final na main
+- necessidade de separar produto, categoria, estabelecimento, armazém, sector e localização lógica
 
-### Decisão de identidade
+### 1.3.2 Unidades e conversões
 
-- usar `id` inteiro autoincrementado para entidades locais
-- usar UUID externo para eventos offline e sincronização futura
-- `external_id` para dados que possam ser reconciliados no futuro
+- concluído documentalmente: unidade-base explícita por produto, factor exacto e sem arredondamento silencioso
+- falta de esquema físico SQL/Room para tipos, constraints, snapshots históricos e integrações
 
-### Precisão decimal
+### 1.3.3 Quantidades e precisão
 
-- Preferir `INTEGER` para contáveis
-- Preferir `TEXT` com escala decimal ou `INTEGER` escalado para mensuráveis
-- A recomendação prática para SQLite: armazenar quantidades em milésimos, em `INTEGER` quando possível, mantendo o valor em unidade-base escalada
+- decisão documental: contáveis inteiros; mensuráveis até 3 casas decimais
+- necessidade de fixar representação exacta em SQLite
+- recomendação: usar `INTEGER` escalado; nunca `REAL`, `FLOAT` ou `DOUBLE` para stock
 
-Exemplo:
+### 1.3.4 Movimentos e reversões
 
-- 1,250 kg → armazenado como `1250` em unidade-base escalada por 1000
-- 13 itens → `13`
+- regra documental: movimentos confirmados não são apagados nem alterados silenciosamente
+- recomendação: reversão via evento compensatório com ligação ao original
+- esta proposta reforça que a reversão não é um “estado” que substitui o movimento original
 
-A solução escalada evita `REAL` e mantém precisão exacta.
+### 1.3.5 Inventário e conferência
 
-## 2.5 Tipos recomendados por categoria
+- contagem e ajuste mantêm-se separados
+- conferência usa corte temporal explícito
+- estrutura física deve preservar o corte, evitando sobrescrita de eventos anteriores
 
-- IDs: `INTEGER PRIMARY KEY AUTOINCREMENT`
-- UUIDs: `TEXT` com `CHECK(length(uuid)=36)` ou equivalente
-- datas: `TEXT` ISO-8601, ou `INTEGER` epoch em ms
-- quantidades: `INTEGER` escalado em unidade-base
-- textos curtos: `TEXT`
-- textos longos: `TEXT`
-- flags booleanas: `INTEGER NOT NULL DEFAULT 0`
-- valores monetários: manter fora do núcleo da V1.0, em `INTEGER` escalado se vierem a ser introduzidos
+### 1.3.6 Utilizadores, permissões e auditoria
 
-## 2.6 Estados e ciclo de vida
+- requisito presente, mas não fechado em matriz detalhada
+- necessidade de modelo de utilizadores, papéis, autorizações e log de auditoria
 
-### Estados recomendados em entidades críticas
+### 1.3.7 Offline e temporalidade
 
-- `rascunho`, `confirmado`, `cancelado`, `revertido`, `pendente_revisao`, `fechado`, `reaberto`, `ajustado`
+- os requisitos reconhecem operação essencial offline
+- a persistência deve preservar ordem interna, hora local e identificadores estáveis
+- recomendação: evitar dependência exclusiva do relógio do dispositivo
 
-Esses estados devem ser usados por entidades como:
+## 1.4 Estratificação entre decisões
 
-- `movimentos_estoque`
-- `transferencias_estoque`
-- `inventario_sessao`
-- `inventario_divergencia`
-- `ajustes_estoque`
+### 1.4.1 Decisões funcionais consolidadas
 
-## 2.7 Proposta de nomenclatura
+- operações offline
+- base tecnológica Room/SQLite
+- unidade-base por produto
+- conversões explícitas e versionadas
+- movimentos confirmados imutáveis
+- conferência com corte temporal
+- regra diferenciada para saldo negativo
 
-Os nomes acima podem ser implementados eventualmente em Room, mas o conceito físico é o que importa aqui. O objectivo da proposta é garantir coerência sem obrigar a nomes finais da implementação.
+### 1.4.2 Decisões ainda pendentes
 
-A nomenclatura recomenda:
+- permissões detalhadas por operação
+- lote obrigatório e regras FEFO/validade por produto
+- autoaprovação e segunda aprovação
+- regras de backup/restauro
+- integração final do relógio e da ordenação temporal
+- critérios finais de homologação
 
-- nomes em minúsculas e underscore
-- relacionamento explícito entre entidades de operação e de revisão
-- separação clara entre entidades de catálogo, operação e auditoria
+### 1.4.3 Estrutura já existente no código da main
+
+- documentação e decisões
+- sem implementação final de Room
+
+### 1.4.4 Estrutura apenas noutras branches
+
+- entidade de produto parcial
+- `AppDatabase` de branch de desenvolvimento
+- sem prova de integração em main
+
+### 1.4.5 Proposta nova
+
+A estrutura física abaixo documentada é uma proposta técnica a validar, não um estado já aprovado.

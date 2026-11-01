@@ -1,113 +1,160 @@
-# 07. Room, SQLite e estratégia de migrações
+# 06. Transações, fluxos de dados e cálculo de saldo
 
-## 7.1 Estrutura de AppDatabase
+## 6.1 Visão geral
 
-A futura estrutura da base em Room deve seguir esta organização:
+O sistema deve tratar cada operação crítica como uma transação atómica. A base deve registrar o evento e apenas depois recalcular qualquer projeção ou cache de saldo.
 
-- `AppDatabase` com `entities = [ ... ]`
-- `version = X` a ser definida na implementação final
-- `exportSchema = true` em ambiente de desenvolvimento
+## 6.2 Cálculo do saldo
 
-## 7.2 Organização recomendada por domínio
+A recomendação para a V1.0 é:
 
-- `data/dao/`
-- `data/entity/`
-- `data/converter/`
-- `data/migration/`
-- `data/repository/`
-- `data/typeconverter/`
+- `saldo_efectivo = somatório de movimentos confirmados normalizados`
+- `esperado = estoque_inicial + entradas + recebimentos − saídas − perdas − desperdícios − ajustes negativos + ajustes positivos`
+- `diferenca = contado − esperado`
 
-## 7.3 Entidades e DAOs
+O histórico de `movimentos_estoque` continua a ser a fonte de verdade. Tabelas ou cache de saldo apenas materializam informação derivada.
 
-### DAOs recomendados
+## 6.3 Operação crítica: criação do estoque inicial
 
-- `EstabelecimentoDao`
-- `ArmazemDao`
-- `SectorDao`
-- `LocalizacaoDao`
-- `CategoriaDao`
-- `ProdutoDao`
-- `ApresentacaoDao`
-- `ConversaoDao`
-- `LoteDao`
-- `UsuarioDao`
-- `PerfilDao`
-- `PermissaoDao`
-- `SessaoEstoqueInicialDao`
-- `MovimentoEstoqueDao`
-- `TransferenciaDao`
-- `InventarioSessaoDao`
-- `InventarioContagemDao`
-- `AuditoriaDao`
-- `BackupDao`
+Transação:
 
-### Consultas críticas
+1. validar sessão de abertura
+2. criar `estoque_inicial_sessao`
+3. validar produto, lote, local e quantidade
+4. inserir linhas em `estoque_inicial_item`
+5. criar um movimento de stock `saldo_inicial`
+6. registrar auditoria
+7. confirmar transação
 
-- saldo por produto/localização
-- saldo por lote
-- histórico de movimentos por produto
-- contagens e divergências por sessão
-- transferências por estado
-- auditoria por entidade e data
+Garantias:
 
-## 7.4 Room relationships
+- atomicidade
+- consistência
+- idempotência por `external_id`
+- auditoria do responsável
 
-Usar `@Entity`, `@ForeignKey`, `@Index`, `@TypeConverters` e `@Relation` conforme necessário. Um desenho tipicamente recomendado:
+## 6.4 Operação crítica: confirmação de entrada
 
-- `@Entity` para catálogo e operações
-- `@Relation` apenas para consultas de leitura
-- evitar duplicação em entidades de projeção de saldo
+- validar produto, quantidade, local, apresentação e conversão
+- normalizar para unidade-base
+- inserir registo em `movimentos_estoque`
+- inserir registos em `movimento_linhas`
+- atualizar estado do lote quando aplicável
+- registrar auditoria
 
-## 7.5 Estratégia de tipos e conversão
+## 6.5 Operação crítica: confirmação de saída
 
-- usar `Int` para valores escalares de quantidade em unidade-base
-- usar `String` para timestamps ISO-8601 ou `Long` epoch em ms
-- usar `TypeConverter` para serializar JSON de payloads de auditoria ou offline
-- usar `@JvmInline` e wrappers de domínio apenas na camada de domínio, nunca em base como `Float`
+- validar saldo suficiente quando a regra exigir
+- bloquear a operação se houver lote vencido sem exceção autorizada
+- inserir registo em `movimentos_estoque`
+- inserir registos em `movimento_linhas`
+- se a operação falhar, cancelar a transação inteira
 
-## 7.6 Estratégia de migrações
+## 6.6 Operação crítica: perda ou desperdício
 
-### Regra geral
+- não deve ser confundida com saída normal
+- guardar motivo, categoria e referência
+- manter rastreabilidade do impacto no saldo
+- em regra diferenciada de saldo negativo, pode existir saldo negativo registrado com alerta e motivo
 
-- cada alteração de esquema deve ter uma `Migration` explícita
-- migrações devem ser testadas em ambiente de integração
-- qualquer alteração em `table` ou `column` deve manter compatibilidade com histórico
+## 6.7 Operação crítica: transferência
 
-### Recomendações estruturais
+A proposta define a transferência como um agregado lógico, não como um saldo paralelo.
 
-- `Migration(1,2)` etc, cada com `execSQL`
-- nunca reescrever dados históricos em migração sem intenção explícita
-- qualquer coluna de snapshot ou referência deve ser tratada como imutável a partir do momento de gravação
+Fluxo:
 
-## 7.7 Versionamento do esquema
+1. criar `transferencias_estoque`
+2. criar movimento de saída na origem (`tipo_movimento='transferencia_saida'`)
+3. criar movimento de entrada no destino (`tipo_movimento='transferencia_entrada'`)
+4. ligar os dois movimentos ao mesmo `transferencia_id`
+5. registar `transferencia_etapas` para pedido, expedição, trânsito e recepção
+6. manter o estado da transferência até recepção confirmada
 
-- `version` da base deve ser incrementada sempre que houver mudança do schema
-- `fallbackToDestructiveMigration()` não deve ser usado na V1.0 em ambientes de produção
-- a aplicação deve registrar e validar esquema ativo
+Recomendação:
 
-## 7.8 Tratamento de dados históricos
+- “em trânsito” é estado da transferência
+- não deve existir uma tabela separada de saldo em trânsito como fonte de verdade
 
-- manter histórico de conversões e movimentos
-- separar “estado atual” de “histórico lógico”
-- não apagar ou sobrepor registros antigos ao alterar um fator ou ajuste
+## 6.8 Operação crítica: recepção de transferência
 
-## 7.9 Testes de migração
+- validar a transferência e o estado
+- confirmar a etapa de recepção
+- confirmar o movimento de entrada
+- manter origem e destino vinculados ao mesmo `transferencia_id`
+- manter a operação atómica e auditável
 
-Os testes de migração devem incluir:
+## 6.9 Operação crítica: reversão
 
-- criação do esquema antigo
-- inserção de dados de amostra
-- execução da migração
-- verificação de `SELECT` dos dados históricos
-- validação de chaves estrangeiras e `UNIQUE`
+A reversão não substitui o movimento original. A proposta usa duas camadas:
 
-## 7.10 Consultas críticas e desempenho
+1. `movimentos_estoque`: mantém o evento original e cria um novo movimento compensatório
+2. `revertes_movimento`: regista relação entre original e compensação
 
-- índices em produto, local, lote, data_operacao e estado
-- consultas por intervalo de tempo devem usar `BETWEEN` com índice
-- evitar consultas sem filtro em `movimentos_estoque`
-- usar `LIMIT` e paginação em listagens de eventos
+Fluxo sugerido:
 
-## 7.11 Recomendação final
+- criar movimento de compensação com `tipo_movimento='reversao'`
+- registrar `revertes_movimento` com `movimento_original_id`, `movimento_reversao_id`, `tipo_reversao`, motivo e responsável
+- bloquear reversão parcial por omissão
+- reportar dependências em `movimento_dependencias`
 
-A base deve ser desenhada para serem simples as operações de entrada, saída, transferência, inventário e auditoria. O armazenamento definitivo deve seguir o desenho do modelo físico proposto, mas sem alterar o código actual da app Main.
+## 6.10 Operação crítica: fecho de inventário
+
+- congelar `inventario_sessao`
+- registrar `corte_inicial` e `corte_final`
+- impedir alteração de contagens já validadas
+- gerar divergência sem ajustar saldo automaticamente
+
+## 6.11 Operação crítica: aplicação de ajuste
+
+- só depois de revisão autorizada
+- registrar novo movimento ou ajuste relacionado à divergência
+- aplicar delta ao saldo corrente após revalidar movimentos posteriores
+- preservar o histórico original
+
+## 6.12 Operação crítica: alteração de permissões
+
+- usar transação especial sobre `usuario_permissoes`
+- manter log de auditoria
+- impedir alteração silenciosa de permissões críticas
+- aplicar segunda aprovação quando a política assim exigir
+
+## 6.13 Riscos e mitigação
+
+### Atomicidade
+
+- usar `BEGIN IMMEDIATE` em casos críticos
+- confirmar no final da transação
+
+### Consistência
+
+- validação de dados e de estado antes da gravação
+- constraints no SQLite e validações em camada de domínio
+
+### Integridade referencial
+
+- `ON DELETE RESTRICT` ou equivalente
+- registos históricos nunca apagados sem registo explícito
+
+### Idempotência
+
+- `external_id` e `reference_key` devem impedir duplicação
+- mesma chamada repetida não deve criar múltiplos eventos equivalentes
+
+### Recuperação após falha
+
+- transação incompleta não persiste parcialmente
+- eventos offline permanecem em `offline_eventos`
+- base original só deve ser substituída depois de validação explícita
+
+## 6.14 Reconciliacao do saldo
+
+A tabela de saldo ou projeção deve ser cache derivado e reconcilável.
+
+O processo recorre a:
+
+- histórico de movimentos confirmados
+- estados de transferências
+- ajustes confirmados
+- divergências resolvidas
+
+Se houver divergência entre cache e histórico, o histórico permanece a fonte de verdade.

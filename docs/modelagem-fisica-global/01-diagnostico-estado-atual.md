@@ -1,121 +1,77 @@
-# 01. Diagnóstico do estado actual
+# Modelo físico global da base de dados — DABOA Kamba Estoques v1.0
 
-## 1.1 Sumário executivo
+## Visão geral
 
-A main do repositório foi analisada no SHA `c2622bd28d9ee3613440105f078455fd4d49309a`. O estado actual confirma que a base tecnológica foi aprovada e que as políticas de negócio essenciais foram consolidadas documentalmente. Contudo, o esquema físico da base de dados continua sem aprovação final.
+Este conjunto documental apresenta a segunda revisão da proposta física da base de dados para o projecto DABOA Kamba Estoques v1.0, em Android nativo com Kotlin, Jetpack Compose, Room e SQLite local.
 
-O repositório mostra documentação robusta em `docs/`, mas sem implementação Room no código principal da main. A análise das branches revelou implementações parciais em branches de desenvolvimento, especialmente `feat/fase-02-produtos-arquitetura`, sem integração demonstrada na main.
+A revisão foi ajustada para corrigir os pontos identificados na primeira revisão:
 
-## 1.2 Estado da main
+- representação decimal exacta em SQLite e limites de INTEGER
+- estrutura definitiva de movimentos e linhas de movimento
+- relação entre transferência, saída, trânsito e recepção
+- reversões, idempotência e dependências
+- dicionário completo por entidade, com tipos SQLite, PK/FK, nullability, UNIQUE, CHECK e índices
+- coerência entre ERD, transacções, constraints e testes
 
-### Decisão funcional consolidada
+Importante: continua a ser documentação técnica e não implementação. Não altera código Kotlin, entidades Room, DAOs, AppDatabase, Gradle, workflows e não cria migrações reais.
 
-- Android nativo
-- Kotlin
-- Jetpack Compose
-- SQLite local com Room como tecnologia-base
-- Funcionamento essencial offline
-- Autenticação local e controlo de acesso local
-- Modelo lógico de unidades e conversões já documentado e integrado
+## Estado do documento
 
-### Decisão funcional ainda pendente ou dependente de validação
+- Base tecnológica aprovada: Android nativo, Kotlin, Jetpack Compose, SQLite/Room
+- Modelo lógico de unidades/apresentações/conversões: consolidado e documentado
+- Esquema físico global: proposta técnica em revisão documental, com correções da segunda revisão
+- Sem implementação no código da main
 
-- Matriz detalhada de permissões por operação
-- Lotes obrigatórios e regras de vencimento por produto
-- Reversões com movimentos posteriores dependentes
-- Ordenação temporal em operação offline
-- Correção e desativação de produtos
-- Backup/restauro detalhado e seguro
-- Precisão excepcional acima de 3 casas decimais
+## Índice
 
-### Estrutura já existente na main
+1. Diagnóstico do estado actual
+2. Modelo físico global proposto
+3. Dicionário de dados
+4. ERD e relações
+5. Regras de integridade e constraints
+6. Transações, fluxos e cálculo de saldo
+7. Room/SQLite e estratégia de migração
+8. Matriz de rastreabilidade
+9. Plano de testes
+10. Pendências e decisões dependentes de aprovação
 
-Com base na análise documental, a main contém:
+## Decisão principal da proposta
 
-- documentação formal dos requisitos
-- consolidação de decisões operacionais
-- modelo lógico de quantidades e conversões
-- propostas de políticas de saldo, conferência, inventário e reversões
+A proposta baseia-se na regra de que o histórico de movimentos confirmados é a fonte de verdade. Saldos e projecções são visões derivadas do histórico, nunca fontes independentes.
 
-Não há evidência na main de entidades Room completas, DAOs, AppDatabase final, migrações aprovadas ou testes de persistência implementados.
+A arquitectura física tenta reduzir ambiguidade, preservar histórico, impedir edição silenciosa de eventos confirmados e manter transacções atómicas em operações críticas.
 
-### Estrutura existente apenas noutras branches
+## Estrutura geral recomendada
 
-A branch `feat/fase-02-produtos-arquitetura` mostra um ponto de partida de produto com campos como `base_unit` e `quantity_type`, e uma `AppDatabase` versão 4. No entanto, esse material não é evidência de integração em main e não cobre o conjunto de requisitos do modelo físico global.
+- Estabelecimentos e armazéns
+- Sectores e localizações
+- Categorias e produtos
+- Unidades, apresentações e conversões
+- Estoque inicial e sessões de abertura
+- Movimentos e linhas
+- Transferências e etapas de trânsito
+- Lotes, validade e rastreabilidade
+- Inventários, contagens, divergências e ajustes
+- Utilizadores, perfis, permissões e auditoria
+- Backup/restauro e metadados de consistência
 
-## 1.3 Diagnóstico por categoria
+## Regras de representação decimal exacta em SQLite
 
-### 1.3.1 Produtos, categorias e sectores
+- Não usar Float nem Double para stock
+- Preferir Integer escalado por produto
+- Escala recomendada para V1.0: 3 casas decimais na unidade-base
+- Quantidade em stock armazenada como `quantidade_escala = quantidade_base * 1000`
+- Exemplo: 1,250 kg => `1250`; 13 unidades => `13`
+- `quantidade_escala` deve ser sempre inteiro
+- se a operação gerar valor fora da precisão, falha explícita sem arredondamento silencioso
 
-- Requisito documental presente
-- Ausência de estrutura física final na main
-- Necessidade de separar produto, categoria, armazém, sector e localização lógica
+## Limites desta proposta
 
-### 1.3.2 Unidades e conversões
+- Não substitui decisões de Product Owner
+- Não valida permissões finais, autoaprovação, lote obrigatório por produto nem backup/restauro completo
+- Não cria código, não altera ficheiros Kotlin, nem migrações reais
+- Mantém explícito o que é “proposta a validar” versus “decisão consolidada”
 
-- Conclusão documental: unidade-base explícita por produto, factor exacto, ausência de arredondamento oculto
-- Falta de esquema físico SQL/Room que fixe tipos, constraints e snapshots históricos
+## Status final recomendado
 
-### 1.3.3 Quantidades e precisão
-
-- Definido o princípio: contáveis inteiros; mensuráveis até 3 casas decimais
-- Necessário definir a estrutura física exacta: tipo `INTEGER`, `TEXT` com escala, ou `NUMERIC`/`REAL` com validação
-- Recomendação técnica: evitar `Float`/`Double` em qualquer camada de domínio
-
-### 1.3.4 Movimentos e reversões
-
-- Reconhecida a regra: movimentos confirmados não são apagados ou alterados silenciosamente
-- Recomendação: criar compensação por evento de reversão com ligação ao movimento original
-
-### 1.3.5 Inventário e conferência
-
-- Contagem deve ser separada do ajuste
-- A conferência usa corte temporal explícito e delta aplicado ao saldo corrente
-- A estrutura física deve preservar o corte e evitar sobrescrita de eventos anteriores
-
-### 1.3.6 Utilizadores, permissões e auditoria
-
-- Requisito presente, mas não fechado em matriz de permissões detalhada
-- Necessidade de modelo de utilizadores, papéis, autorizações e log de auditoria
-
-### 1.3.7 Offline e temporalidade
-
-- Os requisitos reconhecem operação essencial offline
-- O modelo físico deve preservar hora local, ordem interna e identificadores estáveis
-- Recomendação: evitar dependência exclusiva do relógio do dispositivo
-
-## 1.4 Estratificação entre decisões
-
-### 1.4.1 Decisões funcionais consolidadas
-
-- operações offline
-- base tecnológica Room/SQLite
-- unidade-base por produto
-- conversões explícitas e versionadas
-- movimentos confirmados imutáveis
-- conferência com corte temporal
-- regra diferenciada para saldo negativo
-
-### 1.4.2 Decisões ainda pendentes
-
-- permissões detalhadas por operação
-- lote obrigatório e regras FEFO/validade
-- autoaprovação e segunda aprovação
-- regras de backup/restauro
-- integração final do relógio e da ordenação temporal
-- critérios finais de homologação
-
-### 1.4.3 Estrutura já existente no código da main
-
-- documentação e decisões
-- sem implementação final de Room
-
-### 1.4.4 Estrutura apenas noutras branches
-
-- entidade de produto parcial
-- app database de testes/branch
-- sem prova de integração em main
-
-### 1.4.5 Proposta nova
-
-A estrutura física abaixo documentada é uma proposta técnica a validar, não um estado já aprovado.
+A proposta está pronta para revisão independente, mas continua dependente de validação funcional dos pontos listados no documento de pendências.
