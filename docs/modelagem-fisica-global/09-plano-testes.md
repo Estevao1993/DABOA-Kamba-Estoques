@@ -184,3 +184,8 @@ Este plano de testes é uma proposta para garantia e homologação futuras. Não
 - item com mesma sessão/produto/lote mas localização diferente → aceite.
 - duas contagens com mesma sessão/produto/localização e lote NULL → segunda rejeitada.
 - UPDATE que transforma uma identidade distinta numa identidade duplicada → rejeitado.
+
+- duas atribuições directas do mesmo usuario_id/permissao_id com perfil_id NULL → segunda rejeitada.
+- mesma permissão para o mesmo utilizador em perfis diferentes → aceite.
+- mesma permissão no mesmo perfil e utilizador → segunda rejeitada.
+- UPDATE que transforma uma permissão de perfil numa atribuição directa já existente → rejeitado.
