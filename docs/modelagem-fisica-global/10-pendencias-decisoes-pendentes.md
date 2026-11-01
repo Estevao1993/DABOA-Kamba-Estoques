@@ -20,7 +20,7 @@ As duas ambiguidades de modelagem abaixo foram resolvidas pelo arquitecto, ao ab
 
 ### DEC-FIS-SCOPE-03 — Integridade de propriedade
 
-- Lotes pertencem ao produto; sectores e localizações pertencem ao armazém; armazéns pertencem ao estabelecimento.
+- Categorias e produtos pertencem ao mesmo estabelecimento; lotes pertencem ao produto; sectores e localizações pertencem ao armazém; armazéns pertencem ao estabelecimento.
 - Estoque inicial e inventário ficam limitados ao armazém da respectiva sessão.
 - Cada movimento confirmado fica dentro de um único estabelecimento; produto e localização têm de pertencer ao mesmo estabelecimento.
 - A integridade deve ser garantida por FKs compostas onde possível e triggers SQLite para regras entre tabelas.
