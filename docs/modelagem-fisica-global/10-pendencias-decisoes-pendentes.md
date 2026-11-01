@@ -117,3 +117,14 @@ As decisões técnicas acima estão registadas por delegação explícita do Pro
 Foram executados protótipos SQL isolados em SQLite 3.46.1: reversões (21/21 verificações), inventário temporal/aplicação de delta (17/17), correspondência da linha de ajuste (9/9), lote obrigatório/validade/FEFO (9/9) e envelope idempotente/lease/conflitos offline (18/18). São protótipos mínimos; não constituem schema completo, implementação, migração real, teste instrumentado Room/Android, CI ou homologação.
 
 Nenhum código Kotlin, Entity/DAO Room, migração, APK, workflow, PR ou merge foi criado/alterado por esta fase documental.
+
+
+### AUD-GLOBAL-INV-STATE-01 — Reconciliação do ciclo de vida da sessão
+
+- **Achado:** a política operacional apresentava `submetida`, `em_revisao` e `reaberta` como estados da sessão, enquanto o dicionário/constraints persistiam `aberta`, `em_contagem`, `fechada`, `reaberta`, `cancelada`; a regra de integridade e o plano de testes já proibiam reabrir uma sessão fechada na V1.0.
+- **Correcção documental aplicada:** `aberta` corresponde a rascunho; `em_contagem` corresponde à recolha; `submetida` e `em_revisao` são estados operacionais derivados das contagens/divergências; `fechada` e `cancelada` são terminais; `reaberta` fica reservado/legado e não pode ser produzido por novos fluxos V1.0.
+- **Regra conservadora:** uma sessão fechada não é reaberta nem editada. Nova verificação cria nova sessão, preservando o histórico anterior.
+- **Documentos reconciliados:** política de ciclo de vida, dicionário de dados, regras de integridade/constraints e plano de testes.
+- **Validação:** leitura de confirmação dos quatro documentos e verificação de correspondência textual obrigatórias antes de fechar esta auditoria.
+- **Limite:** esta correcção documental não representa execução de trigger SQLite, teste Room/Android, migração nem homologação.
+- **Estado:** inconsistência documental corrigida; validação executável continua pendente na futura implementação.
