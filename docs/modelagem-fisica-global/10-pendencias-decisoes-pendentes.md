@@ -72,7 +72,7 @@ As decisões abaixo fecham ambiguidades técnicas/documentais ao abrigo da deleg
 
 ## 10.2 Registo histórico de pendências — estado superado em 2026-11-01
 
-Os achados AUD-GLOBAL-AUTH-07, AUTH-SCOPE-08 e SOD-10 abaixo foram superados pelos fechos PO-03 a PO-05; as pendências actuais estão exclusivamente na secção 10.8. Os restantes achados de backup/migração/auditoria mantêm-se como requisitos técnicos ou gates de implementação, não como decisões de produto em aberto.
+Os achados AUD-GLOBAL-AUTH-07, AUTH-SCOPE-08 e SOD-10 foram superados pelos fechos PO-03 a PO-05; AUD-GLOBAL-AUDIT-09 foi superado pelo contrato DEC-FIS-AUDIT-01. As pendências actuais estão exclusivamente na secção 10.8. Os restantes achados de backup/migração mantêm-se como requisitos técnicos ou gates de implementação, não como decisões de produto em aberto.
 
 1. Fechar a semântica de permissões (negação, precedência entre atribuição directa/perfis e conflitos) e o âmbito por estabelecimento/armazém/sector.
 2. Aprovar a revisão funcional de lotes, validade, FEFO e excepções/override.
@@ -114,7 +114,7 @@ Os achados AUD-GLOBAL-AUTH-07, AUTH-SCOPE-08 e SOD-10 abaixo foram superados pel
 - **Risco:** logs podem ser alterados/apagados ou não provar quem tentou/aprovou uma operação, o que mudou e se a operação foi concluída.
 - **Correcção técnica documental:** eventos append-only, triggers contra UPDATE/DELETE, actor obrigatório em acções autenticadas, origem técnica explícita para eventos de sistema e auditoria na mesma transacção da operação crítica.
 - **Decisão técnica pendente de modelagem:** definir estrutura canónica dos campos de resultado, motivo, aprovação, correlação e before/after; não depender exclusivamente de texto livre.
-- **Estado:** salvaguardas documentadas; desenho físico completo pendente.
+- **Estado:** SUPERADO pelo contrato canónico DEC-FIS-AUDIT-01; a estrutura física foi detalhada no dicionário, ERD, constraints, matriz e plano de testes. Execução Room permanece pendente.
 
 ### AUD-GLOBAL-SOD-10 — Separação de funções e autoaprovação sem política
 
