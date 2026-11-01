@@ -72,3 +72,12 @@ O ficheiro exportado app/schemas/com.daboa.kamba.estoques.data.local.AppDatabase
 Isto confirma lacunas de propriedade e granularidade relativamente ao modelo global: a migração futura terá de introduzir estabelecimento, armazém, sector ligado a armazém, localização, unidade-base/precisão e lote de forma compatível. A migração não pode inferir relações que não existiam sem estratégia explícita e testada; se a correspondência de registos legados for ambígua, deve bloquear e encaminhar para revisão conforme PO-13.
 
 O schema JSON confirma a estrutura exportada; não substitui a validação de MigrationTestHelper nem a execução instrumentada das migrações reais.
+
+
+## 7. Estratégia de migração compatível — DEC-FIS-ID-01
+
+A modelagem global adopta PK/FK TEXT UUID para entidades de domínio, preservando os IDs já existentes em auth_users, stock_categories, stock_sectors e stock_products. auth_audit_events e auth_security_state são preservadas. A entidade conceptual utilizadores corresponde à tabela física auth_users; categorias/sectores/produtos correspondem a stock_categories/stock_sectors/stock_products.
+
+A proposta de evolução é faseada: 4→5 cria escopo institucional, armazém/localização e unidades, atribuindo os registos legados a um estabelecimento/armazém placeholder único marcado para revisão; 5→6 cria lotes, abertura, movimentos e trânsito; 6→7 cria inventário, permissões, aprovações, auditoria geral, backup e offline. Nenhuma quantidade/movimento é inventada, porque v4 não tem livro de stock. Unidades legadas são mapeadas apenas para códigos suportados (un, kg, g, L, mL, m); qualquer código desconhecido ou integridade ambígua bloqueia migração e exige revisão.
+
+Os números 5–7 são plano candidato, não schema aprovado. A cadeia final terá schemas exportados e MigrationTestHelper por passo, sem fallback destrutivo.
