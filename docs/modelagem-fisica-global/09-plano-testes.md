@@ -281,3 +281,11 @@ Um segundo protótipo SQL mínimo em SQLite 3.46.1 validou a FK composta e a gua
 - cache `quantidade_ativa_escala` divergente do livro é detectada pela reconciliação e não altera o saldo oficial.
 
 - ajuste positivo de inventário em lote vencido/bloqueado pode corrigir a quantidade física, mas não torna o lote elegível para saída normal.
+
+- entrada/recepção de lote com validade passada é registada, muda estado `ativo` para `vencido` e não o torna elegível para saída normal; `bloqueado` nunca é reactivado.
+- ajuste positivo de inventário em lote vencido/bloqueado pode corrigir a quantidade física, mas não torna o lote elegível para saída normal.
+
+
+### Evidência de protótipo isolado — lote obrigatório, validade e FEFO
+
+Foi executado um protótipo SQL mínimo em SQLite 3.46.1 para obrigatoriedade de lote, propriedade produto/lote, validade inclusiva, bloqueio por expiração, excepção autorizada com motivo, bloqueio absoluto de lote bloqueado e ordenação FEFO com lotes sem validade no fim. Resultado: **9/9 verificações passaram**. O protótipo não valida o schema completo, a camada Room/Android, migrações nem a fiabilidade do relógio do dispositivo.
