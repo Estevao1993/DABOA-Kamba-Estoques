@@ -154,3 +154,48 @@ O principal risco é ausência de ligação clara entre cabeçalho e detalhe, ou
 - detalhe em `movimento_linhas`
 - contexto adicional em `transferencias_estoque`, `revertes_movimento`, `ajustes_estoque`, `movimento_dependencias`
 - histórico imutável e ações compensatórias com vínculo explícito
+
+
+## 5.8 Integridade de propriedade e escopo operacional
+
+As regras desta secção são obrigatórias e complementam as constraints e triggers anteriores.
+
+### Chaves e FKs compostas
+
+- Declarar UNIQUE (estabelecimento_id, id) em armazens e produtos; UNIQUE (armazem_id, id) em sectores e localizacoes; UNIQUE (produto_id, id) em lotes_produto.
+- Em localizacoes, usar FK composta (armazem_id, sector_id) → sectores(armazem_id, id); sector_id NULL continua a representar localização geral.
+- Em estoque_inicial_sessao e inventario_sessao, usar FK composta (estabelecimento_id, armazem_id) → armazens(estabelecimento_id, id).
+- Em movimento_linhas, estoque_inicial_item e inventario_contagem, usar FK composta (produto_id, lote_id) → lotes_produto(produto_id, id). lote_id NULL é permitido.
+- Em transferencia_etapas, usar FKs compostas (armazem_id, sector_id) → sectores(armazem_id, id) e (armazem_id, localizacao_id) → localizacoes(armazem_id, id); complementar com trigger para combinações opcionais em que a FK composta não impõe a regra.
+- Não usar ON DELETE CASCADE nas relações históricas; usar RESTRICT/NO ACTION.
+
+### Triggers de pertença entre produto, estabelecimento e localização
+
+Criar triggers BEFORE INSERT e BEFORE UPDATE nas tabelas movimento_linhas, estoque_inicial_item e inventario_contagem:
+
+1. movimento_linhas: obter estabelecimento do produto por produtos.estabelecimento_id; obter estabelecimento das localizações preenchidas por localizacoes.armazem_id → armazens.estabelecimento_id; exigir igualdade. Todas as linhas de um mesmo movimento_id têm de pertencer ao mesmo estabelecimento, mesmo quando cada linha usa uma localização diferente.
+2. estoque_inicial_item: produto do mesmo estabelecimento_id da sessão; localização opcional no armazem_id da sessão; se a sessão limitar sector_id, a localização deve pertencer a esse sector. Lote é protegido pela FK composta produto/lote.
+3. inventario_contagem: produto do mesmo estabelecimento da sessão; localização obrigatória no armazem_id da sessão. Lote é protegido pela FK composta produto/lote.
+4. Em todos os casos, validar que as localizações estão activas no momento da confirmação da operação, não apenas no momento de criação do rascunho.
+
+Os triggers devem abortar com códigos estáveis, por exemplo produto_localizacao_estabelecimento_incompativel, item_fora_armazem_sessao, contagem_fora_armazem_sessao e localizacao_inactiva. A implementação deve consultar os pais pela chave primária e não confiar em IDs fornecidos pela UI.
+
+## 5.9 Cardinalidade e integridade de transferência V1.0
+
+Decisão técnica desta etapa: um agregado transferencias_estoque movimenta um único produto, com suporte a vários lotes e várias localizações internas em cada armazém. Transferência multi-produto fica fora da V1.0.
+
+- Todas as linhas dos movimentos de saída e entrada devem ter produto_id = transferencias_estoque.produto_id.
+- O produto deve pertencer ao mesmo estabelecimento dos armazéns de origem e destino.
+- Todas as localizações de origem usadas na saída devem pertencer a um único armazém de origem; todas as localizações de destino usadas na entrada devem pertencer a um único armazém de destino.
+- Os armazéns devem ser diferentes e pertencer ao mesmo estabelecimento. A transferência entre estabelecimentos é rejeitada na V1.0.
+- A soma exacta de quantidade_escala no movimento de saída deve igualar transferencias_estoque.quantidade_escala e a soma do movimento de entrada. Validar também igualdade por lote (lote_id IS ...), quantidade e apresentação/conversão/snapshot; não aceitar lote divergente compensado por outro lote.
+- O cabeçalho de saída/entrada deve ser exactamente o ID indicado no agregado, com tipos e transferencia_id correspondentes. Recepção só após saída confirmada.
+- Se qualquer validação falhar, rejeitar a confirmação da recepção sem alterar saldos parcialmente; a divergência segue o fluxo explícito de tratamento.
+
+## 5.10 Integridade de transferencia_etapas
+
+- Se armazem_id estiver preenchido, qualquer sector_id tem de pertencer a esse armazém.
+- Se localizacao_id estiver preenchida, tem de pertencer ao mesmo armazem_id indicado na etapa.
+- Se sector_id e localizacao_id estiverem ambos preenchidos, a localização tem de pertencer ao sector indicado.
+- Quando uma etapa de expedição/recepção representa uma ponta da transferência, o armazém/localização deve corresponder respectivamente ao armazém de origem/destino validado nos movimentos.
+- A validação é feita também por triggers SQLite, pois as referências opcionais e a relação entre três tabelas não são cobertas por FKs simples.
