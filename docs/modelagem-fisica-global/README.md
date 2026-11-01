@@ -37,7 +37,9 @@ Importante: continua a ser documentação técnica e não implementação. Não 
 7. Room/SQLite e estratégia de migração
 8. Matriz de rastreabilidade
 9. Plano de testes
-10. Pendências e decisões dependentes de aprovação
+10. Pendências, decisões e estado consolidado
+11. Reconciliação de branches e baseline Room v4
+12. Modelo físico candidato
 
 ## Decisão principal da proposta
 
