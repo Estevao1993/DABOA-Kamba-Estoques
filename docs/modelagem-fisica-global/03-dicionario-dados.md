@@ -493,7 +493,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 - CHECK: `tipo_ajuste IN ('correcao','ajuste_inventario','reclassificacao')`
 - CHECK: `estado IN ('pendente','aprovado','rejeitado','cancelado')`
 - UNIQUE: `(movimento_id)` e UNIQUE parcial `(divergencia_id)` quando NOT NULL; um movimento/uma divergência não pode ser aplicado por dois registos de ajuste.
-- Regra: ajuste de inventário referencia divergência não-zero; `tipo_ajuste='ajuste_inventario'`; `movimento_id` aponta para movimento `ajuste_pos` se delta > 0 ou `ajuste_neg` se delta < 0, com quantidade absoluta igual a `ABS(diferenca_escala)`. `aprovado_por` e `aprovado_em` são preenchidos apenas na aprovação.
+- Regra: `usuario_id` identifica quem criou/solicitou o ajuste; ajuste de inventário referencia divergência não-zero; `tipo_ajuste='ajuste_inventario'`; `movimento_id` aponta para movimento `ajuste_pos` se delta > 0 ou `ajuste_neg` se delta < 0, com quantidade absoluta igual a `ABS(diferenca_escala)`. `aprovado_por` e `aprovado_em` são preenchidos apenas na aprovação; a regra de separação de funções permanece pendente de política de permissões.
 - Índices: `(movimento_id)`, `(usuario_id)`, `(divergencia_id)`
 
 ## 3.28 Entidade: `revertes_movimento`
