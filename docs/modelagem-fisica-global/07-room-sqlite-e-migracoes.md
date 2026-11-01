@@ -265,3 +265,16 @@ O trigger BEFORE UPDATE de `transferencias_estoque.estado` para `revertida` deve
 
 - `AjustesEstoqueEntity` inclui `movimentoLinhaId` e FK composta `(movimentoId, movimentoLinhaId)` para `MovimentoLinhaEntity(movimentoId,id)`; índices UNIQUE em `movimentoId` e `movimentoLinhaId`, além de UNIQUE parcial/normal em `divergenciaId` quando não NULL.
 - Trigger de aprovação de ajuste de inventário exige que o movimento tenha exactamente uma linha, a linha corresponda ao produto/lote/localização da contagem (lote com `IS`), a orientação da localização corresponda ao sinal, o tipo do cabeçalho seja `ajuste_pos`/`ajuste_neg` correcto e a quantidade seja `ABS(delta)`.
+
+
+## 7.17 Room: obrigatoriedade de lote, validade e FEFO
+
+- Trigger BEFORE UPDATE de `produtos.exige_lote` de 0 para 1 calcula o saldo por `produto_id` com `lote_id IS NULL`; se existir saldo positivo, rejeita a alteração até reconciliação explícita. A política aplica-se a novas confirmações, sem invalidar histórico anterior.
+- Triggers de confirmação em `movimento_linhas`, `estoque_inicial_item` e `inventario_contagem` exigem `lote_id` quando `produtos.exige_lote=1`; reversão é excepção estrita, porque replica exactamente a linha histórica original.
+- Validar formato ISO `YYYY-MM-DD` e `data_fabricacao <= data_validade` quando ambas preenchidas. Comparação lexical só é válida após validar formato exacto.
+- No instante da confirmação, comparar `data_validade` com a data local capturada; se `data_validade < data_local_confirmacao`, o lote está vencido mesmo que `estado` ainda seja `ativo`. A validade é inclusiva até ao fim do próprio dia.
+- Lotes `vencido`, `bloqueado` ou `fechado` não podem ser usados em `saida`/`transferencia_saida` normal. Excepção autorizada apenas para vencido, com permissão, motivo e evento de auditoria. Perda/desperdício/ajuste negativo/reversão podem registar efeitos em lotes não elegíveis para venda.
+- FEFO é calculado sobre saldo positivo por produto/lote/localização de origem. Ordenação: `data_validade IS NULL` por último, `data_validade ASC`, primeira sequência positiva do livro ASC, `lote_id ASC`. Cada lote é uma linha independente; nunca agregar lotes diferentes numa única linha.
+- A selecção manual fora do primeiro lote elegível requer permissão de override e motivo persistido/auditado. A consulta de sugestão não substitui validação de elegibilidade no trigger de confirmação.
+- `quantidade_ativa_escala` é cache; actualizar atomicamente com o movimento e disponibilizar reconciliação contra o livro. Não usar a cache como única prova de saldo.
+- A data local do dispositivo não é fonte temporal inviolável. Enquanto não existir serviço de tempo confiável, guardar o instante capturado e marcar anomalias de relógio para revisão; nunca reescrever silenciosamente a validade ou o histórico.
