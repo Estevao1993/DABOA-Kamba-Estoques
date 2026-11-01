@@ -204,3 +204,16 @@ Decisão técnica desta etapa: um agregado transferencias_estoque movimenta um �
 
 
 Complemento de escopo: categorias devem declarar UNIQUE (estabelecimento_id, id), e produtos devem usar FK composta (estabelecimento_id, categoria_id) → categorias(estabelecimento_id, id). Em estoque_inicial_sessao, o sector opcional deve usar FK composta (armazem_id, sector_id) → sectores(armazem_id, id), impedindo sessão limitada a sector de outro armazém.
+
+
+## 5.11 Unicidade NULL-safe das identidades operacionais
+
+Não confiar apenas nas constraints UNIQUE de localizacoes, estoque_inicial_item e inventario_contagem, porque uma ou mais colunas da identidade são anuláveis e SQLite aceita múltiplas linhas quando qualquer componente da chave é NULL.
+
+Criar pares de triggers BEFORE INSERT e BEFORE UPDATE OF colunas de identidade:
+
+- localizacoes: comparar armazem_id, sector_id e codigo; sector_id deve ser comparado com IS.
+- estoque_inicial_item: comparar sessao_id, produto_id, lote_id e localizacao_id; lote_id e localizacao_id devem ser comparados com IS.
+- inventario_contagem: comparar sessao_id, produto_id, lote_id e localizacao_id; lote_id deve ser comparado com IS.
+
+No UPDATE, excluir a própria linha por id <> NEW.id. Rejeitar colisões com RAISE(ABORT, ...) e os códigos definidos na secção 3.34. Quantidade não participa na identidade. As constraints UNIQUE existentes continuam úteis para casos totalmente preenchidos, mas os triggers são necessários para a semântica NULL-safe completa.
