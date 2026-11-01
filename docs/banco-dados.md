@@ -76,3 +76,12 @@ As políticas funcionais gerais para unidades/conversões, estoque inicial, perm
 Antes de fechar o esquema físico, ainda é necessário traduzir essas invariantes para estruturas e constraints e resolver os detalhes que afectam a granularidade dos dados: lotes obrigatórios e excepções; identidade das pernas de transferência e reversões dependentes; estados/versões de conferência e movimentos posteriores; permissões/autorizações; ordenação temporal offline; correcção/desactivação de produtos; contrato de backup/restauro.
 
 O esquema físico global permanece **NÃO APROVADO**: faltam nomes/estruturas finais, tipos e codificação decimal exacta, chaves e relações, constraints, índices, transacções, migrações Room e estratégia de projecção/cache reconciliável. Esta etapa documental não altera entidades Room nem prova integração de branches.
+
+
+## Baseline operacional E–M para a modelagem física — 2026-11-01
+
+Os contratos de lotes/validade, conferência, reversões dependentes, tempo offline, correcção de produtos, backup/restauro, relatórios e precisão foram consolidados em [Fecho técnico das decisões operacionais E–M](decisoes-operacionais-fecho-e-m.md). A modelagem física deve respeitar essa baseline: saldo por produto/localização e lote quando aplicável; sessão de conferência com corte imutável; eventos confirmados ordenados por sequência local persistida; snapshots de unidade/conversão imutáveis; reversões integrais e idempotentes; produto com histórico desactivável mas não apagável; autorização fail-closed e auditoria.
+
+O contrato de backup/restauro tem requisitos de integridade definidos, mas a cifragem e recuperação da chave continuam bloqueadas; não desenhar dependência de formato proprietário nem implementar backup antes desse fecho. Capacidades bloqueadas (excepções a lote vencido, reversão parcial, sincronização multi-dispositivo, precisão >3 casas, custos/CSV e encerramento com divergência pendente) não devem receber permissões ou caminhos activos no esquema V1.0.
+
+O esquema físico global continua **NÃO APROVADO**. A próxima entrega é um modelo candidato com entidades, chaves, relações, tipos/codificação decimal, constraints, índices, transacções, migrações e matriz requisito→teste; só depois de revisão integrada e aprovação própria poderá haver alteração de Room/SQLite executável.
