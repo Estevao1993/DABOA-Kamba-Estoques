@@ -523,8 +523,8 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 
 ## 3.29 Entidade: `auditoria_eventos`
 
-- Finalidade: log global de ações críticas
-- Campos:
+- Finalidade: log append-only de acções de segurança, negócio e administração relevantes.
+- Campos actualmente propostos:
   - `id INTEGER PRIMARY KEY AUTOINCREMENT`
   - `usuario_id INTEGER NULL`
   - `tipo_evento TEXT NOT NULL`
@@ -536,6 +536,10 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 - FK: `usuario_id -> usuarios.id`
 - CHECK: `tipo_evento IN ('create','update','delete','login','logout','ajuste','reversao','backup','transferencia','inventario')`
 - Índices: `(entidade, entidade_id)`, `(data_evento)`, `(usuario_id)`
+- Regra de imutabilidade: eventos de auditoria não podem ser actualizados nem apagados por operações normais; correcções são novos eventos que referenciam o evento anterior.
+- Regra de actor: eventos decorrentes de acção autenticada exigem `usuario_id` válido e activo no instante da operação. NULL fica reservado a eventos genuinamente do sistema/recuperação, com origem técnica explicitada no payload.
+- Lacuna de modelagem: a estrutura actual não tem campos dedicados a resultado, motivo obrigatório, actor aprovador, entidade/escopo operacional, identificador de correlação/operação, nem snapshot estruturado before/after. Definir campos/estrutura canónica antes da aprovação física, evitando depender apenas de texto livre em `descricao`.
+- Dados de auditoria não devem conter senha, hash de senha, PIN, token, segredo, nem payload pessoal desnecessário; aplicar minimização e redacção de dados sensíveis.
 
 ## 3.30 Entidade: `backup_metadados`
 
