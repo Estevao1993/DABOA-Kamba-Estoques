@@ -306,6 +306,7 @@
   - `estado TEXT NOT NULL DEFAULT 'rascunho'`
   - `data_operacao TEXT NOT NULL`
   - `created_at TEXT NOT NULL`
+  - `sequencia_livro INTEGER NULL` (NULL enquanto rascunho; atribuído na confirmação)
   - `observacao TEXT NULL`
 - FKs: `transferencia_id -> transferencias_estoque.id`, `usuario_id -> usuarios.id`
 - UNIQUE: `external_id`
@@ -319,7 +320,9 @@
 - `inventario` não pode ser usado para novos movimentos confirmados que alterem stock; contagens são registadas em `inventario_contagem` e diferenças aprovadas geram movimentos `ajuste_pos`/`ajuste_neg`.
 - `reversao` exige vínculo 1:1 a um movimento original confirmado e correspondência completa em `reversao_linhas`; V1.0 só permite reversão integral, com produto, lote, quantidade, apresentação/conversão e snapshots preservados e origem/destino invertidos.
 - Para `transferencia_saida`, a origem é obrigatória e o destino é NULL; para `transferencia_entrada`, a origem é NULL e o destino é obrigatório. A recepção deve corresponder à expedição do mesmo `transferencia_id`, com produto, lote e quantidade-base correspondentes e localizações distintas.
-- Índices: `(usuario_id, data_operacao)`, `(transferencia_id)`, `(estado)`
+- UNIQUE parcial: `sequencia_livro` quando NOT NULL; cada movimento confirmado recebe uma sequência local única.
+- Regra: `sequencia_livro` é atribuída na mesma transacção que confirma o movimento, é imutável e ordena apenas o livro desta base SQLite local. Não comparar sequências de instalações diferentes; sincronização multi-dispositivo futura exige ordenação/aceitação no servidor.
+- Índices: `(usuario_id, data_operacao)`, `(transferencia_id)`, `(estado)`, `(sequencia_livro)`
 
 Observação: os dados de produto, lote, localização e quantidade de stock ficam em `movimento_linhas`; o cabeçalho não repete os dados operacionais do detalhe. Em todas as linhas de stock a quantidade e as conversões são tratadas em escala `INTEGER × 1000`, nunca em `FLOAT`.
 
@@ -419,11 +422,14 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `usuario_id INTEGER NOT NULL`
   - `corte_inicial TEXT NOT NULL`
   - `corte_final TEXT NULL`
+  - `corte_inicial_sequencia INTEGER NOT NULL`
+  - `corte_final_sequencia INTEGER NULL`
   - `estado TEXT NOT NULL DEFAULT 'aberta'`
   - `observacao TEXT NULL`
   - `created_at TEXT NOT NULL`
 - FKs: `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id)`, `usuario_id -> usuarios.id`
 - CHECK: `estado IN ('aberta','em_contagem','fechada','reaberta','cancelada')`
+- Regra: `corte_inicial_sequencia` captura o maior `sequencia_livro` confirmado no início da sessão; `corte_final_sequencia` captura o watermark no fecho. Ambos são imutáveis depois de registados, salvo o preenchimento único do corte final.
 - Índices: `(armazem_id, corte_inicial)`, `(estado)`
 
 ## 3.25 Entidade: `inventario_contagem`
@@ -438,13 +444,17 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `quantidade_esperada_escala INTEGER NOT NULL`
   - `quantidade_contada_escala INTEGER NOT NULL`
   - `diferenca_escala INTEGER NOT NULL`
+  - `sequencia_contagem INTEGER NOT NULL`
+  - `contado_em TEXT NOT NULL`
   - `estado TEXT NOT NULL DEFAULT 'pendente'`
   - `usuario_id INTEGER NOT NULL`
   - `created_at TEXT NOT NULL`
 - FKs: `sessao_id -> inventario_sessao.id`, `produto_id -> produtos.id`, `(produto_id, lote_id) -> lotes_produto(produto_id, id)`, `localizacao_id -> localizacoes.id`, `usuario_id -> usuarios.id`; compatibilidade com estabelecimento/armazém da sessão validada por trigger
 - UNIQUE: `(sessao_id, produto_id, lote_id, localizacao_id)`; complementar com triggers NULL-safe porque lote_id é anulável
-- CHECK: `estado IN ('pendente','valida','rejeitada')
-- Índices: `(sessao_id, produto_id)`, `(produto_id, localizacao_id)`
+- CHECK: `estado IN ('pendente','valida','rejeitada')`
+- CHECK: `quantidade_contada_escala >= 0`
+- Regra: `diferenca_escala = quantidade_contada_escala - quantidade_esperada_escala`; `sequencia_contagem` é capturada no mesmo acto transaccional em que se calcula/fixa o esperado e deve ficar entre os cortes da sessão. Ao validar, todos os valores e a sequência ficam imutáveis.
+- Índices: `(sessao_id, produto_id)`, `(produto_id, localizacao_id)`, `(sequencia_contagem)`
 
 ## 3.26 Entidade: `inventario_divergencia`
 
@@ -459,7 +469,10 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `responsavel_id INTEGER NULL`
   - `created_at TEXT NOT NULL`
 - FKs: `sessao_id -> inventario_sessao.id`, `contagem_id -> inventario_contagem.id`, `responsavel_id -> usuarios.id`
+- UNIQUE: `(contagem_id)`; no máximo uma divergência por contagem.
+- CHECK: `quantidade_diferenca_escala <> 0`
 - CHECK: `estado IN ('aberta','em_revisao','resolvida','rejeitada')`
+- Regra: `sessao_id` tem de ser a sessão da contagem e `quantidade_diferenca_escala` tem de ser exactamente `inventario_contagem.diferenca_escala`. Diferença zero não cria divergência.
 - Índices: `(sessao_id)`, `(contagem_id)`, `(responsavel_id)`
 
 ## 3.27 Entidade: `ajustes_estoque`
@@ -473,11 +486,15 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `motivo TEXT NOT NULL`
   - `estado TEXT NOT NULL DEFAULT 'pendente'`
   - `usuario_id INTEGER NOT NULL`
+  - `aprovado_por INTEGER NULL`
+  - `aprovado_em TEXT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `movimento_id -> movimentos_estoque.id`, `divergencia_id -> inventario_divergencia.id`, `usuario_id -> usuarios.id`
+- FKs: `movimento_id -> movimentos_estoque.id`, `divergencia_id -> inventario_divergencia.id`, `usuario_id -> usuarios.id`, `aprovado_por -> usuarios.id`
 - CHECK: `tipo_ajuste IN ('correcao','ajuste_inventario','reclassificacao')`
 - CHECK: `estado IN ('pendente','aprovado','rejeitado','cancelado')`
-- Índices: `(movimento_id)`, `(usuario_id)`
+- UNIQUE: `(movimento_id)` e UNIQUE parcial `(divergencia_id)` quando NOT NULL; um movimento/uma divergência não pode ser aplicado por dois registos de ajuste.
+- Regra: ajuste de inventário referencia divergência não-zero; `tipo_ajuste='ajuste_inventario'`; `movimento_id` aponta para movimento `ajuste_pos` se delta > 0 ou `ajuste_neg` se delta < 0, com quantidade absoluta igual a `ABS(diferenca_escala)`. `aprovado_por` e `aprovado_em` são preenchidos apenas na aprovação.
+- Índices: `(movimento_id)`, `(usuario_id)`, `(divergencia_id)`
 
 ## 3.28 Entidade: `revertes_movimento`
 
