@@ -122,9 +122,15 @@ A futura estrutura da base em Room deve seguir esta organização:
 
 ### Regras esperadas
 
-- `Migration(1,2)` para cada mudança de esquema
-- preservar colunas críticas, sobretudo snapshots, FK e referências históricas
-- não apagar colunas com dados históricos sem migração explícita
+- declarar uma cadeia explícita e contínua de migrações entre cada versão de schema suportada; `Migration(1,2)` é apenas exemplo de sintaxe, não define a versão real nem substitui o inventário completo de versões;
+- preservar colunas críticas, sobretudo snapshots de quantidade/conversão, FKs e referências históricas;
+- não apagar colunas com dados históricos sem migração explícita;
+- não usar `fallbackToDestructiveMigration()` nem qualquer fallback destrutivo em produção;
+- antes de cada migração, diagnosticar órfãos, duplicados e relações inválidas; bloquear e colocar conflitos em revisão, sem inventar dados ou corrigir silenciosamente;
+- validar contagens e invariantes antes/depois, executar `PRAGMA integrity_check` e `PRAGMA foreign_key_check`;
+- reinstalar triggers e índices em `RoomDatabase.Callback.onCreate` e nas migrações aplicáveis, mantendo definições SQL versionadas e equivalentes;
+- não activar constraints novas enquanto existirem conflitos históricos não resolvidos;
+- guardar os schemas exportados de cada versão suportada no controlo de versão e rever o diff de schema em cada alteração.
 
 ## 7.7 Versionamento do esquema
 
@@ -142,13 +148,16 @@ A futura estrutura da base em Room deve seguir esta organização:
 
 Os testes devem cobrir:
 
-- criação do esquema antigo
-- inserção de dados de amostra
-- execução da migração
-- validação de `SELECT` em dados históricos
-- validação de `UNIQUE`, `FK` simples e compostas e índices
-- tentativa de inserir referências cruzadas entre produtos diferentes, que deve falhar
-- validação com `PRAGMA foreign_key_check` após a migração e nos testes de integridade
+- abrir cada schema exportado de origem suportado e executar cada caminho de migração até à versão actual, sem saltos;
+- usar `MigrationTestHelper`/testes instrumentados Room com a base SQLite real, e não apenas protótipos SQL em memória;
+- inserir dados históricos representativos antes da migração e comparar contagens, IDs, relações, quantidades, lotes, sequências e snapshots antes/depois;
+- validar `UNIQUE`, `CHECK`, FKs simples/compostas, índices parciais e triggers em `sqlite_master`;
+- tentativa de inserir referências cruzadas entre produtos/estabelecimentos/armazéns diferentes, que deve falhar;
+- executar `PRAGMA integrity_check` com resultado `ok` e `PRAGMA foreign_key_check` sem resultados;
+- verificar rollback integral se a migração falhar ou encontrar conflitos que exigem revisão;
+- verificar que nenhuma migração usa fallback destrutivo nem descarta dados;
+- testar restauração de backup de cada versão suportada seguida da cadeia de migração correspondente;
+- comparar o schema final real com o schema exportado pelo Room e corrigir divergências de triggers/índices que o export não represente.
 
 ## 7.10 Consultas críticas e desempenho
 
@@ -283,3 +292,19 @@ O trigger BEFORE UPDATE de `transferencias_estoque.estado` para `revertida` deve
 
 - Triggers impedem DELETE de `offline_eventos`; depois de `processado`, impedem alteração do estado, `processedAt` e `resultadoJson`. Em `offline_eventos_conflitos`, conteúdo recebido/motivo/identidade são imutáveis e DELETE é bloqueado; só estado de resolução, actor e instante podem mudar com auditoria.
 - CHECKs garantem lease/token apenas em `processando` e `processedAt`/ack obrigatório em `processado`.
+
+
+## 7.18 Room: backup e restauração
+
+- A captura deve usar mecanismo SQLite consistente e compatível com WAL; não copiar isoladamente o ficheiro principal enquanto houver WAL activo.
+- A camada Room deve suspender/bloquear operações de escrita durante o corte ou usar a API de backup SQLite que garanta snapshot consistente, documentando a estratégia escolhida e o comportamento de conexões abertas.
+- Backup temporário só é promovido depois de fechado, calculado SHA-256 sobre os bytes finais, validado com `integrity_check`, `foreign_key_check` e verificação de versão/schema.
+- Restauração é feita fora da base activa: staging, validação integral, cópia pré-restauração, fecho de instâncias Room, gestão coordenada de `-wal`/`-shm`, troca controlada, reabertura e verificação pós-troca.
+- Se a troca ou reabertura falhar, recuperar a cópia pré-restauração; nunca combinar ficheiro principal e sidecars de gerações diferentes.
+- Depois de restaurar, exigir autenticação nova e rever/revogar sessões/tokens locais conforme política de segurança aprovada; não ressuscitar credenciais ou permissões obsoletas sem decisão explícita.
+- Os testes devem cobrir WAL activo, crash/interrupção, espaço cheio, ficheiro truncado/adulterado, chave/hash inválidos, versões antigas/futuras, falha no swap, rollback, restauro noutro dispositivo e reconciliação de eventos offline.
+- A estratégia concreta de cifragem, chaves, destino externo e política de sessão permanece dependente de decisão do Product Owner; esta secção define requisitos, não escolhe serviço cloud nem algoritmo de gestão de chaves.
+
+## 7.19 Estado de implementação e aprovação
+
+O texto deste documento é especificação documental. `version = X` é placeholder: a versão física final, schemas exportados, entidades Room, DAOs, cadeia de migrações e triggers executáveis só podem ser fixados após resolução das decisões pendentes e aprovação formal do modelo. Nenhuma migração real nem teste instrumentado é declarado como concluído nesta fase.
