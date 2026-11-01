@@ -45,8 +45,11 @@ O ERD estrutura a base em cinco grupos principais:
 - `inventario_sessao` 1:N `inventario_contagem`
 - `inventario_contagem` 1:N `inventario_divergencia`
 - `movimentos_estoque` 1:N `ajustes_estoque`
-- `movimentos_estoque` 1:N `revertes_movimento` (movimento original)
-- `movimentos_estoque` 1:N `revertes_movimento` (movimento reverter)
+- `movimentos_estoque` 1:0..1 `revertes_movimento` (original)
+- `movimentos_estoque` 1:0..1 `revertes_movimento` (reversão)
+- `revertes_movimento` 1:N `reversao_linhas`
+- `movimento_linhas` 1:0..1 `reversao_linhas` (linha original)
+- `movimento_linhas` 1:0..1 `reversao_linhas` (linha compensatória)
 
 ### 4.2.5 Segurança e auditoria
 
@@ -125,3 +128,8 @@ No Room, as entidades devem estar separadas e os relacionamentos `@Relation` dev
 - estoque_inicial_sessao e inventario_sessao referenciam um armazém do próprio estabelecimento.
 - transferencias_estoque representa um único produto e liga exactamente um movimento de saída e um movimento de entrada; cada lado pode conter várias linhas/lotes desse produto.
 - Uma transferência V1.0 liga dois armazéns distintos do mesmo estabelecimento; transferências multi-produto ou entre estabelecimentos exigem revisão futura do modelo.
+
+
+### 4.2.6 Correspondência de reversão
+
+`revertes_movimento` liga um cabeçalho original a exactamente um cabeçalho compensatório. `reversao_linhas` liga cada linha original à sua linha inversa, com FKs compostas que comprovam a pertença aos cabeçalhos da relação. A cardinalidade é um-para-um nos dois lados; reversão integral sem correspondência completa não pode ser confirmada.
