@@ -309,7 +309,7 @@ Próxima etapa autorizada após este encerramento: preparar uma revisão consoli
 
 ## 10.6 Matriz consolidada para decisão do Product Owner
 
-Esta matriz agrupa as pendências dispersas numa sequência de decisões de produto. As opções abaixo são **recomendações para V1.0**, não decisões aprovadas. Nenhuma será tratada como regra implementada sem validação do Product Owner.
+Esta matriz foi criada como pacote de recomendações. O estado vigente das decisões está consolidado na secção 10.5: PO-01 e PO-02 foram decididas pelo Product Owner; PO-03 a PO-13 foram fechadas pelo Coordenador Técnico Principal ao abrigo da delegação expressa. A tabela permanece como registo da proposta e dos impactos, não como lista de decisões ainda abertas.
 
 | ID | Tema a decidir | Recomendação conservadora para V1.0 | Impacto se a recomendação não for aceite |
 |---|---|---|---|
@@ -318,7 +318,7 @@ Esta matriz agrupa as pendências dispersas numa sequência de decisões de prod
 | PO-03 | Abertura e localização | Exigir localização válida para todo item de abertura com quantidade positiva; não criar stock positivo não alocado. Itens com quantidade zero não geram movimento e devem ser omitidos/rejeitados na sessão. | Exige uma localização operacional explícita de não alocado e regras de contagem/transferência próprias. |
 | PO-04 | Permissões e âmbito | Permissões atribuídas por estabelecimento e, quando necessário, armazém/sector; autorização fail-closed; negação explícita prevalece; concessões directas não ultrapassam uma negação; perfil admin não concede poderes críticos implicitamente. | Exige semântica alternativa formal e migração/estrutura de escopo antes da implementação. |
 | PO-05 | Segunda aprovação | Exigir actor diferente do solicitante para ajustes críticos, reversões, alterações de permissões e restauração; sem autoaprovação nem bypass de emergência na V1.0. | Exige definição de excepções, limites, recuperação de último administrador e auditoria reforçada. |
-| PO-06 | Lotes, validade e FEFO | Adoptar DEC-FIS-LOT-03 como regra operacional V1.0, após confirmação: lote obrigatório onde `exige_lote=1), validade inclusiva, FEFO como sugestão padrão e override autorizado/auditado apenas nos casos previstos. | Sem aprovação, a obrigatoriedade e o algoritmo de saída permanecem apenas proposta técnica. |
+| PO-06 | Lotes, validade e FEFO | Adoptar a baseline E–M: lote obrigatório onde exige_lote=1; validade inclusiva; FEFO como sugestão; sem override genérico para lote vencido na V1.0. | Sem aprovação, a obrigatoriedade e o algoritmo de saída permanecem apenas proposta técnica. |
 | PO-07 | Custos e valorização | Excluir custo, margem e valorização financeira do escopo V1.0; manter apenas quantidades e movimentos físicos. | Se incluídos, exige custo histórico imutável, moeda, método de valorização e snapshots por movimento antes de fechar o modelo. |
 | PO-08 | Precisão quantitativa | Manter máximo de 3 casas decimais e rejeitar valores que excedam a escala; sem excepções na V1.0. | Excepções exigem política por unidade/categoria e revisão de armazenamento, conversões, arredondamento e relatórios. |
 | PO-09 | Backup e recuperação | Backup manual exportável por destino escolhido pelo utilizador (SAF), mais cópia local de segurança; não prometer cloud nem sincronização. Definir encriptação e recuperação de chave antes de fixar o formato final. | Escolher backup automático, cloud ou restauro entre dispositivos altera segurança, custos, chaves e operação offline. |
@@ -336,7 +336,7 @@ Esta matriz agrupa as pendências dispersas numa sequência de decisões de prod
 - **Direcção futura aprovada:** o produto poderá evoluir para sincronização entre dispositivos numa fase posterior, sujeita a arquitectura, requisitos, segurança e aprovação próprios.
 - **Limite importante:** “futuramente” não autoriza construir agora servidor, API, cloud, sincronização, replicação ou resolução de conflitos. Também não transforma backup/exportação em sincronização.
 - **Salvaguarda arquitectural:** manter identificadores estáveis, eventos idempotentes e metadados de origem local quando justificados, mas não assumir que sequências locais ou relógios de dispositivos diferentes definem uma ordem global. A futura sincronização terá de definir autoridade do servidor, identidade da instalação/dispositivo, protocolo, conflitos de stock, reconciliação, revogação/acesso e recuperação.
-- **Estado:** decisão PO-01 fechada e registada; PO-03 a PO-13 continuam pendentes. A proposta física global permanece **NÃO APROVADA**.
+- **Estado:** PO-01 fechada e registada; PO-02 a PO-13 têm estado consolidado na secção 10.5. A proposta física global permanece **NÃO APROVADA**.
 
 ### PO-02 — Representação do stock em trânsito
 
@@ -345,9 +345,9 @@ Esta matriz agrupa as pendências dispersas numa sequência de decisões de prod
 - **Âmbito:** trânsito pertence ao mesmo estabelecimento e ao mesmo livro de movimentos. O saldo em trânsito deve ser reconciliável por produto, lote e quantidade; não pode existir como tabela/saldo paralelo independente do livro.
 - **Integridade:** antes da recepção confirmada, a quantidade não pertence ao stock disponível do destino. Expedição e recepção são etapas distintas, auditáveis e idempotentes; cada etapa deve aplicar os seus efeitos atomicamente.
 - **Ainda por especificar tecnicamente:** representação física do balde (sem assumir antecipadamente uma tabela ou tipo de localização), constraints, estados, diferenças na recepção, rejeição/devolução e respectivos testes. Estas definições não alteram a regra operacional aprovada.
-- **Estado:** decisão PO-02 fechada no plano funcional; detalhes físicos e transaccionais serão consolidados na revisão do modelo. PO-03 a PO-13 continuam pendentes. A proposta física global permanece **NÃO APROVADA**.
+- **Estado:** PO-02 fechada no plano funcional; detalhes físicos e transaccionais serão consolidados na revisão do modelo. PO-03 a PO-13 têm estado consolidado na secção 10.5. A proposta física global permanece **NÃO APROVADA**.
 
-### Ordem recomendada para fechar as decisões
+### Ordem de execução técnica após fecho das decisões
 
 1. **Fundação operacional:** PO-01 (dispositivos/offline), PO-02 (trânsito) e PO-03 (abertura/localização).
 2. **Controlo e rastreabilidade:** PO-04 (permissões), PO-05 (aprovações), PO-11 (produtos) e PO-12 (transições).
@@ -355,7 +355,7 @@ Esta matriz agrupa as pendências dispersas numa sequência de decisões de prod
 4. **Escopo e protecção:** PO-07 (custos) e PO-09/PO-10 (backup).
 5. **Preparação técnica:** PO-13 (legado/migrações), seguida da consolidação final do schema.
 
-**Gate de aprovação:** só depois destas decisões serem respondidas, incorporadas nos documentos afectados e verificadas em conjunto será preparada a versão candidata do modelo físico para aprovação formal. Até lá, o modelo permanece **NÃO APROVADO** e a implementação física global não deve começar.
+**Gate de aprovação:** as decisões PO-01 a PO-13 estão fechadas como baseline documental. O passo seguinte é produzir e reconciliar a versão candidata do modelo físico; só depois de revisão integrada será submetida à aprovação formal. Até lá, o modelo permanece **NÃO APROVADO** e a implementação física global não deve começar.
 
 
 ## 10.5 Estado consolidado das decisões PO-01 a PO-13 — 2026-11-01
