@@ -78,6 +78,20 @@ A futura estrutura da base em Room deve seguir esta organização:
 - Criar estes triggers em `RoomDatabase.Callback.onCreate` e em cada `Migration` aplicável, com SQL versionado e consistente; antes de instalar em bases existentes, identificar cabeçalhos já confirmados sem linhas e colocá-los em revisão/correcção explícita, sem inventar linhas nem alterar silenciosamente o histórico.
 - Testar: INSERT directo de cabeçalho confirmado (rejeitado); rascunho sem linhas (aceite); confirmação sem linhas (rejeitada); confirmação com uma ou várias linhas (aceite); INSERT/UPDATE/DELETE de linha após confirmação (rejeitado); edição de linhas em rascunho (aceite); cancelamento de rascunho sem linhas (aceite); rollback quando a confirmação falha.
 
+### Coerência entre tipo de movimento e localizações
+
+- Como `tipo_movimento` está em `movimentos_estoque` e as localizações estão em `movimento_linhas`, impor a matriz por triggers SQLite, não por `CHECK` local.
+- Criar triggers `BEFORE INSERT` e `BEFORE UPDATE OF movimento_id, localizacao_origem_id, localizacao_destino_id` em `movimento_linhas`; consultar o cabeçalho e validar:
+  - `entrada`, `transferencia_entrada`, `ajuste_pos`, `saldo_inicial`: origem NULL e destino preenchido.
+  - `saida`, `transferencia_saida`, `perda`, `desperdicio`, `ajuste_neg`: origem preenchida e destino NULL.
+  - `reversao`: localização da linha compensatória deve inverter a linha original vinculada.
+  - `inventario`: não aceitar confirmação de novos movimentos com impacto no saldo; contagem fica nas tabelas próprias de inventário.
+- Abortar combinação incompatível com `RAISE(ABORT, 'localizacoes_incompativeis_com_movimento')`. A validação de existência/estado activo e escopo da localização deve ocorrer na mesma transacção de confirmação; a regra de domínio também deve validar armazém/estabelecimento.
+- Criar trigger `BEFORE UPDATE OF estado` em `movimentos_estoque` para bloquear confirmação de `inventario` e para executar as validações específicas de transferência/reversão antes da confirmação.
+- Para `transferencia_entrada`, validar que o cabeçalho é o `movimento_entrada_id` do agregado `transferencias_estoque`, que o outro cabeçalho é o `movimento_saida_id`, que ambos têm os tipos esperados e o mesmo `transferencia_id`, e que a saída está confirmada. Comparar linhas de saída/entrada por produto, lote NULL-safe, quantidade-base e apresentação/conversão; exigir quantidades agregadas iguais e localização de destino diferente da origem. Se houver divergência, rejeitar a recepção e encaminhar para tratamento explícito.
+- Para `reversao`, validar relação em `revertes_movimento`, estado confirmado do original e correspondência integral de cada linha: mesmo produto, lote, quantidade-base e apresentação/conversão, com origem/destino invertidos. Reversão parcial fica bloqueada por omissão. Como a relação actualmente é entre cabeçalhos, se não houver correspondência inequívoca de linhas, a confirmação deve ser bloqueada; uma futura tabela de correspondência por linha exige decisão de modelagem e aprovação.
+- Criar estes triggers em `RoomDatabase.Callback.onCreate` e em cada `Migration` aplicável, mantendo SQL idêntico e versionado. Antes da instalação em bases existentes, identificar combinações inválidas e encaminhá-las para revisão explícita; não corrigir localizações automaticamente.
+
 ### Integridade composta de produto, apresentação e conversão
 
 - `ApresentacaoProdutoEntity` deve declarar índice UNIQUE `(produto_id, id)`, além da FK simples de `produto_id` para `produtos.id`.
