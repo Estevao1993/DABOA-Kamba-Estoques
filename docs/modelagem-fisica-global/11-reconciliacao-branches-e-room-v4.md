@@ -58,7 +58,7 @@ Há ainda uma diferença conceptual relevante: ProductEntity actual guarda base_
 
 **Conclusão:** há uma fundação funcional Room v4 com CI de branch bem-sucedido, mas o modelo físico global ainda não está implementado. A divergência histórica das branches é real, porém os principais ficheiros actuais de catálogo são idênticos nas branches de categorias e produtos. Não foi efectuado merge, alteração de código, build ou teste nesta auditoria.
 
-## 5.1 Leitura do schema exportado Room v4
+## 7. Schema exportado Room v4
 
 O ficheiro exportado app/schemas/com.daboa.kamba.estoques.data.local.AppDatabase/4.json foi lido e analisado. Declara schemaVersion 4 e identityHash 61086d78822bfbd6886520dc29207056, com seis tabelas: auth_users, auth_audit_events, auth_security_state, stock_categories, stock_sectors e stock_products.
 
@@ -74,7 +74,7 @@ Isto confirma lacunas de propriedade e granularidade relativamente ao modelo glo
 O schema JSON confirma a estrutura exportada; não substitui a validação de MigrationTestHelper nem a execução instrumentada das migrações reais.
 
 
-## 7. Estratégia de migração compatível — DEC-FIS-ID-01
+## 8. Estratégia de migração compatível — DEC-FIS-ID-01
 
 A modelagem global adopta PK/FK TEXT UUID para entidades de domínio, preservando os IDs já existentes em auth_users, stock_categories, stock_sectors e stock_products. auth_audit_events e auth_security_state são preservadas. A entidade conceptual utilizadores corresponde à tabela física auth_users; categorias/sectores/produtos correspondem a stock_categories/stock_sectors/stock_products.
 
