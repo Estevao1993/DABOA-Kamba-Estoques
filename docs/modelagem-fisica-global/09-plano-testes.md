@@ -80,7 +80,7 @@ Este plano tem como objetivo validar a integridade, a precisão, as transações
 
 - contagem sem ajuste não altera saldo
 - corte inicial não é sobrescrito após fecho
-- reabertura mantém o corte original
+- sessão fechada não pode ser reaberta para editar contagens ou ajustes; nova verificação exige nova sessão
 
 ### 9.2.11 Operações offline
 
