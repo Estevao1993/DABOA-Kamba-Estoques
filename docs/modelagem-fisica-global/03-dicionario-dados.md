@@ -85,7 +85,7 @@
   - `nome TEXT NOT NULL`
   - `estado TEXT NOT NULL DEFAULT 'ativo'`
 - FK: `estabelecimento_id -> estabelecimentos.id`
-- UNIQUE: `(estabelecimento_id, codigo)`, `(estabelecimento_id, nome)`
+- UNIQUE: `(estabelecimento_id, codigo)`, `(estabelecimento_id, nome)`, `(estabelecimento_id, id)` (chave candidata para categoria do produto no mesmo estabelecimento)
 - CHECK: `estado IN ('ativo','inativo')`
 - Índices: `(estabelecimento_id, codigo)`
 
@@ -134,7 +134,7 @@
   - `created_at TEXT NOT NULL`
   - `created_by INTEGER NULL`
   - `updated_at TEXT NULL`
-- FKs: `estabelecimento_id -> estabelecimentos.id`, `categoria_id -> categorias.id`, `unidade_base_id -> unidades_medida.id`, `created_by -> usuarios.id`
+- FKs: `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, categoria_id) -> categorias(estabelecimento_id, id)` quando categoria_id não é NULL, `unidade_base_id -> unidades_medida.id`, `created_by -> usuarios.id`
 - UNIQUE: `(estabelecimento_id, codigo_interno)`, `(estabelecimento_id, codigo_barras)` where not null, `(estabelecimento_id, id)`
 - CHECK: `tipo_quantidade IN ('contavel','mensuravel')`
 - CHECK: `precisao_decimal BETWEEN 0 AND 3`
@@ -270,7 +270,7 @@
   - `estado TEXT NOT NULL DEFAULT 'rascunho'`
   - `data_operacao TEXT NOT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id)`, `sector_id -> sectores.id`, `usuario_id -> usuarios.id`
+- FKs: `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id)`, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando sector_id não é NULL, `usuario_id -> usuarios.id`
 - CHECK: `estado IN ('rascunho','confirmado','cancelado')`
 - Índices: `(armazem_id, data_operacao)`, `(usuario_id)`
 
@@ -606,3 +606,6 @@ Esta secção complementa e prevalece sobre qualquer descrição anterior mais g
 - Armazém de origem e armazém de destino devem ser distintos e pertencer ao mesmo estabelecimento do produto.
 - quantidade_escala do agregado é a soma exacta das linhas por produto no lado de saída e deve ser igual à soma no lado de entrada. A igualdade também deve ser verificada por lote, com comparação NULL-safe; a apresentação/conversão e os snapshots usados devem corresponder entre saída e entrada na V1.0.
 - Uma transferência multi-produto exige uma entidade própria de linhas de transferência e fica fora do âmbito desta proposta V1.0; não deve ser simulada inserindo produtos diferentes sob o mesmo agregado.
+
+
+A categoria de um produto também é limitada ao estabelecimento proprietário: a FK composta de produtos para categorias impede que um produto do estabelecimento A use uma categoria do estabelecimento B. categoria_id NULL continua permitido.
