@@ -432,3 +432,17 @@ Foi executado um protótipo SQL mínimo em SQLite 3.46.1 para sequência por dis
 - lote vencido a partir do dia seguinte → saída/transferência rejeitada, sem override genérico;
 - escolha manual fora da ordem FEFO entre lotes elegíveis → exige permissão, motivo e auditoria.
 
+
+
+## 9.20 Testes da custódia física de trânsito — DEC-FIS-TRANSIT-03
+
+- criar segundo armazém transito_sistema para o mesmo estabelecimento → UNIQUE parcial rejeita;
+- criar localização transito_transferencia fora do armazém de sistema, com sector ou sem is_system_managed → rejeitado;
+- reutilizar localizacao_transito_id noutra transferência → rejeitado;
+- tentar usar localização de trânsito em entrada/saída normal, inventário ou contagem → rejeitado;
+- expedição deve debitar origem e creditar localização transitória exclusiva na mesma transacção;
+- recepção deve debitar a mesma localização transitória e creditar destino, ligada ao mesmo transferencia_id;
+- transferência com armazéns de origem/destino diferentes ou de estabelecimentos diferentes → rejeitada;
+- divergência de quantidade/lote/dano bloqueia recepção e mantém saldo em trânsito;
+- recepção parcial → rejeitada na V1.0;
+- falha entre pernas ou na auditoria → rollback integral da etapa afectada; nunca deixar origem debitada sem crédito em trânsito ou recepção debitada sem crédito em destino.
