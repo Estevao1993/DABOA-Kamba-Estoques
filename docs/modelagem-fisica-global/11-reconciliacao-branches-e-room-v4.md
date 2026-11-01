@@ -57,3 +57,18 @@ Há ainda uma diferença conceptual relevante: ProductEntity actual guarda base_
 6. Só depois da revisão integrada e aprovação formal do esquema físico iniciar implementação global.
 
 **Conclusão:** há uma fundação funcional Room v4 com CI de branch bem-sucedido, mas o modelo físico global ainda não está implementado. A divergência histórica das branches é real, porém os principais ficheiros actuais de catálogo são idênticos nas branches de categorias e produtos. Não foi efectuado merge, alteração de código, build ou teste nesta auditoria.
+
+## 5.1 Leitura do schema exportado Room v4
+
+O ficheiro exportado app/schemas/com.daboa.kamba.estoques.data.local.AppDatabase/4.json foi lido e analisado. Declara schemaVersion 4 e identityHash 61086d78822bfbd6886520dc29207056, com seis tabelas: auth_users, auth_audit_events, auth_security_state, stock_categories, stock_sectors e stock_products.
+
+- auth_users guarda credenciais derivadas (hash/salt/esquema/custo), estado e timestamps; não contém PIN em texto claro.
+- auth_audit_events guarda tipo, actor opcional, instante UTC e código de resultado.
+- auth_security_state guarda tentativas, janela, bloqueio e último instante observado.
+- stock_categories tem nome normalizado único, mas não tem estabelecimento_id.
+- stock_sectors tem nome normalizado único, mas não tem armazem_id nem relação a estabelecimento.
+- stock_products tem category_id obrigatório com FK RESTRICT para stock_categories, base_unit como TEXT, quantity_type e código normalizado único; não tem estabelecimento_id, precisão_decimal, unidade-base referenciada ou exigência de lote.
+
+Isto confirma lacunas de propriedade e granularidade relativamente ao modelo global: a migração futura terá de introduzir estabelecimento, armazém, sector ligado a armazém, localização, unidade-base/precisão e lote de forma compatível. A migração não pode inferir relações que não existiam sem estratégia explícita e testada; se a correspondência de registos legados for ambígua, deve bloquear e encaminhar para revisão conforme PO-13.
+
+O schema JSON confirma a estrutura exportada; não substitui a validação de MigrationTestHelper nem a execução instrumentada das migrações reais.
