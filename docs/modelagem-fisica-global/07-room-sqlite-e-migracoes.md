@@ -206,3 +206,6 @@ Implementar os triggers definidos na secção 3.34 em RoomDatabase.Callback.onCr
 Os triggers devem comparar todas as colunas de identidade, usando IS nas colunas anuláveis. Os UPDATE devem excluir a própria linha. Antes da instalação em bases existentes, localizar grupos duplicados com a mesma identidade NULL-safe e encaminhar cada conflito para revisão explícita; não somar quantidades, apagar linhas ou escolher um registo automaticamente.
 
 Os testes instrumentados devem validar INSERT e UPDATE em todas as combinações NULL permitidas, além de provar que identidades distintas continuam aceites.
+
+
+Acrescentar TR_USUARIO_PERMISSOES_UNICA_BI e TR_USUARIO_PERMISSOES_UNICA_BU à instalação de triggers em onCreate e às migrações que criem/alterem usuario_permissoes. Antes de instalar, identificar duplicados NULL-safe e encaminhar para revisão, sem apagar atribuições automaticamente.
