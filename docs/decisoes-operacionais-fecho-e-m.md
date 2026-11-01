@@ -147,3 +147,16 @@ Esta decisão fecha a representação física base do balde. O modelo físico de
 6. Motivo é obrigatório para ajuste, reversão, cancelamento protegido, alteração de permissões, aprovação/rejeição, restauro e resolução de divergência; resultado e actor são sempre explícitos.
 7. Índices permitem pesquisa por instante, actor, entidade, escopo, tipo e correlation_id. Exportação de auditoria respeita permissões e é ela própria auditada.
 8. A auditoria protege contra alteração pelas operações normais da aplicação; não se declara inviolável contra acesso externo directo ao ficheiro SQLite. Protecção criptográfica adicional exige gestão de chave própria.
+
+
+## P. Identificadores físicos e compatibilidade Room v4 — DEC-FIS-ID-01 — DECIDIDO
+
+1. Todas as entidades de domínio novas e existentes usam chave primária TEXT com UUID canónico gerado na aplicação. As FKs correspondentes também são TEXT. Não usar INTEGER AUTOINCREMENT como identidade de domínio.
+2. A decisão preserva os IDs TEXT já usados por auth_users, stock_categories, stock_sectors e stock_products no Room v4 e mantém identificadores estáveis para futura sincronização, sem assumir ordem global pelos UUIDs.
+3. Campos numéricos permanecem INTEGER quando representam quantidades escaladas, sequências, versões, timestamps, contadores ou tamanhos; esta decisão altera apenas identidades e referências.
+4. auth_users é a tabela física de utilizadores e substitui a tabela conceptual usuarios; os campos de autenticação existentes são preservados. As tabelas de perfis/permissões referenciam auth_users.id TEXT. auth_audit_events existente é preservada como trilha de autenticação; auditoria_eventos é a trilha geral de operações.
+5. As entidades conceptuais categorias, sectores e produtos mapeiam para as tabelas físicas stock_categories, stock_sectors e stock_products já existentes. O modelo global acrescenta propriedade/escopo e relações por migrações, sem recriar nem perder os IDs.
+6. Na migração de v4 para o modelo multi-estabelecimento, os registos legados de catálogo sem escopo são atribuídos a um único estabelecimento e armazém de migração, identificados como placeholders e exigindo confirmação/correcção cadastral antes de movimentos de stock. Não se inferem múltiplos estabelecimentos/armazéns que a versão 4 não registava.
+7. As unidades-base legadas são convertidas por mapeamento fechado dos códigos suportados (un, kg, g, L, mL, m) para unidades/dimensões normalizadas. Tipo contável recebe precisão 0; tipo mensurável recebe precisão inicial 3. Código desconhecido, referência inválida ou duplicado que impeça a integridade bloqueia a migração e exige revisão; nunca descartar silenciosamente.
+8. A migração preserva autenticação, IDs, categorias, sectores, produtos, estado activo, códigos e timestamps; não inventa movimentos, lotes ou saldos, porque a v4 não os contém.
+9. A cadeia de migração parte do schema v4 observado e é contínua, com schema exportado e MigrationTestHelper para cada passo. O número final da versão e a divisão exacta de migrações são fixados na implementação aprovada.
