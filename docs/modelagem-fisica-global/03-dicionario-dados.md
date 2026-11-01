@@ -1,213 +1,546 @@
-# 02. Modelo físico global proposto
+# 03. Dicionário de dados
 
-## 2.1 Premissas estruturais
+## 3.1 Convenções do dicionário
 
-A proposta parte dos seguintes princípios:
+- todas as quantidades em stock mantêm-se em `INTEGER` escalado na unidade-base
+- `NULL` significa “sem valor” e não “zero”
+- `DEFAULT` assume valor de caso normal
+- cada tabela deve ter índices em campos de pesquisa e filtros comuns
+- todas as FK devem ser validadas por integridade referencial
 
-- o histórico de movimentos confirmados é a única fonte de verdade
-- cada operação crítica deve ser transaccional
-- cada movimento preserva snapshot do contexto que o originou
-- qualquer saldo ou projeção deve ser derivado do histórico
-- não existem alterações silenciosas em eventos confirmados
+## 3.2 Entidade: `estabelecimentos`
 
-## 2.2 Visão geral da arquitectura de dados
+- Finalidade: registrar um ou mais estabelecimentos
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `external_id TEXT UNIQUE NOT NULL`
+  - `codigo TEXT NOT NULL UNIQUE`
+  - `nome TEXT NOT NULL`
+  - `estado TEXT NOT NULL DEFAULT 'ativo'`
+  - `created_at TEXT NOT NULL`
+  - `created_by INTEGER NULL`
+  - `updated_at TEXT NULL`
+- FK: `created_by -> usuarios.id`
+- CHECK: `estado IN ('ativo','inativo','em_analise')`
+- Índices: `(codigo)`, `(estado)`
 
-A base deve cobrir as seguintes camadas de persistência:
+## 3.3 Entidade: `armazens`
 
-1. Administração institucional
-   - estabelecimentos
-   - armazéns
-   - sectores
-   - localizações
+- Finalidade: armazéns do estabelecimento
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `estabelecimento_id INTEGER NOT NULL`
+  - `codigo TEXT NOT NULL`
+  - `nome TEXT NOT NULL`
+  - `estado TEXT NOT NULL DEFAULT 'ativo'`
+  - `created_at TEXT NOT NULL`
+- FK: `estabelecimento_id -> estabelecimentos.id`
+- UNIQUE: `(estabelecimento_id, codigo)`
+- CHECK: `estado IN ('ativo','inativo')`
+- Índices: `(estabelecimento_id, codigo)`, `(estado)`
 
-2. Catálogo
-   - categorias
-   - dimensões
-   - unidades de medida
-   - produtos
-   - apresentações
-   - versões de conversão
+## 3.4 Entidade: `sectores`
 
-3. Operações de estoque
-   - sessões de estoque inicial
-   - movimentos
-   - linhas de movimento
-   - transferências
-   - lotes e validades
+- Finalidade: divisões internas do armazém
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `armazem_id INTEGER NOT NULL`
+  - `codigo TEXT NOT NULL`
+  - `nome TEXT NOT NULL`
+  - `estado TEXT NOT NULL DEFAULT 'ativo'`
+- FK: `armazem_id -> armazens.id`
+- UNIQUE: `(armazem_id, codigo)`
+- CHECK: `estado IN ('ativo','inativo')`
+- Índices: `(armazem_id, codigo)`
 
-4. Inventário e conferência
-   - sessões de inventário
-   - contagens físicas
-   - divergências
-   - ajustes
+## 3.5 Entidade: `localizacoes`
 
-5. Segurança e auditoria
-   - utilizadores
-   - perfis e permissões
-   - eventos de auditoria
-   - log de sincronização/futuro backup
+- Finalidade: posições internas no armazém/setor
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `armazem_id INTEGER NOT NULL`
+  - `sector_id INTEGER NULL`
+  - `codigo TEXT NOT NULL`
+  - `nome TEXT NOT NULL`
+  - `tipo_localizacao TEXT NOT NULL DEFAULT 'geral'`
+  - `estado TEXT NOT NULL DEFAULT 'ativo'`
+- FKs: `armazem_id -> armazens.id`, `sector_id -> sectores.id`
+- UNIQUE: `(armazem_id, sector_id, codigo)`
+- CHECK: `tipo_localizacao IN ('geral','prateleira','balcao','zona','outro')`
+- CHECK: `estado IN ('ativo','inativo')`
+- Índices: `(armazem_id, sector_id, codigo)`
 
-6. Backup e restauração
-   - metadados de cópia
-   - verificações de integridade
+## 3.6 Entidade: `categorias`
 
-## 2.3 Representação decimal exacta em SQLite
+- Finalidade: classificação de produtos
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `estabelecimento_id INTEGER NOT NULL`
+  - `codigo TEXT NOT NULL`
+  - `nome TEXT NOT NULL`
+  - `estado TEXT NOT NULL DEFAULT 'ativo'`
+- FK: `estabelecimento_id -> estabelecimentos.id`
+- UNIQUE: `(estabelecimento_id, codigo)`, `(estabelecimento_id, nome)`
+- CHECK: `estado IN ('ativo','inativo')`
+- Índices: `(estabelecimento_id, codigo)`
 
-A regra recomendada para a V1.0 é guardar todas as quantidades em `INTEGER` escalado na unidade-base.
+## 3.7 Entidade: `dimensoes`
 
-- para itens contáveis: `quantidade_escala = quantidade`
-- para itens mensuráveis: `quantidade_escala = quantidade * 1000`
-- o valor real é `quantidade_escala / 1000.0` no domínio de negócio
-- o produto define a precisão máxima, até 3 casas decimais
-- se o cálculo gerar mais casas do que a precisão permitida, a operação falha e não arredonda
+- Finalidade: classe dimensional da unidade (massa, volume, contagem, etc.)
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `codigo TEXT NOT NULL UNIQUE`
+  - `nome TEXT NOT NULL`
+  - `estado TEXT NOT NULL DEFAULT 'ativo'`
+- CHECK: `estado IN ('ativo','inativo')`
 
-Exemplos:
+## 3.8 Entidade: `unidades_medida`
 
-- 1,250 kg -> `1250`
-- 0,750 L -> `750`
-- 13 unidades -> `13`
+- Finalidade: unidades de medida suportadas
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `dimensao_id INTEGER NOT NULL`
+  - `codigo TEXT NOT NULL`
+  - `nome TEXT NOT NULL`
+  - `simbolo TEXT NOT NULL`
+  - `escala INTEGER NOT NULL DEFAULT 1000`
+  - `estado TEXT NOT NULL DEFAULT 'ativo'`
+- FK: `dimensao_id -> dimensoes.id`
+- UNIQUE: `(dimensao_id, codigo)`
+- CHECK: `escala > 0`
+- CHECK: `estado IN ('ativo','inativo')`
 
-Se for necessário, extensões futuras podem usar outra escala, mas a V1.0 deve funcionar com escala 3 e sem `REAL`/`FLOAT` em stock.
+## 3.9 Entidade: `produtos`
 
-## 2.4 Estrutura definitiva de movimentos e linhas
+- Finalidade: catálogo principal de produtos
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `estabelecimento_id INTEGER NOT NULL`
+  - `categoria_id INTEGER NULL`
+  - `unidade_base_id INTEGER NOT NULL`
+  - `codigo_interno TEXT NOT NULL`
+  - `codigo_barras TEXT NULL`
+  - `nome TEXT NOT NULL`
+  - `descricao TEXT NULL`
+  - `tipo_quantidade TEXT NOT NULL`
+  - `precisao_decimal INTEGER NOT NULL DEFAULT 0`
+  - `exige_lote INTEGER NOT NULL DEFAULT 0`
+  - `status TEXT NOT NULL DEFAULT 'ativo'`
+  - `created_at TEXT NOT NULL`
+  - `created_by INTEGER NULL`
+  - `updated_at TEXT NULL`
+- FKs: `estabelecimento_id -> estabelecimentos.id`, `categoria_id -> categorias.id`, `unidade_base_id -> unidades_medida.id`, `created_by -> usuarios.id`
+- UNIQUE: `(estabelecimento_id, codigo_interno)`, `(estabelecimento_id, codigo_barras)` where not null
+- CHECK: `tipo_quantidade IN ('contavel','mensuravel')`
+- CHECK: `precisao_decimal BETWEEN 0 AND 3`
+- CHECK: `status IN ('ativo','inativo','corrigido','pendente_revisao')`
+- CHECK: `exige_lote IN (0,1)`
+- Índices: `(estabelecimento_id, codigo_interno)`, `(estabelecimento_id, codigo_barras)`, `(unidade_base_id)`
 
-A proposta distingue claramente entre:
+## 3.10 Entidade: `apresentacoes_produto`
 
-- `movimentos_estoque`: cabeçalho do evento de stock
-- `movimento_linhas`: detalhe do evento por produto/localização/lote
-- `transferencias_estoque`: agregador lógico da operação de transferência
-- `transferencia_etapas`: evolução do estado da transferência
-- `movimento_dependencias`: rastreio de dependências entre eventos
+- Finalidade: embalagens e apresentações específicas do produto
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `produto_id INTEGER NOT NULL`
+  - `codigo TEXT NOT NULL`
+  - `nome TEXT NOT NULL`
+  - `tipo_apresentacao TEXT NOT NULL DEFAULT 'outro'`
+  - `estado TEXT NOT NULL DEFAULT 'ativo'`
+  - `created_at TEXT NOT NULL`
+  - `created_by INTEGER NULL`
+- FK: `produto_id -> produtos.id`, `created_by -> usuarios.id`
+- UNIQUE: `(produto_id, codigo)`
+- CHECK: `tipo_apresentacao IN ('embalagem','dose','caixa','unidade','outro')`
+- CHECK: `estado IN ('ativo','inativo','historico')`
+- Índices: `(produto_id, estado)`
 
-### 2.4.1 `movimentos_estoque`
+## 3.11 Entidade: `conversoes_produto`
 
-Tabela do livro de movimentos. Cada registo representa um evento confirmado ou pendente, com:
+- Finalidade: factor directo de conversão em versão
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `produto_id INTEGER NOT NULL`
+  - `apresentacao_id INTEGER NOT NULL`
+  - `versao INTEGER NOT NULL`
+  - `fator_escala INTEGER NOT NULL DEFAULT 1000`
+  - `fator_base INTEGER NOT NULL`
+  - `vigente_desde TEXT NOT NULL`
+  - `vigente_ate TEXT NULL`
+  - `estado TEXT NOT NULL DEFAULT 'ativo'`
+  - `created_by INTEGER NULL`
+- FKs: `produto_id -> produtos.id`, `apresentacao_id -> apresentacoes_produto.id`, `created_by -> usuarios.id`
+- UNIQUE: `(apresentacao_id, versao)`
+- CHECK: `fator_base > 0`
+- CHECK: `fator_escala > 0`
+- CHECK: `estado IN ('ativo','inativo','historico')`
+- Índices: `(apresentacao_id, estado)`, `(produto_id, vigente_desde)`
 
-- produto
-- tipo de movimento
-- data da operação
-- utilizador responsável
-- motivo e referência externa
-- quantidade normalizada em unidade-base
-- localizações envolvidas
-- lote e conversão usadas
-- estado do evento
+## 3.12 Entidade: `lotes_produto`
 
-### 2.4.2 `movimento_linhas`
+- Finalidade: rastreabilidade por lote/validade
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `produto_id INTEGER NOT NULL`
+  - `codigo_lote TEXT NOT NULL`
+  - `data_fabricacao TEXT NULL`
+  - `data_validade TEXT NULL`
+  - `estado TEXT NOT NULL DEFAULT 'ativo'`
+  - `quantidade_ativa_escala INTEGER NOT NULL DEFAULT 0`
+  - `created_at TEXT NOT NULL`
+- FK: `produto_id -> produtos.id`
+- UNIQUE: `(produto_id, codigo_lote)`
+- CHECK: `estado IN ('ativo','vencido','bloqueado','fechado')`
+- Índices: `(produto_id, estado)`, `(data_validade)`
 
-Tabela de detalhe do movimento. Cada linha representa um detalhe do evento, por exemplo:
+## 3.13 Entidade: `usuarios`
 
-- um produto numa localização
-- um lote específico
-- uma quantidade líquida normalizada
-- a apresentação e factor usados nesse detalhe
+- Finalidade: utilizadores do sistema
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `external_id TEXT UNIQUE NOT NULL`
+  - `username TEXT NOT NULL UNIQUE`
+  - `nome TEXT NOT NULL`
+  - `email TEXT NULL UNIQUE`
+  - `senha_hash TEXT NOT NULL`
+  - `salt TEXT NOT NULL`
+  - `estado TEXT NOT NULL DEFAULT 'ativo'`
+  - `ultimo_login TEXT NULL`
+  - `created_at TEXT NOT NULL`
+- CHECK: `estado IN ('ativo','inativo','bloqueado')`
+- Índices: `(username)`, `(email)`
 
-A linha nunca substitui o movimento original. Ela apenas detalha o evento do cabeçalho.
+## 3.14 Entidade: `perfis`
 
-### 2.4.3 `transferencias_estoque`
+- Finalidade: perfis de autorização
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `codigo TEXT NOT NULL UNIQUE`
+  - `nome TEXT NOT NULL`
+  - `descricao TEXT NULL`
+  - `estado TEXT NOT NULL DEFAULT 'ativo'`
+- CHECK: `estado IN ('ativo','inativo')`
 
-Uma transferência é uma operação lógica composta por dois movimentos de stock:
+## 3.15 Entidade: `permissoes`
 
-- movimento de saída da origem
-- movimento de entrada do destino
+- Finalidade: catálog de permissões por operação
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `codigo TEXT NOT NULL UNIQUE`
+  - `nome TEXT NOT NULL`
+  - `descricao TEXT NULL`
+  - `categoria TEXT NOT NULL`
+  - `estado TEXT NOT NULL DEFAULT 'ativo'`
+- CHECK: `estado IN ('ativo','inativo')`
+- Índices: `(categoria)`
 
-Ambos permanecem como registos em `movimentos_estoque`, ligados a um `transferencia_id` comum.
+## 3.16 Entidade: `usuario_permissoes`
 
-O estado do trânsito é uma propriedade da `transferencia`, não um terceiro stock paralelo.
+- Finalidade: associação entre utilizadores, perfis e permissões
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `usuario_id INTEGER NOT NULL`
+  - `perfil_id INTEGER NULL`
+  - `permissao_id INTEGER NOT NULL`
+  - `valor INTEGER NOT NULL DEFAULT 0`
+  - `created_at TEXT NOT NULL`
+- FKs: `usuario_id -> usuarios.id`, `perfil_id -> perfis.id`, `permissao_id -> permissoes.id`
+- UNIQUE: `(usuario_id, perfil_id, permissao_id)`
+- CHECK: `valor IN (0,1)`
+- Índices: `(usuario_id)`, `(permissao_id)`
 
-### 2.4.4 `movimento_dependencias`
+## 3.17 Entidade: `estoque_inicial_sessao`
 
-Tabela auxiliar para registar dependências entre eventos, por exemplo:
+- Finalidade: sessão de abertura de stock
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `estabelecimento_id INTEGER NOT NULL`
+  - `armazem_id INTEGER NOT NULL`
+  - `sector_id INTEGER NULL`
+  - `usuario_id INTEGER NOT NULL`
+  - `observacao TEXT NULL`
+  - `estado TEXT NOT NULL DEFAULT 'rascunho'`
+  - `data_operacao TEXT NOT NULL`
+  - `created_at TEXT NOT NULL`
+- FKs: `estabelecimento_id -> estabelecimentos.id`, `armazem_id -> armazens.id`, `sector_id -> sectores.id`, `usuario_id -> usuarios.id`
+- CHECK: `estado IN ('rascunho','confirmado','cancelado')`
+- Índices: `(armazem_id, data_operacao)`, `(usuario_id)`
 
-- ajuste depende de contagem
-- reversão depende do movimento original
-- correção depende da sessão de inventário
+## 3.18 Entidade: `estoque_inicial_item`
 
-Não deve substituir a relação de integridade principal em `movimentos_estoque`.
+- Finalidade: cada linha de abertura de stock
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `sessao_id INTEGER NOT NULL`
+  - `produto_id INTEGER NOT NULL`
+  - `lote_id INTEGER NULL`
+  - `localizacao_id INTEGER NULL`
+  - `quantidade_escala INTEGER NOT NULL`
+  - `quantidade_original TEXT NOT NULL`
+  - `created_at TEXT NOT NULL`
+- FKs: `sessao_id -> estoque_inicial_sessao.id`, `produto_id -> produtos.id`, `lote_id -> lotes_produto.id`, `localizacao_id -> localizacoes.id`
+- UNIQUE: `(sessao_id, produto_id, lote_id, localizacao_id)`
+- CHECK: `quantidade_escala >= 0`
+- Índices: `(sessao_id)`, `(produto_id)`
 
-## 2.5 Estrutura física sugerida
+## 3.19 Entidade: `movimentos_estoque`
 
-### Entidades principais
+- Finalidade: livro de movimentos de stock
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `external_id TEXT UNIQUE NOT NULL`
+  - `transferencia_id INTEGER NULL`
+  - `produto_id INTEGER NOT NULL`
+  - `lote_id INTEGER NULL`
+  - `localizacao_origem_id INTEGER NULL`
+  - `localizacao_destino_id INTEGER NULL`
+  - `usuario_id INTEGER NOT NULL`
+  - `tipo_movimento TEXT NOT NULL`
+  - `operacao TEXT NULL`
+  - `motivo TEXT NULL`
+  - `referencia_externa TEXT NULL`
+  - `estado TEXT NOT NULL DEFAULT 'confirmado'`
+  - `quantidade_escala INTEGER NOT NULL`
+  - `quantidade_original TEXT NOT NULL`
+  - `apresentacao_id INTEGER NULL`
+  - `conversao_id INTEGER NULL`
+  - `fator_snapshot TEXT NULL`
+  - `data_operacao TEXT NOT NULL`
+  - `created_at TEXT NOT NULL`
+- FKs: `transferencia_id -> transferencias_estoque.id`, `produto_id -> produtos.id`, `lote_id -> lotes_produto.id`, `localizacao_origem_id -> localizacoes.id`, `localizacao_destino_id -> localizacoes.id`, `usuario_id -> usuarios.id`, `apresentacao_id -> apresentacoes_produto.id`, `conversao_id -> conversoes_produto.id`
+- UNIQUE: `external_id`
+- CHECK: `tipo_movimento IN ('entrada','saida','transferencia_saida','transferencia_entrada','perda','desperdicio','ajuste_pos','ajuste_neg','inventario','reversao','saldo_inicial')`
+- CHECK: `estado IN ('rascunho','confirmado','cancelado','pendente_revisao','revertido')`
+- CHECK: `quantidade_escala <> 0` when the movement requires a non-zero quantity
+- Índices: `(produto_id, data_operacao)`, `(lote_id)`, `(localizacao_origem_id)`, `(localizacao_destino_id)`, `(transferencia_id)`, `(estado)`
 
-- `estabelecimentos`
-- `armazens`
-- `sectores`
-- `localizacoes`
-- `categorias`
-- `dimensoes`
-- `unidades_medida`
-- `produtos`
-- `apresentacoes_produto`
-- `conversoes_produto`
-- `lotes_produto`
-- `usuarios`
-- `perfis`
-- `permissoes`
-- `usuario_permissoes`
-- `estoque_inicial_sessao`
-- `estoque_inicial_item`
-- `movimentos_estoque`
-- `movimento_linhas`
-- `transferencias_estoque`
-- `transferencia_etapas`
-- `movimento_dependencias`
-- `inventario_sessao`
-- `inventario_contagem`
-- `inventario_divergencia`
-- `ajustes_estoque`
-- `revertes_movimento`
-- `auditoria_eventos`
-- `backup_metadados`
-- `offline_eventos`
+## 3.20 Entidade: `movimento_linhas`
 
-## 2.6 Regras de design
+- Finalidade: detalhar um movimento por linha de produto/localização/lote
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `movimento_id INTEGER NOT NULL`
+  - `produto_id INTEGER NOT NULL`
+  - `lote_id INTEGER NULL`
+  - `localizacao_id INTEGER NOT NULL`
+  - `quantidade_escala INTEGER NOT NULL`
+  - `quantidade_original TEXT NOT NULL`
+  - `apresentacao_id INTEGER NULL`
+  - `conversao_id INTEGER NULL`
+  - `fator_snapshot TEXT NULL`
+  - `observacao TEXT NULL`
+- FKs: `movimento_id -> movimentos_estoque.id`, `produto_id -> produtos.id`, `lote_id -> lotes_produto.id`, `localizacao_id -> localizacoes.id`, `apresentacao_id -> apresentacoes_produto.id`, `conversao_id -> conversoes_produto.id`
+- UNIQUE: `(movimento_id, produto_id, lote_id, localizacao_id)`
+- CHECK: `quantidade_escala <> 0`
+- Índices: `(movimento_id)`, `(produto_id, localizacao_id)`, `(lote_id)`
 
-### Design lógico recomendado
+## 3.21 Entidade: `transferencias_estoque`
 
-- todos os movimentos usam a unidade-base normalizada internamente
-- cada cabeçalho de movimento guarda o snapshot da apresentação e do factor usados
-- cada linha guarda detalhe adicional, sem duplicar a identidade do movimento
-- o saldo deve ser calculado por agregação do histórico e nunca escrito como fonte primária
-- registos históricos nunca devem ser apagados por operações normais
+- Finalidade: agregador lógico de uma transferência
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `external_id TEXT UNIQUE NOT NULL`
+  - `produto_id INTEGER NOT NULL`
+  - `movimento_saida_id INTEGER NOT NULL`
+  - `movimento_entrada_id INTEGER NOT NULL`
+  - `usuario_solicitante_id INTEGER NOT NULL`
+  - `usuario_confirmou_id INTEGER NULL`
+  - `estado TEXT NOT NULL DEFAULT 'agendada'`
+  - `quantidade_escala INTEGER NOT NULL`
+  - `observacao TEXT NULL`
+  - `data_operacao TEXT NOT NULL`
+  - `created_at TEXT NOT NULL`
+- FKs: `produto_id -> produtos.id`, `movimento_saida_id -> movimentos_estoque.id`, `movimento_entrada_id -> movimentos_estoque.id`, `usuario_solicitante_id -> usuarios.id`, `usuario_confirmou_id -> usuarios.id`
+- UNIQUE: `external_id`
+- CHECK: `estado IN ('agendada','expedida','em_transito','recebida','cancelada','rejeitada')`
+- CHECK: `movimento_saida_id <> movimento_entrada_id`
+- Índices: `(estado)`, `(produto_id, data_operacao)`, `(usuario_solicitante_id)`
 
-### Decisão de identidade
+## 3.22 Entidade: `transferencia_etapas`
 
-- usar `INTEGER PRIMARY KEY AUTOINCREMENT` para IDs locais
-- usar `TEXT` para UUIDs externos de integração ou sincronização
-- usar `external_id` para pedidos offline ou reprocessamento futuro
+- Finalidade: histórico de etapas da transferência
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `transferencia_id INTEGER NOT NULL`
+  - `tipo_etapa TEXT NOT NULL`
+  - `armazem_id INTEGER NULL`
+  - `sector_id INTEGER NULL`
+  - `localizacao_id INTEGER NULL`
+  - `usuario_id INTEGER NOT NULL`
+  - `estado TEXT NOT NULL DEFAULT 'registrado'`
+  - `observacao TEXT NULL`
+  - `created_at TEXT NOT NULL`
+- FKs: `transferencia_id -> transferencias_estoque.id`, `armazem_id -> armazens.id`, `sector_id -> sectores.id`, `localizacao_id -> localizacoes.id`, `usuario_id -> usuarios.id`
+- CHECK: `tipo_etapa IN ('solicitacao','expedicao','transito','recepcao')`
+- CHECK: `estado IN ('registrado','concluido','cancelado')`
+- Índices: `(transferencia_id, tipo_etapa)`, `(usuario_id)`
 
-### Tipos recomendados por categoria
+## 3.23 Entidade: `movimento_dependencias`
 
-- IDs: `INTEGER PRIMARY KEY AUTOINCREMENT`
-- UUIDs: `TEXT`
-- datas: `TEXT` ISO-8601 ou `INTEGER` epoch em ms
-- quantidades: `INTEGER` escalado em unidade-base
-- textos curtos: `TEXT`
-- textos longos: `TEXT`
-- flags booleanas: `INTEGER NOT NULL DEFAULT 0`
-- valores monetários: manter fora do núcleo da V1.0
+- Finalidade: anexar relacionamentos entre movimentos e eventos dependentes
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `movimento_origem_id INTEGER NOT NULL`
+  - `movimento_dependente_id INTEGER NOT NULL`
+  - `tipo_relacao TEXT NOT NULL`
+  - `estado TEXT NOT NULL DEFAULT 'ativa'`
+  - `created_at TEXT NOT NULL`
+- FKs: `movimento_origem_id -> movimentos_estoque.id`, `movimento_dependente_id -> movimentos_estoque.id`
+- UNIQUE: `(movimento_origem_id, movimento_dependente_id, tipo_relacao)`
+- CHECK: `tipo_relacao IN ('reversao','ajuste','inventario','transferencia','consumo')`
+- CHECK: `estado IN ('ativa','resolvida','bloqueada')`
+- Índices: `(movimento_origem_id)`, `(movimento_dependente_id)`
 
-## 2.7 Estados e ciclo de vida
+## 3.24 Entidade: `inventario_sessao`
 
-### Estados recomendados em entidades críticas
+- Finalidade: sessão de conferência/inventário
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `estabelecimento_id INTEGER NOT NULL`
+  - `armazem_id INTEGER NOT NULL`
+  - `usuario_id INTEGER NOT NULL`
+  - `corte_inicial TEXT NOT NULL`
+  - `corte_final TEXT NULL`
+  - `estado TEXT NOT NULL DEFAULT 'aberta'`
+  - `observacao TEXT NULL`
+  - `created_at TEXT NOT NULL`
+- FKs: `estabelecimento_id -> estabelecimentos.id`, `armazem_id -> armazens.id`, `usuario_id -> usuarios.id`
+- CHECK: `estado IN ('aberta','em_contagem','fechada','reaberta','cancelada')`
+- Índices: `(armazem_id, corte_inicial)`, `(estado)`
 
-- `rascunho`, `confirmado`, `cancelado`, `pendente_revisao`, `fechado`, `reaberto`, `revertido`, `ajustado`, `em_transito`, `recebido`
+## 3.25 Entidade: `inventario_contagem`
 
-Esses estados devem ser usados por:
+- Finalidade: contagem física por linha
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `sessao_id INTEGER NOT NULL`
+  - `produto_id INTEGER NOT NULL`
+  - `lote_id INTEGER NULL`
+  - `localizacao_id INTEGER NOT NULL`
+  - `quantidade_esperada_escala INTEGER NOT NULL`
+  - `quantidade_contada_escala INTEGER NOT NULL`
+  - `diferenca_escala INTEGER NOT NULL`
+  - `estado TEXT NOT NULL DEFAULT 'pendente'`
+  - `usuario_id INTEGER NOT NULL`
+  - `created_at TEXT NOT NULL`
+- FKs: `sessao_id -> inventario_sessao.id`, `produto_id -> produtos.id`, `lote_id -> lotes_produto.id`, `localizacao_id -> localizacoes.id`, `usuario_id -> usuarios.id`
+- UNIQUE: `(sessao_id, produto_id, lote_id, localizacao_id)`
+- CHECK: `estado IN ('pendente','valida','rejeitada')`
+- Índices: `(sessao_id, produto_id)`, `(produto_id, localizacao_id)`
 
-- `movimentos_estoque`
-- `transferencias_estoque`
-- `inventario_sessao`
-- `inventario_divergencia`
-- `ajustes_estoque`
-- `revertes_movimento`
+## 3.26 Entidade: `inventario_divergencia`
 
-## 2.8 Proposta de nomenclatura
+- Finalidade: detalhar divergência e revisão
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `sessao_id INTEGER NOT NULL`
+  - `contagem_id INTEGER NOT NULL`
+  - `quantidade_diferenca_escala INTEGER NOT NULL`
+  - `motivo TEXT NOT NULL`
+  - `estado TEXT NOT NULL DEFAULT 'aberta'`
+  - `responsavel_id INTEGER NULL`
+  - `created_at TEXT NOT NULL`
+- FKs: `sessao_id -> inventario_sessao.id`, `contagem_id -> inventario_contagem.id`, `responsavel_id -> usuarios.id`
+- CHECK: `estado IN ('aberta','em_revisao','resolvida','rejeitada')`
+- Índices: `(sessao_id)`, `(contagem_id)`, `(responsavel_id)`
 
-Os nomes acima são conceitos físicos de referência. O objetivo é manter consistência sem impor nomes finais de `Entity` ou DAO, que devem ser definidos na implementação final.
+## 3.27 Entidade: `ajustes_estoque`
 
-A padronização recomendada:
+- Finalidade: registrar ajuste autorizado associado a um movimento de stock
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `movimento_id INTEGER NOT NULL`
+  - `divergencia_id INTEGER NULL`
+  - `tipo_ajuste TEXT NOT NULL`
+  - `quantidade_escala INTEGER NOT NULL`
+  - `motivo TEXT NOT NULL`
+  - `estado TEXT NOT NULL DEFAULT 'pendente'`
+  - `usuario_id INTEGER NOT NULL`
+  - `created_at TEXT NOT NULL`
+- FKs: `movimento_id -> movimentos_estoque.id`, `divergencia_id -> inventario_divergencia.id`, `usuario_id -> usuarios.id`
+- CHECK: `tipo_ajuste IN ('correcao','ajuste_inventario','reclassificacao')`
+- CHECK: `estado IN ('pendente','aprovado','rejeitado','cancelado')`
+- Índices: `(movimento_id)`, `(usuario_id)`
 
-- minúsculas e underscore
-- nomes separados por responsabilidades (catálogo, operação, auditoria, sincronização)
-- ausência de duplicação de identidade entre cabeçalho e detalhe
+## 3.28 Entidade: `revertes_movimento`
+
+- Finalidade: registrar a reversão de um movimento original
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `movimento_original_id INTEGER NOT NULL`
+  - `movimento_reversao_id INTEGER NOT NULL`
+  - `tipo_reversao TEXT NOT NULL`
+  - `quantidade_escala INTEGER NOT NULL`
+  - `motivo TEXT NOT NULL`
+  - `estado TEXT NOT NULL DEFAULT 'pendente'`
+  - `usuario_id INTEGER NOT NULL`
+  - `created_at TEXT NOT NULL`
+- FKs: `movimento_original_id -> movimentos_estoque.id`, `movimento_reversao_id -> movimentos_estoque.id`, `usuario_id -> usuarios.id`
+- UNIQUE: `(movimento_original_id, movimento_reversao_id)`
+- CHECK: `tipo_reversao IN ('total','parcial','compensatoria')`
+- CHECK: `estado IN ('pendente','aprovada','rejeitada','cancelada')`
+- Índices: `(movimento_original_id)`, `(movimento_reversao_id)`
+
+## 3.29 Entidade: `auditoria_eventos`
+
+- Finalidade: log global de ações críticas
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `usuario_id INTEGER NULL`
+  - `tipo_evento TEXT NOT NULL`
+  - `entidade TEXT NOT NULL`
+  - `entidade_id INTEGER NULL`
+  - `descricao TEXT NOT NULL`
+  - `payload_json TEXT NULL`
+  - `data_evento TEXT NOT NULL`
+- FK: `usuario_id -> usuarios.id`
+- CHECK: `tipo_evento IN ('create','update','delete','login','logout','ajuste','reversao','backup','transferencia','inventario')`
+- Índices: `(entidade, entidade_id)`, `(data_evento)`, `(usuario_id)`
+
+## 3.30 Entidade: `backup_metadados`
+
+- Finalidade: metadados de cópia de segurança e restauração
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `external_id TEXT UNIQUE NOT NULL`
+  - `tipo_backup TEXT NOT NULL`
+  - `arquivo_path TEXT NOT NULL`
+  - `sha256 TEXT NOT NULL`
+  - `estado TEXT NOT NULL DEFAULT 'criado'`
+  - `criado_por INTEGER NOT NULL`
+  - `criado_em TEXT NOT NULL`
+  - `verificado_em TEXT NULL`
+- FK: `criado_por -> usuarios.id`
+- CHECK: `tipo_backup IN ('manual','automatico','recuperacao')`
+- CHECK: `estado IN ('criado','validado','falhou','restaurado')`
+- Índices: `(criado_por)`, `(estado)`
+
+## 3.31 Entidade: `offline_eventos`
+
+- Finalidade: fila de eventos de operação offline para sincronização futura
+- Campos:
+  - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `external_id TEXT UNIQUE NOT NULL`
+  - `entidade TEXT NOT NULL`
+  - `acao TEXT NOT NULL`
+  - `payload_json TEXT NOT NULL`
+  - `status TEXT NOT NULL DEFAULT 'pendente'`
+  - `created_at TEXT NOT NULL`
+  - `processed_at TEXT NULL`
+- CHECK: `acao IN ('create','update','delete','revert')`
+- CHECK: `status IN ('pendente','processado','falhou','suspeito')`
+- Índices: `(status)`, `(created_at)`
+
+## 3.32 Regras adicionais de imutabilidade
+
+A proposta recomenda que após confirmação de operação crítica estes campos sejam imutáveis ou muito restritos:
+
+- `movimentos_estoque.quantidade_escala`
+- `movimentos_estoque.fator_snapshot`
+- `movimentos_estoque.data_operacao`
+- `transferencias_estoque.movimento_saida_id`
+- `transferencias_estoque.movimento_entrada_id`
+- `revertes_movimento.movimento_original_id`
+- `inventario_sessao.corte_inicial`
+
+Em vez de alterar estes valores, o sistema deve registrar uma nova correção ou uma nova compensação.

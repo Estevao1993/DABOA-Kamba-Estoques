@@ -1,104 +1,160 @@
-# 05. Regras de integridade e constraints
+# 06. Transações, fluxos de dados e cálculo de saldo
 
-## 5.1 Princípio geral
+## 6.1 Visão geral
 
-A base deve garantir que qualquer operação de negócio seja consistente, auditável e reversível. O sistema deve rejeitar operações que violam regras de domínio e preservar o histórico do que já foi confirmado.
+O sistema deve tratar cada operação crítica como uma transação atómica. A base deve registrar o evento e apenas depois recalcular qualquer projeção ou cache de saldo.
 
-## 5.2 Regras de integridade por domínio
+## 6.2 Cálculo do saldo
 
-### Quantidades e precisão
+A recomendação para a V1.0 é:
 
-- nenhuma quantidade em stock deve ser armazenada em `FLOAT`, `DOUBLE` ou `REAL`
-- a partir da V1.0, o valor decimal exato deve ser representado em `INTEGER` escalado
-- a escala recomendada é `1000` para 3 casas decimais
-- caso a conversão gere mais casas do que a precisão permitida, a operação falha sem arredondamento
-- o saldo nunca deve ser calculado fora do contexto do histórico de movimentos
+- `saldo_efectivo = somatório de movimentos confirmados normalizados`
+- `esperado = estoque_inicial + entradas + recebimentos − saídas − perdas − desperdícios − ajustes negativos + ajustes positivos`
+- `diferenca = contado − esperado`
 
-### Conversões
+O histórico de `movimentos_estoque` continua a ser a fonte de verdade. Tabelas ou cache de saldo apenas materializam informação derivada.
 
-- `conversoes_produto` guarda um factor directo e positivo
-- a versão e o factor usados no movimento confirmado são imutáveis
-- conversões entre dimensões incompatíveis devem ser rejeitadas sem regra específica validada
-- campos do snapshot (`fator_snapshot`, `conversao_id`) devem ser preservados como snapshot histórico
+## 6.3 Operação crítica: criação do estoque inicial
 
-### Movimentos
+Transação:
 
-- `movimentos_estoque` é a fonte principal do livro de stock
-- `movimento_linhas` detalha a parcela do movimento, mas não substitui a entidade mãe
-- `quantidade_escala` e `fator_snapshot` não devem mudar após confirmação
-- idempotência deve ser protegida por `external_id` e `referencia_externa`
+1. validar sessão de abertura
+2. criar `estoque_inicial_sessao`
+3. validar produto, lote, local e quantidade
+4. inserir linhas em `estoque_inicial_item`
+5. criar um movimento de stock `saldo_inicial`
+6. registrar auditoria
+7. confirmar transação
 
-### Transferências
+Garantias:
 
-- a operação de transferência deve ser atómica entre origem e destino
-- `transferencias_estoque` define o agrupamento lógico da operação
-- o “trânsito” é um estado da transferência e não um saldo paralelo
-- origem e destino devem manter ligação explícita ao mesmo `transferencia_id`
+- atomicidade
+- consistência
+- idempotência por `external_id`
+- auditoria do responsável
 
-### Inventário
+## 6.4 Operação crítica: confirmação de entrada
 
-- contagem, divergência e ajuste são eventos distintos
-- a contagem não deve reescrever o saldo histórico
-- o ajuste deve preservar o corte da sessão e revalidar movimentos posteriores
+- validar produto, quantidade, local, apresentação e conversão
+- normalizar para unidade-base
+- inserir registo em `movimentos_estoque`
+- inserir registos em `movimento_linhas`
+- atualizar estado do lote quando aplicável
+- registrar auditoria
 
-### Lotes e validade
+## 6.5 Operação crítica: confirmação de saída
 
-- lote deve ser opcional por produto, mas obrigatório quando a regra assim exigir
-- lote vencido deve bloquear saída normal por defeito
-- saída de lotes diferentes não deve ser agregada sem clareza explícita de regra de negócio
+- validar saldo suficiente quando a regra exigir
+- bloquear a operação se houver lote vencido sem exceção autorizada
+- inserir registo em `movimentos_estoque`
+- inserir registos em `movimento_linhas`
+- se a operação falhar, cancelar a transação inteira
 
-### Usuários e permissões
+## 6.6 Operação crítica: perda ou desperdício
 
-- `admin` não concede poderes críticos por omissão
-- validação da permissão deve ser feita no ponto de confirmação
-- auditoria deve guardar actor, ação e contexto
+- não deve ser confundida com saída normal
+- guardar motivo, categoria e referência
+- manter rastreabilidade do impacto no saldo
+- em regra diferenciada de saldo negativo, pode existir saldo negativo registrado com alerta e motivo
 
-## 5.3 Constraints recomendadas
+## 6.7 Operação crítica: transferência
 
-### Quantidades
+A proposta define a transferência como um agregado lógico, não como um saldo paralelo.
 
-- `CHECK(quantidade_escala >= 0)` para valores de stock em movimento normal, salvo casos explícitos de diferença positiva/negativa
-- `CHECK(precisao_decimal BETWEEN 0 AND 3)`
-- `CHECK(fator_base > 0)`
-- `CHECK(fator_escala > 0)`
+Fluxo:
 
-### Estados
+1. criar `transferencias_estoque`
+2. criar movimento de saída na origem (`tipo_movimento='transferencia_saida'`)
+3. criar movimento de entrada no destino (`tipo_movimento='transferencia_entrada'`)
+4. ligar os dois movimentos ao mesmo `transferencia_id`
+5. registar `transferencia_etapas` para pedido, expedição, trânsito e recepção
+6. manter o estado da transferência até recepção confirmada
 
-- `CHECK(estado IN ('rascunho','confirmado','cancelado','pendente_revisao','revertido'))` em `movimentos_estoque`
-- `CHECK(estado IN ('agendada','expedida','em_transito','recebida','cancelada','rejeitada'))` em `transferencias_estoque`
-- `CHECK(estado IN ('aberta','em_contagem','fechada','reaberta','cancelada'))` em `inventario_sessao`
+Recomendação:
 
-### Relacionamentos
+- “em trânsito” é estado da transferência
+- não deve existir uma tabela separada de saldo em trânsito como fonte de verdade
 
-- `CHECK(movimento_saida_id <> movimento_entrada_id)` em `transferencias_estoque`
-- `CHECK(movimento_original_id <> movimento_reversao_id)` em `revertes_movimento`
-- `CHECK((estado = 'confirmado' AND usuario_id IS NOT NULL) OR estado <> 'confirmado')` em movimentos e sessões críticas
+## 6.8 Operação crítica: recepção de transferência
 
-## 5.4 Índices críticos
+- validar a transferência e o estado
+- confirmar a etapa de recepção
+- confirmar o movimento de entrada
+- manter origem e destino vinculados ao mesmo `transferencia_id`
+- manter a operação atómica e auditável
 
-- `(produto_id, data_operacao)` em `movimentos_estoque`
-- `(transferencia_id)` em `movimentos_estoque`
-- `(lote_id)` em `movimentos_estoque`
-- `(estado)` em `transferencias_estoque`
-- `(sessao_id, produto_id)` em `inventario_contagem`
-- `(entidade, entidade_id, data_evento)` em `auditoria_eventos`
-- `(status)` em `offline_eventos`
+## 6.9 Operação crítica: reversão
 
-## 5.5 Regras de unicidade e idempotência
+A reversão não substitui o movimento original. A proposta usa duas camadas:
 
-- `external_id` deve ser único em entidades integradas ou offline
-- `referencia_externa` deve ser única para a mesma operação de negócio quando aplicada
-- operações repetidas devem ser tratadas pela lógica de idempotência e nunca gerar stock duplicado
+1. `movimentos_estoque`: mantém o evento original e cria um novo movimento compensatório
+2. `revertes_movimento`: regista relação entre original e compensação
 
-## 5.6 Regra de preservação histórica
+Fluxo sugerido:
 
-Nenhuma linha de histórico comprovado deve ser alterada em operação normal. A correção passa pela criação de um novo evento associado ao original ou pela compensação explícita.
+- criar movimento de compensação com `tipo_movimento='reversao'`
+- registrar `revertes_movimento` com `movimento_original_id`, `movimento_reversao_id`, `tipo_reversao`, motivo e responsável
+- bloquear reversão parcial por omissão
+- reportar dependências em `movimento_dependencias`
 
-## 5.7 Risco principal de integridade
+## 6.10 Operação crítica: fecho de inventário
 
-O principal risco é ausência de ligação clara entre cabeçalho e detalhe, ou entre movimento e reversão. Isso cria cópias de realidade em tabelas diferentes. A proposta mitiga isso garantindo:
+- congelar `inventario_sessao`
+- registrar `corte_inicial` e `corte_final`
+- impedir alteração de contagens já validadas
+- gerar divergência sem ajustar saldo automaticamente
 
-- um livro central em `movimentos_estoque`
-- detalhe em `movimento_linhas`
-- contexto adicional em `transferencias_estoque`, `revertes_movimento`, `ajustes_estoque`, `movimento_dependencias`
-- histórico imutável e ações compensatórias com vínculo explícito
+## 6.11 Operação crítica: aplicação de ajuste
+
+- só depois de revisão autorizada
+- registrar novo movimento ou ajuste relacionado à divergência
+- aplicar delta ao saldo corrente após revalidar movimentos posteriores
+- preservar o histórico original
+
+## 6.12 Operação crítica: alteração de permissões
+
+- usar transação especial sobre `usuario_permissoes`
+- manter log de auditoria
+- impedir alteração silenciosa de permissões críticas
+- aplicar segunda aprovação quando a política assim exigir
+
+## 6.13 Riscos e mitigação
+
+### Atomicidade
+
+- usar `BEGIN IMMEDIATE` em casos críticos
+- confirmar no final da transação
+
+### Consistência
+
+- validação de dados e de estado antes da gravação
+- constraints no SQLite e validações em camada de domínio
+
+### Integridade referencial
+
+- `ON DELETE RESTRICT` ou equivalente
+- registos históricos nunca apagados sem registo explícito
+
+### Idempotência
+
+- `external_id` e `reference_key` devem impedir duplicação
+- mesma chamada repetida não deve criar múltiplos eventos equivalentes
+
+### Recuperação após falha
+
+- transação incompleta não persiste parcialmente
+- eventos offline permanecem em `offline_eventos`
+- base original só deve ser substituída depois de validação explícita
+
+## 6.14 Reconciliacao do saldo
+
+A tabela de saldo ou projeção deve ser cache derivado e reconcilável.
+
+O processo recorre a:
+
+- histórico de movimentos confirmados
+- estados de transferências
+- ajustes confirmados
+- divergências resolvidas
+
+Se houver divergência entre cache e histórico, o histórico permanece a fonte de verdade.

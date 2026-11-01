@@ -1,56 +1,106 @@
-# 08. Matriz de rastreabilidade
+# 09. Plano de testes
 
-## 8.1 Estrutura da matriz
+## 9.1 Objectivo
 
-A matriz tem como objetivo ligar requisito, decisão, entidade, constraint e teste.
+Este plano tem como objetivo validar a integridade, a precisão, as transações e as migrações do modelo físico proposto, sem afirmar que os testes foram executados.
 
-| Requisito | Decisão | Entidade | Campo / Constraint | Transação | Teste |
-|---|---|---|---|---|---|
-| unidade-base por produto | produto com uma unidade-base explícita | produtos | unidade_base_id | criação do produto | validar ausência de unidade-base |
-| precisão máxima 3 casas decimais | escala inteira com precisão máxima 3 | produtos | precisao_decimal | validação de entrada | rejeitar 3,4567 |
-| conversão explícita por apresentação | factor versionado por `apresentacoes_produto` | conversoes_produto | fator_base + versao | criação/uso de apresentação | garantir snapshot histórico |
-| movimento confirmado imutável | histórico permanece e não é alterado | movimentos_estoque | quantidade_escala, fator_snapshot | reversão | tentativa de edição falha |
-| transferência atómica | saída + entrada ligadas ao mesmo `transferencia_id` | transferencias_estoque + movimentos_estoque | movimento_saida_id + movimento_entrada_id | despacho/recepção | falha parcial não grava metade |
-| trânsito sem stock paralelo | estado da transferência e não tabela paralela | transferencias_estoque | estado | expedição/transito/recepção | estado em_transito sem saldo paralelo |
-| reversão compensatória | compensação ligada ao original | reverses_movimento | movimento_original_id | reversão | histórico original preservado |
-| idempotência | external_id único e referência externa única | movimentos_estoque + offline_eventos | external_id | repetição de pedido | segunda submissão não duplica |
-| contagem separada do ajuste | contagem não altera saldo | inventario_contagem + ajustes_estoque | diferenca_escala | fecho de inventário | ajuste autoriza delta |
-| auditoria | log do evento | auditoria_eventos | payload_json | qualquer ação crítica | evento registado |
+## 9.2 Testes por categoria
 
-## 8.2 Casos por domínio
+### 9.2.1 Integridade referencial
 
-### 8.2.1 Unidades e conversões
+- criar produto sem unidade-base → falha
+- remover categoria com produtos associados → rejeitado
+- criar movimento com produto inexistente → falha
+- criar lote sem produto → rejeitado
 
-- requisito: mesmo produto com diferentes apresentações
-- entidade: `apresentacoes_produto`, `conversoes_produto`
-- regra: factor exacto e versionado
+### 9.2.2 Quantidades e precisão
 
-### 8.2.2 Estoque inicial
+- produto contável com 3,5 → rejeitado
+- produto mensurável com 1,250, precisão 3 → aceite
+- produto mensurável com 1,2500, precisão 3 → rejeitado
+- conversão de 1,250 em 3 casas decimais com factor fraccionário → rejeitado se exceder precisão
 
-- requisito: abertura de stock sem duplicação
-- entidade: `estoque_inicial_sessao`, `estoque_inicial_item`, `movimentos_estoque`
-- regra: transação atómica e idempotência
+### 9.2.3 Conversões
 
-### 8.2.3 Transferência
+- alterar factor em apresentação ativa cria nova versão
+- movimento histórico mantém factor original
+- conversão entre dimensões incompatíveis bloqueia operação
 
-- requisito: origem/destino atómicos
-- entidade: `transferencias_estoque`, `transferencia_etapas`, `movimentos_estoque`
-- regra: mesma operação com duas pernas e um estado de trânsito
+### 9.2.4 Movimentos duplicados
 
-### 8.2.4 Inventário
+- duas submissões com o mesmo `external_id` produzem um único movimento
+- mesma `referencia_externa` não duplica stock
 
-- requisito: corte explícito e revisão
-- entidade: `inventario_sessao`, `inventario_contagem`, `inventario_divergencia`
-- regra: ajuste separado e ligado ao evento de contagem
+### 9.2.5 Transferências
 
-## 8.3 Critério mínimo de rastreabilidade
+- transferência com origem sem saldo suficiente falha
+- saída e entrada ficam ligadas ao mesmo `transferencia_id`
+- estado em_transito não cria um saldo paralelo
+- falha na recepção mantém operação consistente
 
-Toda decisão funcional ou técnica deve responder a:
+### 9.2.6 Reversões
 
-- requisito funcional
-- entidade de persistência
-- campo/constraint relevante
-- transação em que se aplica
-- teste correspondente
+- reversão total cria movimento compensatório válido
+- reversão parcial por defeito rejeitada
+- relação original → reversão guardada em `revertes_movimento`
+- dependências relevantes ficam em `movimento_dependencias`
 
-Se faltar um destes elementos, a decisão deve continuar a ser tratada como recomendação a validar.
+### 9.2.7 Estoque negativo
+
+- saída normal sem saldo suficiente falha em regra estrita
+- saída ou perda com política diferenciada pode registar saldo negativo e alerta
+- motivo e trilho de auditoria devem permanecer
+
+### 9.2.8 Lotes e validade
+
+- lote vencido bloqueia saída normal por defeito
+- lote obrigatório numa operação sem lote -> rejeitado
+- movimentos com lotes diferentes não são misturados sem regra explicita
+
+### 9.2.9 Inventário com corte temporal
+
+- contagem sem ajuste não altera saldo
+- corte inicial não é sobrescrito após fecho
+- reabertura mantém o corte original
+
+### 9.2.10 Operações offline
+
+- evento criado offline recebe UUID estável
+- fila `offline_eventos` persiste em estado pendente
+- ordem interna do evento é preservada e marcada como suspeita quando necessário
+
+### 9.2.11 Concorrência
+
+- duas entradas simultâneas do mesmo produto devem ser serializadas
+- transação crítica não deixa saldo inconsistente
+
+### 9.2.12 Migrações
+
+- schema antigo migrado para o novo esquema preserva histórico
+- itens críticos seguem `NOT NULL`, `UNIQUE` e `CHECK` previstos
+
+### 9.2.13 Recuperação após falha
+
+- transação incompleta não persiste parcialmente
+- backup inválido não substitui base atual
+- falha durante transferência não deixa origem/destino inconsistentes
+
+### 9.2.14 Reconciliação dos saldos
+
+- saldo derivado é confrontado com histórico de movimentos
+- divergência é reportada sem invalidar o histórico
+- cache de saldo é sempre reconcilável
+
+## 9.3 Comportamento esperado
+
+Em todos os testes, o comportamento esperado inclui:
+
+- rejeição explícita da operação inválida
+- registo em auditoria
+- preservação do histórico
+- ausência de edição silenciosa
+- transação atómica ou rollback total
+
+## 9.4 Observações finais
+
+Este plano de testes é uma proposta para garantia e homologação futuras. Não deve ser interpretado como evidência de testes executados na main do repositório.

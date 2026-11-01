@@ -1,57 +1,77 @@
-# 10. Pendências e decisões dependentes de aprovação
+# Modelo físico global da base de dados — DABOA Kamba Estoques v1.0
 
-## 10.1 Resumo das pendências que afectam a estrutura física
+## Visão geral
 
-1. Matriz detalhada de permissões e autorizações por operação
-2. Produtos que exigem lote obrigatório e uma política de validade/FEFO
-3. Reversão de movimentos com dependências posteriores
-4. Relógio offline e ordenação temporal confiável
-5. Correção de produtos e desativação sem perder histórico
-6. Backup/restauro detalhado e verificação de integridade
-7. Regras finais de segunda aprovação e autoaprovação
-8. Exceções reais à precisão máxima de 3 casas decimais
-9. Definição final do modelo Room/SQLite e nomes de `Entity`/DAO
-10. Critérios finais e plano de testes de homologação
+Este conjunto documental apresenta a segunda revisão da proposta física da base de dados para o projecto DABOA Kamba Estoques v1.0, em Android nativo com Kotlin, Jetpack Compose, Room e SQLite local.
 
-## 10.2 Recomendações técnicas sem declarar aprovação
+A revisão foi ajustada para corrigir os pontos identificados na primeira revisão:
 
-### Permissões
+- representação decimal exacta em SQLite e limites de INTEGER
+- estrutura definitiva de movimentos e linhas de movimento
+- relação entre transferência, saída, trânsito e recepção
+- reversões, idempotência e dependências
+- dicionário completo por entidade, com tipos SQLite, PK/FK, nullability, UNIQUE, CHECK e índices
+- coerência entre ERD, transacções, constraints e testes
 
-- separar permissões de leitura, escrita, ajuste, reversão e restauração
-- exigir autorização explícita para ações críticas
-- `admin` não deve conceder permissões críticas por omissão
+Importante: continua a ser documentação técnica e não implementação. Não altera código Kotlin, entidades Room, DAOs, AppDatabase, Gradle, workflows e não cria migrações reais.
 
-### Lotes e validade
+## Estado do documento
 
-- tornar o lote obrigatório por produto quando o negócio exigir
-- bloquear saída normal de lote vencido por defeito
-- manter registo de exceção autorizada e auditada
+- Base tecnológica aprovada: Android nativo, Kotlin, Jetpack Compose, SQLite/Room
+- Modelo lógico de unidades/apresentações/conversões: consolidado e documentado
+- Esquema físico global: proposta técnica em revisão documental, com correções da segunda revisão
+- Sem implementação no código da main
 
-### Reversões
+## Índice
 
-- usar `revertes_movimento` como registo de compensação e manter `movimento_original_id`
-- bloquear reversão parcial por omissão
-- encaminhar dependências para revisão e não automatizar cascata
+1. Diagnóstico do estado actual
+2. Modelo físico global proposto
+3. Dicionário de dados
+4. ERD e relações
+5. Regras de integridade e constraints
+6. Transações, fluxos e cálculo de saldo
+7. Room/SQLite e estratégia de migração
+8. Matriz de rastreabilidade
+9. Plano de testes
+10. Pendências e decisões dependentes de aprovação
 
-### Offline
+## Decisão principal da proposta
 
-- guardar `created_at` local e `source_clock` quando aplicável
-- manter ordem interna e sinalizar eventos com relógio suspeito
+A proposta baseia-se na regra de que o histórico de movimentos confirmados é a fonte de verdade. Saldos e projecções são visões derivadas do histórico, nunca fontes independentes.
 
-### Backup/restauro
+A arquitectura física tenta reduzir ambiguidade, preservar histórico, impedir edição silenciosa de eventos confirmados e manter transacções atómicas em operações críticas.
 
-- usar `sha256` e verificação
-- permitir restauração apenas após confirmação reforçada
-- manter cópia de segurança da base atual antes da restauração
+## Estrutura geral recomendada
 
-## 10.3 Pontos que continuam em proposta a validar
+- Estabelecimentos e armazéns
+- Sectores e localizações
+- Categorias e produtos
+- Unidades, apresentações e conversões
+- Estoque inicial e sessões de abertura
+- Movimentos e linhas
+- Transferências e etapas de trânsito
+- Lotes, validade e rastreabilidade
+- Inventários, contagens, divergências e ajustes
+- Utilizadores, perfis, permissões e auditoria
+- Backup/restauro e metadados de consistência
 
-- autoaprovação limitada do conferente
-- segunda aprovação em divergências críticas
-- qual o tipo de lote obrigatório por categoria de produto
-- como o backup/restauro deve ser registado no dispositivo
-- limiares de alerta e thresholds sem inventar regras de negócio
+## Regras de representação decimal exacta em SQLite
 
-## 10.4 Conclusão da fase documental
+- Não usar Float nem Double para stock
+- Preferir Integer escalado por produto
+- Escala recomendada para V1.0: 3 casas decimais na unidade-base
+- Quantidade em stock armazenada como `quantidade_escala = quantidade_base * 1000`
+- Exemplo: 1,250 kg => `1250`; 13 unidades => `13`
+- `quantidade_escala` deve ser sempre inteiro
+- se a operação gerar valor fora da precisão, falha explícita sem arredondamento silencioso
 
-A proposta física apresentada está pronta para revisão independente. Não substitui a aprovação do Product Owner nem a homologação técnica final. O desenho foi construído para refletir as decisões consolidadas em documentação e para eliminar ambiguidades de modelagem, sem transformar recomendações técnicas em decisões aprovadas.
+## Limites desta proposta
+
+- Não substitui decisões de Product Owner
+- Não valida permissões finais, autoaprovação, lote obrigatório por produto nem backup/restauro completo
+- Não cria código, não altera ficheiros Kotlin, nem migrações reais
+- Mantém explícito o que é “proposta a validar” versus “decisão consolidada”
+
+## Status final recomendado
+
+A proposta está pronta para revisão independente, mas continua dependente de validação funcional dos pontos listados no documento de pendências.

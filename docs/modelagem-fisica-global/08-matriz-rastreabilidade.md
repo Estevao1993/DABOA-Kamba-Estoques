@@ -1,111 +1,56 @@
-# 07. Room, SQLite e estratégia de migrações
+# 08. Matriz de rastreabilidade
 
-## 7.1 Estrutura de AppDatabase
+## 8.1 Estrutura da matriz
 
-A futura estrutura da base em Room deve seguir esta organização:
+A matriz tem como objetivo ligar requisito, decisão, entidade, constraint e teste.
 
-- `AppDatabase` com entidades agrupadas por domínio
-- `version = X` a definir na implementação final
-- `exportSchema = true` em ambiente de desenvolvimento
+| Requisito | Decisão | Entidade | Campo / Constraint | Transação | Teste |
+|---|---|---|---|---|---|
+| unidade-base por produto | produto com uma unidade-base explícita | produtos | unidade_base_id | criação do produto | validar ausência de unidade-base |
+| precisão máxima 3 casas decimais | escala inteira com precisão máxima 3 | produtos | precisao_decimal | validação de entrada | rejeitar 3,4567 |
+| conversão explícita por apresentação | factor versionado por `apresentacoes_produto` | conversoes_produto | fator_base + versao | criação/uso de apresentação | garantir snapshot histórico |
+| movimento confirmado imutável | histórico permanece e não é alterado | movimentos_estoque | quantidade_escala, fator_snapshot | reversão | tentativa de edição falha |
+| transferência atómica | saída + entrada ligadas ao mesmo `transferencia_id` | transferencias_estoque + movimentos_estoque | movimento_saida_id + movimento_entrada_id | despacho/recepção | falha parcial não grava metade |
+| trânsito sem stock paralelo | estado da transferência e não tabela paralela | transferencias_estoque | estado | expedição/transito/recepção | estado em_transito sem saldo paralelo |
+| reversão compensatória | compensação ligada ao original | reverses_movimento | movimento_original_id | reversão | histórico original preservado |
+| idempotência | external_id único e referência externa única | movimentos_estoque + offline_eventos | external_id | repetição de pedido | segunda submissão não duplica |
+| contagem separada do ajuste | contagem não altera saldo | inventario_contagem + ajustes_estoque | diferenca_escala | fecho de inventário | ajuste autoriza delta |
+| auditoria | log do evento | auditoria_eventos | payload_json | qualquer ação crítica | evento registado |
 
-## 7.2 Organização recomendada por domínio
+## 8.2 Casos por domínio
 
-- `data/entity/`
-- `data/dao/`
-- `data/converter/`
-- `data/migration/`
-- `data/repository/`
-- `data/typeconverter/`
+### 8.2.1 Unidades e conversões
 
-## 7.3 Entidades e DAOs recomendados
+- requisito: mesmo produto com diferentes apresentações
+- entidade: `apresentacoes_produto`, `conversoes_produto`
+- regra: factor exacto e versionado
 
-- `EstabelecimentoDao`
-- `ArmazemDao`
-- `SectorDao`
-- `LocalizacaoDao`
-- `CategoriaDao`
-- `ProdutoDao`
-- `ApresentacaoDao`
-- `ConversaoDao`
-- `LoteDao`
-- `UsuarioDao`
-- `PerfilDao`
-- `PermissaoDao`
-- `UsuarioPermissaoDao`
-- `EstoqueInicialSessaoDao`
-- `EstoqueInicialItemDao`
-- `MovimentoEstoqueDao`
-- `MovimentoLinhaDao`
-- `TransferenciaDao`
-- `TransferenciaEtapaDao`
-- `MovimentoDependenciaDao`
-- `InventarioSessaoDao`
-- `InventarioContagemDao`
-- `InventarioDivergenciaDao`
-- `AjusteEstoqueDao`
-- `ReversaoMovimentoDao`
-- `AuditoriaDao`
-- `BackupDao`
-- `OfflineEventDao`
+### 8.2.2 Estoque inicial
 
-## 7.4 Estrutura das relações em Room
+- requisito: abertura de stock sem duplicação
+- entidade: `estoque_inicial_sessao`, `estoque_inicial_item`, `movimentos_estoque`
+- regra: transação atómica e idempotência
 
-- `@Entity` para as tabelas do livro de stock e catálogo
-- `@Relation` apenas em queries de leitura ou união de dados
-- `@ForeignKey` em todas as tabelas com relacionamento
-- `@Index` em campos de pesquisa, filtro, ordenação e chave estrangeira
-- nenhuma tabela deve duplicar a fonte de verdade de stock
+### 8.2.3 Transferência
 
-## 7.5 Representação decimal exacta em Room
+- requisito: origem/destino atómicos
+- entidade: `transferencias_estoque`, `transferencia_etapas`, `movimentos_estoque`
+- regra: mesma operação com duas pernas e um estado de trânsito
 
-- usar `Int` ou `Long` para quantidades em escala fixa
-- nunca usar `Float` ou `Double` em entidades relacionadas a stock
-- usar `TypeConverter` para serializar valores fora do núcleo, quando necessário
-- em valores de domínio real, a lógica de conversão deve permanecer em camada de domínio
+### 8.2.4 Inventário
 
-## 7.6 Estratégia de migrações
+- requisito: corte explícito e revisão
+- entidade: `inventario_sessao`, `inventario_contagem`, `inventario_divergencia`
+- regra: ajuste separado e ligado ao evento de contagem
 
-### Regra geral
+## 8.3 Critério mínimo de rastreabilidade
 
-- cada alteração de esquema deve ter uma `Migration` explícita
-- qualquer alteração em tabela, coluna ou chave deve ser testada
-- `fallbackToDestructiveMigration()` não deve ser usado em produção
+Toda decisão funcional ou técnica deve responder a:
 
-### Regras esperadas
+- requisito funcional
+- entidade de persistência
+- campo/constraint relevante
+- transação em que se aplica
+- teste correspondente
 
-- `Migration(1,2)` para cada mudança de esquema
-- preservar colunas críticas, sobretudo snapshots, FK e referências históricas
-- não apagar colunas com dados históricos sem migração explícita
-
-## 7.7 Versionamento do esquema
-
-- `version` do esquema deve ser incrementada em cada alteração de schema
-- `exportSchema = true` deve ser usado para diffs de schema aprovados
-- as migrações devem ser testadas antes da integração na app
-
-## 7.8 Tratamento de dados históricos
-
-- manter histórico de conversões e movimentos
-- separar “estado atual” de “histórico lógico”
-- não sobrepor registros antigos ao mudar factor de conversão ou ajustar divergência
-
-## 7.9 Testes de migração
-
-Os testes devem cobrir:
-
-- criação do esquema antigo
-- inserção de dados de amostra
-- execução da migração
-- validação de `SELECT` em dados históricos
-- validação de `UNIQUE`, `FK` e índices
-
-## 7.10 Consultas críticas e desempenho
-
-- índices em `produto_id`, `lote_id`, `data_operacao`, `estado`, `transferencia_id`
-- paginação em listagens de eventos por data
-- filtros por intervalo com `BETWEEN` sobre coluna indexada
-- evitar leituras sem filtro em `movimentos_estoque`
-
-## 7.11 Recomendação final
-
-A base deve ser desenhada para manter a integridade do livro de movimentos e a compatibilidade de migração. O desenho físico proposto deve ser visto como uma proposta documental e não como implementação em código.
+Se faltar um destes elementos, a decisão deve continuar a ser tratada como recomendação a validar.

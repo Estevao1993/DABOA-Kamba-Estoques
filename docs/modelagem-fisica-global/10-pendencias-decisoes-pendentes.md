@@ -1,106 +1,57 @@
-# 09. Plano de testes
+# 10. Pendências e decisões dependentes de aprovação
 
-## 9.1 Objectivo
+## 10.1 Resumo das pendências que afectam a estrutura física
 
-Este plano tem como objetivo validar a integridade, a precisão, as transações e as migrações do modelo físico proposto, sem afirmar que os testes foram executados.
+1. Matriz detalhada de permissões e autorizações por operação
+2. Produtos que exigem lote obrigatório e uma política de validade/FEFO
+3. Reversão de movimentos com dependências posteriores
+4. Relógio offline e ordenação temporal confiável
+5. Correção de produtos e desativação sem perder histórico
+6. Backup/restauro detalhado e verificação de integridade
+7. Regras finais de segunda aprovação e autoaprovação
+8. Exceções reais à precisão máxima de 3 casas decimais
+9. Definição final do modelo Room/SQLite e nomes de `Entity`/DAO
+10. Critérios finais e plano de testes de homologação
 
-## 9.2 Testes por categoria
+## 10.2 Recomendações técnicas sem declarar aprovação
 
-### 9.2.1 Integridade referencial
+### Permissões
 
-- criar produto sem unidade-base → falha
-- remover categoria com produtos associados → rejeitado
-- criar movimento com produto inexistente → falha
-- criar lote sem produto → rejeitado
+- separar permissões de leitura, escrita, ajuste, reversão e restauração
+- exigir autorização explícita para ações críticas
+- `admin` não deve conceder permissões críticas por omissão
 
-### 9.2.2 Quantidades e precisão
+### Lotes e validade
 
-- produto contável com 3,5 → rejeitado
-- produto mensurável com 1,250, precisão 3 → aceite
-- produto mensurável com 1,2500, precisão 3 → rejeitado
-- conversão de 1,250 em 3 casas decimais com factor fraccionário → rejeitado se exceder precisão
+- tornar o lote obrigatório por produto quando o negócio exigir
+- bloquear saída normal de lote vencido por defeito
+- manter registo de exceção autorizada e auditada
 
-### 9.2.3 Conversões
+### Reversões
 
-- alterar factor em apresentação ativa cria nova versão
-- movimento histórico mantém factor original
-- conversão entre dimensões incompatíveis bloqueia operação
+- usar `revertes_movimento` como registo de compensação e manter `movimento_original_id`
+- bloquear reversão parcial por omissão
+- encaminhar dependências para revisão e não automatizar cascata
 
-### 9.2.4 Movimentos duplicados
+### Offline
 
-- duas submissões com o mesmo `external_id` produzem um único movimento
-- mesma `referencia_externa` não duplica stock
+- guardar `created_at` local e `source_clock` quando aplicável
+- manter ordem interna e sinalizar eventos com relógio suspeito
 
-### 9.2.5 Transferências
+### Backup/restauro
 
-- transferência com origem sem saldo suficiente falha
-- saída e entrada ficam ligadas ao mesmo `transferencia_id`
-- estado em_transito não cria um saldo paralelo
-- falha na recepção mantém operação consistente
+- usar `sha256` e verificação
+- permitir restauração apenas após confirmação reforçada
+- manter cópia de segurança da base atual antes da restauração
 
-### 9.2.6 Reversões
+## 10.3 Pontos que continuam em proposta a validar
 
-- reversão total cria movimento compensatório válido
-- reversão parcial por defeito rejeitada
-- relação original → reversão guardada em `revertes_movimento`
-- dependências relevantes ficam em `movimento_dependencias`
+- autoaprovação limitada do conferente
+- segunda aprovação em divergências críticas
+- qual o tipo de lote obrigatório por categoria de produto
+- como o backup/restauro deve ser registado no dispositivo
+- limiares de alerta e thresholds sem inventar regras de negócio
 
-### 9.2.7 Estoque negativo
+## 10.4 Conclusão da fase documental
 
-- saída normal sem saldo suficiente falha em regra estrita
-- saída ou perda com política diferenciada pode registar saldo negativo e alerta
-- motivo e trilho de auditoria devem permanecer
-
-### 9.2.8 Lotes e validade
-
-- lote vencido bloqueia saída normal por defeito
-- lote obrigatório numa operação sem lote -> rejeitado
-- movimentos com lotes diferentes não são misturados sem regra explicita
-
-### 9.2.9 Inventário com corte temporal
-
-- contagem sem ajuste não altera saldo
-- corte inicial não é sobrescrito após fecho
-- reabertura mantém o corte original
-
-### 9.2.10 Operações offline
-
-- evento criado offline recebe UUID estável
-- fila `offline_eventos` persiste em estado pendente
-- ordem interna do evento é preservada e marcada como suspeita quando necessário
-
-### 9.2.11 Concorrência
-
-- duas entradas simultâneas do mesmo produto devem ser serializadas
-- transação crítica não deixa saldo inconsistente
-
-### 9.2.12 Migrações
-
-- schema antigo migrado para o novo esquema preserva histórico
-- itens críticos seguem `NOT NULL`, `UNIQUE` e `CHECK` previstos
-
-### 9.2.13 Recuperação após falha
-
-- transação incompleta não persiste parcialmente
-- backup inválido não substitui base atual
-- falha durante transferência não deixa origem/destino inconsistentes
-
-### 9.2.14 Reconciliação dos saldos
-
-- saldo derivado é confrontado com histórico de movimentos
-- divergência é reportada sem invalidar o histórico
-- cache de saldo é sempre reconcilável
-
-## 9.3 Comportamento esperado
-
-Em todos os testes, o comportamento esperado inclui:
-
-- rejeição explícita da operação inválida
-- registo em auditoria
-- preservação do histórico
-- ausência de edição silenciosa
-- transação atómica ou rollback total
-
-## 9.4 Observações finais
-
-Este plano de testes é uma proposta para garantia e homologação futuras. Não deve ser interpretado como evidência de testes executados na main do repositório.
+A proposta física apresentada está pronta para revisão independente. Não substitui a aprovação do Product Owner nem a homologação técnica final. O desenho foi construído para refletir as decisões consolidadas em documentação e para eliminar ambiguidades de modelagem, sem transformar recomendações técnicas em decisões aprovadas.
