@@ -35,7 +35,7 @@ O ERD estrutura a base em cinco grupos principais:
 ### 4.2.3 Operações de stock
 
 - `movimentos_estoque` 1:N `movimento_linhas`
-- `movimentos_estoque` N:1 `usuarios`
+- `movimentos_estoque` N:1 `auth_users`
 - `movimentos_estoque` N:1 `transferencias_estoque` (opcional, para transferências)
 - `estabelecimentos` 1:1 `armazens` de sistema do tipo transito_sistema
 - `armazens` de trânsito 1:N `localizacoes` lógicas, uma exclusiva por transferência
@@ -58,11 +58,11 @@ O ERD estrutura a base em cinco grupos principais:
 
 ### 4.2.5 Segurança e auditoria
 
-- `usuarios` 1:N `auditoria_eventos`
-- `usuarios` 0..N `backup_metadados` (`criado_por` é NULL apenas para backup automático genuinamente executado pelo sistema; a origem técnica fica auditada).
-- `usuarios` N:N `permissoes` via `usuario_permissoes`, com escopo de estabelecimento/armazém/sector
-- `usuarios` 1:N `aprovacoes_operacao` como solicitante
-- `usuarios` 0..N `aprovacoes_operacao` como aprovador
+- `auth_users` 1:N `auditoria_eventos`
+- `auth_users` 0..N `backup_metadados` (`criado_por` é NULL apenas para backup automático genuinamente executado pelo sistema; a origem técnica fica auditada).
+- `auth_users` N:N `permissoes` via `usuario_permissoes`, com escopo de estabelecimento/armazém/sector
+- `auth_users` 1:N `aprovacoes_operacao` como solicitante
+- `auth_users` 0..N `aprovacoes_operacao` como aprovador
 - `aprovacoes_operacao` 0..N `auditoria_eventos` via aprovacao_id; eventos de auditoria mantêm correlation_id/operacao_id para agrupar o ciclo completo
 - `estabelecimentos` 1:N `usuario_permissoes` e `aprovacoes_operacao`; `armazens`/`sectores` restringem o escopo quando preenchidos
 
@@ -96,7 +96,7 @@ INVENTARIO_SESSAO
   └── INVENTARIO_CONTAGEM
         └── INVENTARIO_DIVERGENCIA
 
-USUARIOS
+AUTH_USERS
   ├── PERFIS
   ├── PERMISSOES
   ├── USUARIO_PERMISSOES
@@ -165,7 +165,7 @@ ERD note: `sequencia_livro` is a temporal watermark, not a foreign-key relations
 - `estabelecimentos` 1:N `usuario_permissoes`; cada atribuição pertence obrigatoriamente a um estabelecimento.
 - `armazens` 0..N `usuario_permissoes`; quando preenchido, restringe a atribuição ao armazém.
 - `sectores` 0..N `usuario_permissoes`; quando preenchido, restringe a atribuição ao sector do armazém indicado.
-- `usuarios` 1:N `aprovacoes_operacao` como solicitante e 0..N como aprovador; solicitante e aprovador têm de ser distintos.
+- `auth_users` 1:N `aprovacoes_operacao` como solicitante e 0..N como aprovador; solicitante e aprovador têm de ser distintos.
 - `aprovacoes_operacao` referencia a operação protegida por tipo + entidade_tipo + entidade_id, validada por trigger, e conserva hash/versionamento do payload aprovado.
 
 
@@ -183,3 +183,6 @@ ERD note: `sequencia_livro` is a temporal watermark, not a foreign-key relations
 - `estoque_inicial_sessao` referencia no máximo um cabeçalho `movimentos_estoque` por movimento_id UNIQUE; quando confirmada, a referência é obrigatória e o cabeçalho tem tipo saldo_inicial.
 - Cada `estoque_inicial_item` referencia no máximo uma `movimento_linhas` por movimento_linha_id UNIQUE; quando a sessão é confirmada, cada item positivo tem exactamente uma linha.
 - Triggers provam que a linha pertence ao cabeçalho da sessão e que produto/lote/localização/quantidade coincidem; não pode haver linhas extra nem itens sem linha.
+
+
+Nota física: AUTH_USERS corresponde à tabela existente auth_users do Room v4; IDs UUID TEXT são preservados. A trilha auth_audit_events existente mantém eventos de autenticação, enquanto auditoria_eventos regista operações gerais de negócio/segurança.
