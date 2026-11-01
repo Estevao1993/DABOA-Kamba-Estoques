@@ -90,8 +90,16 @@ Fluxo:
 Recomendação:
 
 - “em trânsito” é estado da transferência, não resolve por si só a representação contabilística/física da quantidade expedida e ainda não recebida;
-- **lacuna a decidir:** com a saída já lançada na origem e a entrada apenas lançada na recepção, uma transferência em trânsito deixa temporariamente a quantidade fora dos baldes de localização. A V1.0 precisa definir se usa uma localização/balde de trânsito no mesmo estabelecimento ou uma representação explícita de custódia em trânsito reconciliável com o livro. Não criar saldo paralelo não reconciliável nem considerar a quantidade recebida antes da confirmação.
+- **regra PO-02 aprovada:** a expedição debita a origem e credita um balde de custódia em trânsito no mesmo estabelecimento e livro; a recepção confirmada debita esse balde e credita o destino. A quantidade em trânsito permanece reconciliável por produto/lote e não fica disponível no destino antes da recepção.
 - não deve existir uma tabela separada de saldo em trânsito como fonte de verdade
+
+### Efeitos de saldo da expedição e da recepção — PO-02
+
+- **Expedição confirmada:** numa única transacção, debitar cada linha da localização de origem e creditar a quantidade correspondente no balde lógico de trânsito, preservando produto, lote, quantidade-base, estabelecimento e referência da transferência.
+- **Durante o trânsito:** o saldo fica sob custódia do sistema; não é saldo disponível na origem nem no destino. O livro deve permitir apurá-lo e reconciliá-lo por produto/lote.
+- **Recepção confirmada:** numa única transacção, debitar do balde de trânsito a quantidade efectivamente aceite e creditar a localização de destino, mantendo a ligação à transferência e à expedição.
+- **Divergência:** não alterar silenciosamente quantidades nem creditar no destino valores não confirmados. Diferenças, rejeições e devoluções exigem eventos/estados explícitos e serão detalhados em conjunto com PO-12.
+- A representação física do balde não fica decidida por este registo; deve ser definida sem criar uma fonte de saldo paralela ao livro.
 
 ## 6.8 Operação crítica: recepção de transferência
 
