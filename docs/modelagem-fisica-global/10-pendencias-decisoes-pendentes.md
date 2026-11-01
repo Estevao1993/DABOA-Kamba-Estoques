@@ -305,3 +305,34 @@ Limites mantidos:
 - a proposta física global permanece **NÃO APROVADA**.
 
 Próxima etapa autorizada após este encerramento: preparar uma revisão consolidada do modelo físico e uma lista curta de decisões do Product Owner, antes de qualquer aprovação formal ou implementação.
+
+
+## 10.6 Matriz consolidada para decisão do Product Owner
+
+Esta matriz agrupa as pendências dispersas numa sequência de decisões de produto. As opções abaixo são **recomendações para V1.0**, não decisões aprovadas. Nenhuma será tratada como regra implementada sem validação do Product Owner.
+
+| ID | Tema a decidir | Recomendação conservadora para V1.0 | Impacto se a recomendação não for aceite |
+|---|---|---|---|
+| PO-01 | Âmbito offline e múltiplos dispositivos | Uma instalação/base local por dispositivo; sem sincronização multi-dispositivo na V1.0. A fila offline é local e não é apresentada como sincronização remota. | Exige desenho de servidor, identidade global, resolução de conflitos, relógio/ordenação e reconciliação entre dispositivos. |
+| PO-02 | Stock em trânsito | Representar trânsito como balde de custódia controlado pelo sistema, no mesmo estabelecimento e no mesmo livro: expedição debita origem e credita trânsito; recepção debita trânsito e credita destino. | Sem esta decisão, transferências expedidas e não recebidas não podem garantir reconciliação completa. |
+| PO-03 | Abertura e localização | Exigir localização válida para todo item de abertura com quantidade positiva; não criar stock positivo não alocado. Itens com quantidade zero não geram movimento e devem ser omitidos/rejeitados na sessão. | Exige uma localização operacional explícita de não alocado e regras de contagem/transferência próprias. |
+| PO-04 | Permissões e âmbito | Permissões atribuídas por estabelecimento e, quando necessário, armazém/sector; autorização fail-closed; negação explícita prevalece; concessões directas não ultrapassam uma negação; perfil admin não concede poderes críticos implicitamente. | Exige semântica alternativa formal e migração/estrutura de escopo antes da implementação. |
+| PO-05 | Segunda aprovação | Exigir actor diferente do solicitante para ajustes críticos, reversões, alterações de permissões e restauração; sem autoaprovação nem bypass de emergência na V1.0. | Exige definição de excepções, limites, recuperação de último administrador e auditoria reforçada. |
+| PO-06 | Lotes, validade e FEFO | Adoptar DEC-FIS-LOT-03 como regra operacional V1.0, após confirmação: lote obrigatório onde `exige_lote=1), validade inclusiva, FEFO como sugestão padrão e override autorizado/auditado apenas nos casos previstos. | Sem aprovação, a obrigatoriedade e o algoritmo de saída permanecem apenas proposta técnica. |
+| PO-07 | Custos e valorização | Excluir custo, margem e valorização financeira do escopo V1.0; manter apenas quantidades e movimentos físicos. | Se incluídos, exige custo histórico imutável, moeda, método de valorização e snapshots por movimento antes de fechar o modelo. |
+| PO-08 | Precisão quantitativa | Manter máximo de 3 casas decimais e rejeitar valores que excedam a escala; sem excepções na V1.0. | Excepções exigem política por unidade/categoria e revisão de armazenamento, conversões, arredondamento e relatórios. |
+| PO-09 | Backup e recuperação | Backup manual exportável por destino escolhido pelo utilizador (SAF), mais cópia local de segurança; não prometer cloud nem sincronização. Definir encriptação e recuperação de chave antes de fixar o formato final. | Escolher backup automático, cloud ou restauro entre dispositivos altera segurança, custos, chaves e operação offline. |
+| PO-10 | Retenção de backups | Manter cópias anteriores até validação de uma nova cópia; não apagar a última cópia válida automaticamente. Retenção/rotação final deve ser definida antes da implementação. | Política de armazenamento e limpeza permanece indeterminada. |
+| PO-11 | Produtos e histórico | Não apagar fisicamente produtos com movimentos; permitir desactivação. Alterações de nome/categoria afectam o estado actual, mas não reescrevem snapshots históricos. | Qualquer edição retroactiva exige regras de correcção, auditoria e impacto em relatórios. |
+| PO-12 | Cancelamentos e transições | Cancelar apenas antes da expedição/lançamento no livro. Depois de confirmado/expedido, não apagar nem cancelar o efeito: usar recepção, rejeição formal ou reversão compensatória conforme a etapa. | Exige matriz completa de estados, actores, efeitos contabilísticos e condições de compensação. |
+| PO-13 | Histórico legado e migrações | Se existirem órfãos, duplicados ou ordem temporal ambígua, bloquear migração e encaminhar para revisão; nunca corrigir ou descartar silenciosamente. | Exige ferramenta explícita de reconciliação e aprovação de cada classe de reparação. |
+
+### Ordem recomendada para fechar as decisões
+
+1. **Fundação operacional:** PO-01 (dispositivos/offline), PO-02 (trânsito) e PO-03 (abertura/localização).
+2. **Controlo e rastreabilidade:** PO-04 (permissões), PO-05 (aprovações), PO-11 (produtos) e PO-12 (transições).
+3. **Regras de stock:** PO-06 (lotes/FEFO) e PO-08 (precisão).
+4. **Escopo e protecção:** PO-07 (custos) e PO-09/PO-10 (backup).
+5. **Preparação técnica:** PO-13 (legado/migrações), seguida da consolidação final do schema.
+
+**Gate de aprovação:** só depois destas decisões serem respondidas, incorporadas nos documentos afectados e verificadas em conjunto será preparada a versão candidata do modelo físico para aprovação formal. Até lá, o modelo permanece **NÃO APROVADO** e a implementação física global não deve começar.
