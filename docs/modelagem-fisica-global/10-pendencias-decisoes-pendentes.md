@@ -147,3 +147,27 @@ Nenhum código Kotlin, Entity/DAO Room, migração, APK, workflow, PR ou merge f
 - **Validação documental:** fluxo, constraints e plano de testes agora distinguem movimento de stock, item de abertura, contagem e cache.
 - **Limite:** ainda não foi executado teste de integração sobre schema completo/Room; a regra requer testes instrumentados e reconciliação na implementação.
 - **Estado:** fórmula conceptual reconciliada; cobertura executável futura pendente.
+
+### AUD-GLOBAL-STOCK-NEG-04 — Política de saldo negativo incompleta
+
+- **Achado:** o fluxo e o plano de testes admitem saldo negativo em “regra diferenciada”, mas não definem tipos de operação, limites, permissões, motivo, aprovação, auditoria específica nem reconciliação posterior.
+- **Risco:** regras distintas podem permitir que saída, perda, desperdício ou ajuste negativo consumam stock inexistente; a existência de alerta não é controlo de autorização.
+- **Contenção documental conservadora:** até decisão do Product Owner, nenhum débito que produza saldo negativo pode ser confirmado, incluindo saída, perda, desperdício e ajuste negativo.
+- **Decisão reservada ao Product Owner:** confirmar se a V1.0 será estritamente não-negativa ou se haverá excepções delimitadas, com permissões, limites e aprovações. Não presumir a política final.
+- **Estado:** inconsistência documentada e contenção provisória definida; política funcional aguarda decisão.
+
+### AUD-GLOBAL-STOCK-CONC-05 — Validação de saldo vulnerável a concorrência
+
+- **Achado:** o plano cobre colisão de `sequencia_livro`, mas isso não prova que duas saídas concorrentes não consumam o mesmo saldo lido antes da confirmação.
+- **Risco:** duas operações podem observar saldo suficiente e, se a validação não estiver protegida pela mesma transacção de escrita, ambas serem aceites e gerar saldo negativo indevido.
+- **Requisito técnico:** obter transacção de escrita antes da leitura, recalcular saldo canónico dentro da transacção e confirmar linhas, sequência, cache e auditoria atomicamente. A segunda operação concorrente deve reavaliar o saldo após a primeira.
+- **Validação futura:** testes concorrentes Room/SQLite com duas saídas sobre o mesmo balde, incluindo rollback em cada ponto crítico.
+- **Estado:** requisito técnico documentado; sem execução Room/Android nesta fase.
+
+### AUD-GLOBAL-TRANSFER-TRANSIT-06 — Stock expedido sem representação explícita de trânsito
+
+- **Achado:** a transferência tem estados `expedida`/`em_transito` e movimentos separados de saída e entrada, mas a regra afirma que trânsito não é saldo paralelo e não declara localização/balde de trânsito nem outra representação contabilística da custódia.
+- **Risco:** entre expedição e recepção, a quantidade deixa o balde de origem e ainda não entrou no destino; relatórios de stock/custódia podem aparentar perda ou não reconciliar o stock do estabelecimento.
+- **Decisão reservada ao Product Owner:** escolher entre localização/balde de trânsito dentro do estabelecimento ou representação explícita de custódia em trânsito ligada às linhas expedidas. A solução deve reconciliar quantidades por produto/lote e não duplicar stock disponível.
+- **Estado:** lacuna de modelagem e decisão funcional aberta; não foi inventado saldo paralelo nem localização.
+
