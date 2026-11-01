@@ -495,3 +495,10 @@ O proprietário aceitou as recomendações gerais de engenharia. Este aditamento
 Os detalhes de permissões, responsáveis pelo ciclo de conferência, encerramento com divergências, granularidade obrigatória de lotes, exceções para produtos vencidos, prazos de alerta, movimentos dependentes, filtros e destino de relatórios, contrato de backup/restauro e exceções de precisão continuam a exigir definição antes da capacidade correspondente. Os critérios listados neste documento continuam **propostos e não executados**; não são evidência de teste nem homologação.
 
 Esta reconciliação é documental. Não aprova esquema de dados, persistência definitiva, código, telas finais, compilação, testes, APK ou homologação.
+
+
+## Reconciliação do estado dos fluxos e critérios — 2026-11-01
+
+Os fluxos e critérios deste documento devem ser lidos à luz das decisões posteriores: unidades/conversões estão consolidadas; estoque inicial, padrão mínimo de permissões, ciclo de vida de movimentos e invariantes conceptuais A–D estão fechados documentalmente; saldo negativo tem política diferenciada registada; conferência usa corte explícito e delta sobre saldo corrente; rastreio de lotes é configurável por produto, FEFO é sugestão e lote vencido tem bloqueio padrão de saída normal.
+
+Os fluxos continuam a ser especificações documentais. Critérios T-*, NEG-*, REV-*, CONF-*, LOT-*, PROD-*, DIF-* e BACKUP-* só passam a aprovados quando forem formalmente incorporados num plano de aceitação; nenhum é considerado executado sem log/evidência verificável. Permanecem por decidir os detalhes operacionais listados em `decisoes-pendentes.md`, secção O. Não interpretar frases históricas de “proposta pendente” como reversão das decisões posteriores, nem interpretar esta reconciliação como aprovação do esquema físico ou autorização de implementação.

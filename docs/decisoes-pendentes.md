@@ -366,3 +366,37 @@ Registo detalhado: [Fecho documental das decisões operacionais A–D](decisoes-
 **Atualização do estado:** a arquitetura-base foi aprovada pelo proprietário em 2026-10-25. Esta decisão posterior substitui as frases históricas anteriores que descrevem a arquitetura como totalmente “EM ELABORAÇÃO” ou ainda não aprovada. Essas frases são preservadas como registo do estado anterior à aprovação e não devem ser usadas isoladamente para descrever o estado atual.
 
 A aprovação da arquitetura-base não significa que o modelo físico de dados esteja fechado, que todos os contratos de capacidade estejam decididos, nem que qualquer código novo esteja autorizado. Room/SQLite é a tecnologia-base adotada; entidades/tabelas finais, tipos, constraints, índices, estratégia de migrações e eventuais projeções de saldo continuam sujeitos à modelagem e ao respetivo gate. As decisões A–D do documento [Fecho documental das decisões operacionais A–D](decisoes-operacionais-fecho-a-d.md) estão fechadas documentalmente nos limites nele declarados. Preços/CSV, critérios finais de lotes/FEFO, backup/restauro detalhado, relógio offline e limites numéricos de segunda aprovação permanecem pendentes para as capacidades dependentes.
+
+
+## O. Reconciliação actual das decisões e gates — 2026-11-01
+
+Esta secção prevalece sobre formulações históricas contraditórias das secções anteriores. As secções antigas são mantidas como histórico de como as decisões evoluíram.
+
+### O.1 Fechado documentalmente — não reabrir sem nova evidência/decisão
+
+- Arquitectura-base Android nativo/Kotlin/Jetpack Compose/SQLite/Room aprovada em 2026-10-25.
+- Decisões operacionais A–D fechadas documentalmente em 2026-10-26, nos limites de `decisoes-operacionais-fecho-a-d.md`.
+- Unidades, precisão, apresentações e conversões consolidadas no modelo lógico e na política correspondente, integrados na `main`.
+- Direcção funcional geral aceite para saldo negativo, lotes/validade/FEFO, conferência por corte e delta, compensação de movimentos confirmados e backup/restauro local/offline.
+
+### O.2 Pendências reais antes/dependentes do modelo físico
+
+1. Matriz detalhada de permissões por acção e autoridade para as transições da conferência; autoaprovação desactivada por omissão.
+2. Produtos que exigem lote obrigatório, limiares de alerta, excepções para lote vencido e granularidade operacional por produto/setor/lote.
+3. Reversões com movimentos posteriores dependentes, autoridade para fechar investigação e efeitos detalhados; reversão parcial bloqueada por omissão.
+4. Ordenação temporal, fuso horário e reconciliação de eventos em operação offline.
+5. Correcção cadastral: campos editáveis, duplicados, alteração de unidade-base, desactivação e permissões.
+6. Contrato detalhado de backup/restauro.
+7. Relatórios: filtros, campos, permissões e destino. Preços/moeda e CSV permanecem adiados; PDF/gráficos básicos permanecem no âmbito preliminar.
+8. Excepções reais à precisão máxima funcional de três casas decimais.
+9. Esquema físico Room/SQLite: entidades/tabelas finais, tipos e codificação decimal, constraints, índices, relações, transacções, migrações e eventuais projecções/cache reconciliáveis.
+10. Critérios finais, plano de testes, execução e homologação.
+
+### O.3 Próxima sequência obrigatória
+
+1. Fechar documentalmente os contratos pendentes que alteram a granularidade/identidade dos dados (lotes, conferência, reversões dependentes, correcção de produtos e tempo offline), sem inventar regras de negócio.
+2. Produzir o esquema físico Room/SQLite proposto e uma matriz de rastreabilidade requisito → entidade → relação/constraint → transacção → teste.
+3. Fazer revisão independente e reconciliar o modelo com o código já existente nas branches, sem presumir que está integrado na `main`.
+4. Submeter o modelo físico a aprovação própria antes de alterar entidades Room ou migrações.
+
+A documentação desta secção não autoriza implementação, testes, APK ou release. A arquitectura-base e o modelo conceptual A–D não devem ser reabertos apenas porque existem textos históricos anteriores.

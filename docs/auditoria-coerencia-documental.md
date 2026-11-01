@@ -491,3 +491,21 @@ Para tornar a próxima revisão útil, a secção N de `docs/decisoes-pendentes.
 - Impedir restauro parcial ou substituição da base atual por uma cópia incompatível/inválida.
 
 **Estado:** parecer do engenheiro registado para revisão; nenhuma destas propostas operacionais é considerada aprovada por silêncio. O pacote arquitetural ainda exige aprovação explícita; modelo de dados, base física, código e testes não estão autorizados por este aditamento.
+
+
+## 20. Reconciliação consolidada dos achados históricos — 2026-11-01
+
+Os achados e recomendações das secções anteriores são registos históricos das revisões realizadas nas respectivas datas. Não devem ser lidos como estado actual quando contrariem decisões posteriores. A situação actual é:
+
+| Achado/tema | Estado actual | O que permanece aberto |
+|---|---|---|
+| A-01 — saldo negativo | Regra funcional diferenciada seleccionada e registada documentalmente; transferência normal exige saldo suficiente. | Tratamento/fecho do alerta, permissões detalhadas e testes. Cancelamento/reversão têm direção consolidada, com casos dependentes ainda por fechar. |
+| A-02 — conferência diária | Direção aceite: corte explícito, contagem sem ajuste automático e delta aplicado ao saldo corrente após revalidação. | Papéis/transições detalhados, encerramento com pendência, reabertura, granularidade e relógio offline. |
+| A-03 — lotes/validade | Direção aceite: rastreio configurável, FEFO como sugestão, bloqueio padrão de saída normal de lote vencido e alertas configuráveis. | Produtos obrigados a lote, prazos e excepções autorizadas; regras completas por lote. |
+| A-04 — backup/restauro | Requisito local/offline e salvaguardas gerais aceites. | Contrato completo de formato, versão, destino, protecção, retenção, permissões e recuperação. |
+| A-05 — aceitação | Critérios candidatos existem em vários documentos. | Aprovação do plano, execução, evidências e homologação. |
+| A-06 — correcção de produto | Fluxo candidato documentado; preservação de histórico é invariante. | Campos editáveis, duplicados, unidade-base, desactivação e permissões. |
+
+O fecho documental A–D de 2026-10-26 e a aprovação da arquitectura-base de 2026-10-25 prevalecem sobre passagens anteriores que os apresentavam como pendentes. O modelo lógico de unidades/conversões foi consolidado posteriormente e já está integrado na `main`. O esquema físico global continua por modelar/aprovar. Para o quadro normativo completo e a sequência actual, consultar `decisoes-pendentes.md`, secção O, e `decisoes-operacionais-fecho-a-d.md`.
+
+Esta actualização é uma reconciliação documental estática. Não altera código, não executa testes e não homologa funcionalidades.
