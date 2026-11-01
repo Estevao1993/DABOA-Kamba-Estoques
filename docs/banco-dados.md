@@ -2,48 +2,68 @@
 
 **Nome de ficheiro candidato:** `daboa_kamba_estoques.db` (identificador documental; não afirma o nome efetivo da base operacional).  
 **Tecnologia-base:** SQLite local com Room — **aprovada pelo proprietário em 2026-10-25**.  
-**Estado deste documento:** entidades e invariantes conceptuais; o esquema físico não está fechado/aprovado por este documento. Tipos, constraints, índices, migrações e transações exigem modelagem e revisão próprias. A existência de implementação Room em branches específicas deve ser verificada pela evidência de código dessa branch; este documento não declara implementação nem homologação.
+**Estado deste documento:** modelo conceptual e lógico em consolidação. O esquema físico global não está fechado/aprovado. Tipos, constraints, índices, migrações, transações e entidades Room finais exigem modelagem e revisão próprias. A existência de implementação Room em branches específicas deve ser verificada pela evidência de código dessa branch; este documento não declara implementação nem homologação.
 
-## Entidades candidatas
-- `usuarios`, `papeis` / permissões e sessões (definir política).
+## Entidades conceptuais
+
+- `usuarios`, `papeis` / permissões e sessões (política detalhada pendente).
 - `categorias`, `setores`, `produtos`.
-- `lotes` e informações de fabricação/validade por produto.
-- `estoques_iniciais` com produto, setor, quantidade, data e responsável.
-- `movimentacoes` com tipo, produto, setor, quantidade, instante, motivo, responsável e referência.
-- `transferencias` com origem, destino, produto, quantidade e ligação às movimentações.
-- `inventarios`, `inventario_itens`.
-- `conferencias`, `conferencia_itens`.
+- Unidades de medida e dimensões.
+- Apresentações específicas por produto e versões imutáveis de factores de conversão.
+- `lotes` e informações de fabricação/validade por produto, quando aplicável.
+- `estoques_iniciais` com produto, setor, quantidade-base, data e responsável.
+- `movimentacoes` e linhas com tipo, produto, localização, quantidade original, unidade/apresentação, snapshot do factor e quantidade normalizada, instante, motivo, responsável e referência.
+- `transferencias` com origem, destino, produto, quantidade-base e ligação às movimentações.
+- Saldos/projecções por produto e localização, derivados dos eventos válidos; lote quando aplicável.
+- `inventarios`, `inventario_itens`, `conferencias`, `conferencia_itens`.
 - `ajustes` autorizados e rastreáveis.
 - `auditoria` com ator, ação, entidade/referência e instante.
 - Metadados de versão, configurações e backup conforme desenho final.
 
+Os nomes acima são conceitos, não nomes finais de tabelas.
+
 ## Invariantes
-1. Quantidade nunca deve ser interpretada sem produto, unidade e setor; lote quando aplicável.
-2. Transferência é uma única operação transacional: subtrai na origem e soma no destino; o total global mantém-se.
-3. Movimentações não devem ser apagadas silenciosamente; reversões/correções exigem trilho de auditoria.
-4. Conferência/inventário comparam quantidades, não executam ajuste automático.
-5. Evitar dupla contagem entre saídas, perdas, extravios e desperdícios.
-6. Integridade referencial, validação de quantidades e versionamento de esquema.
-7. Operações de backup e restauração devem considerar transações pendentes e integridade.
 
-## Questões a decidir antes de criar tabelas
-- Detalhes de integração da UI/camadas com Room e contratos de acesso a dados, sem reabrir a decisão já tomada sobre a tecnologia-base.
-- Tipos e precisão de quantidades e unidades de medida.
-- **Preços:** decidir primeiro se pertencem ao âmbito funcional da V1.0; só depois definir tipos e precisão, caso sejam aprovados.
-- Saldos por setor e por lote; critérios de FEFO e expiração.
-- Política de saldo negativo, cancelamentos, exclusões e ajustes.
-- Papéis, autorização e política de recuperação de credenciais.
-- Aplicação no modelo do corte temporal, movimentos posteriores, versões submetidas e fecho/reabertura da conferência, conforme a política funcional que vier a ser aprovada.
-- Estrutura de índices, migrações e estratégia de backup.
+1. Quantidade nunca deve ser interpretada sem produto, unidade-base e localização; lote quando aplicável.
+2. Cada produto tem uma única unidade-base e precisão funcional definida.
+3. Apresentações são específicas por produto e convertem directamente para a unidade-base por factor explícito e versionado.
+4. Movimentos confirmados preservam quantidade original, unidade, versão/factor e quantidade normalizada.
+5. Transferência é uma única operação transacional: subtrai na origem e soma no destino; o total global mantém-se, considerando trânsito sem dupla contagem.
+6. Movimentações não devem ser apagadas silenciosamente; reversões/correções exigem trilho de auditoria.
+7. Conferência/inventário comparam quantidades normalizadas, não executam ajuste automático.
+8. Evitar dupla contagem entre saídas, perdas, extravios e desperdícios.
+9. Integridade referencial, validação de quantidades e versionamento de esquema.
+10. Operações de backup e restauração devem considerar transações pendentes e integridade.
 
-**Não guardar a base de dados operacional no repositório.** O documento não autoriza a criação física do esquema.
+## Decisões consolidadas para unidades e conversões
 
-## Nota de modelagem pendente — unidades e precisão
-A modelagem futura deverá representar quantidade e unidade de forma inequívoca e suportar cálculo decimal exato. A política funcional proposta aceita inteiros para itens contáveis e até três casas decimais para unidades mensuráveis; precisão superior deve ser rejeitada sem arredondamento silencioso. Conversões exigem configuração explícita por produto. **Esta nota não seleciona tipo SQL, tipo de coluna, estratégia de armazenamento, Room, SQLite ou migração.** Essas decisões permanecem para a etapa de arquitetura/modelagem aprovada. Ver [política de unidades e precisão](politica-unidades-e-precisao.md).
+A direção funcional e o modelo lógico estão consolidados em:
+- [Política de unidades de medida e precisão](politica-unidades-e-precisao.md).
+- [Modelo lógico — unidades, apresentações e conversões](modelo-logico-unidades-apresentacoes-conversoes.md).
 
+O modelo lógico estabelece: uma unidade-base por produto; inteiros para contáveis; até três casas decimais para mensuráveis; apresentações específicas por produto; factores directos e exactos para a unidade-base; versionamento imutável; normalização comum para movimentos e contagens; embalagens abertas movimentadas pelo conteúdo restante; FGCB opcional como observação e não stock paralelo.
+
+## Questões ainda pendentes antes do esquema físico global
+
+- Tipos SQL e codificação física da precisão/quantidades, constraints, índices e conversores Room.
+- Integração final entre camadas, repositórios e transações.
+- Preços/custos: decidir âmbito funcional e política de valorização antes de modelar dados financeiros.
+- Saldos por setor e por lote; critérios de FEFO e expiração, e quais produtos exigem lote.
+- Política detalhada de saldo negativo, cancelamentos, reversões e movimentos dependentes.
+- Papéis, autorização, dupla aprovação e política de recuperação de credenciais.
+- Aplicação do corte temporal, movimentos posteriores, versões submetidas e fecho/reabertura da conferência.
+- Estratégia de índices, migrações e backup/restauro.
+
+**Não guardar a base de dados operacional no repositório.** Este documento e o modelo lógico referenciado não criam nem autorizam a criação física do esquema.
 
 ## Reconciliação documental — modelo conceptual A–D (2026-10-26)
 
 O modelo de dados conceptual e as invariantes foram consolidados em [Fecho documental das decisões operacionais A–D](decisoes-operacionais-fecho-a-d.md). O contrato de abertura inicial usa sessão e linhas de carga, confirmadas atomicamente e ligadas a eventos de abertura; entradas posteriores são movimentos normais. O saldo não é editável no cadastro do produto: a fonte contabilística é o conjunto de eventos confirmados e válidos.
 
-Esta consolidação **não fecha o esquema físico**. Nomes finais das tabelas, tipos de coluna, constraints, índices, migrações Room e eventual projeção/cache de saldo precisam de modelagem e validação próprias antes de implementação. O registo histórico desta página continua a descrever a implementação observada na branch indicada na respetiva secção; não deve ser interpretado como inventário do código atual de outra branch.
+Esta consolidação **não fecha o esquema físico**. Nomes finais das tabelas, tipos de coluna, constraints, índices, migrações Room e eventual projecção/cache de saldo precisam de modelagem e validação próprias antes de implementação. O registo histórico desta página continua a descrever a implementação observada na branch indicada na respectiva secção; não deve ser interpretado como inventário do código actual de outra branch.
+
+## Estado da implementação observada
+
+O código de produto identificado na branch `feat/fase-02-produtos-arquitetura` inclui uma entidade `ProductEntity` com `base_unit` e `quantity_type`, e uma `AppDatabase` Room versão 4 com migração 3→4. Essa observação é específica daquela branch; não demonstra integração em `main`, nem implementação de apresentações configuráveis, versões de conversão, snapshots em movimentos ou inventário normalizado.
+
+O código observado é ponto de partida para revisão; não aprova a estrutura lógica nem substitui o modelo global aqui descrito. Antes de qualquer integração, comparar a branch com a base de integração escolhida e confirmar migrations, testes e evidência de CI para os SHAs exactos.

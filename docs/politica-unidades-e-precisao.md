@@ -1,65 +1,86 @@
-# Política proposta — unidades de medida e precisão de quantidades
+# Política — unidades de medida e precisão de quantidades
 
-**Estado:** recomendação técnica selecionada sob delegação do proprietário; proposta documental sujeita à aprovação da arquitetura. Não implementada, testada ou homologada. Não define esquema físico.
+**Estado:** direção funcional aceite documentalmente e consolidada pelo coordenador sob delegação expressa do proprietário em 2026-11-01. O modelo lógico detalhado está em [Modelo lógico — unidades, apresentações e conversões](modelo-logico-unidades-apresentacoes-conversoes.md). Não representa esquema físico, implementação, teste ou homologação.
 
-## 1. Decisão recomendada para a V1.0
+## 1. Unidade-base e precisão
 
-Adotar uma unidade-base explícita por produto e distinguir produtos contáveis de produtos medidos. Para a precisão funcional inicial, aceitar **quantidades inteiras em unidades contáveis** e até **três casas decimais nas unidades mensuráveis**, rejeitando valores com precisão superior em vez de os arredondar silenciosamente.
+Cada produto possui uma unidade-base explícita, adequada à forma prática de controlar o seu conteúdo. A unidade deve aparecer junto da quantidade em todos os fluxos de entrada, saída, transferência, perda e inventário.
+
+- Produtos contáveis usam quantidades inteiras.
+- Produtos mensuráveis aceitam precisão configurável até três casas decimais na unidade-base.
+- Precisão superior a três casas decimais não integra a regra inicial da V1.0; qualquer caso real que a exija deve ser analisado e aprovado antes de ampliar a regra.
+- Quantidades com precisão superior à permitida são rejeitadas, nunca arredondadas silenciosamente.
+- Quantidades operacionais devem ser positivas; o sentido decorre do tipo de movimento. Diferenças de inventário podem ser positivas ou negativas.
+- A aritmética de domínio deve ser decimal exacta; não usar `Float` ou `Double` para quantidades de stock.
 
 Exemplos:
-- 13 unidades de um artigo contado individualmente: inteiro, 13.
-- 1,250 kg de um produto pesado: permitido se a unidade-base do produto for kg.
-- 0,750 L de líquido: permitido se a unidade-base for L.
-- Se o produto for registado em g ou mL como unidade-base, a quantidade normalmente será inteira nessas unidades.
+- 13 unidades de um artigo contado individualmente: permitido.
+- 1,250 kg quando a unidade-base é kg e a precisão é 3: permitido.
+- 0,750 L quando a unidade-base é L e a precisão é 3: permitido.
+- 13,5 unidades de um artigo contável: rejeitado.
 
-A regra das três casas decimais é um limite funcional recomendado, não uma decisão sobre tipo de coluna, codificação ou esquema de armazenamento. A implementação deverá usar representação decimal/fixa exata adequada, nunca depender de aritmética binária de ponto flutuante para cálculos contabilísticos.
+A codificação física da precisão (tipo SQL, armazenamento escalado, constraints e conversores Room) pertence à modelagem física e não é decidida por esta política.
 
 ## 2. Unidade-base e conversões
 
-- Cada produto tem uma unidade-base clara, apresentada junto da quantidade em todos os fluxos de entrada, saída, transferência, perda e inventário.
-- A unidade não pode ser alterada como uma edição comum depois de existirem movimentos; exige um fluxo controlado de migração/correção com impacto e histórico analisados.
-- Não inferir conversões a partir do nome do produto nem converter automaticamente embalagens sem regra explícita.
-- Conversões como caixa de 12 unidades só podem ser usadas quando configuradas explicitamente para aquele produto e validadas. A quantidade convertida deve ser exata dentro da precisão permitida; se não for, bloquear e explicar, não arredondar silenciosamente.
-- Não misturar unidades incompatíveis. Por exemplo, kg e L não são convertíveis sem uma regra de produto específica e fundamentada.
-- Lotes e validades não alteram a regra de unidade; quando aplicável, a quantidade continua associada ao produto, unidade-base, setor e lote.
+- Cada produto tem uma única unidade-base.
+- Apresentações e embalagens são específicas por produto e não criam stocks ou produtos paralelos.
+- Cada apresentação utilizada em operações tem um factor directo e explícito para a unidade-base. A interface pode mostrar uma hierarquia, mas o cálculo operacional não depende de conversões encadeadas.
+- Factores devem ser exactos e versionados. Uma alteração cria nova versão; movimentos históricos preservam o factor utilizado.
+- Não inferir conversões pelo nome, categoria, código de barras ou descrição.
+- Conversões entre unidades da mesma dimensão podem usar factores fixos (por exemplo, kg/g e L/mL).
+- Conversões de embalagem (por exemplo, caixa de 12 unidades) só podem ser usadas quando configuradas e validadas para aquele produto.
+- Dimensões diferentes (por exemplo, kg e L) não são convertíveis automaticamente. Uma relação específica baseada, por exemplo, em densidade exige validação própria e não integra o motor genérico inicial.
+- Se o resultado da conversão não puder ser representado exactamente na precisão do produto, a operação é bloqueada e explicada; não há arredondamento silencioso.
+- A unidade-base e a precisão não podem ser alteradas por edição comum depois de existirem movimentos. Exigem migração/reconciliação controlada, autorização, preservação histórica e auditoria.
 
-## 3. Validação prática
+## 3. Embalagens e quantidades parciais
 
-- Quantidades negativas não são entradas válidas num campo de quantidade de operação; o sentido é definido pelo tipo de movimento. Uma diferença de inventário pode ser positiva ou negativa, calculada como físico menos esperado.
-- Rejeitar zero quando a operação exigir uma quantidade positiva.
-- Rejeitar precisão excessiva com mensagem simples: “Esta unidade permite até 3 casas decimais. Corrige a quantidade para continuar.” Para unidades contáveis, exigir inteiro.
-- Não arredondar silenciosamente. Se for necessária conversão, mostrar quantidade original, fator de conversão e resultado antes da confirmação.
-- Apresentar a unidade sempre ao lado do valor e preservar a mesma regra em relatórios e exportações.
-- Preço/custo, moeda e arredondamento monetário são temas separados e continuam pendentes; esta política não os decide.
+- Receber uma embalagem acrescenta o conteúdo equivalente à unidade-base.
+- Abrir uma embalagem não altera o stock.
+- Consumo parcial reduz a quantidade efectiva na unidade-base.
+- Uma embalagem aberta representa o conteúdo restante, não a capacidade nominal.
+- Transferir embalagem aberta movimenta a quantidade restante confirmada/medida.
+- A identificação individual de cada recipiente e a calibração individual FGCB são extensões opcionais; quando activadas, a quantidade contida no recipiente é parte do saldo já contabilizado, nunca stock adicional.
 
-## 4. Efeito no exemplo de divergência
+## 4. Movimentos, contagens e histórico
 
-Se o produto for contado em unidades inteiras, esperado 11 e físico 13 resulta em diferença +2 unidades. A contagem mantém o saldo contabilístico em 11. Depois da validação e autorização do ajuste +2, o saldo passa a 13; só então uma transferência normal de 13 pode prosseguir se o saldo continuar suficiente. A precisão de quantidade não substitui a autorização do ajuste.
+- Compras/recepções, saídas, consumos, perdas, transferências e contagens usam o mesmo mecanismo de normalização.
+- Cada movimento confirmado preserva quantidade original, unidade/apresentação, versão e factor usados, quantidade normalizada, instante, responsável e referência aplicável.
+- Mudanças futuras nas apresentações não reescrevem movimentos antigos.
+- A conferência converte a quantidade física para a unidade-base e compara-a com o esperado no corte.
+- **Diferença = físico normalizado − esperado no corte.**
+- A contagem não altera o saldo. O ajuste é evento separado, autorizado e auditável, aplicado ao saldo corrente depois de revalidar movimentos posteriores.
+- A FGCB é método opcional de observação/estimativa física, não prova de venda nem movimento automático.
 
-## 5. Critérios candidatos
+## 5. Validação prática
 
-- **UM-01:** produto contável aceita 13 e rejeita 13,5.
-- **UM-02:** produto mensurável aceita 1,250 na unidade-base e rejeita mais de três casas decimais.
-- **UM-03:** valores fora da precisão permitida são rejeitados com mensagem clara, sem arredondamento silencioso.
-- **UM-04:** conversão de embalagem só ocorre com fator explícito e confirmado para o produto.
-- **UM-05:** unidade-base não pode ser alterada por edição simples depois de existirem movimentos.
-- **UM-06:** quantidades em movimentos, conferências e relatórios exibem unidade coerente.
-- **UM-07:** conversão incompatível ou inexata bloqueia a operação e não grava movimento.
-- **UM-08:** preço/custo não herda automaticamente a precisão de quantidades.
+- Rejeitar zero quando a operação exigir quantidade positiva.
+- Rejeitar quantidades negativas nos campos de operação; o tipo de movimento define entrada/saída.
+- Exibir unidade e quantidade convertida antes da confirmação quando a apresentação for diferente da unidade-base.
+- Exibir mensagem clara para precisão excedida ou conversão incompatível.
+- Não gravar movimento parcial se a conversão falhar.
+- Preço, custo, moeda e arredondamento monetário são domínios separados e não herdam automaticamente a precisão de quantidades.
 
-Todos os critérios são propostas, não executados, testados ou homologados.
+## 6. Critérios de aceitação documental
 
-## 6. Limites e decisões em aberto
+- **UM-01:** produto contável aceita inteiro e rejeita fraccionário.
+- **UM-02:** produto mensurável aceita até a precisão configurada (máximo inicial 3).
+- **UM-03:** precisão excedente é rejeitada sem arredondamento silencioso.
+- **UM-04:** conversão de apresentação só ocorre com factor explícito por produto.
+- **UM-05:** factores são directos para a unidade-base e versionados.
+- **UM-06:** movimento histórico conserva snapshot do factor.
+- **UM-07:** conversão incompatível ou inexata bloqueia a operação sem movimento.
+- **UM-08:** unidade-base/precisão não podem ser alteradas por edição simples após movimentos.
+- **UM-09:** quantidade em movimentos, conferências e relatórios apresenta unidade coerente.
+- **UM-10:** preço/custo não herda automaticamente a precisão de quantidade.
 
-Esta proposta não aprova SQLite, Room, tipos de coluna, tabelas, migrações ou código. Antes de fechar a arquitetura, confirmar se existem produtos reais que exigem precisão superior a três casas decimais, unidades específicas por setor, embalagens fracionáveis e requisitos regulatórios específicos. Preços, moedas e respetiva precisão permanecem decisão separada.
+Estes critérios são documentais; não foram executados, testados ou homologados.
 
-**Princípio:** unidade explícita, quantidade previsível, conversão declarada e nenhum arredondamento escondido.
+## 7. Limites e pendências
 
+Esta política não aprova nomes finais de tabelas, tipos SQL, constraints, índices, Room entities, migrações ou código. Esses elementos pertencem ao modelo físico global e exigem revisão própria.
 
-## 10. Aditamento — aceitação da direção geral (13 de outubro de 2026)
+Preços, custos, moedas, valorização de stock, lotes/validade, POS e multiestabelecimento permanecem fora do âmbito desta política. Casos regulatórios ou de medição que exijam precisão superior a três casas decimais devem ser apresentados como excepção fundamentada antes da implementação.
 
-O proprietário aceitou a recomendação geral: unidade-base explícita; inteiros para itens contáveis; até três casas decimais para unidades mensuráveis; rejeição de precisão excedente sem arredondamento silencioso; conversões apenas quando configuradas e validadas por produto.
-
-**Estado atualizado:** direção funcional aceite documentalmente, sujeita à aprovação do pacote arquitetural. Não é aprovação de tipo de armazenamento nem autorização de implementação.
-
-**Risco/pendência preservada:** antes de fechar o modelo de dados, confirmar se existe produto real, requisito regulatório ou processo de medição que exija precisão superior a três casas decimais. Se existir, o caso deve ser analisado explicitamente; não se arredonda nem se altera a regra em silêncio. A representação futura deverá preservar aritmética decimal exata.
+**Princípio:** unidade explícita, apresentação configurada, conversão directa e versionada, quantidade exacta e nenhum arredondamento escondido.
