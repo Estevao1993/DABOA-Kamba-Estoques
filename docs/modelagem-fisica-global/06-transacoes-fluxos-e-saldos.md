@@ -101,7 +101,7 @@ Representação física adoptada pelo Coordenador Técnico — DEC-FIS-TRANSIT-0
 - **Durante o trânsito:** o saldo fica sob custódia do sistema; não é saldo disponível na origem nem no destino. O livro deve permitir apurá-lo e reconciliá-lo por produto/lote.
 - **Recepção confirmada:** numa única transacção, debitar do balde de trânsito a quantidade efectivamente aceite e creditar a localização de destino, mantendo a ligação à transferência e à expedição.
 - **Divergência:** não alterar silenciosamente quantidades nem creditar no destino valores não confirmados. Diferenças, rejeições e devoluções exigem eventos/estados explícitos e serão detalhados em conjunto com PO-12.
-- A representação física do balde não fica decidida por este registo; deve ser definida sem criar uma fonte de saldo paralela ao livro.
+- A representação física do balde está fechada pela DEC-FIS-TRANSIT-03: armazém lógico de sistema e localização exclusiva por transferência, sempre no mesmo livro de movimentos..
 
 ## 6.8 Operação crítica: recepção de transferência
 
