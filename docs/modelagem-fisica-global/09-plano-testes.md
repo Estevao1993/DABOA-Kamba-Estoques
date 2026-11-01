@@ -215,3 +215,8 @@ Este plano de testes é uma proposta para garantia e homologação futuras. Não
 - transferência marcada `revertida` sem duas relações aprovadas e dois cabeçalhos compensatórios confirmados → trigger rejeita.
 - transferência com os dois cabeçalhos compensatórios confirmados, mapas completos e relações aprovadas → alteração para `revertida` aceita e ambas as pernas activadas no saldo em conjunto.
 - movimento original com dependência `saldo` activa → reversão rejeitada até a dependência ser resolvida.
+
+- cabeçalho original e compensatório com `transferencia_id` diferentes → mapa rejeitado.
+- UPDATE/DELETE de mapa ou relação aprovada → rejeitado.
+- relação aprovada antes de o cabeçalho compensatório estar confirmado → rejeitada.
+- transferência com apenas uma perna revertida não altera saldo; só a transição validada do agregado para `revertida` activa as duas compensações.
