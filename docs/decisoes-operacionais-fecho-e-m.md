@@ -135,3 +135,15 @@ As decisões E–M ficam fechadas como baseline técnica documental da V1.0 por 
 8. A criação da transferência, da localização de trânsito e dos vínculos é atómica. A expedição e a recepção são transacções distintas, idempotentes e auditáveis.
 
 Esta decisão fecha a representação física base do balde. O modelo físico deve ainda especificar constraints/triggers e testes de criação, isolamento, reconciliação, rejeição/devolução e migração; não autoriza implementação antes da aprovação formal do esquema global.
+
+
+## O. Contrato canónico de auditoria — DEC-FIS-AUDIT-01 — DECIDIDO
+
+1. auditoria_eventos é append-only; UPDATE e DELETE são proibidos por triggers. Correcções são novos eventos ligados por correlation_id e operacao_id.
+2. Cada evento regista actor_type (usuario/sistema), usuario_id quando aplicável, origem_tecnica para eventos do sistema, acção/tipo, resultado, entidade/referência, instante UTC, escopo, motivo quando exigido, correlation_id/operacao_id e aprovação associada.
+3. Operações críticas guardam snapshots estruturados before_json/after_json e hash do payload, limitados aos campos necessários à prova da operação.
+4. Acções autenticadas exigem actor utilizador válido e activo no instante da operação. Eventos do sistema exigem actor_type=sistema e origem_tecnica não vazia.
+5. A auditoria de uma operação transaccional é escrita na mesma transacção do efeito; falha ao gravar auditoria provoca rollback. Backup/restauro usa journal de fases e registos antes/depois, pois a troca de ficheiro não é uma única transacção SQLite.
+6. Motivo é obrigatório para ajuste, reversão, cancelamento protegido, alteração de permissões, aprovação/rejeição, restauro e resolução de divergência; resultado e actor são sempre explícitos.
+7. Índices permitem pesquisa por instante, actor, entidade, escopo, tipo e correlation_id. Exportação de auditoria respeita permissões e é ela própria auditada.
+8. A auditoria protege contra alteração pelas operações normais da aplicação; não se declara inviolável contra acesso externo directo ao ficheiro SQLite. Protecção criptográfica adicional exige gestão de chave própria.
