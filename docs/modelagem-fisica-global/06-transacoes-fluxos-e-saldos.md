@@ -158,12 +158,14 @@ Contagens validadas e snapshots são imutáveis. Sessão fechada não é reabert
 
 ### Idempotência e eventos offline
 
-- `offline_eventos.external_id` identifica a tentativa lógica e permanece igual em todas as repetições; `payload_sha256` deve coincidir.
-- mesma chave e mesmo hash devolvem o resultado anterior; mesma chave e hash diferente vai para `suspeito` sem aplicar efeitos.
+- `offline_eventos.external_id` identifica o evento lógico e permanece igual em todas as repetições; `envelope_sha256` cobre identidade, sequência, entidade, acção, versão e payload.
+- mesma chave e mesmo hash devolvem o resultado anterior; mesma chave com hash diferente ou sequência local colidida gera `offline_eventos_conflitos`, sem reaplicar efeitos.
+- preservar evento e ack original se já estiver `processado`; se ainda não foi processado, marcar o original `suspeito` e bloquear a fila do dispositivo.
 - `referencia_externa` é metadado de origem, não idempotency key; não deduplicar apenas por esse campo.
 - cada instalação mantém `dispositivo_id` e `sequencia_local` monotónica; processar em ordem dentro do dispositivo, sem inferir ordem global a partir do relógio.
 - alterações locais de negócio e inserção do evento de sincronização são uma única transacção Room.
-- worker usa lease exclusiva, tentativas e backoff; lease expirada pode ser recuperada sem duplicar efeitos.
+- worker usa lease exclusiva, token, tentativas e backoff; lease expirada pode ser recuperada sem duplicar efeitos; token antigo não pode finalizar.
+- processar sequência N+1 apenas depois de N estar `processado`; estado `falhou` ou `suspeito` bloqueia eventos posteriores do mesmo dispositivo até revisão.
 - sincronização remota futura exige o mesmo contrato idempotente no servidor; resposta perdida deve poder ser repetida com a mesma chave/hash e devolver o resultado já aceite.
 - movimentos confirmados não podem ser actualizados/apagados por replay; usar reversão/ajuste explícito.
 
@@ -225,3 +227,5 @@ A sequência local só é comparável dentro do mesmo `dispositivo_id`. Eventos 
 
 A consulta de alocação considera apenas lotes com saldo positivo na origem e estado elegível. Ordena primeiro lotes com `data_validade` preenchida pela menor data; lotes sem validade ficam depois. Empates são resolvidos pela primeira sequência positiva do livro para o lote (FIFO) e, por fim, pelo ID do lote. A sugestão FEFO não mistura lotes: cada lote gera linha própria. Override manual fica registado no mesmo movimento/auditoria com utilizador, motivo e permissão.
 
+
+- `sequencia_local` da outbox é por dispositivo; `sequencia_livro` é a ordem de confirmação na base local. São domínios de sequência distintos e não comparáveis.
