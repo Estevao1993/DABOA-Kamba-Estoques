@@ -127,6 +127,7 @@ Contagens validadas e snapshots são imutáveis. Sessão fechada não é reabert
 - delta positivo gera `ajuste_pos` com destino e quantidade absoluta; delta negativo gera `ajuste_neg` com origem e quantidade absoluta;
 - revalidar saldo corrente na transacção de confirmação, mas aplicar apenas o delta da contagem, nunca substituir o saldo corrente pelo valor físico antigo;
 - movimentos posteriores à sequência da contagem permanecem no livro e no saldo;
+- o movimento de ajuste contém exactamente uma linha, ligada explicitamente em `ajustes_estoque.movimento_linha_id`, com produto/lote/localização idênticos à contagem e quantidade absoluta igual ao delta;
 - confirmar movimento, aprovar ajuste, resolver divergência e auditar na mesma transacção;
 - rejeição da divergência não produz movimento nem altera stock.
 
