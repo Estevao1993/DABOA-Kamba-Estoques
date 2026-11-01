@@ -121,3 +121,8 @@ As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02 e DEC-FIS-SCOPE-03 estão 
 | Requisito | Decisão | Entidade | Campo / Constraint | Transacção | Teste |
 |---|---|---|---|---|---|
 | auditoria completa e append-only | DEC-FIS-AUDIT-01: actor, acção, resultado, escopo, motivo, correlação e snapshots mínimos; sem UPDATE/DELETE | auditoria_eventos + aprovacoes_operacao | actor_type/usuario_id/origem_tecnica; resultado; correlation_id; before_json/after_json; FK aprovacao_id; triggers imutabilidade | gravar evento junto do efeito; journal de fases no restauro | rejeitar UPDATE/DELETE; actor inactivo; sistema sem origem; motivo em falta; falha audit provoca rollback; correlação liga pedido/aprovação/execução |
+
+
+| Requisito | Decisão | Entidade | Campo / Constraint | Transacção | Teste |
+|---|---|---|---|---|---|
+| backup/restauro verificável | PO-09/PO-10: SAF + cópia local, manifesto versionado, hash, staging e cópia pré-restauro; cifragem bloqueada | backup_metadados + auditoria_eventos | formato_versao, schema_versao, app_versao, instalacao_id, tamanho_bytes, corte, SHA-256, backup_pre_restauro_id, estado | criar snapshot consistente; validar; staging; swap; rollback | WAL activo; hash/tamanho/versão inválidos; integrity_check/FK falham; swap falha; recuperar cópia anterior; não apagar última cópia válida |
