@@ -166,7 +166,7 @@ As recomendações desta secção foram incorporadas, limitadas ou bloqueadas pe
 - **Achado:** `backup_metadados` guarda caminho, SHA-256, tipo, estado, actor e datas, mas não identifica versão de schema/formato, tamanho, corte consistente, instalação/base, resultado detalhado nem relação com cópia pré-restauração.
 - **Risco:** cópia pode ser íntegra em bytes mas incompatível, incompleta ou impossível de recuperar; caminho local não prova durabilidade.
 - **Correcção documental:** definir hash sobre ficheiro final fechado e exigir metadados/versionamento e validações SQLite antes da promoção/restauração.
-- **Estado:** requisitos documentados; manifesto físico completo ainda pendente.
+- **Estado:** SUPERADO no plano documental pelo dicionário 3.30 e constraints 5.22; cifragem/autenticação do manifesto e execução de validação/restauro permanecem bloqueadas/pendentes.
 
 ### AUD-GLOBAL-BACKUP-12 — Segurança de snapshot SQLite e WAL
 
