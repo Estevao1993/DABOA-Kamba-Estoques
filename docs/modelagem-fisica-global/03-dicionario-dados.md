@@ -543,23 +543,37 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 
 ## 3.29 Entidade: `auditoria_eventos`
 
-- Finalidade: log append-only de acções de segurança, negócio e administração relevantes.
-- Campos actualmente propostos:
+- Finalidade: trilha append-only de acções de segurança, negócio e administração.
+- Campos:
   - `id INTEGER PRIMARY KEY AUTOINCREMENT`
+  - `event_uuid TEXT NOT NULL UNIQUE`
+  - `actor_type TEXT NOT NULL`
   - `usuario_id INTEGER NULL`
+  - `origem_tecnica TEXT NULL`
   - `tipo_evento TEXT NOT NULL`
+  - `acao TEXT NOT NULL`
+  - `resultado TEXT NOT NULL`
   - `entidade TEXT NOT NULL`
   - `entidade_id INTEGER NULL`
-  - `descricao TEXT NOT NULL`
-  - `payload_json TEXT NULL`
-  - `data_evento TEXT NOT NULL`
-- FK: `usuario_id -> usuarios.id`
-- CHECK: `tipo_evento IN ('create','update','delete','login','logout','ajuste','reversao','backup','transferencia','inventario')`
-- Índices: `(entidade, entidade_id)`, `(data_evento)`, `(usuario_id)`
-- Regra de imutabilidade: eventos de auditoria não podem ser actualizados nem apagados por operações normais; correcções são novos eventos que referenciam o evento anterior.
-- Regra de actor: eventos decorrentes de acção autenticada exigem `usuario_id` válido e activo no instante da operação. NULL fica reservado a eventos genuinamente do sistema/recuperação, com origem técnica explicitada no payload.
-- Lacuna de modelagem: a estrutura actual não tem campos dedicados a resultado, motivo obrigatório, actor aprovador, entidade/escopo operacional, identificador de correlação/operação, nem snapshot estruturado before/after. Definir campos/estrutura canónica antes da aprovação física, evitando depender apenas de texto livre em `descricao`.
-- Dados de auditoria não devem conter senha, hash de senha, PIN, token, segredo, nem payload pessoal desnecessário; aplicar minimização e redacção de dados sensíveis.
+  - `estabelecimento_id INTEGER NULL`
+  - `armazem_id INTEGER NULL`
+  - `sector_id INTEGER NULL`
+  - `motivo TEXT NULL`
+  - `correlation_id TEXT NOT NULL`
+  - `operacao_id TEXT NULL`
+  - `aprovacao_id INTEGER NULL`
+  - `before_json TEXT NULL`
+  - `after_json TEXT NULL`
+  - `payload_sha256 TEXT NULL`
+  - `data_evento TEXT NOT NULL` (instante UTC ISO-8601)
+- FKs: `usuario_id -> usuarios.id`, `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id)` quando armazem_id não é NULL, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando sector_id não é NULL, `aprovacao_id -> aprovacoes_operacao.id`.
+- CHECK: `actor_type IN ('usuario','sistema')`; actor usuario exige usuario_id NOT NULL e origem_tecnica NULL; actor sistema exige usuario_id NULL e origem_tecnica NOT NULL; `resultado IN ('sucesso','falha','rejeitado')`; sector_id exige armazem_id.
+- Motivo obrigatório por trigger para ajuste, reversão, cancelamento protegido, alteração de permissões, aprovação/rejeição, restauro e resolução de divergência.
+- Imutabilidade: bloquear UPDATE e DELETE por triggers; correcções criam novo evento relacionado por correlation_id/operacao_id.
+- Regra de actor: acções autenticadas exigem utilizador válido e activo no instante do evento; eventos de sistema exigem origem_tecnica explícita.
+- Snapshots before_json/after_json contêm apenas campos necessários à prova da operação. O payload hash permite verificar a identidade do conteúdo auditado; não declarar inviolabilidade contra acesso externo directo ao ficheiro SQLite.
+- Índices: `(data_evento)`, `(usuario_id, data_evento)`, `(entidade, entidade_id)`, `(estabelecimento_id, armazem_id, sector_id)`, `(tipo_evento, resultado)`, `(correlation_id)`, `(operacao_id)`.
+- Atomicidade: a auditoria da operação transaccional é gravada na mesma transacção do efeito; falha ao gravar auditoria provoca rollback. Backup/restauro usa journal de fases e eventos antes/depois da troca controlada.
 
 ## 3.30 Entidade: `backup_metadados`
 
