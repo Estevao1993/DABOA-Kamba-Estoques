@@ -119,11 +119,24 @@ Este plano tem como objetivo validar a integridade, a precisão, as transações
 - schema antigo migrado para o novo esquema preserva histórico
 - itens críticos seguem `NOT NULL`, `UNIQUE` e `CHECK` previstos
 
-### 9.2.14 Recuperação após falha
+### 9.2.14 Recuperação após falha, backup e restauro
 
-- transação incompleta não persiste parcialmente
-- backup inválido não substitui base atual
-- falha durante transferência não deixa origem/destino inconsistentes
+- backup criado com WAL activo contém todas as transacções confirmadas até ao corte; não omite dados ainda presentes em WAL;
+- backup não é marcado validado antes de fechar escrita e recalcular SHA-256 sobre bytes finais;
+- ficheiro truncado, vazio, hash divergente ou formato inválido → rejeitado e base activa preservada;
+- `PRAGMA integrity_check` diferente de `ok` → rejeitar cópia;
+- qualquer resultado em `PRAGMA foreign_key_check` → rejeitar cópia;
+- schema/versão incompatível ou migração indisponível → rejeitar antes da substituição;
+- falha de escrita/cópia temporária → não promover ficheiro parcial nem substituir backup anterior;
+- falha ao criar cópia pré-restauração → cancelar restauração;
+- falha em staging ou durante validação → base activa permanece intacta;
+- falha durante substituição, incluindo presença de `-wal`/`-shm` antigos → recuperar base anterior ou manter substituição não iniciada; nunca abrir combinação de ficheiros de gerações diferentes;
+- falha após troca e antes da confirmação final → reabrir/verificar e executar rollback recuperável para cópia pré-restauração;
+- restauração bem-sucedida preserva manifesto e regista actor/origem, hash, versão, instante e resultado;
+- backup automático sem actor humano é identificado como execução de sistema, sem inventar utilizador;
+- repetição de pedido de backup/restauro com mesma chave operacional não cria cópias/efeitos duplicados;
+- backup guardado apenas no dispositivo não é apresentado como protecção contra perda/avaria/roubo do dispositivo;
+- falha durante transferência não deixa origem/destino inconsistentes.
 
 ### 9.2.15 Reconciliação dos saldos
 
