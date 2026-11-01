@@ -12,6 +12,8 @@ A revisão foi ajustada para corrigir os pontos identificados na primeira revis�
 - reversões, idempotência e dependências
 - dicionário completo por entidade, com tipos SQLite, PK/FK, nullability, UNIQUE, CHECK e índices
 - coerência entre ERD, transacções, constraints e testes
+- propriedade composta de estabelecimento, armazém, sector, localização, produto, categoria e lote
+- transferência V1.0 limitada a um produto e a armazéns distintos do mesmo estabelecimento
 
 Importante: continua a ser documentação técnica e não implementação. Não altera código Kotlin, entidades Room, DAOs, AppDatabase, Gradle, workflows e não cria migrações reais.
 
@@ -76,4 +78,4 @@ A arquitectura física tenta reduzir ambiguidade, preservar histórico, impedir 
 
 ## Status final recomendado
 
-A proposta está pronta para revisão independente, mas continua dependente de validação funcional dos pontos listados no documento de pendências.
+A proposta incorpora a decisão técnica de propriedade e escopo operacional e a cardinalidade de transferência V1.0. Continua pronta para revisão independente, mas não está aprovada como esquema físico global; as pendências remanescentes e os critérios de homologação constam do documento 10.
