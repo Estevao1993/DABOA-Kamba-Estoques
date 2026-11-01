@@ -21,7 +21,9 @@ Importante: continua a ser documentação técnica e não implementação. Não 
 
 - Base tecnológica aprovada: Android nativo, Kotlin, Jetpack Compose, SQLite/Room
 - Modelo lógico de unidades/apresentações/conversões: consolidado e documentado
-- Esquema físico global: proposta técnica em revisão documental, com correções da segunda revisão
+- Baseline funcional PO-01 a PO-13: consolidada documentalmente por delegação do Product Owner
+- Room v4: fundação de autenticação/categorias/sectores/produtos observada em branches de desenvolvimento
+- Esquema físico global: candidato ainda por consolidar e sujeito a aprovação formal
 - Sem implementação no código da main
 
 ## Índice
@@ -79,7 +81,7 @@ A arquitectura física tenta reduzir ambiguidade, preservar histórico, impedir 
 
 ## Status final recomendado
 
-A proposta incorpora a decisão técnica de propriedade e escopo operacional e a cardinalidade de transferência V1.0. Continua pronta para revisão independente, mas não está aprovada como esquema físico global; as pendências remanescentes e os critérios de homologação constam do documento 10.
+A baseline funcional está consolidada. A próxima etapa é produzir o esquema físico candidato a partir da fundação Room v4, reconciliar as branches e executar uma revisão integrada. O esquema físico global continua NÃO APROVADO; as pendências técnicas remanescentes constam do documento 10 e do diagnóstico de branches.
 
 - reversões V1.0 integrais com correspondência 1:1 por linha (`reversao_linhas`), dependências de saldo e reversão atómica das duas pernas de transferência
 
