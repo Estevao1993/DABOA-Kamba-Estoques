@@ -98,30 +98,38 @@ As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02 e DEC-FIS-SCOPE-03 estão 
 | idempotência do evento | repetição idêntica devolve ack; reutilização conflitante nunca reaplica efeitos | offline_eventos + offline_eventos_conflitos + dispositivos_local | external_id, envelope_sha256, dispositivo_id, sequencia_local | criação/claim/retry/ack | hash do envelope completo, conflito append-only, token de lease e ordem por dispositivo |
 
 
-## 8.4 Rastreabilidade adicional PO-03 a PO-05
+## 8.7 Rastreabilidade PO-03 a PO-05
 
 | Requisito | Decisão | Entidade | Campo / Constraint | Transacção | Teste |
 |---|---|---|---|---|---|
 | abertura com localização | PO-03: quantidade positiva exige localização activa no armazém/sector da sessão | estoque_inicial_sessao + estoque_inicial_item + localizacoes + movimentos_estoque + movimento_linhas | localizacao_id NOT NULL; quantidade_escala > 0; FK de armazém/sector; vínculo 1:1 item→linha saldo_inicial | validar e confirmar sessão, itens, movimento, linhas e auditoria atomicamente | rejeitar localização NULL/inactiva/fora do armazém/sector; rejeitar zero/negativo; rejeitar sessão vazia; confirmar correspondência 1:1 e rollback integral |
 | permissão com escopo | PO-04: actor + capacidade + escopo; negação explícita prevalece | usuarios + perfis + permissoes + usuario_permissoes + escopos de atribuição | actor/perfil/permissão activos; escopo estabelecimento/armazém/sector; precedência deny-overrides | revalidar autorização dentro da transacção antes de confirmar | negar actor inactivo, escopo alheio, ausência de concessão, conflito e concessão positiva contrariada por negação |
 | separação de funções | PO-05: solicitante diferente do aprovador; aprovação vinculada ao payload | aprovacoes_operacao + auditoria_eventos + operação protegida | solicitante_id <> aprovador_id; payload_hash/versao; estado pendente sem efeito | solicitar → aprovar/rejeitar → revalidar payload → executar atomicamente | rejeitar autoaprovação; invalidar aprovação após alteração de payload; impedir efeito antes da aprovação; garantir rollback |
+ 
 
+## 8.8 Saldo não negativo e validade de lotes
 
 | Requisito | Decisão | Entidade | Campo / Constraint | Transacção | Teste |
 |---|---|---|---|---|---|
 | saldo nunca negativo | V1.0 rejeita qualquer débito que leve saldo abaixo de zero; ocorrência excedente fica como incidente sem efeito no livro | movimentos_estoque + movimento_linhas + auditoria_eventos | saldo canónico por produto/lote/localização; validação dentro da transacção | confirmar débito | débito exactamente até zero passa; débito 1 unidade escalada acima falha sem cabeçalho/linha/sequência parcial; incidente não altera saldo |
 | lote vencido sem override | V1.0 bloqueia saída/transferência de lote vencido; override genérico não existe | lotes_produto + movimento_linhas | data_validade inclusiva; data local de confirmação; estado elegível | alocação/confirmação | bloquear vencido no dia seguinte; permitir até ao fim da data; override manual vencido falha |
+ 
 
+## 8.9 Custódia de trânsito
 
 | Requisito | Decisão | Entidade | Campo / Constraint | Transacção | Teste |
 |---|---|---|---|---|---|
 | stock em trânsito no mesmo livro | DEC-FIS-TRANSIT-03: armazém de sistema por estabelecimento e localização exclusiva por transferência | armazens + localizacoes + transferencias_estoque + movimentos_estoque + movimento_linhas | tipo_armazem=transito_sistema; tipo_localizacao=transito_transferencia; localizacao_transito_id UNIQUE; pernas vinculadas por transferencia_id | criar custódia; expedir; receber integralmente; resolver divergência | impedir armazém duplicado; impedir localização reutilizada/manual; expedição credita trânsito; recepção debita mesma localização; divergência não credita destino; recepção parcial rejeitada |
+ 
 
+## 8.10 Auditoria e aprovações
 
 | Requisito | Decisão | Entidade | Campo / Constraint | Transacção | Teste |
 |---|---|---|---|---|---|
 | auditoria completa e append-only | DEC-FIS-AUDIT-01: actor, acção, resultado, escopo, motivo, correlação e snapshots mínimos; sem UPDATE/DELETE | auditoria_eventos + aprovacoes_operacao | actor_type/usuario_id/origem_tecnica; resultado; correlation_id; before_json/after_json; FK aprovacao_id; triggers imutabilidade | gravar evento junto do efeito; journal de fases no restauro | rejeitar UPDATE/DELETE; actor inactivo; sistema sem origem; motivo em falta; falha audit provoca rollback; correlação liga pedido/aprovação/execução |
+ 
 
+## 8.11 Backup e restauro
 
 | Requisito | Decisão | Entidade | Campo / Constraint | Transacção | Teste |
 |---|---|---|---|---|---|
