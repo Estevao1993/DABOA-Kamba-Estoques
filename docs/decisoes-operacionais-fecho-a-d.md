@@ -78,10 +78,10 @@
 ### C.2. Dependências e casos especiais
 - Se não houver movimentos posteriores relevantes e a reversão for autorizada, pode ser feita reversão integral, com validação do efeito no saldo.
 - Se houver movimentos posteriores dependentes, impacto em lote ou conferência encerrada, não executar reversão automática simples. Abrir revisão controlada; preservar todos os eventos e cortes históricos.
-- Se a reversão puder produzir saldo negativo, bloquear a execução automática e exigir análise e autorização específica. Esta regra não impede registar uma saída, perda, extravio ou desperdício que realmente ocorreu e que, segundo a política de saldo negativo, pode produzir saldo negativo com alerta e rastreabilidade.
+- Se a reversão puder produzir saldo negativo, bloquear a execução. Na V1.0 nenhum débito pode deixar saldo negativo, incluindo saída, perda, extravio, desperdício, transferência, ajuste negativo ou reversão. Uma ocorrência física superior ao saldo contabilístico é registada como incidente/auditoria sem efeito no livro até investigação e reconciliação.
 - Transferência e reversão de transferência são atómicas: origem e destino são tratados juntos; nunca confirmar uma só perna.
 - Transferências normais exigem saldo suficiente na origem no momento da confirmação.
-- Saídas, perdas, extravios e desperdício efetivamente ocorridos podem gerar saldo negativo, com alerta e rastreabilidade. Não usar esta exceção para simular transferências ou contornar ajustes.
+- Nenhuma operação pode usar saldo negativo como excepção. A regularização deve respeitar o saldo contabilístico demonstrado, a autorização e a auditoria; não fabricar saldo nem permitir que uma ocorrência excedente crie um débito negativo.
 - Ajuste de inventário é evento próprio, autorizado, motivado e auditável; contagem não altera o saldo.
 - Antes de executar reversão ou ajuste corretivo, avaliar ajustes, reversões e outros eventos conhecidos potencialmente relacionados com a mesma causa. Coincidência de produto, quantidade ou data, isoladamente, não prova duplicação.
 - Se evidência suficiente demonstrar que a mesma causa já foi integralmente regularizada, impedir nova operação que duplique o efeito contabilístico. Perante sobreposição parcial ou relação indeterminada, suspender a execução automática até análise.
@@ -167,3 +167,8 @@ Para não fingir uma precisão que ainda não existe, continuam fora do fecho A�
 - Não se fixa limite numérico universal. Enquanto o parâmetro ou critério não estiver definido e validado, a automação dependente permanece desactivada e o caso é encaminhado para revisão.
 - O pedido congela o payload relevante; qualquer alteração material invalida a aprovação. Pedido pendente não altera stock nem permissões.
 - Não existe bypass de emergência ou autoaprovação administrativa na V1.0.
+
+
+### C.4. Contenção de saldo negativo — baseline V1.0
+
+Qualquer débito que produza saldo inferior a zero é rejeitado integralmente na transacção, incluindo saídas, perdas, extravios, desperdícios, transferências, ajustes negativos e reversões. A ocorrência física que exceda o saldo registado é documentada como incidente/auditoria sem efeito contabilístico até investigação; a regularização posterior nunca ultrapassa o saldo contabilístico demonstrado. Esta regra prevalece sobre formulações anteriores que admitiam excepções para perdas/desperdício.
