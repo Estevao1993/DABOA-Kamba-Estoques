@@ -272,3 +272,5 @@ Em usuario_permissoes, perfil_id NULL representa atribuição directa da permiss
 - `inventario_divergencia` só passa a `resolvida` se existir ajuste aprovado com movimento confirmado e delta exacto; divergência rejeitada não altera stock.
 - Fecho da sessão exige que todas as contagens estejam `valida` ou `rejeitada` e todas as divergências estejam `resolvida` ou `rejeitada`. Não fechar com contagens pendentes nem divergências abertas/em revisão.
 - Sessão fechada não é reaberta para editar snapshots ou apagar ajustes. Para nova verificação, criar nova sessão; correcções posteriores são novos movimentos auditáveis. O estado legado `reaberta` fica reservado e não deve ser usado na V1.0.
+
+- Para `ajustes_estoque` de inventário, a FK composta `(movimento_id, movimento_linha_id)` prova que a linha pertence ao cabeçalho indicado. Exigir exactamente uma linha no movimento de ajuste; a linha deve corresponder ao produto/lote/localização da contagem, com lote comparado por `IS`, origem/destino conforme o sinal e `quantidade_escala = ABS(delta)`. Rejeitar linhas extra, produto/lote/localização divergentes ou cabeçalho de outro tipo.
