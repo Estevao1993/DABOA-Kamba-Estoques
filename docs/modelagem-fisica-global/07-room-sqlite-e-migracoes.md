@@ -315,3 +315,15 @@ O texto deste documento é especificação documental. `version = X` é placehol
 Na branch feat/fase-02-categorias, SHA 6b3e09e93baae00dad7c509f338121ff754ac1dc, foi observado AppDatabase Room versão 4, com cadeia MIGRATION_1_2, MIGRATION_2_3 e MIGRATION_3_4 e schema exportado app/schemas/com.daboa.kamba.estoques.data.local.AppDatabase/4.json. A mesma versão de AppDatabase e os principais ficheiros de produto foram encontrados com blobs idênticos na branch feat/fase-02-produtos-arquitetura. A branch feat/fase-02-setores observada permanece em Room v3.
 
 Esta é evidência da fundação de autenticação/categorias/sectores/produtos, não da implementação do modelo físico global. O modelo candidato deverá evoluir de forma compatível a partir da versão 4 (a próxima versão de schema será definida apenas após aprovação), preservando dados e migrações existentes. Não assumir que o schema v4 exportado já contém entidades de movimentos, transferências, inventário, lotes, permissões com escopo ou backup/restauro globais. Nenhuma alteração de Room foi feita por este registo documental.
+
+
+## 7.21 Identidade UUID e plano de evolução a partir do Room v4 — DEC-FIS-ID-01
+
+- Todas as PKs/FKs das entidades de domínio do modelo global são TEXT UUID canónico; INTEGER fica reservado a quantidades escaladas, sequências, versões, timestamps, contadores e tamanhos.
+- Preservar sem alteração os IDs TEXT existentes em auth_users, stock_categories, stock_sectors e stock_products. As tabelas auth_audit_events e auth_security_state também são preservadas.
+- Mapeamento físico: utilizadores→auth_users; categorias→stock_categories; sectores→stock_sectors; produtos→stock_products. Novas entidades seguem os nomes físicos definidos no pacote de implementação, mantendo o dicionário lógico em português.
+- Migração 4→5 (proposta): criar estabelecimento e armazém placeholder únicos para o catálogo legado; adicionar escopo a categorias/produtos e armazém aos sectores; criar localizações e unidades normalizadas; preservar IDs e mapear códigos de unidade suportados. Placeholders ficam marcados para revisão e bloqueiam movimentos até validação cadastral.
+- Migração 5→6 (proposta): criar lotes, abertura inicial, livro de movimentos/linhas, transferência e custódia de trânsito; nenhuma quantidade ou movimento é inventado na migração, pois v4 não contém livro de stock.
+- Migração 6→7 (proposta): criar inventário, permissões com escopo, aprovações, auditoria geral, manifesto de backup e estruturas offline locais.
+- A cadeia final e os números de schema são fixados após aprovação formal do modelo. Cada passo tem schema exportado e MigrationTestHelper; não há fallback destrutivo.
+- Se código de unidade legado for desconhecido, FK/código não puder ser mapeado ou houver duplicação que viole a nova integridade, a migração falha/quarentena e exige revisão; nunca elimina ou funde registos automaticamente.
