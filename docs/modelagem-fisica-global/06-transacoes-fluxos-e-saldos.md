@@ -57,10 +57,10 @@ Garantias:
 
 - validar saldo suficiente antes de confirmar qualquer movimento que retire stock; a verificação deve ocorrer dentro da mesma transacção de escrita que confirma o movimento, depois de obter a reserva/lock de escrita, nunca numa leitura prévia fora da transacção;
 - a confirmação deve recalcular o saldo canónico do balde (produto, lote NULL-safe, localização) dentro da transacção; duas saídas concorrentes não podem consumir o mesmo saldo disponível;
-- **política de saldo negativo ainda não aprovada:** o texto actual admite excepções para saída/perda, mas não define operações abrangidas, permissões, limites, motivo obrigatório, aprovação, nem tratamento do saldo negativo em FEFO/inventário. Não inferir uma excepção geral nem confirmar débito que deixe saldo negativo até decisão explícita do Product Owner;
+- **política V1.0 de saldo negativo:** rejeitar qualquer débito que deixe o balde abaixo de zero, incluindo saídas, transferências, perdas, desperdícios, ajustes negativos e reversões. Ocorrência física excedente fica registada como incidente/auditoria sem efeito no livro até investigação e reconciliação;
 - se `produtos.exige_lote=1`, exigir lote em cada linha;
 - sugerir/alocar por FEFO; lote escolhido fora da ordem exige autorização, motivo e auditoria;
-- bloquear lote vencido (data local de confirmação posterior a `data_validade`), bloqueado ou fechado; só lote vencido admite excepção autorizada, nunca lote bloqueado/fechado;
+- bloquear lote vencido (data local de confirmação posterior a `data_validade`), bloqueado ou fechado; não existe override genérico de lote vencido na V1.0;
 - inserir registo em `movimentos_estoque` e linhas com origem obrigatória e destino NULL;
 - validar localização activa, pertença do lote ao produto, estado/validade do lote e saldo na mesma transacção;
 - se qualquer validação falhar, cancelar a transacção inteira
@@ -70,7 +70,7 @@ Garantias:
 - não deve ser confundida com saída normal
 - guardar motivo, categoria e referência
 - manter rastreabilidade do impacto no saldo
-- não confirmar perda/desperdício que deixe saldo negativo enquanto a política de excepção não estiver definida e aprovada; registar a ocorrência como pendente/rejeitada sem alterar o livro
+- não confirmar qualquer débito que deixe saldo negativo; registar ocorrência física superior ao saldo como incidente pendente de investigação, sem alterar o livro;
 
 ## 6.7 Operação crítica: transferência
 
@@ -159,7 +159,7 @@ Contagens validadas e snapshots são imutáveis. Sessão fechada não é reabert
 - validar autorização específica para gerir utilizadores, perfis e permissões, sem inferir poderes pelo rótulo `admin`;
 - executar alteração e evento append-only de auditoria na mesma transacção;
 - registar actor, utilizador-alvo, permissões/perfis afectados, valores anteriores e novos, resultado e motivo quando aplicável;
-- impedir alteração silenciosa, auto-elevação ou remoção de controlos críticos; a regra exacta de auto-gestão, protecção do último administrador e segunda aprovação fica pendente de decisão funcional;
+- impedir alteração silenciosa, auto-elevação ou remoção de controlos críticos; autoaprovação fica desactivada e a segunda aprovação segue a política de risco PO-05;
 - se a auditoria ou qualquer validação falhar, fazer rollback integral;
 - não permitir editar/apagar eventos de auditoria através desta operação.
 
@@ -170,7 +170,7 @@ Contagens validadas e snapshots são imutáveis. Sessão fechada não é reabert
 - exigir autorização positiva inequívoca; conflitos de concessões/negações não podem ser resolvidos por suposição;
 - para ajustes, reversões, override FEFO/validade, gestão de permissões, backup/restauro e exportação, registar a autorização efectivamente avaliada e o resultado;
 - quando houver aprovação separada, identificar solicitante e aprovador distintos, impedir que o solicitante aprove a própria operação e confirmar operação, aprovação e auditoria atomicamente;
-- a exigência de segunda aprovação e as excepções de autoaprovação continuam dependentes de decisão do Product Owner; não activar autoaprovação por defeito.
+- a segunda aprovação segue os casos de risco PO-05; não activar autoaprovação nem bypass de emergência na V1.0.
 
 ## 6.13 Riscos e mitigação
 
@@ -294,3 +294,12 @@ A sessão de abertura é um rascunho único até confirmação. Cada linha conta
 ## 6.12 Autorização e segunda aprovação — PO-04/PO-05
 
 A permissão é calculada por actor activo + capacidade explícita + escopo de estabelecimento e, quando aplicável, armazém/sector. A negação explícita prevalece sobre concessões directas e por perfil. A decisão é revalidada dentro da transacção imediatamente antes de escrever. Operações protegidas exigem solicitante e aprovador distintos; a aprovação vincula-se ao payload congelado e qualquer alteração material exige nova aprovação. Sem actor autorizado, escopo demonstrável ou aprovação exigida, não há efeito contabilístico. Não se inventam limiares numéricos.
+
+
+## 6.13 Contenção de saldo negativo — baseline V1.0
+
+Antes de confirmar qualquer débito, a transacção de escrita recalcula o saldo canónico do balde produto/lote/localização. Se o resultado ficar abaixo de zero, rejeitar toda a operação sem confirmar cabeçalho, linhas ou sequência de livro. A regra aplica-se a saída, transferência expedida, perda, desperdício, ajuste negativo e reversão. Uma ocorrência física que exceda o saldo contabilístico é registada como incidente/auditoria sem efeito no livro, até investigação; a regularização posterior limita-se ao saldo contabilístico demonstrado e não fabrica quantidade negativa.
+
+## 6.14 Lote vencido — baseline V1.0
+
+A data de validade é inclusiva até ao fim do dia local. Depois desse dia, o lote não pode ser seleccionado para saída ou transferência normal e não existe override genérico na V1.0. A escolha manual fora da ordem FEFO só é permitida entre lotes ainda elegíveis, com permissão, motivo e auditoria. Perdas e reversões preservam o histórico, mas continuam sujeitas à regra de saldo não negativo.
