@@ -314,7 +314,7 @@ Esta matriz agrupa as pendências dispersas numa sequência de decisões de prod
 | ID | Tema a decidir | Recomendação conservadora para V1.0 | Impacto se a recomendação não for aceite |
 |---|---|---|---|
 | PO-01 | Âmbito offline e múltiplos dispositivos | **DECISÃO DO PRODUCT OWNER:** V1.0 funciona 100% offline, com uma única instalação/base operacional num dispositivo de cada vez e sem sincronização multi-dispositivo. A arquitectura deve preservar uma evolução futura para sincronização entre dispositivos, sem a implementar nem prometer na V1.0. | A sincronização futura exigirá desenho próprio de servidor/serviço, identidade global, protocolo idempotente, ordenação, resolução de conflitos, reconciliação, segurança e recuperação; não pode ser obtida apenas por partilha/cópia da base SQLite. |
-| PO-02 | Stock em trânsito | Representar trânsito como balde de custódia controlado pelo sistema, no mesmo estabelecimento e no mesmo livro: expedição debita origem e credita trânsito; recepção debita trânsito e credita destino. | Sem esta decisão, transferências expedidas e não recebidas não podem garantir reconciliação completa. |
+| PO-02 | Stock em trânsito | **DECISÃO DO PRODUCT OWNER:** representar o stock expedido e ainda não recebido num balde de custódia em trânsito, controlado pelo sistema, no mesmo estabelecimento e no mesmo livro: expedição debita a origem e credita o trânsito; recepção debita o trânsito e credita o destino. Não criar um saldo paralelo fora do livro. | A representação física exacta do balde, os estados e o tratamento de divergências/rejeições têm de permanecer coerentes com o livro e ser detalhados no schema e nos fluxos; não se pode creditar o destino antes da recepção confirmada. |
 | PO-03 | Abertura e localização | Exigir localização válida para todo item de abertura com quantidade positiva; não criar stock positivo não alocado. Itens com quantidade zero não geram movimento e devem ser omitidos/rejeitados na sessão. | Exige uma localização operacional explícita de não alocado e regras de contagem/transferência próprias. |
 | PO-04 | Permissões e âmbito | Permissões atribuídas por estabelecimento e, quando necessário, armazém/sector; autorização fail-closed; negação explícita prevalece; concessões directas não ultrapassam uma negação; perfil admin não concede poderes críticos implicitamente. | Exige semântica alternativa formal e migração/estrutura de escopo antes da implementação. |
 | PO-05 | Segunda aprovação | Exigir actor diferente do solicitante para ajustes críticos, reversões, alterações de permissões e restauração; sem autoaprovação nem bypass de emergência na V1.0. | Exige definição de excepções, limites, recuperação de último administrador e auditoria reforçada. |
@@ -336,7 +336,16 @@ Esta matriz agrupa as pendências dispersas numa sequência de decisões de prod
 - **Direcção futura aprovada:** o produto poderá evoluir para sincronização entre dispositivos numa fase posterior, sujeita a arquitectura, requisitos, segurança e aprovação próprios.
 - **Limite importante:** “futuramente” não autoriza construir agora servidor, API, cloud, sincronização, replicação ou resolução de conflitos. Também não transforma backup/exportação em sincronização.
 - **Salvaguarda arquitectural:** manter identificadores estáveis, eventos idempotentes e metadados de origem local quando justificados, mas não assumir que sequências locais ou relógios de dispositivos diferentes definem uma ordem global. A futura sincronização terá de definir autoridade do servidor, identidade da instalação/dispositivo, protocolo, conflitos de stock, reconciliação, revogação/acesso e recuperação.
-- **Estado:** decisão PO-01 fechada e registada; PO-02 a PO-13 continuam pendentes. A proposta física global permanece **NÃO APROVADA**.
+- **Estado:** decisão PO-01 fechada e registada; PO-03 a PO-13 continuam pendentes. A proposta física global permanece **NÃO APROVADA**.
+
+### PO-02 — Representação do stock em trânsito
+
+- **Decisão recebida:** “Certo”, em resposta à proposta de representar o trânsito como balde de custódia controlado pelo sistema.
+- **Regra operacional aprovada para V1.0:** a expedição retira a quantidade da localização de origem e credita-a no balde de custódia em trânsito; a recepção confirmada retira a quantidade do trânsito e credita a localização de destino.
+- **Âmbito:** trânsito pertence ao mesmo estabelecimento e ao mesmo livro de movimentos. O saldo em trânsito deve ser reconciliável por produto, lote e quantidade; não pode existir como tabela/saldo paralelo independente do livro.
+- **Integridade:** antes da recepção confirmada, a quantidade não pertence ao stock disponível do destino. Expedição e recepção são etapas distintas, auditáveis e idempotentes; cada etapa deve aplicar os seus efeitos atomicamente.
+- **Ainda por especificar tecnicamente:** representação física do balde (sem assumir antecipadamente uma tabela ou tipo de localização), constraints, estados, diferenças na recepção, rejeição/devolução e respectivos testes. Estas definições não alteram a regra operacional aprovada.
+- **Estado:** decisão PO-02 fechada no plano funcional; detalhes físicos e transaccionais serão consolidados na revisão do modelo. PO-03 a PO-13 continuam pendentes. A proposta física global permanece **NÃO APROVADA**.
 
 ### Ordem recomendada para fechar as decisões
 
