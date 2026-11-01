@@ -225,3 +225,5 @@ Este plano de testes é uma proposta para garantia e homologação futuras. Não
 ### Evidência de protótipo isolado — reversões V1.0
 
 Foi executado um protótipo isolado em SQLite 3.46.1, em memória, para validar a proposta de FKs compostas, triggers de correspondência por linha, unicidade 1:1, dependências de saldo, imutabilidade após aprovação e activação conjunta das duas pernas de uma reversão de transferência. Resultado: **19/19 verificações passaram**, incluindo rejeição de mapas incompletos/divergentes, bloqueio por dependência activa, reversão do dependente antes do original, transferência com apenas uma perna rejeitada e rollback integral quando a segunda perna falha. Esta evidência valida apenas o protótipo SQL mínimo; não é teste instrumentado Room/Android, não executa a base real da aplicação e não substitui revisão independente nem CI.
+
+- relação pendente de um cabeçalho compensatório já confirmado → apenas transição para aprovada é permitida; rejeitada/cancelada ou alteração de conteúdo → rejeitada.
