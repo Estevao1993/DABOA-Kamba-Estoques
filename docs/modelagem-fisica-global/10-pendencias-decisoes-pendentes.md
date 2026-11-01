@@ -83,6 +83,40 @@ As decisões abaixo fecham ambiguidades técnicas/documentais ao abrigo da deleg
 9. Critérios finais e plano de testes de homologação.
 10. Reconciliação de histórico legado quando a ordem cronológica não puder ser comprovada.
 
+
+
+### AUD-GLOBAL-AUTH-07 — Precedência e âmbito das permissões não definidos
+
+- **Achado:** `usuario_permissoes` aceita atribuições directas (`perfil_id IS NULL`) e por perfil, com `valor IN (0,1)`, mas não define a semântica de negação, a precedência entre atribuição directa e perfis múltiplos, nem o efeito de conflitos.
+- **Risco:** utilizadores diferentes podem obter decisões distintas para a mesma operação; um `admin` pode receber poderes implícitos por interpretação do nome do perfil.
+- **Contenção:** autorização fail-closed; exigir concessão positiva inequívoca e actor activo. Não inferir precedência de `valor=0` ou de perfis sem decisão formal.
+- **Decisão reservada ao Product Owner:** definir se `0` significa negação explícita, como prevalecem concessões directas/perfis e como se resolvem conflitos.
+- **Estado:** pendente de decisão funcional.
+
+### AUD-GLOBAL-AUTH-SCOPE-08 — Permissões sem escopo de estabelecimento/armazém
+
+- **Achado:** a associação de permissões não inclui estabelecimento, armazém ou sector; não existe regra que delimite onde o utilizador pode executar uma operação.
+- **Risco:** uma permissão aparentemente válida pode ser interpretada como autorização global para todos os estabelecimentos e stocks.
+- **Decisão reservada ao Product Owner:** definir se utilizadores têm acesso global ou limitado por estabelecimento/armazém/sector e aprovar a estrutura de atribuição do escopo.
+- **Contenção:** não assumir acesso universal nem implementar filtragem por escopo inventada.
+- **Estado:** lacuna estrutural e funcional aberta.
+
+### AUD-GLOBAL-AUDIT-09 — Auditoria insuficiente e sem imutabilidade declarada
+
+- **Achado:** `auditoria_eventos` tem actor anulável, tipo, entidade, descrição, payload livre e data, mas não define imutabilidade, resultado, motivo, correlação, contexto de aprovação ou snapshots before/after.
+- **Risco:** logs podem ser alterados/apagados ou não provar quem tentou/aprovou uma operação, o que mudou e se a operação foi concluída.
+- **Correcção técnica documental:** eventos append-only, triggers contra UPDATE/DELETE, actor obrigatório em acções autenticadas, origem técnica explícita para eventos de sistema e auditoria na mesma transacção da operação crítica.
+- **Decisão técnica pendente de modelagem:** definir estrutura canónica dos campos de resultado, motivo, aprovação, correlação e before/after; não depender exclusivamente de texto livre.
+- **Estado:** salvaguardas documentadas; desenho físico completo pendente.
+
+### AUD-GLOBAL-SOD-10 — Separação de funções e autoaprovação sem política
+
+- **Achado:** `ajustes_estoque` guarda solicitante e aprovador, mas não impede solicitante=aprovador; a reversão e a alteração de permissões também não têm política fechada de segunda aprovação.
+- **Risco:** o mesmo actor pode criar e autorizar uma alteração crítica sem controlo independente.
+- **Contenção:** não activar autoaprovação por defeito; quando houver aprovação separada, exigir actor aprovador distinto do solicitante.
+- **Decisão reservada ao Product Owner:** definir operações que exigem segunda aprovação, limites, excepções de emergência e protecção do último administrador.
+- **Estado:** pendente de decisão funcional.
+
 ## 10.3 Recomendações técnicas ainda não aprovadas
 
 ### Permissões e aprovações
