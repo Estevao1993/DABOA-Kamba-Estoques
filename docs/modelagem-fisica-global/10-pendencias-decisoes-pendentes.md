@@ -309,7 +309,7 @@ Próxima etapa autorizada após este encerramento: preparar uma revisão consoli
 
 ## 10.6 Matriz consolidada para decisão do Product Owner
 
-Esta matriz foi criada como pacote de recomendações. O estado vigente das decisões está consolidado na secção 10.5: PO-01 e PO-02 foram decididas pelo Product Owner; PO-03 a PO-13 foram fechadas pelo Coordenador Técnico Principal ao abrigo da delegação expressa. A tabela permanece como registo da proposta e dos impactos, não como lista de decisões ainda abertas.
+Esta matriz foi criada como pacote de recomendações. O estado vigente está consolidado na secção 10.5: PO-01 e PO-02 foram decididas pelo Product Owner; PO-03 a PO-13 foram fechadas pelo Coordenador Técnico Principal ao abrigo da delegação expressa. A tabela permanece como registo da proposta e dos impactos, não como lista de decisões ainda abertas.
 
 | ID | Tema a decidir | Recomendação conservadora para V1.0 | Impacto se a recomendação não for aceite |
 |---|---|---|---|
