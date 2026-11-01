@@ -101,3 +101,14 @@ Esta revisão não alterou código Kotlin, entidades Room, Gradle, workflows ou 
 Em 2026-10-25, o proprietário aprovou a **arquitetura-base**. Por isso, o cabeçalho e as declarações anteriores de “NÃO APROVADO” devem ser interpretados como estado deste pacote em 19 de outubro de 2026, anterior à decisão posterior, e não como negação da aprovação da base.
 
 Esta atualização não declara aprovado retroativamente cada detalhe listado nas secções anteriores. A base tecnológica Android nativo/Kotlin/Jetpack Compose com persistência local SQLite/Room está adotada. O modelo físico de dados e os detalhes de entidades, tipos, constraints, índices, migrações e operações transacionais continuam a exigir modelagem/revisão próprias; os contratos de capacidades que permanecem pendentes não ficam implicitamente decididos. O fecho documental A–D é referido em [decisoes-operacionais-fecho-a-d.md](decisoes-operacionais-fecho-a-d.md). Nenhuma implementação ou homologação decorre desta reconciliação.
+
+
+## 10. Reconciliação do pacote e estado actual — 2026-11-01
+
+A aprovação da arquitectura-base de 2026-10-25 e o fecho conceptual A–D de 2026-10-26 são decisões posteriores e prevalecem sobre checklists e estados históricos das secções 1–8. O modelo lógico de unidades/apresentações/conversões foi consolidado e integrado na `main` em 2026-11-01.
+
+**Fechado:** base Android nativa/Kotlin/Jetpack Compose/SQLite/Room; invariantes conceptuais A–D; direcção geral para unidades/conversões, saldo negativo, compensação auditável, conferência por corte/delta, rastreio configurável de lotes/FEFO e backup/restauro local/offline.
+
+**Ainda não fechado:** esquema físico Room/SQLite; matriz operacional detalhada e autoridade de conferências; produtos obrigados a lote/prazos/excepções; relógio offline; reversões com dependências; correcção de produtos; contrato completo de backup/restauro; filtros/permissões de relatórios; critérios finais, testes e homologação.
+
+O próximo gate é a modelagem/revisão do esquema físico global com rastreabilidade de requisito, entidade, relação, constraint, transacção e teste. A aprovação deste pacote-base não autoriza alterações ao código, migrações, APK ou release. Os itens históricos não assinalados nas checklists devem ser interpretados segundo este estado actual, não como anulação da aprovação já concedida à base.
