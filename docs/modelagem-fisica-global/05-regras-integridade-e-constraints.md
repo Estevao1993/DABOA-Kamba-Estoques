@@ -46,10 +46,10 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 ### Abertura de stock
 
 - `estoque_inicial_item` é a origem documental da abertura, mas não pode ser somado directamente ao saldo depois de existir o movimento `saldo_inicial`.
-- Antes da aprovação do modelo físico, definir vínculos referenciais explícitos: uma sessão de abertura para, no máximo, um cabeçalho `saldo_inicial`; cada item positivo para exactamente uma linha desse cabeçalho; cada linha `saldo_inicial` para exactamente um item. A implementação deve usar FKs/UNIQUE e triggers de pertença, não apenas correspondência em código da UI.
+- Vínculos referenciais candidatos definidos: estoque_inicial_sessao.movimento_id UNIQUE → movimentos_estoque.id; estoque_inicial_item.movimento_linha_id UNIQUE → movimento_linhas.id. Triggers provam que o cabeçalho é saldo_inicial e que cada linha pertence ao movimento da sessão.
 - A confirmação deve validar, NULL-safe, produto e lote, localização, quantidade normalizada, estabelecimento/armazém/sector, tipo do cabeçalho e actor; rejeitar linhas extra, em falta ou duplicadas.
 - Sessão, cabeçalho, linhas, vínculos e auditoria confirmam numa única transacção. Repetição idempotente devolve o resultado anterior; não cria novo movimento de abertura.
-- Itens de quantidade zero não criam linha de movimento porque `movimento_linhas.quantidade_escala <> 0`; a política de retenção desses itens deve ser explícita.
+- PO-03: itens de quantidade zero são rejeitados e não são persistidos; cada item válido tem quantidade positiva e, após confirmação, movimento_linha_id NOT NULL.
 - PO-03 fechada: `estoque_inicial_item.localizacao_id` é NOT NULL para toda linha positiva; zero é rejeitado e não cria movimento.
 
 ### Transferências
@@ -393,3 +393,12 @@ Em usuario_permissoes, perfil_id NULL representa atribuição directa da permiss
 - Na mesma transacção de criação devem ser criados a localização transitória exclusiva e os dois cabeçalhos de movimento em rascunho; depois, preencher os três vínculos no cabeçalho da transferência.
 - A transição para expedida exige todos os vínculos não NULL, distintos e pertencentes ao mesmo transferencia_id; cabeçalhos de saída/entrada têm tipos correctos.
 - Estados em_transito/recebida/rejeitada/revertida não podem existir sem os vínculos completos. Cancelamento só é permitido antes da expedição e não cria efeitos no livro.
+
+
+### Correspondência relacional da abertura
+
+- estado confirmado em estoque_inicial_sessao exige movimento_id NOT NULL e cabeçalho tipo saldo_inicial confirmado.
+- cada item de sessão confirmada exige movimento_linha_id NOT NULL; UNIQUE impede reutilização da linha.
+- trigger valida que movimento_linha_id pertence ao movimento_id da sessão e que produto, lote NULL-safe, localização e quantidade são idênticos.
+- a soma de linhas do movimento tem de corresponder exactamente aos itens positivos da sessão; rejeitar linhas extra, itens sem linha e duplicações.
+- confirmação da sessão, movimento, linhas, vínculos e auditoria ocorre numa transacção; qualquer falha faz rollback.
