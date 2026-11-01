@@ -2,7 +2,7 @@
 
 ## 10.1 Decisões técnicas fechadas nesta etapa por delegação do Product Owner
 
-As duas ambiguidades de modelagem abaixo foram resolvidas pelo arquitecto, ao abrigo da delegação explícita do Product Owner para escolher a alternativa que melhor favorece a V1.0. Estas decisões fecham apenas a ambiguidade técnica/documental; não aprovam o esquema físico global nem autorizam implementação.
+As ambiguidades e regras técnicas de escopo abaixo foram resolvidas pelo arquitecto, ao abrigo da delegação explícita do Product Owner para escolher a alternativa que melhor favorece a V1.0. Estas decisões fecham apenas a ambiguidade técnica/documental; não aprovam o esquema físico global nem autorizam implementação.
 
 ### DEC-FIS-TRANSFER-01 — Cardinalidade de transferência
 
@@ -24,6 +24,15 @@ As duas ambiguidades de modelagem abaixo foram resolvidas pelo arquitecto, ao ab
 - Estoque inicial e inventário ficam limitados ao armazém da respectiva sessão.
 - Cada movimento confirmado fica dentro de um único estabelecimento; produto e localização têm de pertencer ao mesmo estabelecimento.
 - A integridade deve ser garantida por FKs compostas onde possível e triggers SQLite para regras entre tabelas.
+
+
+
+### DEC-FIS-UNIQUE-04 — Unicidade NULL-safe em atribuições de permissão
+
+- Decisão: perfil_id NULL representa permissão directa atribuída ao utilizador.
+- A identidade continua a ser (usuario_id, perfil_id, permissao_id), mas perfil_id é comparado NULL-safe por triggers SQLite.
+- A mesma permissão directa não pode ser duplicada; a mesma permissão em perfis diferentes continua permitida.
+- A regra evita que a semântica de NULL do SQLite enfraqueça a unicidade pretendida.
 
 ## 10.2 Pendências que continuam abertas
 
@@ -72,12 +81,4 @@ As duas ambiguidades de modelagem abaixo foram resolvidas pelo arquitecto, ao ab
 
 ## 10.4 Conclusão da fase documental
 
-As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02 e DEC-FIS-SCOPE-03 estão registadas por delegação explícita do Product Owner. A proposta física continua sujeita a revisão independente, validação de coerência integral e aprovação formal do Product Owner. Nenhuma implementação, migração real, teste instrumentado ou homologação é declarada por este documento.
-
-
-### DEC-FIS-UNIQUE-04 — Unicidade NULL-safe em atribuições de permissão
-
-- Decisão: perfil_id NULL representa permissão directa atribuída ao utilizador.
-- A identidade continua a ser (usuario_id, perfil_id, permissao_id), mas perfil_id é comparado NULL-safe por triggers SQLite.
-- A mesma permissão directa não pode ser duplicada; a mesma permissão em perfis diferentes continua permitida.
-- A regra evita que a semântica de NULL do SQLite enfraqueça a unicidade pretendida.
+As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02, DEC-FIS-SCOPE-03 e DEC-FIS-UNIQUE-04 estão registadas por delegação explícita do Product Owner. A proposta física continua sujeita a revisão independente, validação de coerência integral e aprovação formal do Product Owner. Nenhuma implementação, migração real, teste instrumentado ou homologação é declarada por este documento.
