@@ -303,7 +303,7 @@
   - `motivo TEXT NULL`
   - `referencia_externa TEXT NULL`
   - `usuario_id INTEGER NOT NULL`
-  - `estado TEXT NOT NULL DEFAULT 'confirmado'`
+  - `estado TEXT NOT NULL DEFAULT 'rascunho'`
   - `data_operacao TEXT NOT NULL`
   - `created_at TEXT NOT NULL`
   - `observacao TEXT NULL`
@@ -311,6 +311,10 @@
 - UNIQUE: `external_id`
 - CHECK: `tipo_movimento IN ('entrada','saida','transferencia_saida','transferencia_entrada','perda','desperdicio','ajuste_pos','ajuste_neg','inventario','reversao','saldo_inicial')`
 - CHECK: `estado IN ('rascunho','confirmado','cancelado','pendente_revisao','revertido')`
+- Regra de ciclo de vida: o cabeçalho nasce em `rascunho`; não pode ser inserido directamente em `confirmado`.
+- Regra de confirmação: a transição para `confirmado` só é permitida quando existe pelo menos uma linha em `movimento_linhas` associada ao cabeçalho.
+- Regra de edição: linhas só podem ser inseridas, alteradas ou removidas enquanto o movimento associado estiver em `rascunho`; depois de sair desse estado, o detalhe fica imutável e qualquer correcção exige novo evento compensatório.
+- Um movimento sem linhas pode permanecer em `rascunho` ou ser cancelado; nunca pode ser confirmado nem afectar o saldo.
 - Índices: `(usuario_id, data_operacao)`, `(transferencia_id)`, `(estado)`
 
 Observação: os dados de produto, lote, localização e quantidade de stock ficam em `movimento_linhas`; o cabeçalho não repete os dados operacionais do detalhe. Em todas as linhas de stock a quantidade e as conversões são tratadas em escala `INTEGER × 1000`, nunca em `FLOAT`.
