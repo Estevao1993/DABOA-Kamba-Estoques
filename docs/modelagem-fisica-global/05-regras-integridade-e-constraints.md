@@ -32,7 +32,10 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 ### Movimentos
 
 - `movimentos_estoque` é a fonte principal do livro de stock
+- todo cabeçalho é criado em `rascunho`; a confirmação só ocorre depois de existir pelo menos uma linha válida em `movimento_linhas`
 - `movimento_linhas` detalha a parcela do movimento, mas não substitui a entidade mãe
+- cabeçalhos sem linhas podem permanecer em `rascunho` ou ser cancelados, mas nunca podem ser confirmados nem participar no saldo
+- linhas só podem ser inseridas, alteradas ou removidas enquanto o movimento pai estiver em `rascunho`; após sair desse estado, o detalhe é imutável e correcções são registadas por evento compensatório
 - `quantidade_escala`, `fator_snapshot_numerador` e `fator_snapshot_denominador` não devem mudar após confirmação
 - idempotência deve ser protegida por `external_id` e `referencia_externa`
 
@@ -76,6 +79,11 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 ### Estados
 
 - `CHECK(estado IN ('rascunho','confirmado','cancelado','pendente_revisao','revertido'))` em `movimentos_estoque`
+- `movimentos_estoque.estado` deve ter `DEFAULT 'rascunho'`; rejeitar INSERT com `estado = 'confirmado'` por trigger `BEFORE INSERT`
+- trigger `BEFORE UPDATE OF estado` deve rejeitar a transição para `confirmado` quando não existir qualquer linha em `movimento_linhas` com `movimento_id = OLD.id`; abortar com `RAISE(ABORT, 'movimento_sem_linhas')`
+- permitir cabeçalhos sem linhas apenas enquanto `rascunho` ou quando cancelados; nenhum cabeçalho sem linhas pode chegar a `confirmado`
+- triggers `BEFORE INSERT`, `BEFORE UPDATE` e `BEFORE DELETE` em `movimento_linhas` devem rejeitar a escrita quando o movimento pai não estiver em `rascunho`, usando `RAISE(ABORT, 'movimento_fechado')`; no UPDATE, verificar tanto o movimento pai antigo como o novo
+- a confirmação e a gravação de todas as linhas devem ocorrer na mesma transacção de escrita; a transição final do cabeçalho para `confirmado` é o último passo dessa transacção
 - `CHECK(estado IN ('agendada','expedida','em_transito','recebida','cancelada','rejeitada'))` em `transferencias_estoque`
 - `CHECK(estado IN ('aberta','em_contagem','fechada','reaberta','cancelada'))` em `inventario_sessao`
 
