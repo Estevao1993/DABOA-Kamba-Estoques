@@ -194,11 +194,32 @@ Contagens validadas e snapshots são imutáveis. Sessão fechada não é reabert
 - sincronização remota futura exige o mesmo contrato idempotente no servidor; resposta perdida deve poder ser repetida com a mesma chave/hash e devolver o resultado já aceite.
 - movimentos confirmados não podem ser actualizados/apagados por replay; usar reversão/ajuste explícito.
 
+### Ciclo de backup
+
+1. autenticar actor ou identificar execução automática do sistema;
+2. capturar snapshot SQLite consistente usando API/procedimento de backup compatível com WAL;
+3. escrever para destino temporário, fechar o ficheiro e calcular SHA-256 sobre os bytes finais;
+4. validar formato, tamanho, hash, versão de schema/aplicação, `PRAGMA integrity_check` e `PRAGMA foreign_key_check`;
+5. só depois promover o ficheiro ao destino final e marcar manifesto como validado;
+6. registar resultado e auditoria; falha não substitui nem elimina backup anterior válido.
+
+### Ciclo de restauração
+
+1. exigir permissão específica e confirmação reforçada; registar actor e origem;
+2. validar a cópia seleccionada sem tocar na base activa;
+3. criar e verificar uma cópia pré-restauração da base activa;
+4. restaurar para staging e executar verificações de integridade, FKs, versão e compatibilidade;
+5. fechar conexões, gerir WAL/SHM e efectuar substituição controlada/atómica;
+6. reabrir a base, validar novamente e confirmar o resultado;
+7. manter a cópia pré-restauração e o manifesto original; registar sucesso/falha e permitir recuperação da base anterior.
+
 ### Recuperação após falha
 
-- transação incompleta não persiste parcialmente
-- eventos offline permanecem em `offline_eventos`
-- base original só deve ser substituída depois de validação explícita
+- transação incompleta não persiste parcialmente;
+- eventos offline permanecem em `offline_eventos` e não são descartados por uma restauração sem política explícita de reconciliação;
+- base original só deve ser substituída depois de validação explícita do staging e preservação da cópia pré-restauração;
+- falha em qualquer etapa antes da confirmação mantém a base activa anterior e não marca a restauração como concluída;
+- uma cópia local no mesmo dispositivo não é considerada protecção contra perda, roubo ou avaria desse dispositivo.
 
 ## 6.14 Reconciliacao do saldo
 
