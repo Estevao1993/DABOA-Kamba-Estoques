@@ -40,7 +40,7 @@
   - `estado TEXT NOT NULL DEFAULT 'ativo'`
   - `created_at TEXT NOT NULL`
 - FK: `estabelecimento_id -> estabelecimentos.id`
-- UNIQUE: `(estabelecimento_id, codigo)`
+- UNIQUE: `(estabelecimento_id, codigo)`, `(estabelecimento_id, id)` (chave candidata para validar o estabelecimento proprietário)
 - CHECK: `estado IN ('ativo','inativo')`
 - Índices: `(estabelecimento_id, codigo)`, `(estado)`
 
@@ -54,7 +54,7 @@
   - `nome TEXT NOT NULL`
   - `estado TEXT NOT NULL DEFAULT 'ativo'`
 - FK: `armazem_id -> armazens.id`
-- UNIQUE: `(armazem_id, codigo)`
+- UNIQUE: `(armazem_id, codigo)`, `(armazem_id, id)` (chave candidata para referências compostas)
 - CHECK: `estado IN ('ativo','inativo')`
 - Índices: `(armazem_id, codigo)`
 
@@ -69,8 +69,8 @@
   - `nome TEXT NOT NULL`
   - `tipo_localizacao TEXT NOT NULL DEFAULT 'geral'`
   - `estado TEXT NOT NULL DEFAULT 'ativo'`
-- FKs: `armazem_id -> armazens.id`, `sector_id -> sectores.id`
-- UNIQUE: `(armazem_id, sector_id, codigo)`
+- FKs: `armazem_id -> armazens.id`, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando `sector_id` não é NULL
+- UNIQUE: `(armazem_id, sector_id, codigo)`, `(armazem_id, id)`
 - CHECK: `tipo_localizacao IN ('geral','prateleira','balcao','zona','outro')`
 - CHECK: `estado IN ('ativo','inativo')`
 - Índices: `(armazem_id, sector_id, codigo)`
@@ -135,7 +135,7 @@
   - `created_by INTEGER NULL`
   - `updated_at TEXT NULL`
 - FKs: `estabelecimento_id -> estabelecimentos.id`, `categoria_id -> categorias.id`, `unidade_base_id -> unidades_medida.id`, `created_by -> usuarios.id`
-- UNIQUE: `(estabelecimento_id, codigo_interno)`, `(estabelecimento_id, codigo_barras)` where not null
+- UNIQUE: `(estabelecimento_id, codigo_interno)`, `(estabelecimento_id, codigo_barras)` where not null, `(estabelecimento_id, id)`
 - CHECK: `tipo_quantidade IN ('contavel','mensuravel')`
 - CHECK: `precisao_decimal BETWEEN 0 AND 3`
 - CHECK: `status IN ('ativo','inativo','corrigido','pendente_revisao')`
@@ -197,8 +197,8 @@
   - `quantidade_ativa_escala INTEGER NOT NULL DEFAULT 0`
   - `created_at TEXT NOT NULL`
 - FK: `produto_id -> produtos.id`
-- UNIQUE: `(produto_id, codigo_lote)`
-- CHECK: `estado IN ('ativo','vencido','bloqueado','fechado')`
+- UNIQUE: `(produto_id, codigo_lote)`, `(produto_id, id)`
+- CHECK: `estado IN ('ativo','vencido','bloqueado','fechado')
 - Índices: `(produto_id, estado)`, `(data_validade)`
 
 ## 3.13 Entidade: `usuarios`
@@ -270,7 +270,7 @@
   - `estado TEXT NOT NULL DEFAULT 'rascunho'`
   - `data_operacao TEXT NOT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `estabelecimento_id -> estabelecimentos.id`, `armazem_id -> armazens.id`, `sector_id -> sectores.id`, `usuario_id -> usuarios.id`
+- FKs: `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id)`, `sector_id -> sectores.id`, `usuario_id -> usuarios.id`
 - CHECK: `estado IN ('rascunho','confirmado','cancelado')`
 - Índices: `(armazem_id, data_operacao)`, `(usuario_id)`
 
@@ -286,7 +286,7 @@
   - `quantidade_escala INTEGER NOT NULL`
   - `quantidade_original TEXT NOT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `sessao_id -> estoque_inicial_sessao.id`, `produto_id -> produtos.id`, `lote_id -> lotes_produto.id`, `localizacao_id -> localizacoes.id`
+- FKs: `sessao_id -> estoque_inicial_sessao.id`, `produto_id -> produtos.id`, `(produto_id, lote_id) -> lotes_produto(produto_id, id)`, `localizacao_id -> localizacoes.id`; compatibilidade de estabelecimento/armazém/localização validada por trigger
 - UNIQUE: `(sessao_id, produto_id, lote_id, localizacao_id)`
 - CHECK: `quantidade_escala >= 0`
 - Índices: `(sessao_id)`, `(produto_id)`
@@ -340,7 +340,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `fator_snapshot_numerador INTEGER NULL`
   - `fator_snapshot_denominador INTEGER NULL`
   - `observacao TEXT NULL`
-- FKs: `movimento_id -> movimentos_estoque.id`, `produto_id -> produtos.id`, `lote_id -> lotes_produto.id`, `localizacao_origem_id -> localizacoes.id`, `localizacao_destino_id -> localizacoes.id`, `(produto_id, apresentacao_id) -> apresentacoes_produto(produto_id, id)`, `(produto_id, apresentacao_id, conversao_id) -> conversoes_produto(produto_id, apresentacao_id, id)`
+- FKs: `movimento_id -> movimentos_estoque.id`, `produto_id -> produtos.id`, `(produto_id, lote_id) -> lotes_produto(produto_id, id)`, `localizacao_origem_id -> localizacoes.id`, `localizacao_destino_id -> localizacoes.id`, `(produto_id, apresentacao_id) -> apresentacoes_produto(produto_id, id)`, `(produto_id, apresentacao_id, conversao_id) -> conversoes_produto(produto_id, apresentacao_id, id)`
 - CHECK: apresentação e conversão devem estar ambas NULL ou ambas preenchidas: `CHECK((apresentacao_id IS NULL AND conversao_id IS NULL) OR (apresentacao_id IS NOT NULL AND conversao_id IS NOT NULL))`
 - Regra: quando preenchidas, as FKs compostas garantem que apresentação e conversão pertencem ao mesmo produto indicado na linha.
 - Identidade lógica da linha: `(movimento_id, produto_id, lote_id, localizacao_origem_id, localizacao_destino_id, apresentacao_id, conversao_id)`; cada componente participa na comparação, incluindo valores NULL.
@@ -385,7 +385,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `estado TEXT NOT NULL DEFAULT 'registrado'`
   - `observacao TEXT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `transferencia_id -> transferencias_estoque.id`, `armazem_id -> armazens.id`, `sector_id -> sectores.id`, `localizacao_id -> localizacoes.id`, `usuario_id -> usuarios.id`
+- FKs: `transferencia_id -> transferencias_estoque.id`, `armazem_id -> armazens.id`, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando sector_id não é NULL, `(armazem_id, localizacao_id) -> localizacoes(armazem_id, id)`, `usuario_id -> usuarios.id`
 - CHECK: `tipo_etapa IN ('solicitacao','expedicao','transito','recepcao')`
 - CHECK: `estado IN ('registrado','concluido','cancelado')`
 - Índices: `(transferencia_id, tipo_etapa)`, `(usuario_id)`
@@ -419,7 +419,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `estado TEXT NOT NULL DEFAULT 'aberta'`
   - `observacao TEXT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `estabelecimento_id -> estabelecimentos.id`, `armazem_id -> armazens.id`, `usuario_id -> usuarios.id`
+- FKs: `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id)`, `usuario_id -> usuarios.id`
 - CHECK: `estado IN ('aberta','em_contagem','fechada','reaberta','cancelada')`
 - Índices: `(armazem_id, corte_inicial)`, `(estado)`
 
@@ -438,7 +438,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `estado TEXT NOT NULL DEFAULT 'pendente'`
   - `usuario_id INTEGER NOT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `sessao_id -> inventario_sessao.id`, `produto_id -> produtos.id`, `lote_id -> lotes_produto.id`, `localizacao_id -> localizacoes.id`, `usuario_id -> usuarios.id`
+- FKs: `sessao_id -> inventario_sessao.id`, `produto_id -> produtos.id`, `(produto_id, lote_id) -> lotes_produto(produto_id, id)`, `localizacao_id -> localizacoes.id`, `usuario_id -> usuarios.id`; compatibilidade com estabelecimento/armazém da sessão validada por trigger
 - UNIQUE: `(sessao_id, produto_id, lote_id, localizacao_id)`
 - CHECK: `estado IN ('pendente','valida','rejeitada')`
 - Índices: `(sessao_id, produto_id)`, `(produto_id, localizacao_id)`
@@ -564,3 +564,45 @@ A proposta recomenda que após confirmação de operação crítica estes campos
 
 Em vez de alterar estes valores, o sistema deve registrar uma nova correção ou uma nova compensação.
 
+
+
+## 3.33 Integridade de propriedade: estabelecimento, armazém, localização, produto e lote
+
+Esta secção complementa e prevalece sobre qualquer descrição anterior mais genérica de FKs simples. O objectivo é impedir referências cruzadas entre entidades que pertencem a âmbitos operacionais diferentes.
+
+### Chaves candidatas obrigatórias
+
+- armazens: UNIQUE (estabelecimento_id, id).
+- sectores: UNIQUE (armazem_id, id).
+- localizacoes: UNIQUE (armazem_id, id).
+- produtos: UNIQUE (estabelecimento_id, id).
+- lotes_produto: UNIQUE (produto_id, id).
+- As chaves compostas devem existir exactamente na ordem declarada, para serem parent keys válidas no SQLite.
+
+### Relações compostas
+
+- localizacoes(armazem_id, sector_id) referencia sectores(armazem_id, id); sector_id pode ser NULL para localização geral sem sector.
+- estoque_inicial_sessao(estabelecimento_id, armazem_id) referencia armazens(estabelecimento_id, id).
+- inventario_sessao(estabelecimento_id, armazem_id) referencia armazens(estabelecimento_id, id).
+- movimento_linhas(produto_id, lote_id), estoque_inicial_item(produto_id, lote_id) e inventario_contagem(produto_id, lote_id) referenciam lotes_produto(produto_id, id). lote_id NULL significa operação sem lote e é permitido pela FK composta.
+- transferencia_etapas(armazem_id, sector_id) referencia sectores(armazem_id, id) quando sector_id não é NULL.
+- transferencia_etapas(armazem_id, localizacao_id) referencia localizacoes(armazem_id, id).
+
+### Regras adicionais por trigger
+
+- Cada movimento_linhas deve associar um produto ao mesmo estabelecimento da localização de origem ou destino que estiver preenchida.
+- Todas as linhas de um mesmo cabeçalho movimentos_estoque devem pertencer ao mesmo estabelecimento. O cabeçalho não pode misturar produtos/locais de estabelecimentos diferentes.
+- Em estoque_inicial_item, o produto deve pertencer ao estabelecimento da sessão; o lote, se indicado, ao produto; a localização, se indicada, ao armazém da sessão e ao sector da sessão, quando este estiver definido.
+- Em inventario_contagem, o produto deve pertencer ao estabelecimento da sessão; o lote, se indicado, ao produto; a localização obrigatória deve pertencer ao armazém da sessão.
+- Em transferencia_etapas, armazém, sector e localização, quando indicados, devem formar uma cadeia de propriedade válida; se o sector for indicado, deve pertencer ao armazém e corresponder ao sector da localização, quando esta estiver associada a um sector.
+- As localizações usadas em movimentos confirmados devem estar activas; a validação é repetida na transacção de confirmação para evitar alteração concorrente do estado.
+- Não permitir transferência entre estabelecimentos na V1.0.
+
+### Cardinalidade e escopo de transferência V1.0
+
+- Uma linha de transferencias_estoque representa exactamente um produto; pode conter várias linhas operacionais e vários lotes desse mesmo produto.
+- transferencias_estoque.produto_id é o produto único autorizado no agregado. Todas as linhas dos movimentos de saída e entrada devem usar esse produto.
+- O movimento de saída deve usar um único armazém de origem; o movimento de entrada deve usar um único armazém de destino. Cada lado pode distribuir linhas por várias localizações internas do respectivo armazém.
+- Armazém de origem e armazém de destino devem ser distintos e pertencer ao mesmo estabelecimento do produto.
+- quantidade_escala do agregado é a soma exacta das linhas por produto no lado de saída e deve ser igual à soma no lado de entrada. A igualdade também deve ser verificada por lote, com comparação NULL-safe; a apresentação/conversão e os snapshots usados devem corresponder entre saída e entrada na V1.0.
+- Uma transferência multi-produto exige uma entidade própria de linhas de transferência e fica fora do âmbito desta proposta V1.0; não deve ser simulada inserindo produtos diferentes sob o mesmo agregado.
