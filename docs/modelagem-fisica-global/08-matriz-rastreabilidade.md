@@ -20,6 +20,10 @@ A matriz tem como objetivo ligar requisito, decisão, entidade, constraint e tes
 | idempotência | external_id único e referência externa única | movimentos_estoque + offline_eventos | external_id | repetição de pedido | segunda submissão não duplica |
 | contagem separada do ajuste | contagem não altera saldo | inventario_contagem + ajustes_estoque | diferenca_escala | fecho de inventário | ajuste autoriza delta |
 | auditoria | log do evento | auditoria_eventos | payload_json | qualquer ação crítica | evento registado |
+| backup consistente | snapshot SQLite compatível com WAL, hash do ficheiro final e validação de integridade | backup_metadados + SQLite | sha256, versão/schema, tamanho e estado de validação | captura/exportação | WAL activo, hash, integrity_check e foreign_key_check |
+| restauro seguro | staging, cópia pré-restauro, swap controlado e rollback | backup_metadados + Room/SQLite | hash, versão, integridade, cópia anterior e resultado | restauração | ficheiro inválido não substitui base; falha de swap recupera base anterior |
+| migração preservadora | cadeia explícita por versão, sem fallback destrutivo | AppDatabase + Migration + schemas exportados | versão Room, FKs, índices e triggers | abertura/upgrade da base | MigrationTestHelper, integridade, contagens e snapshots antes/depois |
+| custo/valorização de stock | não existe decisão nem entidade/campo de custo no modelo actual | fora do esquema actual | custo unitário, moeda, método de valorização e snapshot não definidos | eventual entrada/saída/relatório financeiro | só definir após decisão de escopo do Product Owner |
 
 ## 8.2 Casos por domínio
 
