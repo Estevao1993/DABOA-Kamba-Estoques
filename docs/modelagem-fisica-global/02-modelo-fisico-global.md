@@ -161,3 +161,8 @@ A baseline funcional PO-01 a PO-13 está consolidada nos documentos de fecho A�
 ## Representação física do trânsito — DEC-FIS-TRANSIT-03
 
 O stock expedido fica numa localização lógica exclusiva da transferência dentro de um armazém de sistema do tipo transito_sistema, único por estabelecimento e gerido exclusivamente pela aplicação. A localização tem tipo transito_transferencia, não pertence a sector, não pode ser editada ou reutilizada e não é elegível para movimentos normais, contagens ou disponibilidade física. A expedição movimenta origem física → localização transitória; a recepção movimenta essa localização → destino físico. Ambas as pernas usam o mesmo transferencia_id e o mesmo livro de movimentos. O balde é mostrado separadamente como stock em trânsito, nunca como stock disponível de armazém físico. Na V1.0 a recepção é integral; divergências bloqueiam a recepção até resolução explícita e auditada; recepção parcial não está activa.
+
+
+## Identificadores físicos — DEC-FIS-ID-01
+
+Todas as entidades de domínio usam PK TEXT UUID canónico e FKs TEXT correspondentes. INTEGER é reservado a quantidades escaladas, sequências, versões, timestamps, contadores e tamanhos. Esta escolha preserva os IDs já existentes no Room v4 (auth_users, stock_categories, stock_sectors e stock_products) e evita reescrever identidade ao introduzir estabelecimentos, armazéns, localizações e movimentos. UUID não define ordem de stock; a sequência do livro continua a ser a única ordenação contabilística local.
