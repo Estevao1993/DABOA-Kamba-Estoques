@@ -402,3 +402,14 @@ Em usuario_permissoes, perfil_id NULL representa atribuição directa da permiss
 - trigger valida que movimento_linha_id pertence ao movimento_id da sessão e que produto, lote NULL-safe, localização e quantidade são idênticos.
 - a soma de linhas do movimento tem de corresponder exactamente aos itens positivos da sessão; rejeitar linhas extra, itens sem linha e duplicações.
 - confirmação da sessão, movimento, linhas, vínculos e auditoria ocorre numa transacção; qualquer falha faz rollback.
+
+
+## 5.21 Integridade canónica da auditoria — DEC-FIS-AUDIT-01
+
+- auditoria_eventos é append-only; triggers bloqueiam UPDATE/DELETE.
+- Cada evento identifica actor_type, actor, origem técnica quando sistema, acção, resultado, entidade, instante UTC, escopo e correlation_id.
+- Acções autenticadas exigem actor activo; eventos de sistema exigem origem técnica explícita.
+- Motivo é obrigatório nos eventos críticos definidos; snapshots before/after são estruturados e minimizados.
+- Auditoria de operação transaccional ocorre na mesma transacção do efeito; falha de auditoria provoca rollback. Restauro usa journal de fases e registos antes/depois.
+- A aprovação associada é referenciada por FK; correlação agrupa pedido, decisão e execução sem permitir alteração de eventos anteriores.
+- Não persistir dados de autenticação sensíveis nem payload pessoal desnecessário em snapshots.
