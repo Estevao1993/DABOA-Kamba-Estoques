@@ -31,61 +31,80 @@ Este plano tem como objetivo validar a integridade, a precisão, as transações
 - duas submissões com o mesmo `external_id` produzem um único movimento
 - mesma `referencia_externa` não duplica stock
 
-### 9.2.5 Transferências
+### 9.2.5 Coerência entre tipo e localização
+
+- entrada sem destino ou com origem preenchida → rejeitada
+- saída sem origem ou com destino preenchido → rejeitada
+- transferência de saída sem origem → rejeitada
+- transferência de entrada sem destino → rejeitada
+- perda/desperdício sem origem → rejeitada
+- ajuste positivo sem destino ou ajuste negativo sem origem → rejeitado
+- saldo inicial sem destino → rejeitado
+- movimento inventario novo confirmado com impacto no saldo → rejeitado; contagem deve permanecer nas tabelas de inventário
+- localização inactiva ou fora do escopo operacional → rejeitada
+- alterar tipo do cabeçalho ou localização da linha para combinação incompatível → rejeitado
+
+### 9.2.6 Transferências
 
 - transferência com origem sem saldo suficiente falha
 - saída e entrada ficam ligadas ao mesmo `transferencia_id`
 - estado em_transito não cria um saldo paralelo
 - falha na recepção mantém operação consistente
+- entrada de transferência sem saída confirmada correspondente → rejeitada
+- transferência com produto, lote ou quantidade divergente → recepção rejeitada e divergência registada
+- origem igual ao destino → rejeitada
+- cabeçalhos não correspondem aos IDs de saída/entrada do agregado → rejeitados
 
-### 9.2.6 Reversões
+### 9.2.7 Reversões
 
 - reversão total cria movimento compensatório válido
 - reversão parcial por defeito rejeitada
 - relação original → reversão guardada em `revertes_movimento`
 - dependências relevantes ficam em `movimento_dependencias`
+- reversão com produto/lote/quantidade divergente ou sem inversão exacta de localizações → rejeitada
+- reversão sem correspondência inequívoca entre linhas originais e compensatórias → bloqueada para decisão de modelagem
 
-### 9.2.7 Estoque negativo
+### 9.2.8 Estoque negativo
 
 - saída normal sem saldo suficiente falha em regra estrita
 - saída ou perda com política diferenciada pode registar saldo negativo e alerta
 - motivo e trilho de auditoria devem permanecer
 
-### 9.2.8 Lotes e validade
+### 9.2.9 Lotes e validade
 
 - lote vencido bloqueia saída normal por defeito
 - lote obrigatório numa operação sem lote -> rejeitado
 - movimentos com lotes diferentes não são misturados sem regra explicita
 
-### 9.2.9 Inventário com corte temporal
+### 9.2.10 Inventário com corte temporal
 
 - contagem sem ajuste não altera saldo
 - corte inicial não é sobrescrito após fecho
 - reabertura mantém o corte original
 
-### 9.2.10 Operações offline
+### 9.2.11 Operações offline
 
 - evento criado offline recebe UUID estável
 - fila `offline_eventos` persiste em estado pendente
 - ordem interna do evento é preservada e marcada como suspeita quando necessário
 
-### 9.2.11 Concorrência
+### 9.2.12 Concorrência
 
 - duas entradas simultâneas do mesmo produto devem ser serializadas
 - transação crítica não deixa saldo inconsistente
 
-### 9.2.12 Migrações
+### 9.2.13 Migrações
 
 - schema antigo migrado para o novo esquema preserva histórico
 - itens críticos seguem `NOT NULL`, `UNIQUE` e `CHECK` previstos
 
-### 9.2.13 Recuperação após falha
+### 9.2.14 Recuperação após falha
 
 - transação incompleta não persiste parcialmente
 - backup inválido não substitui base atual
 - falha durante transferência não deixa origem/destino inconsistentes
 
-### 9.2.14 Reconciliação dos saldos
+### 9.2.15 Reconciliação dos saldos
 
 - saldo derivado é confrontado com histórico de movimentos
 - divergência é reportada sem invalidar o histórico
