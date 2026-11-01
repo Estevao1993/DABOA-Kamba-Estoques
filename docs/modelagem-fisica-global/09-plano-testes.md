@@ -475,3 +475,16 @@ Foi executado um protótipo SQL mínimo em SQLite 3.46.1 para sequência por dis
 - falha ao inserir auditoria na transacção crítica → rollback do efeito de stock/permissão;
 - pedido, decisão e execução partilham correlation_id/operacao_id sem alterar eventos anteriores;
 - snapshots excluem dados de autenticação e campos pessoais desnecessários.
+
+
+## 9.22 Testes do manifesto de backup
+
+- backup final regista formato/schema/app/instalação/tamanho/corte/hash/destino;
+- SHA-256 calculado após fecho dos bytes finais; alteração de um byte → hash inválido;
+- backup com versão ou tamanho incompatível → rejeitado antes do restauro;
+- snapshot com WAL activo preserva transacções confirmadas no corte;
+- integrity_check ou foreign_key_check com falha → backup não promovido;
+- restauro em staging com falha de swap → cópia pré-restauro recuperada;
+- estado validado sem verificado_em e restaurado sem restaurado_em → rejeitado;
+- tentativa de apagar última cópia válida automaticamente → rejeitada;
+- cifragem/chave inválida → bloqueio quando formato cifrado for definido; não declarar este teste executado antes da implementação.
