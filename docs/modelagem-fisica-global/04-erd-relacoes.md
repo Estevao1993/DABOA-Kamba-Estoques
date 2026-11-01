@@ -137,8 +137,8 @@ No Room, as entidades devem estar separadas e os relacionamentos `@Relation` dev
 
 ### Inventário temporal
 
-- `movimentos_estoque` 1:N `inventario_sessao` por watermark de sequência (relação temporal, não FK)
+ERD note: `sequencia_livro` is a temporal watermark, not a foreign-key relationship.
 - `inventario_sessao` 1:N `inventario_contagem`
 - `inventario_contagem` 1:0..1 `inventario_divergencia`
 - `inventario_divergencia` 1:0..1 `ajustes_estoque`
-- `ajustes_estoque` N:1 `movimentos_estoque` (cada movimento de ajuste é referenciado no máximo uma vez)
+- `ajustes_estoque` 1:1 opcional `movimentos_estoque` (cada movimento de ajuste é referenciado no máximo uma vez)
