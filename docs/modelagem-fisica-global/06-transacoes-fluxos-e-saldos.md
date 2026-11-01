@@ -309,10 +309,12 @@ A data de validade é inclusiva até ao fim do dia local. Depois desse dia, o lo
 
 ## 6.17 Fluxo de custódia de trânsito — DEC-FIS-TRANSIT-03
 
-1. Ao criar a transferência, validar origem/destino distintos no mesmo estabelecimento e obter o armazém lógico de trânsito do estabelecimento.
-2. Criar uma localização transitória exclusiva para a transferência e ligar a localização ao cabeçalho; criação e vínculos são atómicos.
-3. Antes da expedição, validar saldo suficiente por produto/lote/localização e comparar quantidade planeada com o total das linhas.
-4. Confirmar expedição: numa transacção, debitar a origem e creditar a localização transitória; confirmar cabeçalho de saída, etapa, sequência do livro e auditoria.
-5. Durante trânsito, saldo fica apenas no balde lógico da transferência; não pertence ao stock disponível de origem ou destino.
-6. Confirmar recepção integral: validar correspondência exacta por produto/lote/quantidade, debitar o balde transitório e creditar localização de destino numa transacção; fechar transferência e auditar.
-7. Se houver divergência, rejeitar recepção integral e manter stock no balde até resolução autorizada. Não usar recepção parcial nem crédito silencioso ao destino na V1.0.
+1. Iniciar uma transacção de escrita e validar origem/destino distintos no mesmo estabelecimento; obter o armazém lógico de trânsito.
+2. Inserir transferencias_estoque em estado agendada com os três vínculos ainda NULL.
+3. Criar a localização transitória exclusiva, criar os cabeçalhos de saída/entrada em rascunho com o mesmo transferencia_id e preencher localizacao_transito_id/movimento_saida_id/movimento_entrada_id no cabeçalho da transferência.
+4. Confirmar a transacção de criação; a transferência continua agendada e ainda não altera saldo.
+5. Antes da expedição, validar saldo suficiente por produto/lote/localização e comparar quantidade planeada com o total das linhas.
+6. Confirmar expedição: numa transacção, debitar a origem e creditar a localização transitória; confirmar cabeçalho de saída, etapa, sequência do livro e auditoria.
+7. Durante trânsito, saldo fica apenas no balde lógico da transferência; não pertence ao stock disponível de origem ou destino.
+8. Confirmar recepção integral: validar correspondência exacta por produto/lote/quantidade, debitar o balde transitório e creditar localização de destino numa transacção; fechar transferência e auditar.
+9. Se houver divergência, rejeitar recepção integral e manter stock no balde até resolução autorizada. Não usar recepção parcial nem crédito silencioso ao destino na V1.0.
