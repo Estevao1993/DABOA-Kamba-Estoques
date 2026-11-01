@@ -162,8 +162,10 @@ As regras desta secção são obrigatórias e complementam as constraints e trig
 
 ### Chaves e FKs compostas
 
-- Declarar UNIQUE (estabelecimento_id, id) em armazens e produtos; UNIQUE (armazem_id, id) em sectores e localizacoes; UNIQUE (produto_id, id) em lotes_produto.
+- Declarar UNIQUE (estabelecimento_id, id) em armazens, categorias e produtos; UNIQUE (armazem_id, id) em sectores e localizacoes; UNIQUE (produto_id, id) em lotes_produto.
 - Em localizacoes, usar FK composta (armazem_id, sector_id) → sectores(armazem_id, id); sector_id NULL continua a representar localização geral.
+- Em produtos, usar FK composta (estabelecimento_id, categoria_id) → categorias(estabelecimento_id, id); categoria_id NULL continua permitido.
+- Em estoque_inicial_sessao, usar também FK composta (armazem_id, sector_id) → sectores(armazem_id, id) quando sector_id não é NULL.
 - Em estoque_inicial_sessao e inventario_sessao, usar FK composta (estabelecimento_id, armazem_id) → armazens(estabelecimento_id, id).
 - Em movimento_linhas, estoque_inicial_item e inventario_contagem, usar FK composta (produto_id, lote_id) → lotes_produto(produto_id, id). lote_id NULL é permitido.
 - Em transferencia_etapas, usar FKs compostas (armazem_id, sector_id) → sectores(armazem_id, id) e (armazem_id, localizacao_id) → localizacoes(armazem_id, id); complementar com trigger para combinações opcionais em que a FK composta não impõe a regra.
@@ -176,7 +178,7 @@ Criar triggers BEFORE INSERT e BEFORE UPDATE nas tabelas movimento_linhas, estoq
 1. movimento_linhas: obter estabelecimento do produto por produtos.estabelecimento_id; obter estabelecimento das localizações preenchidas por localizacoes.armazem_id → armazens.estabelecimento_id; exigir igualdade. Todas as linhas de um mesmo movimento_id têm de pertencer ao mesmo estabelecimento, mesmo quando cada linha usa uma localização diferente.
 2. estoque_inicial_item: produto do mesmo estabelecimento_id da sessão; localização opcional no armazem_id da sessão; se a sessão limitar sector_id, a localização deve pertencer a esse sector. Lote é protegido pela FK composta produto/lote.
 3. inventario_contagem: produto do mesmo estabelecimento da sessão; localização obrigatória no armazem_id da sessão. Lote é protegido pela FK composta produto/lote.
-4. Em todos os casos, validar que as localizações estão activas no momento da confirmação da operação, não apenas no momento de criação do rascunho.
+4. Os triggers de escrita em rascunho validam propriedade/escopo, mas não devem rejeitar antecipadamente uma localização apenas por estar inactiva; o estado activo é obrigatório e deve ser revalidado na transacção de confirmação, para evitar bloquear a edição de rascunhos e evitar corrida de estado.
 
 Os triggers devem abortar com códigos estáveis, por exemplo produto_localizacao_estabelecimento_incompativel, item_fora_armazem_sessao, contagem_fora_armazem_sessao e localizacao_inactiva. A implementação deve consultar os pais pela chave primária e não confiar em IDs fornecidos pela UI.
 
@@ -184,7 +186,7 @@ Os triggers devem abortar com códigos estáveis, por exemplo produto_localizaca
 
 Decisão técnica desta etapa: um agregado transferencias_estoque movimenta um único produto, com suporte a vários lotes e várias localizações internas em cada armazém. Transferência multi-produto fica fora da V1.0.
 
-- Todas as linhas dos movimentos de saída e entrada devem ter produto_id = transferencias_estoque.produto_id.
+- Todas as linhas dos movimentos de saída e entrada devem ter produto_id = transferencias_estoque.produto_id. Triggers BEFORE INSERT/UPDATE em movimento_linhas verificam esta igualdade sempre que o movimento pai já está ligado ao agregado; a confirmação do agregado repete a validação sobre o conjunto completo.
 - O produto deve pertencer ao mesmo estabelecimento dos armazéns de origem e destino.
 - Todas as localizações de origem usadas na saída devem pertencer a um único armazém de origem; todas as localizações de destino usadas na entrada devem pertencer a um único armazém de destino.
 - Os armazéns devem ser diferentes e pertencer ao mesmo estabelecimento. A transferência entre estabelecimentos é rejeitada na V1.0.
