@@ -165,3 +165,9 @@ Este plano de testes é uma proposta para garantia e homologação futuras. Não
 - total igual, mas quantidade divergente entre lotes → rejeitada.
 - recepção antes da saída confirmada → rejeitada.
 - falha de validação durante recepção → rollback integral, sem saldo parcial.
+
+
+### Categoria e sector no âmbito correcto
+
+- produto com categoria do mesmo estabelecimento → aceite; categoria de outro estabelecimento → rejeitado; categoria NULL → aceite.
+- sessão de estoque inicial limitada a sector do próprio armazém → aceite; sector de outro armazém → rejeitado; sector NULL → aceite.
