@@ -624,3 +624,6 @@ SQLite considera NULL diferente de NULL em constraints UNIQUE. Por isso, as UNIQ
 Para cada tabela, criar trigger BEFORE INSERT e trigger BEFORE UPDATE OF todas as colunas da identidade. O predicado deve comparar cada coluna anulável com IS (por exemplo, existente.lote_id IS NEW.lote_id e existente.sector_id IS NEW.sector_id). No UPDATE, excluir o próprio registo por id <> NEW.id. Em caso de colisão, abortar com mensagens estáveis: localizacao_duplicada_no_armazem_sector, estoque_inicial_item_duplicado e inventario_contagem_duplicada.
 
 A quantidade não faz parte da identidade. Se o mesmo produto/lote/localização já existir na mesma sessão, a quantidade deve ser actualizada na linha de rascunho ou a operação deve ser explicitamente revista; não criar segunda linha equivalente.
+
+
+Complemento de permissões: usuario_permissoes tem perfil_id anulável. Quando perfil_id é NULL, a linha representa uma permissão atribuída directamente ao utilizador. A identidade (usuario_id, perfil_id, permissao_id) também precisa de triggers NULL-safe INSERT/UPDATE, para impedir duplicação de uma permissão directa ou de uma permissão associada ao mesmo perfil.
