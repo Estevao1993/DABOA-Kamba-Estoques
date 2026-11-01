@@ -111,3 +111,8 @@ As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02 e DEC-FIS-SCOPE-03 estão 
 |---|---|---|---|---|---|
 | saldo nunca negativo | V1.0 rejeita qualquer débito que leve saldo abaixo de zero; ocorrência excedente fica como incidente sem efeito no livro | movimentos_estoque + movimento_linhas + auditoria_eventos | saldo canónico por produto/lote/localização; validação dentro da transacção | confirmar débito | débito exactamente até zero passa; débito 1 unidade escalada acima falha sem cabeçalho/linha/sequência parcial; incidente não altera saldo |
 | lote vencido sem override | V1.0 bloqueia saída/transferência de lote vencido; override genérico não existe | lotes_produto + movimento_linhas | data_validade inclusiva; data local de confirmação; estado elegível | alocação/confirmação | bloquear vencido no dia seguinte; permitir até ao fim da data; override manual vencido falha |
+
+
+| Requisito | Decisão | Entidade | Campo / Constraint | Transacção | Teste |
+|---|---|---|---|---|---|
+| stock em trânsito no mesmo livro | DEC-FIS-TRANSIT-03: armazém de sistema por estabelecimento e localização exclusiva por transferência | armazens + localizacoes + transferencias_estoque + movimentos_estoque + movimento_linhas | tipo_armazem=transito_sistema; tipo_localizacao=transito_transferencia; localizacao_transito_id UNIQUE; pernas vinculadas por transferencia_id | criar custódia; expedir; receber integralmente; resolver divergência | impedir armazém duplicado; impedir localização reutilizada/manual; expedição credita trânsito; recepção debita mesma localização; divergência não credita destino; recepção parcial rejeitada |
