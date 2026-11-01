@@ -62,8 +62,9 @@ A futura estrutura da base em Room deve seguir esta organização:
 - `ConversaoProdutoEntity` deve declarar índice UNIQUE `(produto_id, apresentacao_id, id)` e FK composta `produto_id, apresentacao_id` para `ApresentacaoProdutoEntity.produto_id, id`.
 - `MovimentoLinhaEntity` deve declarar FK composta `produto_id, apresentacao_id` para `ApresentacaoProdutoEntity.produto_id, id` e FK composta `produto_id, apresentacao_id, conversao_id` para `ConversaoProdutoEntity.produto_id, apresentacao_id, id`.
 - Em Room, declarar as colunas `parentColumns` e `childColumns` na mesma ordem exacta das chaves UNIQUE compostas do lado pai; usar `@Index(unique = true)` para cada chave candidata composta referenciada.
-- Criar índices nas colunas filhas das FKs compostas para evitar verificações dispendiosas e satisfazer a validação do esquema.
-- Em `MovimentoLinhaEntity`, aplicar `CHECK` equivalente para exigir `apresentacao_id` e `conversao_id` ambas NULL ou ambas não NULL. NULL/NULL representa operação directa na unidade-base.
+- Criar índices nas colunas filhas das FKs compostas: `(produto_id, apresentacao_id)` em `conversoes_produto` e `(produto_id, apresentacao_id)` e `(produto_id, apresentacao_id, conversao_id)` em `movimento_linhas`, evitando verificações dispendiosas.
+- Room não oferece uma declaração de `CHECK` arbitrária directamente em `@Entity`; por isso, impor a regra do par NULL/não-NULL por dois triggers SQLite (`BEFORE INSERT` e `BEFORE UPDATE OF apresentacao_id, conversao_id`) que abortem a escrita quando apenas uma coluna estiver NULL. Criar os triggers no `RoomDatabase.Callback.onCreate` e em cada `Migration` aplicável, com SQL idêntico. NULL/NULL representa operação directa na unidade-base.
+- O trigger deve usar `RAISE(ABORT, 'apresentacao_conversao_incompativeis')` quando `(NEW.apresentacao_id IS NULL) <> (NEW.conversao_id IS NULL)`.
 - Não usar `CASCADE` para apagar produto, apresentação ou conversão com histórico referenciado; preservar histórico e bloquear a eliminação física (política RESTRICT/NO ACTION).
 - A validação da entidade Room e do esquema SQLite deve confirmar que as chaves compostas são reconhecidas como parent keys UNIQUE válidas.
 
