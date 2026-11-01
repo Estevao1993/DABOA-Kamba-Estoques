@@ -247,3 +247,18 @@ O trigger BEFORE UPDATE de `transferencias_estoque.estado` para `revertida` deve
 - `source_clock` é preservado para auditoria, mas não define ordem global. `sequencia_local` ordena apenas a instalação de origem.
 - Triggers/serviços rejeitam `update`/`delete` de movimento confirmado; a acção `revert` só pode executar o fluxo `revertes_movimento` + `reversao_linhas`.
 - Migrações devem detectar external_ids duplicados, sequência de dispositivo repetida, payload sem hash/versão e eventos em estado incompatível; não inventar hashes nem reprocessar automaticamente dados ambíguos.
+
+
+## 7.16 Room: sequência local, corte temporal e inventário
+
+- `MovimentoEstoqueEntity.sequenciaLivro: Long?` é NULL em rascunho; na confirmação, atribuir `MAX(sequencia_livro)+1` dentro da mesma transacção de escrita Room. Índice UNIQUE parcial `WHERE sequencia_livro IS NOT NULL`; bloquear UPDATE/DELETE após confirmação e qualquer alteração da sequência.
+- `InventarioSessaoEntity` guarda `corteInicialSequencia` e `corteFinalSequencia`; abertura/fecho lêem o watermark no mesmo snapshot transaccional da mudança de estado.
+- `InventarioContagemEntity` guarda `sequenciaContagem` e `contadoEm`. No acto de registo, ler watermark, calcular saldo esperado até ele e inserir snapshot/quantidade contada/diferença numa única transacção. Não calcular expected fora da transacção e gravar depois.
+- Trigger valida `diferenca_escala = quantidade_contada_escala - quantidade_esperada_escala`, quantidade física >= 0, sequência dentro do intervalo da sessão e imutabilidade dos campos depois de `estado='valida'`.
+- `InventarioDivergenciaEntity` declara UNIQUE(contagem_id), CHECK(delta <> 0), e triggers validam sessão igual à da contagem e delta igual ao da contagem.
+- `AjustesEstoqueEntity` declara UNIQUE(movimento_id) e UNIQUE parcial(divergencia_id) quando não NULL; aprovação exige movimento confirmado, tipo compatível com sinal do delta, quantidade absoluta exacta, divergência ainda não resolvida e actor/autorização registados.
+- A transacção de aplicação confirma o movimento `ajuste_pos`/`ajuste_neg`, altera ajuste para aprovado, divergência para resolvida e grava auditoria; qualquer falha faz rollback integral.
+- O movimento de ajuste recebe a sua própria `sequencia_livro` posterior aos movimentos já confirmados; a query de saldo soma o evento delta no livro corrente, nunca troca o saldo pelo snapshot da contagem.
+- Fecho da sessão captura `corte_final_sequencia` e rejeita estados pendentes. Sessão fechada, contagens validadas e ajustes aprovados são imutáveis; não implementar reabertura mutável na V1.0.
+- `data_operacao`, `created_at` e `contado_em` são para apresentação/auditoria; não substituem sequência na ordenação contabilística local.
+- Migrações que introduzam sequências não devem inventar ordem exacta a partir de timestamps empatados ou relógios de dispositivos. Para histórico legado, atribuir sequência determinística apenas quando a ordem puder ser comprovada; caso contrário, marcar a base/registos para reconciliação e não declarar corte histórico exacto.
