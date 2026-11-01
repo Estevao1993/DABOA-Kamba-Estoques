@@ -38,8 +38,9 @@ Garantias:
 - validar produto, quantidade, local, apresentação e conversão
 - normalizar para unidade-base
 - inserir registo em `movimentos_estoque`
-- inserir registos em `movimento_linhas`
-- atualizar estado do lote quando aplicável
+- inserir registos em `movimento_linhas` com origem NULL e destino obrigatório
+- validar que a localização de destino está activa e pertence ao escopo do produto/estabelecimento
+- actualizar estado do lote quando aplicável
 - registrar auditoria
 
 ## 6.5 Operação crítica: confirmação de saída
@@ -47,7 +48,8 @@ Garantias:
 - validar saldo suficiente quando a regra exigir
 - bloquear a operação se houver lote vencido sem exceção autorizada
 - inserir registo em `movimentos_estoque`
-- inserir registos em `movimento_linhas`
+- inserir registos em `movimento_linhas` com origem obrigatória e destino NULL
+- validar localização activa, lote e saldo conforme política
 - se a operação falhar, cancelar a transação inteira
 
 ## 6.6 Operação crítica: perda ou desperdício
@@ -69,6 +71,8 @@ Fluxo:
 4. ligar os dois movimentos ao mesmo `transferencia_id`
 5. registar `transferencia_etapas` para pedido, expedição, trânsito e recepção
 6. manter o estado da transferência até recepção confirmada
+7. na recepção, confirmar que a saída e entrada são os dois movimentos apontados pelo agregado, com o mesmo produto, lote e quantidade-base; exigir destino diferente da origem
+8. se houver falta, excesso, lote divergente ou destino divergente, não confirmar a recepção integral: registar divergência e encaminhar para ajuste autorizado
 
 Recomendação:
 
@@ -93,11 +97,15 @@ A reversão não substitui o movimento original. A proposta usa duas camadas:
 Fluxo sugerido:
 
 - criar movimento de compensação com `tipo_movimento='reversao'`
+- para cada linha original, criar linha compensatória com mesmo produto, lote, quantidade-base e apresentação/conversão, invertendo exactamente origem e destino
 - registrar `revertes_movimento` com `movimento_original_id`, `movimento_reversao_id`, `tipo_reversao`, motivo e responsável
+- se não for possível associar inequivocamente as linhas originais às compensatórias, bloquear a confirmação; não inferir correspondências
 - bloquear reversão parcial por omissão
 - reportar dependências em `movimento_dependencias`
 
 ## 6.10 Operação crítica: fecho de inventário
+
+A contagem permanece em `inventario_sessao` e `inventario_contagem`; não deve gerar directamente um movimento `inventario` com impacto no saldo. Após revisão, uma diferença positiva gera `ajuste_pos` com localização de destino; uma diferença negativa gera `ajuste_neg` com localização de origem. O ajuste preserva a sessão, a contagem e a divergência que lhe deram origem.
 
 - congelar `inventario_sessao`
 - registrar `corte_inicial` e `corte_final`
