@@ -248,3 +248,8 @@ Foi executado um protótipo isolado em SQLite 3.46.1, em memória, para validar 
 - fechar sessão com contagem pendente ou divergência aberta/em revisão → rejeitado.
 - sessão fechada, contagem validada ou ajuste aprovado alterado/apagado → rejeitado.
 - sequência local de uma base não é comparada com sequência de outra instalação.
+
+
+### Evidência de protótipo isolado — inventário temporal
+
+Foi executado um protótipo mínimo em SQLite 3.46.1, em memória, para validar sequência local, watermark da sessão, snapshot esperado por linha, fórmula da diferença, movimento posterior à contagem, aplicação do delta ao saldo corrente, unicidade de divergência/ajuste, sinal e quantidade do ajuste, imutabilidade e rollback multi-tabela. Resultado: **17/17 verificações passaram**. O caso principal iniciou com saldo 13, registou contagem física 11 (delta -2), lançou depois uma saída de 2 unidades e aplicou o ajuste -2; o saldo final foi 9, preservando a saída posterior. Isto valida apenas um protótipo SQL mínimo, não o schema completo, Room/Android, migrações ou CI.
