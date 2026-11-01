@@ -82,6 +82,10 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 ### Relacionamentos
 
 - `CHECK((apresentacao_id IS NULL AND conversao_id IS NULL) OR (apresentacao_id IS NOT NULL AND conversao_id IS NOT NULL))` em `movimento_linhas`
+- A identidade lógica única de `movimento_linhas` é `(movimento_id, produto_id, lote_id, localizacao_origem_id, localizacao_destino_id, apresentacao_id, conversao_id)`; todos os componentes são comparados também quando NULL.
+- Não usar `UNIQUE` simples sobre esta combinação para garantir unicidade NULL-safe: no SQLite, NULLs são considerados distintos em constraints e índices UNIQUE.
+- Criar trigger `BEFORE INSERT` e trigger `BEFORE UPDATE OF movimento_id, produto_id, lote_id, localizacao_origem_id, localizacao_destino_id, apresentacao_id, conversao_id`; ambos procuram outra linha com igualdade NULL-safe (`coluna_existente IS NEW.coluna`) em todos os sete componentes e abortam com `RAISE(ABORT, 'movimento_linha_duplicada')` se houver correspondência.
+- No trigger de UPDATE, excluir a própria linha usando `id <> NEW.id`; a verificação deve abranger qualquer outra linha, independentemente do seu estado, para não permitir duplicação por alteração posterior.
 - `UNIQUE(produto_id, id)` em `apresentacoes_produto`, para suportar a FK composta de propriedade do produto
 - `UNIQUE(produto_id, apresentacao_id, id)` em `conversoes_produto`, para suportar a FK composta de propriedade do produto
 - FK composta `conversoes_produto(produto_id, apresentacao_id) -> apresentacoes_produto(produto_id, id)`
