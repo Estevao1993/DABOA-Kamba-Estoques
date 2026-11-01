@@ -730,5 +730,6 @@ A relação `movimento_dependencias` com `tipo_relacao='saldo'` é criada no mom
 - FKs: `evento_existente_id -> offline_eventos.id`, `resolvido_por -> usuarios.id`.
 - UNIQUE: `(evento_existente_id, external_id_recebido, envelope_sha256_recebido)` para não duplicar o mesmo conflito recebido.
 - CHECK: `estado IN ('aberto','resolvido','descartado')`; `sequencia_local_recebida > 0`.
+- CHECK: estado `aberto` exige `resolvido_por` e `resolvido_em` NULL; `resolvido`/`descartado` exigem ambos preenchidos.
 - Regra: payload/envelope recebido é append-only; apenas estado/resolução podem mudar com actor, instante e auditoria. O conflito nunca aplica stock nem altera o ack original. Campos de conteúdo do conflito e evento processado são imutáveis; evento e conflito não podem ser apagados.
 - Índices: `(evento_existente_id)`, `(estado)`, `(dispositivo_id_recebido, sequencia_local_recebida)`.
