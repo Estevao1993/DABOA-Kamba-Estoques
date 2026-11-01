@@ -19,7 +19,9 @@ Importante: continua a ser documentação técnica e não implementação. Não 
 
 - Base tecnológica aprovada: Android nativo, Kotlin, Jetpack Compose, SQLite/Room
 - Modelo lógico de unidades/apresentações/conversões: consolidado e documentado
-- Esquema físico global: proposta técnica em revisão documental, com correções da segunda revisão
+- Baseline funcional PO-01 a PO-13: consolidada documentalmente
+- Room v4: fundação de autenticação/categorias/sectores/produtos observada em branch de desenvolvimento
+- Esquema físico global: candidato em consolidação, ainda NÃO APROVADO
 - Sem implementação no código da main
 
 ## Índice
@@ -133,9 +135,9 @@ Cada evento offline tem identificador de idempotência estável, hash do payload
 O livro local recebe `sequencia_livro` monotónica e imutável no instante de confirmação de cada movimento. Datas de dispositivo (`data_operacao`, `created_at`, `source_clock`) são metadados e não definem a ordem do saldo. A sessão regista o watermark no início e no fecho; cada linha de contagem guarda a sequência exacta em que a quantidade física foi registada e o saldo esperado calculado até esse ponto. A divergência é `contada − esperada`. O ajuste aprovado lança apenas esse delta no saldo corrente, sem substituir o saldo pelo snapshot antigo; movimentos ocorridos depois da contagem permanecem preservados.
 
 
-### Lotes obrigatórios, validade e FEFO (proposta V1.0)
+### Lotes obrigatórios, validade e FEFO (baseline operacional V1.0)
 
-`produtos.exige_lote` controla novas operações: quando activo, toda a nova entrada, saída, transferência, abertura de stock e contagem exige `lote_id`; reversões históricas reproduzem o lote original e não são bloqueadas por alteração posterior desta configuração. A validade é inclusiva até ao fim da data `data_validade`; considera-se vencido quando a data de confirmação local é posterior à data de validade. FEFO é a sugestão/ordem padrão: lotes elegíveis com validade mais próxima primeiro, sem validade depois dos datados, desempate FIFO pela primeira sequência positiva do livro e, por fim, ID estável. Escolha manual fora da ordem exige autorização específica, motivo e auditoria. Lotes vencidos, bloqueados ou fechados não podem sair por operação normal nem transferência; perdas, desperdícios, ajustes negativos e reversões continuam permitidos para preservar rastreabilidade. A regra usa relógio local no modo offline e não constitui prova temporal inviolável.
+`produtos.exige_lote` controla novas operações: quando activo, toda a nova entrada, saída, transferência, abertura de stock e contagem exige `lote_id`; reversões históricas reproduzem o lote original e não são bloqueadas por alteração posterior desta configuração. A validade é inclusiva até ao fim da data `data_validade`; considera-se vencido quando a data de confirmação local é posterior à data de validade. FEFO é a sugestão/ordem padrão: lotes elegíveis com validade mais próxima primeiro, sem validade depois dos datados, desempate FIFO pela primeira sequência positiva do livro e, por fim, ID estável. Escolha manual fora da ordem FEFO, quando o lote permanece elegível e não vencido, exige autorização específica, motivo e auditoria. Lotes vencidos, bloqueados ou fechados não podem sair por operação normal nem transferência; não existe override genérico para lote vencido na V1.0. Perdas, desperdícios e reversões obedecem à política de saldo não negativo e às respectivas autorizações. A regra usa relógio local no modo offline e não constitui prova temporal inviolável.
 
 
 ### Idempotência e fila offline
@@ -149,3 +151,8 @@ O livro local recebe `sequencia_livro` monotónica e imutável no instante de co
 - Permissões: atribuições explícitas por capacidade e escopo de estabelecimento, com restrição opcional a armazém/sector; fail-closed; negação explícita prevalece sobre qualquer concessão; nenhuma capacidade crítica é implícita pelo perfil Administrador.
 - Segunda aprovação: autoaprovação desactivada; separação de funções para operações críticas definidas no fecho PO-03 a PO-05; limites numéricos não são inventados e automações dependentes permanecem desactivadas enquanto não configuradas.
 - A estrutura física tem de garantir correspondência única entre item de abertura positivo e linha saldo_inicial, e a confirmação de sessão/itens/movimentos/vínculos/auditoria ocorre atomicamente.
+
+
+## Estado de aprovação e baseline de código
+
+A baseline funcional PO-01 a PO-13 está consolidada nos documentos de fecho A–D, PO-03 a PO-05 e E–M. A fundação Room v4 foi observada na branch feat/fase-02-categorias, mas não contém o modelo físico global. Este documento continua a ser proposta técnica: o esquema físico permanece NÃO APROVADO até revisão integrada e aprovação formal.
