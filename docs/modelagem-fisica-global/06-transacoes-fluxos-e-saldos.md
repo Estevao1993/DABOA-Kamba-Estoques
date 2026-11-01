@@ -146,10 +146,16 @@ A contagem permanece em `inventario_sessao` e `inventario_contagem`; não deve g
 - `ON DELETE RESTRICT` ou equivalente
 - registos históricos nunca apagados sem registo explícito
 
-### Idempotência
+### Idempotência e eventos offline
 
-- `external_id` e `reference_key` devem impedir duplicação
-- mesma chamada repetida não deve criar múltiplos eventos equivalentes
+- `offline_eventos.external_id` identifica a tentativa lógica e permanece igual em todas as repetições; `payload_sha256` deve coincidir.
+- mesma chave e mesmo hash devolvem o resultado anterior; mesma chave e hash diferente vai para `suspeito` sem aplicar efeitos.
+- `referencia_externa` é metadado de origem, não idempotency key; não deduplicar apenas por esse campo.
+- cada instalação mantém `dispositivo_id` e `sequencia_local` monotónica; processar em ordem dentro do dispositivo, sem inferir ordem global a partir do relógio.
+- alterações locais de negócio e inserção do evento de sincronização são uma única transacção Room.
+- worker usa lease exclusiva, tentativas e backoff; lease expirada pode ser recuperada sem duplicar efeitos.
+- sincronização remota futura exige o mesmo contrato idempotente no servidor; resposta perdida deve poder ser repetida com a mesma chave/hash e devolver o resultado já aceite.
+- movimentos confirmados não podem ser actualizados/apagados por replay; usar reversão/ajuste explícito.
 
 ### Recuperação após falha
 
@@ -198,3 +204,8 @@ Antes de reverter, ambas as pernas devem estar sem dependências `saldo` activas
 ### Formação de dependências de saldo
 
 Ao confirmar um movimento normal (não `reversao`), a mesma transacção procura movimentos já confirmados com intersecção em pelo menos um balde de stock: mesmo produto, lote comparado com `IS` e mesma localização efectiva (origem ou destino). Para cada cabeçalho anterior que intersecte qualquer linha nova, regista uma relação `movimento_dependencias` de tipo `saldo` e estado `ativa`. A política é deliberadamente conservadora: basta uma intersecção para bloquear a reversão do cabeçalho anterior. Quando um movimento dependente é integralmente revertido, as relações em que ele é `movimento_dependente_id` passam a `resolvida`. Assim, a reversão avança do evento mais recente para o mais antigo, sem cascata.
+
+
+### Ordem e conflitos entre dispositivos
+
+A sequência local só é comparável dentro do mesmo `dispositivo_id`. Eventos de dispositivos diferentes podem chegar fora de ordem; o serviço remoto futuro deve atribuir ordem de aceitação e validar o saldo corrente na transacção do servidor. Se o movimento ficar inválido por concorrência ou saldo insuficiente, marcar como `suspeito` para reconciliação; nunca sobrescrever com last-write-wins. O transporte/servidor de sincronização não é declarado implementado nesta fase.
