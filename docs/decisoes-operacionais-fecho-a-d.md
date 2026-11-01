@@ -11,10 +11,10 @@
 
 ### A.1. Conceito e âmbito
 1. O estoque inicial é uma operação de **abertura controlada**, distinta de uma entrada normal.
-2. A abertura é organizada numa **sessão de carga inicial** que pode conter várias linhas de produto e setor; cada linha identifica produto, setor, unidade-base, quantidade e, quando o produto exigir rastreio, lote.
+2. A abertura é organizada numa **sessão de carga inicial** que pode conter várias linhas de produto e localização; cada linha positiva identifica produto, localização física, unidade-base, quantidade e, quando o produto exigir rastreio, lote. O sector é um agrupamento opcional da sessão/localização e não substitui a localização física.
 3. Uma sessão tem os estados conceptuais **Rascunho**, **Confirmada** ou **Cancelada**. Linhas de rascunho podem ser revistas ou removidas antes da confirmação. Cancelar um rascunho não cria movimentos contabilísticos.
 4. A confirmação da sessão valida e aplica todas as linhas numa única operação atómica. Ou todas as linhas válidas são confirmadas, ou nenhuma é aplicada. Uma sessão confirmada não pode ser confirmada novamente.
-5. A quantidade inicial deve ser maior ou igual a zero. Zero pode ser omitido na carga se não houver necessidade operacional de documentar explicitamente um saldo zero; se for registado, não cria saldo positivo. Quantidades negativas não são uma forma válida de abertura.
+5. A quantidade inicial deve ser estritamente positiva em cada linha contabilística. Linhas com quantidade zero são rejeitadas e devem ser omitidas; não criam movimento. Quantidades negativas não são uma forma válida de abertura.
 6. O registo exige responsável, instante, referência identificável da sessão e origem/motivo da carga. A quantidade é expressa na unidade-base do produto.
 7. É proibida a duplicação silenciosa de abertura para o mesmo âmbito: produto + setor e, quando aplicável, lote. O sistema deve bloquear duplicação e indicar a abertura existente. A identidade técnica final da restrição será definida na modelagem física.
 8. Se a abertura já foi confirmada e faltar stock ou existir erro, não se reabre nem se repete a abertura para corrigir o saldo. Regista-se uma entrada, ajuste autorizado ou evento compensatório apropriado, com motivo e referência à abertura original.
@@ -22,7 +22,7 @@
 10. Uma carga inicial dividida por etapas continua a ser uma única sessão de rascunho até estar completa e confirmada. Não se aplicam etapas parciais confirmadas; se a operação real já começou e é necessário acrescentar stock, usa-se entrada normal rastreável.
 
 ### A.2. Regras de integridade
-- A confirmação revalida produto ativo, setor válido, unidade-base, regras de lote/validade aplicáveis, quantidades e duplicações.
+- A confirmação revalida produto activo e pertencente ao estabelecimento, localização activa pertencente ao armazém da sessão (e ao sector da sessão, quando definido), unidade-base, regras de lote/validade aplicáveis, quantidades positivas e duplicações.
 - A abertura e os seus movimentos contabilísticos são confirmados na mesma transação local.
 - Não se escreve um saldo manualmente no cadastro do produto. O saldo decorre dos eventos válidos confirmados; qualquer projeção/cache futura terá de ser reconciliável com o histórico.
 - A abertura não autoriza saldo negativo, nem substitui contagem, conferência ou ajuste.
@@ -149,3 +149,21 @@ Para não fingir uma precisão que ainda não existe, continuam fora do fecho A�
 - **C — Fechado:** rascunho/cancelamento, imutabilidade, compensação, transferências atómicas e revisão de dependências definidos.
 - **D — Fechado ao nível conceptual:** entidades, relações e invariantes consolidados; o esquema físico continua a exigir modelagem e gate próprios.
 - **Implementação/testes/homologação:** não executados nem declarados por este documento.
+
+
+### B.4. Escopo e precedência das permissões — PO-04
+
+- Cada atribuição de permissão tem escopo explícito de estabelecimento e, quando aplicável, de armazém e/ou sector.
+- Uma operação só é autorizada quando o actor activo tem a capacidade necessária e o escopo da atribuição cobre integralmente o recurso-alvo.
+- Concessões directas e por perfil podem somar capacidades; uma negação explícita aplicável prevalece sempre sobre qualquer concessão positiva.
+- A ausência de atribuição específica nunca alarga o escopo. Não existe acesso global implícito nem poderes críticos automáticos para Administrador.
+- A autorização é reavaliada dentro da transacção imediatamente antes da confirmação. Falta de prova do escopo ou conflito não resolvido implica negação.
+- Alterações de permissões são auditadas com actor, alvo, escopo, capacidade, valor anterior/novo, motivo e instante.
+
+### B.5. Critérios de segunda aprovação — PO-05
+
+- Autoaprovação permanece desactivada; solicitante e aprovador são sempre pessoas distintas nos pedidos protegidos.
+- Segunda aprovação é exigida para divergência suspeita/recorrente, ajuste acima de limite operacional configurado, ajuste que afecte conferência encerrada, reversão com dependências ou risco de saldo negativo, operação marcada para revisão reforçada, alteração de permissões privilegiadas e restauro de backup.
+- Não se fixa limite numérico universal. Enquanto o parâmetro ou critério não estiver definido e validado, a automação dependente permanece desactivada e o caso é encaminhado para revisão.
+- O pedido congela o payload relevante; qualquer alteração material invalida a aprovação. Pedido pendente não altera stock nem permissões.
+- Não existe bypass de emergência ou autoaprovação administrativa na V1.0.
