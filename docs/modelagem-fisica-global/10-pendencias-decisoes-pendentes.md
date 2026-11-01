@@ -70,7 +70,9 @@ As decisões abaixo fecham ambiguidades técnicas/documentais ao abrigo da deleg
 - `sequencia_local` é por instalação e não define ordem global entre dispositivos; `sequencia_livro` é outra sequência, apenas local à base.
 - Sincronização remota e deduplicação no servidor não estão implementadas; este contrato é especificação documental.
 
-## 10.2 Pendências que continuam abertas
+## 10.2 Registo histórico de pendências — estado superado em 2026-11-01
+
+Os achados AUD-GLOBAL-AUTH-07, AUTH-SCOPE-08 e SOD-10 abaixo foram superados pelos fechos PO-03 a PO-05; as pendências actuais estão exclusivamente na secção 10.8. Os restantes achados de backup/migração/auditoria mantêm-se como requisitos técnicos ou gates de implementação, não como decisões de produto em aberto.
 
 1. Fechar a semântica de permissões (negação, precedência entre atribuição directa/perfis e conflitos) e o âmbito por estabelecimento/armazém/sector.
 2. Aprovar a revisão funcional de lotes, validade, FEFO e excepções/override.
@@ -122,7 +124,9 @@ As decisões abaixo fecham ambiguidades técnicas/documentais ao abrigo da deleg
 - **Decisão reservada ao Product Owner:** definir operações que exigem segunda aprovação, limites, excepções de emergência e protecção do último administrador.
 - **Estado:** pendente de decisão funcional.
 
-## 10.3 Recomendações técnicas ainda não aprovadas
+## 10.3 Recomendações e achados históricos — prevalência da baseline consolidada
+
+As recomendações desta secção foram incorporadas, limitadas ou bloqueadas pelos fechos A–D, PO-03 a PO-05 e E–M. Não devem ser interpretadas como decisões ainda pendentes; consultar a secção 10.8 para o estado vigente.
 
 ### Permissões e aprovações
 
@@ -187,7 +191,7 @@ As decisões abaixo fecham ambiguidades técnicas/documentais ao abrigo da deleg
 
 
 
-## 10.4 Conclusão da fase documental
+## 10.4 Conclusão da fase documental — registo histórico
 
 As decisões técnicas acima estão registadas por delegação explícita do Product Owner. A proposta física continua **NÃO APROVADA**, sujeita a revisão independente, validação de coerência integral e aprovação formal do Product Owner.
 
@@ -318,7 +322,7 @@ Esta matriz foi criada como pacote de recomendações. O estado vigente está co
 | PO-03 | Abertura e localização | Exigir localização válida para todo item de abertura com quantidade positiva; não criar stock positivo não alocado. Itens com quantidade zero não geram movimento e devem ser omitidos/rejeitados na sessão. | Exige uma localização operacional explícita de não alocado e regras de contagem/transferência próprias. |
 | PO-04 | Permissões e âmbito | Permissões atribuídas por estabelecimento e, quando necessário, armazém/sector; autorização fail-closed; negação explícita prevalece; concessões directas não ultrapassam uma negação; perfil admin não concede poderes críticos implicitamente. | Exige semântica alternativa formal e migração/estrutura de escopo antes da implementação. |
 | PO-05 | Segunda aprovação | Exigir actor diferente do solicitante para ajustes críticos, reversões, alterações de permissões e restauração; sem autoaprovação nem bypass de emergência na V1.0. | Exige definição de excepções, limites, recuperação de último administrador e auditoria reforçada. |
-| PO-06 | Lotes, validade e FEFO | Adoptar a baseline E–M: lote obrigatório onde exige_lote=1; validade inclusiva; FEFO como sugestão; sem override genérico para lote vencido na V1.0. | Sem aprovação, a obrigatoriedade e o algoritmo de saída permanecem apenas proposta técnica. |
+| PO-06 | Lotes, validade e FEFO | Adoptar a baseline E–M: lote obrigatório onde exige_lote=1; validade inclusiva; FEFO como sugestão; sem override genérico para lote vencido na V1.0. | A obrigatoriedade e o algoritmo FEFO estão fechados na baseline E–M; a implementação e os testes reais permanecem pendentes. |
 | PO-07 | Custos e valorização | Excluir custo, margem e valorização financeira do escopo V1.0; manter apenas quantidades e movimentos físicos. | Se incluídos, exige custo histórico imutável, moeda, método de valorização e snapshots por movimento antes de fechar o modelo. |
 | PO-08 | Precisão quantitativa | Manter máximo de 3 casas decimais e rejeitar valores que excedam a escala; sem excepções na V1.0. | Excepções exigem política por unidade/categoria e revisão de armazenamento, conversões, arredondamento e relatórios. |
 | PO-09 | Backup e recuperação | Backup manual exportável por destino escolhido pelo utilizador (SAF), mais cópia local de segurança; não prometer cloud nem sincronização. Definir encriptação e recuperação de chave antes de fixar o formato final. | Escolher backup automático, cloud ou restauro entre dispositivos altera segurança, custos, chaves e operação offline. |
