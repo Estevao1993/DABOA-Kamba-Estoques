@@ -83,3 +83,5 @@ A proposta incorpora a decisão técnica de propriedade e escopo operacional e a
 - reversões V1.0 integrais com correspondência 1:1 por linha (`reversao_linhas`), dependências de saldo e reversão atómica das duas pernas de transferência
 
 - inventário temporal: sequência local imutável do livro, snapshot esperado por linha de contagem e ajuste por delta sobre o saldo corrente
+
+- lotes: obrigatoriedade por produto, validade inclusiva, bloqueio de saída vencida e sugestão FEFO com override auditado
