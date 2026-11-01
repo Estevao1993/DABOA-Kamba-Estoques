@@ -63,6 +63,7 @@ O ERD estrutura a base em cinco grupos principais:
 - `usuarios` N:N `permissoes` via `usuario_permissoes`, com escopo de estabelecimento/armazém/sector
 - `usuarios` 1:N `aprovacoes_operacao` como solicitante
 - `usuarios` 0..N `aprovacoes_operacao` como aprovador
+- `aprovacoes_operacao` 0..N `auditoria_eventos` via aprovacao_id; eventos de auditoria mantêm correlation_id/operacao_id para agrupar o ciclo completo
 - `estabelecimentos` 1:N `usuario_permissoes` e `aprovacoes_operacao`; `armazens`/`sectores` restringem o escopo quando preenchidos
 
 ## 4.3 Diagrama textual do ERD
