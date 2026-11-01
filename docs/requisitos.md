@@ -78,3 +78,20 @@ O proprietário aceitou as direções gerais de engenharia registadas em `docs/d
 **Continuam pendentes:** matriz operacional final de permissões; ciclo de fecho/reabertura da conferência; regras de divergências não resolvidas; produtos que exigem lote obrigatório e exceções de produto vencido; movimentos dependentes e autoridade de fecho da investigação; granularidade por setor/produto/lote; filtros/permissões/destino de relatórios; formato/proteção/destino/retenção do backup; exceções reais de precisão superior; e aprovação da arquitetura técnica.
 
 **Estado:** requisitos ainda em consolidação preliminar; esta aceitação não significa implementação, teste, homologação ou autorização para criar modelo/base física ou código.
+
+
+## Reconciliação normativa dos requisitos — 2026-11-01
+
+Este aditamento prevalece sobre frases anteriores que ainda descrevam como não decididas direcções entretanto aceites. O âmbito funcional continua preliminar e não equivale a implementação ou homologação.
+
+- **Unidades e conversões:** direcção consolidada: unidade-base explícita por produto; inteiros para contáveis; até três casas decimais para mensuráveis; conversões explícitas, exactas, directas e versionadas. Precisão excedente é rejeitada sem arredondamento silencioso. Ver política e modelo lógico correspondentes.
+- **Saldo negativo:** regra diferenciada documentalmente seleccionada; saídas e ocorrências reais de perda/extravio/desperdício podem gerar saldo negativo com alerta; transferências normais exigem saldo suficiente; a contagem não ajusta saldo.
+- **Movimentos:** cancelamento antes da confirmação; depois da confirmação, compensação auditável ligada ao original; transferências e reversões de transferência atómicas; dependências vão para revisão controlada; reversão parcial desactivada por omissão.
+- **Conferência:** corte explícito, resultado separado do estado, contagem sem ajuste automático; regularização separada, autorizada e justificada, após revalidar movimentos posteriores e aplicar o delta ao saldo corrente.
+- **Lotes/validade:** rastreio configurável por produto; FEFO é sugestão; bloqueio padrão de saída/venda normal de lote vencido; alertas configuráveis e excepções explícitas/autorizadas/auditáveis.
+- **Permissões:** padrão mínimo A–D definido; poderes críticos explícitos; autoaprovação não activa por omissão.
+- **Divergências:** contagem, investigação/validação e ajuste são eventos distintos; a regularização não é automática.
+
+**Pendências que permanecem:** matriz detalhada por acção e autoridade de fecho/reabertura; produtos com lote obrigatório e prazos de alerta; excepções de lote vencido; reversões com dependências; relógio offline; campos e regras de correcção de produtos; contrato de backup/restauro; filtros/permissões/destino dos relatórios; excepções reais de precisão; aprovação do esquema físico e testes.
+
+Room/SQLite como tecnologia-base foi aprovado em 2026-10-25. O esquema físico global continua por modelar e aprovar. Estes requisitos não provam que as funcionalidades estejam implementadas, testadas ou homologadas.
