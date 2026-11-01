@@ -104,7 +104,7 @@ As ambiguidades e regras técnicas de escopo abaixo foram resolvidas pelo arquit
 
 ## 10.4 Conclusão da fase documental
 
-As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02, DEC-FIS-SCOPE-03, DEC-FIS-UNIQUE-04, DEC-FIS-REVERSAL-01, DEC-FIS-INVENTORY-02 e DEC-FIS-LOT-03 estão registadas por delegação explícita do Product Owner. A proposta física continua sujeita a revisão independente, validação de coerência integral e aprovação formal do Product Owner. Foi validado um protótipo SQL isolado para a regra de reversão (21/21 verificações), outro para inventário temporal/aplicação de delta (17/17) e um terceiro para correspondência da linha de ajuste (9/9). São protótipos mínimos; não constituem implementação, migração real, teste instrumentado Room/Android ou homologação.
+As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02, DEC-FIS-SCOPE-03, DEC-FIS-UNIQUE-04, DEC-FIS-REVERSAL-01, DEC-FIS-INVENTORY-02 e DEC-FIS-LOT-03 estão registadas por delegação explícita do Product Owner. A proposta física continua sujeita a revisão independente, validação de coerência integral e aprovação formal do Product Owner. Foi validado um protótipo SQL isolado para a regra de reversão (21/21 verificações), outro para inventário temporal/aplicação de delta (17/17) e um terceiro para correspondência da linha de ajuste (9/9) e um quarto para lote obrigatório/validade/FEFO (9/9). São protótipos mínimos; não constituem implementação, migração real, teste instrumentado Room/Android ou homologação.
 
 
 
