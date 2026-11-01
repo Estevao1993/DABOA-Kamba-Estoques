@@ -51,15 +51,15 @@ As decisões abaixo fecham ambiguidades técnicas/documentais ao abrigo da deleg
 - Fecho exige contagens e divergências em estados finais. Sessão fechada não é reaberta para alterar histórico; nova contagem exige nova sessão.
 - Sequência só ordena a base local; não representa ordem global entre dispositivos offline.
 
-### DEC-FIS-LOT-03 — Lote obrigatório, validade e FEFO (proposta técnica)
+### DEC-FIS-LOT-03 — Lote obrigatório, validade e FEFO (baseline V1.0)
 
 - `exige_lote=1` torna o lote obrigatório nas novas operações de stock, abertura e inventário; reversão histórica preserva o lote original.
 - Activar a obrigatoriedade é bloqueado enquanto existir saldo positivo sem lote.
 - Validade é inclusiva até ao fim de `data_validade`; bloqueio ocorre quando a data local de confirmação for posterior.
 - FEFO ordena por validade ascendente, lotes sem validade no fim, desempate FIFO pela primeira sequência positiva e ID.
-- Saída/transferência normal de lote vencido, bloqueado ou fechado é bloqueada; excepção só para vencido e sempre autorizada/auditada. Perda, desperdício, ajustes positivos/negativos e reversão continuam possíveis.
+- Saída/transferência normal de lote vencido, bloqueado ou fechado é bloqueada. Não existe override genérico para lote vencido na V1.0. Perda, desperdício, ajustes autorizados e reversão continuam possíveis conforme as respectivas políticas.
 - A data local é uma limitação offline, não uma fonte de tempo inviolável.
-- A proposta técnica fica sinalizada para revisão funcional do Product Owner; não aprova o modelo global.
+- A baseline funcional foi adoptada por delegação do Product Owner no fecho operacional E–M; a representação física continua sujeita à revisão do modelo global.
 
 ### DEC-FIS-OFFLINE-04 — Envelope idempotente e fila ordenada por instalação
 
@@ -356,3 +356,28 @@ Esta matriz agrupa as pendências dispersas numa sequência de decisões de prod
 5. **Preparação técnica:** PO-13 (legado/migrações), seguida da consolidação final do schema.
 
 **Gate de aprovação:** só depois destas decisões serem respondidas, incorporadas nos documentos afectados e verificadas em conjunto será preparada a versão candidata do modelo físico para aprovação formal. Até lá, o modelo permanece **NÃO APROVADO** e a implementação física global não deve começar.
+
+
+## 10.5 Estado consolidado das decisões PO-01 a PO-13 — 2026-11-01
+
+As listas de pendências e estados de auditoria anteriores neste documento são registos históricos. Para o estado vigente, prevalecem os fechos documentais abaixo, adoptados pelo Coordenador Técnico Principal ao abrigo da delegação expressa do Product Owner:
+
+| Decisão | Estado vigente | Registo de prevalência |
+|---|---|---|
+| PO-01 — offline/dispositivo | FECHADA | Secção PO-01 deste conjunto documental e modelo global: uma instalação/base operacional num dispositivo de cada vez; sem sincronização multi-dispositivo na V1.0. |
+| PO-02 — stock em trânsito | FECHADA funcionalmente | Secção PO-02 do modelo global e fecho operacional A–D: custódia em trânsito no mesmo livro; detalhe físico e tratamento de diferenças continuam na modelagem. |
+| PO-03 — abertura/localização | FECHADA | docs/decisoes-operacionais-fecho-po03-po05.md: cada quantidade positiva exige localização válida; zero é rejeitado como linha contabilística. |
+| PO-04 — permissões/escopo | FECHADA | Mesmo documento: escopo por estabelecimento e, quando aplicável, armazém/sector; negação explícita prevalece; fail-closed. |
+| PO-05 — segunda aprovação | FECHADA como política de risco | Mesmo documento e fecho A–D: autoaprovação desactivada; segunda aprovação nos casos críticos enumerados; limites numéricos não inventados e automações dependentes bloqueadas. |
+| PO-06 — lotes/validade/FEFO | FECHADA | docs/decisoes-operacionais-fecho-e-m.md: lote conforme configuração, validade inclusiva, FEFO sugestivo e sem override genérico de vencido na V1.0. |
+| PO-07 — custos/valorização | FECHADA | Excluídos da V1.0; sem custos, margens ou valorização financeira. |
+| PO-08 — precisão | FECHADA | Máximo de três casas decimais, INTEGER escalado por 1000 e rejeição sem arredondamento silencioso. |
+| PO-09 — backup/restauro | FECHADA como contrato parcial de segurança | Backup manual exportável SAF e cópia local; staging, hash e validações. Cifragem/recuperação de chave e formato final bloqueiam implementação. |
+| PO-10 — retenção | FECHADA como regra mínima | Nunca apagar automaticamente a última cópia válida; retenção/rotação detalhada permanece limitada ao que está definido no fecho E–M. |
+| PO-11 — produtos/histórico | FECHADA | Produtos com histórico não são apagados fisicamente; desactivação preserva histórico e snapshots. |
+| PO-12 — cancelamentos/transições | FECHADA | Cancelar antes dos efeitos confirmados; depois, usar recepção/rejeição/reversão compensatória conforme etapa, sempre auditável. |
+| PO-13 — legado/migrações | FECHADA | Órfãos, duplicados ou ordem temporal ambígua bloqueiam migração; nunca corrigir ou descartar silenciosamente. |
+
+**Pendências técnicas reais remanescentes (não reabrir PO-01 a PO-13):** (1) concluir a representação física do balde de trânsito e estados/efeitos de expedição, recepção, rejeição e devolução; (2) fechar cifragem, gestão/recuperação de chave e formato final do backup antes de implementar backup/restauro; (3) definir valores/limites operacionais para automações de segunda aprovação e alertas, mantendo-as desactivadas até configuração; (4) produzir o esquema físico candidato com entidades, FKs compostas, constraints, índices, triggers, transacções e migrações Room; (5) mapear cada requisito para teste executável e executar testes instrumentados na implementação; (6) reconciliar as branches de código antes de qualquer integração.
+
+A proposta física global continua **NÃO APROVADA** até revisão integrada e aprovação formal própria. Os fechos acima não declaram implementação, testes, build ou homologação.
