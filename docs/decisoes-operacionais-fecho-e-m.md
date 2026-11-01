@@ -121,3 +121,17 @@ Estas pendências não impedem a modelagem física base desde que as capacidades
 ## 3. Estado de conclusão
 
 As decisões E–M ficam fechadas como baseline técnica documental da V1.0 por delegação do Product Owner. O esquema físico continua **NÃO APROVADO** até ser produzido, reconciliado com as branches de código, revisto e submetido ao gate próprio. Não houve alteração de código, execução de testes, build, APK, merge ou release.
+
+
+## N. Representação física do stock em trânsito — DEC-FIS-TRANSIT-03 — DECIDIDO
+
+1. Cada estabelecimento terá um armazém lógico de sistema, único e protegido, com tipo_armazem = transito_sistema. Não é um armazém físico nem aparece como destino normal de operações do utilizador.
+2. Cada transferência cria uma localização lógica exclusiva de custódia dentro desse armazém, tipo_localizacao = transito_transferencia, is_system_managed = 1 e sem sector. A localização fica ligada à transferência e não pode ser editada, desactivada ou reutilizada por utilizadores.
+3. A expedição confirmada cria linhas de movimento da localização física de origem para a localização lógica exclusiva da transferência. A recepção confirmada cria linhas da mesma localização de trânsito para a localização física de destino. As duas pernas permanecem ligadas pelo mesmo transferencia_id e no mesmo livro de movimentos.
+4. A localização de trânsito é um balde de custódia do livro, não stock disponível em armazém físico. Consultas de disponibilidade física excluem esse balde; relatórios mostram-no separadamente como stock em trânsito.
+5. Uma transferência V1.0 é integral: recepção parcial não confirma. Se houver divergência de quantidade, lote, dano, rejeição ou destino, a recepção fica bloqueada e a transferência permanece sob custódia em trânsito até resolução explícita e auditada. Não creditar destino nem baixar trânsito silenciosamente.
+6. Cancelamento só antes da expedição. Depois da expedição, não cancelar o efeito; resolver por recepção, devolução ou reversão compensatória conforme fluxo autorizado. Devolução/rejeição deve movimentar stock a partir do balde de trânsito, preservando ligação à transferência e sem criar saldo negativo.
+7. O armazém de trânsito e as localizações de transferência são geridos exclusivamente pelo sistema; movimentos normais, contagens e edições manuais não podem usar esses recursos. Só etapas de transferência e operações compensatórias autorizadas podem movimentá-los.
+8. A criação da transferência, da localização de trânsito e dos vínculos é atómica. A expedição e a recepção são transacções distintas, idempotentes e auditáveis.
+
+Esta decisão fecha a representação física base do balde. O modelo físico deve ainda especificar constraints/triggers e testes de criação, isolamento, reconciliação, rejeição/devolução e migração; não autoriza implementação antes da aprovação formal do esquema global.
