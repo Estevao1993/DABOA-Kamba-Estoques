@@ -279,3 +279,5 @@ Um segundo protótipo SQL mínimo em SQLite 3.46.1 validou a FK composta e a gua
 - selecção manual de lote posterior ao primeiro elegível sem autorização/motivo → rejeitada; com override auditado → aceite.
 - cada lote seleccionado gera linha independente; quantidades de lotes diferentes nunca se compensam.
 - cache `quantidade_ativa_escala` divergente do livro é detectada pela reconciliação e não altera o saldo oficial.
+
+- ajuste positivo de inventário em lote vencido/bloqueado pode corrigir a quantidade física, mas não torna o lote elegível para saída normal.
