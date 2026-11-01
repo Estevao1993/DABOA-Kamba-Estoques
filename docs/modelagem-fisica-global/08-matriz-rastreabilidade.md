@@ -8,8 +8,8 @@ A matriz tem como objetivo ligar requisito, decisão, entidade, constraint e tes
 |---|---|---|---|---|---|
 | unidade-base por produto | produto com uma unidade-base explícita | produtos | unidade_base_id | criação do produto | validar ausência de unidade-base |
 | precisão máxima 3 casas decimais | escala inteira com precisão máxima 3 | produtos | precisao_decimal | validação de entrada | rejeitar 3,4567 |
-| conversão explícita por apresentação | factor versionado por `apresentacoes_produto` | conversoes_produto | fator_base + versao | criação/uso de apresentação | garantir snapshot histórico |
-| movimento confirmado imutável | histórico permanece e não é alterado | movimentos_estoque | quantidade_escala, fator_snapshot | reversão | tentativa de edição falha |
+| conversão explícita por apresentação | factor racional positivo, reduzido e versionado (unidades-base por unidade de apresentação) | conversoes_produto | fator_numerador + fator_denominador + versao | criação/uso de apresentação | divisão exacta na escala 1000; rejeitar resto, fracção não reduzida ou overflow |
+| movimento confirmado imutável | histórico permanece e não é alterado; factor aplicado fica congelado no detalhe | movimento_linhas | quantidade_escala, fator_snapshot_numerador, fator_snapshot_denominador, conversao_id | confirmação/reversão | snapshot completo e imutável; edição após confirmação falha |
 | transferência atómica | saída + entrada ligadas ao mesmo `transferencia_id` | transferencias_estoque + movimentos_estoque | movimento_saida_id + movimento_entrada_id | despacho/recepção | falha parcial não grava metade |
 | trânsito sem stock paralelo | estado da transferência e não tabela paralela | transferencias_estoque | estado | expedição/transito/recepção | estado em_transito sem saldo paralelo |
 | reversão compensatória | compensação ligada ao original | reverses_movimento | movimento_original_id | reversão | histórico original preservado |
@@ -23,7 +23,7 @@ A matriz tem como objetivo ligar requisito, decisão, entidade, constraint e tes
 
 - requisito: mesmo produto com diferentes apresentações
 - entidade: `apresentacoes_produto`, `conversoes_produto`
-- regra: factor exacto e versionado
+- regra: factor exacto e versionado como `fator_numerador / fator_denominador`; conversão da quantidade escalada deve dividir sem resto e preservar o snapshot numérico no movimento
 
 ### 8.2.2 Estoque inicial
 
