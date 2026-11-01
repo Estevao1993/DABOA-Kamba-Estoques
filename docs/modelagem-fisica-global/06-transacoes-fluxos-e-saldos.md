@@ -166,3 +166,20 @@ O processo recorre a:
 - divergências resolvidas
 
 Se houver divergência entre cache e histórico, o histórico permanece a fonte de verdade.
+
+
+## 6.15 Escopo de propriedade e transferência V1.0
+
+### Regra de estabelecimento único por operação
+
+Cada movimento confirmado opera dentro de um único estabelecimento. O produto de cada linha e a localização preenchida (origem ou destino) devem resolver para o mesmo estabelecimento. Se um movimento tiver várias linhas, todas devem resolver para esse mesmo estabelecimento; misturar produtos ou localizações de estabelecimentos diferentes é proibido.
+
+O lote é sempre subordinado ao produto. O estoque inicial e o inventário são subordinados a um armazém que pertence ao estabelecimento da sessão. A localização de cada item/contagem deve estar nesse armazém; uma localização de outro armazém nunca pode ser usada, mesmo que pertença ao mesmo estabelecimento.
+
+### Cardinalidade de transferência
+
+Na V1.0, um agregado de transferência contém um único produto, mas pode conter vários lotes e linhas distribuídas por várias localizações do mesmo armazém. A saída usa um único armazém de origem e a entrada um único armazém de destino. Os armazéns devem ser diferentes e pertencer ao mesmo estabelecimento do produto.
+
+A quantidade do agregado é a soma das linhas do produto. Na recepção, comparar saída e entrada por lote, quantidade-base exacta e apresentação/conversão/snapshot, além da soma total. Não compensar falta de um lote com excesso de outro. Qualquer divergência bloqueia a confirmação integral da recepção.
+
+Transferência multi-produto e transferência entre estabelecimentos ficam fora da V1.0. Uma necessidade futura dessas operações exige modelagem própria, incluindo linhas de transferência ou mapeamento de produtos entre estabelecimentos, e nova revisão de integridade.
