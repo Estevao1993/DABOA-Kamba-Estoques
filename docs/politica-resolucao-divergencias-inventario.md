@@ -76,3 +76,12 @@ Quando a operação for urgente e o ajuste ainda não estiver autorizado, a tran
 Esta política escolhe uma experiência operacional de baixo atrito como recomendação documental, mas não aprova esquema de dados, tabelas, telas finais ou código. Não implementa ajuste, não cria base física, não autoriza transferência fora das regras e não substitui a aprovação do conjunto da arquitetura.
 
 **Princípio de produto:** simples para quem trabalha; rastreável para quem precisa de controlar.
+
+
+## Reconciliação normativa — 2026-11-01
+
+A direcção operacional de baixa burocracia foi seleccionada documentalmente sob delegação explícita do proprietário e é a referência para a V1.0: contagem não altera o saldo; diferença abre uma divergência visível; investigação/validação e ajuste são eventos distintos; ajuste exige autorização, motivo e auditoria; só depois de regularização válida a operação dependente é revalidada. A transferência normal continua a exigir saldo suficiente e é atómica. Não se pode usar transferência fictícia nem ajuste artificial para contornar a divergência.
+
+O exemplo sistema 11/físico 13 é ilustrativo, não autorização para ajustar automaticamente. O ajuste aplica o delta validado ao saldo corrente após revalidar movimentos posteriores ao corte.
+
+**Pendente:** permissões concretas, motivos finais, segunda aprovação e limites (sem inventar números), autoridade para encerrar investigação, divergências não resolvidas, granularidade por lote/setor e testes DIF-* aprovados/executados. Esta direcção não aprova esquema físico nem implementação.
