@@ -226,7 +226,7 @@ Em usuario_permissoes, perfil_id NULL representa atribuição directa da permiss
 
 ## 5.12 Correspondência integral de reversões e dependências
 
-- `movimentos_estoque` deve expor a chave candidata `UNIQUE(movimento_id, id)`? Não; a chave correcta está em `movimento_linhas`: `UNIQUE(movimento_id, id)`. Usá-la como pai das FKs compostas de `reversao_linhas`.
+- `movimento_linhas` deve declarar `UNIQUE(movimento_id, id)` como chave candidata para as FKs compostas de `reversao_linhas`.
 - `revertes_movimento` é 1:1: `UNIQUE(movimento_original_id)` e `UNIQUE(movimento_reversao_id)`. O original não pode ser revertido mais de uma vez; o cabeçalho compensatório não pode servir duas relações.
 - V1.0 aceita apenas `tipo_reversao='total'`. Remover `quantidade_escala` do cabeçalho de relação: a quantidade total é derivada das linhas mapeadas e não representa uma única unidade quando o movimento contém vários produtos/linhas.
 - Criar `reversao_linhas` com FKs compostas para a relação de cabeçalhos e para as linhas pertencentes a cada cabeçalho; UNIQUE individual em `linha_original_id` e `linha_reversao_id`.
