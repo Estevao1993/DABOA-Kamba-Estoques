@@ -766,7 +766,7 @@ A confirmação deve criar uma correspondência 1:1 entre cada item positivo e u
 - UNIQUE/índices: (tipo_operacao, entidade_tipo, entidade_id, payload_sha256); (estado, solicitado_em); (solicitante_id, estado); (aprovador_id, estado).
 - Integridade polimórfica: entidade_tipo + entidade_id é validado por trigger contra a tabela-alvo permitida para cada tipo_operacao; não aceitar tipo/tabela fora da lista V1.0.
 - Imutabilidade: tipo, referência, payload, hash, versão, solicitante, escopo, motivo e solicitado_em são imutáveis após criação. Só a decisão e execução podem avançar por transições controladas e auditadas; qualquer alteração material do payload cria novo pedido/hash e invalida o anterior.
-- Atomicidade: aprovação, revalidação do hash/escopo/permissões, execução da operação e auditoria ocorrem na mesma transacção. Pedido pendente/rejeitado/cancelado/invalidado não altera stock nem permissões.
+- Atomicidade: para operações transaccionais de stock/permissões, aprovação, revalidação do hash/escopo/permissões, execução e auditoria ocorrem na mesma transacção. Restauro de backup usa staging, journal de recuperação e eventos auditáveis antes/depois da troca controlada; não se presume uma transacção SQLite única através da substituição da base. Pedido pendente/rejeitado/cancelado/invalidado não altera stock nem permissões.
 
 
 Nota de modelagem: o estado e o motivo da aprovação não substituem o evento de auditoria. aprovacoes_operacao conserva pedido, hash e decisão; auditoria_eventos conserva a trilha append-only da solicitação, aprovação/rejeição e execução.
