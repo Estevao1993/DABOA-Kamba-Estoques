@@ -1,84 +1,33 @@
 # 10. Pendências e decisões dependentes de aprovação
 
-## 10.1 Decisões técnicas fechadas nesta etapa por delegação do Product Owner
+## 10.1 Decisões técnicas fechadas por delegação do Product Owner
 
-As ambiguidades e regras técnicas de escopo abaixo foram resolvidas pelo arquitecto, ao abrigo da delegação explícita do Product Owner para escolher a alternativa que melhor favorece a V1.0. Estas decisões fecham apenas a ambiguidade técnica/documental; não aprovam o esquema físico global nem autorizam implementação.
+As decisões abaixo fecham ambiguidades técnicas/documentais ao abrigo da delegação explícita do Product Owner para escolher a alternativa mais segura para a V1.0. Não aprovam o modelo físico global nem autorizam implementação.
 
 ### DEC-FIS-TRANSFER-01 — Cardinalidade de transferência
 
-- Decisão: um agregado transferencias_estoque representa um único produto.
-- Permissão: várias linhas, vários lotes e várias localizações internas, desde que todas pertençam ao mesmo produto e aos mesmos armazéns de origem/destino.
-- Fundamento: a tabela existente contém um único produto_id e uma única quantidade_escala; impor coerência a esta estrutura é mais simples, auditável e menos arriscado do que introduzir agora uma tabela de linhas de transferência e redesenhar os fluxos.
-- Limite: transferência multi-produto fica fora da V1.0 e exigirá entidade de linhas de transferência e revisão específica.
+- Um agregado `transferencias_estoque` representa um único produto.
+- Permite várias linhas, lotes e localizações internas, desde que pertençam ao mesmo produto e aos mesmos armazéns de origem/destino.
+- Transferência multi-produto fica fora da V1.0 e exigirá entidade própria de linhas de transferência e revisão específica.
 
 ### DEC-FIS-TRANSFER-02 — Transferência entre estabelecimentos
 
-- Decisão: bloquear transferência entre estabelecimentos na V1.0.
-- Permissão: transferência apenas entre dois armazéns distintos do mesmo estabelecimento, com produto pertencente a esse estabelecimento.
-- Fundamento: não existe ainda modelo explícito de propriedade, catálogo, autorização, equivalência de produtos, auditoria e consolidação entre estabelecimentos. Permitir cruzamento agora criaria ambiguidades de stock e de responsabilidade.
-- Limite: transferências entre estabelecimentos exigem desenho próprio e aprovação posterior.
+- V1.0 bloqueia transferência entre estabelecimentos.
+- Só permite transferência entre dois armazéns distintos do mesmo estabelecimento, com produto pertencente a esse estabelecimento.
+- Cruzamento entre estabelecimentos exige modelo próprio de propriedade, catálogo, autorização, auditoria e consolidação.
 
 ### DEC-FIS-SCOPE-03 — Integridade de propriedade
 
 - Categorias e produtos pertencem ao mesmo estabelecimento; lotes pertencem ao produto; sectores e localizações pertencem ao armazém; armazéns pertencem ao estabelecimento.
 - Estoque inicial e inventário ficam limitados ao armazém da respectiva sessão.
-- Cada movimento confirmado fica dentro de um único estabelecimento; produto e localização têm de pertencer ao mesmo estabelecimento.
-- A integridade deve ser garantida por FKs compostas onde possível e triggers SQLite para regras entre tabelas.
+- Cada movimento confirmado fica dentro de um único estabelecimento.
+- Garantir por FKs compostas sempre que possível e triggers SQLite para regras entre tabelas.
 
+### DEC-FIS-UNIQUE-04 — Unicidade NULL-safe em permissões
 
-
-### DEC-FIS-UNIQUE-04 — Unicidade NULL-safe em atribuições de permissão
-
-- Decisão: perfil_id NULL representa permissão directa atribuída ao utilizador.
-- A identidade continua a ser (usuario_id, perfil_id, permissao_id), mas perfil_id é comparado NULL-safe por triggers SQLite.
+- `perfil_id IS NULL` representa permissão directa atribuída ao utilizador.
+- A identidade `(usuario_id, perfil_id, permissao_id)` é comparada NULL-safe por triggers SQLite.
 - A mesma permissão directa não pode ser duplicada; a mesma permissão em perfis diferentes continua permitida.
-- A regra evita que a semântica de NULL do SQLite enfraqueça a unicidade pretendida.
-
-## 10.2 Pendências que continuam abertas
-
-1. Matriz detalhada de permissões e autorizações por operação.
-2. Revisão funcional de lotes: confirmar a política FEFO, a validade inclusiva e os poderes de excepção/override propostos para V1.0.
-3. Relógio offline e ordenação temporal confiável entre instalações; a outbox garante apenas ordem local por dispositivo.
-4. Correção de produtos e desativação sem perder histórico.
-5. Backup/restauro detalhado e verificação de integridade.
-6. Regras finais de segunda aprovação e autoaprovação.
-7. Excepções reais à precisão máxima de 3 casas decimais.
-8. Definição final do modelo Room/SQLite e nomes de Entity/DAO.
-9. Critérios finais e plano de testes de homologação.
-10. Reconciliação de histórico legado quando a ordem cronológica não puder ser comprovada.
-
-
-## 10.3 Recomendações técnicas ainda não aprovadas
-
-### Permissões
-
-- separar permissões de leitura, escrita, ajuste, reversão e restauração
-- exigir autorização explícita para ações críticas
-- admin não deve conceder permissões críticas por omissão
-
-### Lotes e validade
-
-- tornar o lote obrigatório por produto quando o negócio exigir
-- bloquear saída normal de lote vencido por defeito
-- manter registo de excepção autorizada e auditada
-
-### Reversões
-
-- aplicar DEC-FIS-REVERSAL-01 e manter correspondência por linha em `reversao_linhas`
-- bloquear reversão parcial, segunda reversão do mesmo original e reversão de movimento com dependências `saldo` activas
-- reverter transferências apenas como agregado atómico de duas pernas
-- encaminhar dependências para revisão/compensação em ordem inversa; não automatizar cascata
-
-### Offline
-
-- guardar created_at local e source_clock quando aplicável
-- manter ordem interna e sinalizar eventos com relógio suspeito
-
-### Backup/restauro
-
-- usar sha256 e verificação
-- permitir restauração apenas após confirmação reforçada
-- manter cópia de segurança da base atual antes da restauração
 
 ### DEC-FIS-REVERSAL-01 — Correspondência explícita e reversão integral
 
@@ -89,7 +38,7 @@ As ambiguidades e regras técnicas de escopo abaixo foram resolvidas pelo arquit
 - O original permanece `confirmado` no livro; a relação aprovada assinala que foi integralmente compensado.
 - Movimentos posteriores no mesmo balde produto/lote/localização geram dependências `saldo`; devem ser revertidos primeiro. Não existe cascata automática.
 - Transferências são revertidas pelas duas pernas na mesma transacção e só passam a `revertida` quando ambos os mapas e cabeçalhos estão completos.
-- A quantidade total da reversão é derivada das linhas; não se guarda uma quantidade agregada redundante em `revertes_movimento`.
+- A quantidade total da reversão é derivada das linhas; não se guarda quantidade agregada redundante em `revertes_movimento`.
 
 ### DEC-FIS-INVENTORY-02 — Corte temporal e aplicação de delta
 
@@ -109,18 +58,62 @@ As ambiguidades e regras técnicas de escopo abaixo foram resolvidas pelo arquit
 - Validade é inclusiva até ao fim de `data_validade`; bloqueio ocorre quando a data local de confirmação for posterior.
 - FEFO ordena por validade ascendente, lotes sem validade no fim, desempate FIFO pela primeira sequência positiva e ID.
 - Saída/transferência normal de lote vencido, bloqueado ou fechado é bloqueada; excepção só para vencido e sempre autorizada/auditada. Perda, desperdício, ajustes positivos/negativos e reversão continuam possíveis.
-- A data local é uma limitação offline, não uma fonte de tempo inviolável; sincronização futura deverá tratar anomalias de relógio.
-- Esta proposta técnica é conservadora e fica sinalizada para revisão funcional do Product Owner; não aprova o modelo global.
+- A data local é uma limitação offline, não uma fonte de tempo inviolável.
+- A proposta técnica fica sinalizada para revisão funcional do Product Owner; não aprova o modelo global.
 
 ### DEC-FIS-OFFLINE-04 — Envelope idempotente e fila ordenada por instalação
 
-- `envelope_sha256` cobre a identidade semântica completa do evento e o payload canónico.
+- `envelope_sha256` cobre a identidade semântica completa do evento e o payload canónico, incluindo metadados originais imutáveis.
 - Repetição idêntica devolve ack; reutilização de chave/sequência com envelope diferente gera `offline_eventos_conflitos` append-only.
 - Conflito não sobrescreve evento/ack já processado; evento ainda não processado fica `suspeito`.
 - Worker usa lease/token e não ultrapassa sequência anterior não processada; falha definitiva/suspeita bloqueia a fila da instalação.
 - `sequencia_local` é por instalação e não define ordem global entre dispositivos; `sequencia_livro` é outra sequência, apenas local à base.
-- A sincronização remota e a deduplicação no servidor continuam fora do que está implementado; este contrato é especificação documental.
+- Sincronização remota e deduplicação no servidor não estão implementadas; este contrato é especificação documental.
+
+## 10.2 Pendências que continuam abertas
+
+1. Matriz detalhada de permissões e autorizações por operação.
+2. Revisão funcional de lotes: confirmar política FEFO, validade inclusiva e poderes de excepção/override.
+3. Relógio offline e ordenação temporal confiável entre instalações; a outbox garante apenas ordem local por dispositivo.
+4. Correção de produtos e desativação sem perder histórico.
+5. Backup/restauro detalhado e verificação de integridade.
+6. Regras finais de segunda aprovação e autoaprovação.
+7. Excepções reais à precisão máxima de 3 casas decimais.
+8. Definição final do modelo Room/SQLite e nomes de Entity/DAO.
+9. Critérios finais e plano de testes de homologação.
+10. Reconciliação de histórico legado quando a ordem cronológica não puder ser comprovada.
+
+## 10.3 Recomendações técnicas ainda não aprovadas
+
+### Permissões e aprovações
+
+- Separar permissões de leitura, escrita, ajuste, reversão, exportação e restauração.
+- Exigir autorização explícita para operações críticas.
+- Não conceder poderes críticos ao perfil admin por omissão.
+- Definir separação de funções e segunda aprovação para acções críticas; não assumir autoaprovação sem decisão do Product Owner.
+
+### Lotes e validade
+
+- Rever funcionalmente a proposta DEC-FIS-LOT-03 antes de a tratar como regra de negócio aprovada.
+- Manter excepções de validade e FEFO sempre autorizadas, justificadas e auditadas.
+- Não permitir que a cache `quantidade_ativa_escala` substitua o livro de movimentos.
+
+### Offline
+
+- Preservar `source_clock` e `created_at` para auditoria, sem os usar como ordem global.
+- Sinalizar anomalias do relógio local; sincronização multi-dispositivo futura exige ordenação/aceitação no servidor.
+- Não declarar servidor de sincronização implementado nesta fase.
+
+### Backup e restauro
+
+- Validar SHA-256 e integridade antes de disponibilizar/restaurar cópia.
+- Criar cópia de segurança da base actual antes de qualquer restauração.
+- Exigir confirmação reforçada e registo auditável para restauração.
 
 ## 10.4 Conclusão da fase documental
 
-As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02, DEC-FIS-SCOPE-03, DEC-FIS-UNIQUE-04, DEC-FIS-REVERSAL-01, DEC-FIS-INVENTORY-02, DEC-FIS-LOT-03 e DEC-FIS-OFFLINE-04 estão registadas por delegação explícita do Product Owner. A proposta física continua sujeita a revisão independente, validação de coerência integral e aprovação formal do Product Owner. Foi validado um protótipo SQL isolado para a regra de reversão (21/21 verificações), outro para inventário temporal/aplicação de delta (17/17) e um terceiro para correspondência da linha de ajuste (9/9), um quarto para lote obrigatório/validade/FEFO (9/9) e um quinto para envelope idempotente, lease/token e conflitos offline (18/18). São protótipos mínimos; não constituem implementação, migração real, teste instrumentado Room/Android ou homologação.
+As decisões técnicas acima estão registadas por delegação explícita do Product Owner. A proposta física continua **NÃO APROVADA**, sujeita a revisão independente, validação de coerência integral e aprovação formal do Product Owner.
+
+Foram executados protótipos SQL isolados em SQLite 3.46.1: reversões (21/21 verificações), inventário temporal/aplicação de delta (17/17), correspondência da linha de ajuste (9/9), lote obrigatório/validade/FEFO (9/9) e envelope idempotente/lease/conflitos offline (18/18). São protótipos mínimos; não constituem schema completo, implementação, migração real, teste instrumentado Room/Android, CI ou homologação.
+
+Nenhum código Kotlin, Entity/DAO Room, migração, APK, workflow, PR ou merge foi criado/alterado por esta fase documental.
