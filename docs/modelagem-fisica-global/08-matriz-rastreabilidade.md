@@ -89,3 +89,5 @@ As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02 e DEC-FIS-SCOPE-03 estão 
 
 | lote obrigatório | produto com `exige_lote=1` exige lote nas novas operações | produtos + lotes_produto + movimento_linhas + estoque_inicial_item + inventario_contagem | exige_lote, lote_id | confirmação | rejeitar linha sem lote; não invalidar histórico; bloquear activação se houver saldo sem lote |
 | validade e FEFO | lote vencido/bloqueado/fechado não sai normalmente; FEFO sugere menor validade | lotes_produto + movimentos_estoque | data_validade, estado, sequencia_livro | alocação/confirmação | ordenar FEFO/FIFO, exigir override auditado, permitir baixas/reversões históricas |
+
+| idempotência do evento | repetição idêntica devolve ack; reutilização conflitante nunca reaplica efeitos | offline_eventos + offline_eventos_conflitos + dispositivos_local | external_id, envelope_sha256, dispositivo_id, sequencia_local | criação/claim/retry/ack | hash do envelope completo, conflito append-only, token de lease e ordem por dispositivo |
