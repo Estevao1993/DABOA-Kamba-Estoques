@@ -120,3 +120,14 @@ A branch `feat/fase-02-produtos-arquitetura` mostra um ponto de partida de produ
 ### 1.4.5 Proposta nova
 
 A estrutura física abaixo documentada é uma proposta técnica a validar, não um estado já aprovado.
+
+
+## 1.5 Actualização de diagnóstico — branches de desenvolvimento, 2026-11-01
+
+A análise da main em c2622bd permanece um retrato histórico da linha principal. A inspecção posterior das branches identificou uma fundação de catálogo mais avançada: feat/fase-02-categorias@6b3e09e contém AppDatabase Room v4, cadeia de migrações 1→2→3→4 e schema exportado v4; o CI desse SHA terminou com sucesso no run 40654352486. Os principais ficheiros AppDatabase, ProductRepository, ProductManagementScreen e ProductRepositoryInstrumentedTest têm blobs idênticos aos encontrados em feat/fase-02-produtos-arquitetura@ae10faf, cujo CI push terminou com sucesso no run 40289629502.
+
+A branch feat/fase-02-setores@4757fa0 permanece em Room v3 e não contém o catálogo de produtos v4. As branches categorias e produtos têm histórico divergente (31 commits à frente / 20 atrás no compare observado), pelo que não se deve executar merge automático. A branch de categorias é usada apenas como baseline de leitura provisória; não houve integração.
+
+O schema v4 exportado contém seis tabelas de autenticação e catálogo (auth_users, auth_audit_events, auth_security_state, stock_categories, stock_sectors, stock_products). Não contém ainda o modelo físico global de estabelecimentos/armazéns/localizações, lotes, movimentos, transferências, inventário, permissões com escopo ou backup/restauro. Categorias não têm estabelecimento_id, sectores não têm armazem_id e produtos usam base_unit TEXT com category_id FK simples. A evolução global terá de partir de v4 com migração compatível, preservando dados e bloqueando qualquer mapeamento legado ambíguo.
+
+O relatório detalhado e os SHAs/blob hashes estão em 11-reconciliacao-branches-e-room-v4.md. O esquema físico global continua NÃO APROVADO; não foram alterados ficheiros Kotlin, executados testes nesta branch documental, nem efectuado merge/release.
