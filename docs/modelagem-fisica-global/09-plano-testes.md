@@ -420,3 +420,15 @@ Foi executado um protótipo SQL mínimo em SQLite 3.46.1 para sequência por dis
 - aprovador inactivo ou sem permissão/escopo → rejeição;
 - limite não configurado → fluxo dependente do limite não executa automaticamente;
 - falha na execução após aprovação → rollback do efeito e preservação auditável do pedido.
+
+
+## 9.19 Testes de contenção de saldo e validade
+
+- débito que deixa saldo exactamente zero → aceite;
+- débito que excede saldo por menor unidade escalada → rejeitado integralmente;
+- saída, transferência, perda, desperdício, ajuste negativo e reversão são todos bloqueados quando produziriam saldo negativo;
+- ocorrência física superior ao saldo é registada sem movimento e sem alterar o livro;
+- lote válido na própria data de validade → elegível até ao fim do dia local;
+- lote vencido a partir do dia seguinte → saída/transferência rejeitada, sem override genérico;
+- escolha manual fora da ordem FEFO entre lotes elegíveis → exige permissão, motivo e auditoria.
+
