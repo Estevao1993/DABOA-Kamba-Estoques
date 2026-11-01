@@ -227,3 +227,24 @@ Este plano de testes é uma proposta para garantia e homologação futuras. Não
 Foi executado um protótipo isolado em SQLite 3.46.1, em memória, para validar a proposta de FKs compostas, triggers de correspondência por linha, unicidade 1:1, dependências de saldo, imutabilidade após aprovação e activação conjunta das duas pernas de uma reversão de transferência. Resultado: **21/21 verificações passaram**, incluindo rejeição de mapas incompletos/divergentes, bloqueio por dependência activa, reversão do dependente antes do original, transferência com apenas uma perna rejeitada e rollback integral quando a segunda perna falha e transições para rejeitada/cancelada bloqueadas depois da confirmação. Esta evidência valida apenas o protótipo SQL mínimo; não é teste instrumentado Room/Android, não executa a base real da aplicação e não substitui revisão independente nem CI.
 
 - relação pendente de um cabeçalho compensatório já confirmado → apenas transição para aprovada é permitida; rejeitada/cancelada ou alteração de conteúdo → rejeitada.
+
+
+## 9.9 Testes de corte temporal e ajustes de inventário
+
+- confirmar movimento atribui próxima `sequencia_livro` monotónica; rascunho não recebe sequência.
+- duas confirmações concorrentes não recebem a mesma sequência; índice UNIQUE impede colisão.
+- alterar/remover sequência de movimento confirmado → rejeitado.
+- abrir sessão captura watermark actual; sessão e sequência ficam ligadas ao mesmo snapshot.
+- registar contagem captura sequência e saldo esperado do livro na mesma transacção.
+- movimentos com timestamps fora de ordem mas sequências ordenadas → saldo usa sequência, não timestamp.
+- diferença calculada como contada menos esperada; divergência zero não gera registo de divergência.
+- diferença positiva gera `ajuste_pos` com destino e quantidade absoluta; negativa gera `ajuste_neg` com origem e quantidade absoluta.
+- divergência com delta diferente da contagem, sessão divergente ou duplicada → rejeitada.
+- movimento posterior à contagem antes do ajuste continua no livro; aplicação do delta preserva o movimento posterior e produz saldo corrente correcto.
+- tentar aplicar duas vezes a mesma divergência ou referenciar duas divergências pelo mesmo movimento → UNIQUE/trigger rejeita.
+- aprovar ajuste sem movimento confirmado, com tipo/sinal/quantidade incompatível ou sem autorização → rejeitado e rollback.
+- divergência só passa a resolvida quando ajuste aprovado e movimento confirmado na mesma transacção.
+- falha entre confirmação do movimento, aprovação do ajuste e resolução da divergência → rollback integral.
+- fechar sessão com contagem pendente ou divergência aberta/em revisão → rejeitado.
+- sessão fechada, contagem validada ou ajuste aprovado alterado/apagado → rejeitado.
+- sequência local de uma base não é comparada com sequência de outra instalação.
