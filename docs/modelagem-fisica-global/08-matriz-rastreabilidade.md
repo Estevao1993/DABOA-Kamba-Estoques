@@ -116,3 +116,8 @@ As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02 e DEC-FIS-SCOPE-03 estão 
 | Requisito | Decisão | Entidade | Campo / Constraint | Transacção | Teste |
 |---|---|---|---|---|---|
 | stock em trânsito no mesmo livro | DEC-FIS-TRANSIT-03: armazém de sistema por estabelecimento e localização exclusiva por transferência | armazens + localizacoes + transferencias_estoque + movimentos_estoque + movimento_linhas | tipo_armazem=transito_sistema; tipo_localizacao=transito_transferencia; localizacao_transito_id UNIQUE; pernas vinculadas por transferencia_id | criar custódia; expedir; receber integralmente; resolver divergência | impedir armazém duplicado; impedir localização reutilizada/manual; expedição credita trânsito; recepção debita mesma localização; divergência não credita destino; recepção parcial rejeitada |
+
+
+| Requisito | Decisão | Entidade | Campo / Constraint | Transacção | Teste |
+|---|---|---|---|---|---|
+| auditoria completa e append-only | DEC-FIS-AUDIT-01: actor, acção, resultado, escopo, motivo, correlação e snapshots mínimos; sem UPDATE/DELETE | auditoria_eventos + aprovacoes_operacao | actor_type/usuario_id/origem_tecnica; resultado; correlation_id; before_json/after_json; FK aprovacao_id; triggers imutabilidade | gravar evento junto do efeito; journal de fases no restauro | rejeitar UPDATE/DELETE; actor inactivo; sistema sem origem; motivo em falta; falha audit provoca rollback; correlação liga pedido/aprovação/execução |
