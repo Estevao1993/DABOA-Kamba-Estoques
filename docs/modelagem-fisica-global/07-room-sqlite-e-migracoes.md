@@ -56,6 +56,17 @@ A futura estrutura da base em Room deve seguir esta organização:
 - `@Index` em campos de pesquisa, filtro, ordenação e chave estrangeira
 - nenhuma tabela deve duplicar a fonte de verdade de stock
 
+### Integridade composta de produto, apresentação e conversão
+
+- `ApresentacaoProdutoEntity` deve declarar índice UNIQUE `(produto_id, id)`, além da FK simples de `produto_id` para `produtos.id`.
+- `ConversaoProdutoEntity` deve declarar índice UNIQUE `(produto_id, apresentacao_id, id)` e FK composta `produto_id, apresentacao_id` para `ApresentacaoProdutoEntity.produto_id, id`.
+- `MovimentoLinhaEntity` deve declarar FK composta `produto_id, apresentacao_id` para `ApresentacaoProdutoEntity.produto_id, id` e FK composta `produto_id, apresentacao_id, conversao_id` para `ConversaoProdutoEntity.produto_id, apresentacao_id, id`.
+- Em Room, declarar as colunas `parentColumns` e `childColumns` na mesma ordem exacta das chaves UNIQUE compostas do lado pai; usar `@Index(unique = true)` para cada chave candidata composta referenciada.
+- Criar índices nas colunas filhas das FKs compostas para evitar verificações dispendiosas e satisfazer a validação do esquema.
+- Em `MovimentoLinhaEntity`, aplicar `CHECK` equivalente para exigir `apresentacao_id` e `conversao_id` ambas NULL ou ambas não NULL. NULL/NULL representa operação directa na unidade-base.
+- Não usar `CASCADE` para apagar produto, apresentação ou conversão com histórico referenciado; preservar histórico e bloquear a eliminação física (política RESTRICT/NO ACTION).
+- A validação da entidade Room e do esquema SQLite deve confirmar que as chaves compostas são reconhecidas como parent keys UNIQUE válidas.
+
 ## 7.5 Representação decimal exacta em Room
 
 - usar `Int` ou `Long` para quantidades em escala fixa
@@ -69,6 +80,7 @@ A futura estrutura da base em Room deve seguir esta organização:
 
 - cada alteração de esquema deve ter uma `Migration` explícita
 - qualquer alteração em tabela, coluna ou chave deve ser testada
+- alterações que acrescentem chaves UNIQUE compostas ou FKs compostas exigem migração explícita, preservação dos registos existentes e validação de todas as referências antes da activação das constraints
 - `fallbackToDestructiveMigration()` não deve ser usado em produção
 
 ### Regras esperadas
@@ -97,7 +109,9 @@ Os testes devem cobrir:
 - inserção de dados de amostra
 - execução da migração
 - validação de `SELECT` em dados históricos
-- validação de `UNIQUE`, `FK` e índices
+- validação de `UNIQUE`, `FK` simples e compostas e índices
+- tentativa de inserir referências cruzadas entre produtos diferentes, que deve falhar
+- validação com `PRAGMA foreign_key_check` após a migração e nos testes de integridade
 
 ## 7.10 Consultas críticas e desempenho
 
