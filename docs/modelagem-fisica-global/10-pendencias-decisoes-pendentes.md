@@ -128,3 +128,22 @@ Nenhum código Kotlin, Entity/DAO Room, migração, APK, workflow, PR ou merge f
 - **Validação:** leitura de confirmação dos quatro documentos e verificação de correspondência textual obrigatórias antes de fechar esta auditoria.
 - **Limite:** esta correcção documental não representa execução de trigger SQLite, teste Room/Android, migração nem homologação.
 - **Estado:** inconsistência documental corrigida; validação executável continua pendente na futura implementação.
+
+### AUD-GLOBAL-STOCK-OPEN-02 — Abertura de stock sem vínculo referencial ao livro
+
+- **Achado:** o fluxo 6.3 manda criar `estoque_inicial_sessao`, `estoque_inicial_item` e um movimento `saldo_inicial`, mas o dicionário não contém FK entre a sessão e o cabeçalho, nem entre cada item e a respectiva linha do movimento.
+- **Risco:** sem vínculo persistido, não é possível provar no SQLite que cada item positivo foi lançado uma única vez, que nenhuma linha extra foi criada ou que produto/lote/localização/quantidade coincidem. A idempotência por `external_id` do movimento, isoladamente, não prova a correspondência com a sessão.
+- **Recomendação técnica:** estabelecer vínculo único sessão→cabeçalho `saldo_inicial` e item positivo→linha, com FKs/UNIQUE e triggers que validem pertença, correspondência NULL-safe e igualdade exacta da quantidade. Confirmar sessão, movimento, linhas, vínculos e auditoria atomicamente.
+- **Lacuna adicional:** `estoque_inicial_item.localizacao_id` aceita NULL, enquanto a matriz de movimentos exige destino não-NULL para `saldo_inicial`. Um item positivo sem localização não pode ser representado no livro actual.
+- **Decisão reservada ao Product Owner:** definir se stock inicial positivo exige localização obrigatória ou se haverá uma localização operacional explícita para stock ainda não alocado. Até lá, não inventar localização nem confirmar esses itens.
+- **Quantidade zero:** `estoque_inicial_item` aceita zero, mas `movimento_linhas` rejeita zero. A política deve manter item zero sem linha de livro, ou proibir a sua criação; explicitar antes da implementação.
+- **Documentos actualizados:** fluxo de transacções, regras de integridade, plano de testes e este registo de pendências.
+- **Estado:** risco identificado e requisito de integridade documentado; desenho final das FKs e decisão de localização continuam pendentes da aprovação do modelo físico.
+
+### AUD-GLOBAL-STOCK-BUCKET-03 — Fórmula de saldo insuficientemente granular
+
+- **Achado:** a fórmula anterior misturava categorias como entradas/recebimentos/stock inicial sem definir o sinal por localização, lote e linha. Isso podia permitir dupla contagem de dados de abertura ou transferências se tabelas de contexto fossem somadas ao livro.
+- **Correcção:** saldo por balde `(produto, lote NULL-safe, localização)` = soma das quantidades das linhas cujo destino é o balde menos soma das quantidades das linhas cuja origem é o balde. Agregações por armazém/produto são derivadas; o livro confirmado é a única fonte de verdade.
+- **Validação documental:** fluxo, constraints e plano de testes agora distinguem movimento de stock, item de abertura, contagem e cache.
+- **Limite:** ainda não foi executado teste de integração sobre schema completo/Room; a regra requer testes instrumentados e reconciliação na implementação.
+- **Estado:** fórmula conceptual reconciliada; cobertura executável futura pendente.
