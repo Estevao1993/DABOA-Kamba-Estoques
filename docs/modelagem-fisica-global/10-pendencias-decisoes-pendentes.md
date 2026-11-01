@@ -37,7 +37,7 @@ As duas ambiguidades de modelagem abaixo foram resolvidas pelo arquitecto, ao ab
 8. Excepções reais à precisão máxima de 3 casas decimais.
 9. Definição final do modelo Room/SQLite e nomes de Entity/DAO.
 10. Critérios finais e plano de testes de homologação.
-11. Auditoria NULL-safe da unicidade de usuario_permissoes (perfil_id anulável) e demais chaves UNIQUE com colunas NULL.
+
 
 ## 10.3 Recomendações técnicas ainda não aprovadas
 
@@ -73,3 +73,11 @@ As duas ambiguidades de modelagem abaixo foram resolvidas pelo arquitecto, ao ab
 ## 10.4 Conclusão da fase documental
 
 As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02 e DEC-FIS-SCOPE-03 estão registadas por delegação explícita do Product Owner. A proposta física continua sujeita a revisão independente, validação de coerência integral e aprovação formal do Product Owner. Nenhuma implementação, migração real, teste instrumentado ou homologação é declarada por este documento.
+
+
+### DEC-FIS-UNIQUE-04 — Unicidade NULL-safe em atribuições de permissão
+
+- Decisão: perfil_id NULL representa permissão directa atribuída ao utilizador.
+- A identidade continua a ser (usuario_id, perfil_id, permissao_id), mas perfil_id é comparado NULL-safe por triggers SQLite.
+- A mesma permissão directa não pode ser duplicada; a mesma permissão em perfis diferentes continua permitida.
+- A regra evita que a semântica de NULL do SQLite enfraqueça a unicidade pretendida.
