@@ -209,3 +209,9 @@ Este plano de testes é uma proposta para garantia e homologação futuras. Não
 - transferência com apenas uma perna compensada, um mapa incompleto ou dependência activa em qualquer perna → operação rejeitada/rollback; saldo permanece no estado anterior.
 - falha na segunda perna da reversão de transferência → rollback integral de ambas as pernas, relações, mapas e estado do agregado.
 - original continua a contar no livro após reversão; original + compensação produzem efeito líquido zero.
+
+- relação de reversão com `quantidade_escala` no cabeçalho → schema/teste deve rejeitar a coluna redundante; total calculado a partir de `reversao_linhas`.
+- relação de cabeçalho com duas reversões para o mesmo original → UNIQUE rejeita.
+- transferência marcada `revertida` sem duas relações aprovadas e dois cabeçalhos compensatórios confirmados → trigger rejeita.
+- transferência com os dois cabeçalhos compensatórios confirmados, mapas completos e relações aprovadas → alteração para `revertida` aceita e ambas as pernas activadas no saldo em conjunto.
+- movimento original com dependência `saldo` activa → reversão rejeitada até a dependência ser resolvida.
