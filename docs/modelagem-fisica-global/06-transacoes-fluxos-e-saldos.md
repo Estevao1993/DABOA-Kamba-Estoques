@@ -193,3 +193,8 @@ Transferência multi-produto e transferência entre estabelecimentos ficam fora 
 Uma transferência é uma operação de duas pernas e não pode ser desfeita parcialmente. A reversão cria dois cabeçalhos compensatórios, um para a saída e outro para a entrada, ambos associados ao mesmo `transferencia_id`, com relação e mapa de linhas próprios. As duas reversões, a aprovação das relações e a mudança do agregado para `revertida` ocorrem numa única transacção Room. Até o agregado chegar a `revertida`, as linhas compensatórias das pernas de transferência não entram no cálculo do saldo. Qualquer falha faz rollback de toda a operação.
 
 Antes de reverter, ambas as pernas devem estar sem dependências `saldo` activas. Os movimentos dependentes são revertidos primeiro, em ordem inversa; não há cascata automática.
+
+
+### Formação de dependências de saldo
+
+Ao confirmar um movimento normal (não `reversao`), a mesma transacção procura movimentos já confirmados com intersecção em pelo menos um balde de stock: mesmo produto, lote comparado com `IS` e mesma localização efectiva (origem ou destino). Para cada cabeçalho anterior que intersecte qualquer linha nova, regista uma relação `movimento_dependencias` de tipo `saldo` e estado `ativa`. A política é deliberadamente conservadora: basta uma intersecção para bloquear a reversão do cabeçalho anterior. Quando um movimento dependente é integralmente revertido, as relações em que ele é `movimento_dependente_id` passam a `resolvida`. Assim, a reversão avança do evento mais recente para o mais antigo, sem cascata.
