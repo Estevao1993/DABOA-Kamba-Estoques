@@ -70,3 +70,5 @@ As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02 e DEC-FIS-SCOPE-03 estão 
 - localizações: identidade armazém/sector/código, com sector NULL-safe; triggers INSERT/UPDATE; testar duplicado no sector NULL e em sector preenchido.
 - estoque inicial: identidade sessão/produto/lote/localização, com lote e localização NULL-safe; triggers INSERT/UPDATE; testar lote NULL, localização NULL e ambos NULL.
 - inventário: identidade sessão/produto/lote/localização, com lote NULL-safe; triggers INSERT/UPDATE; testar duas contagens equivalentes sem lote.
+
+- permissões: identidade utilizador/perfil/permissão, com perfil NULL-safe para atribuição directa; triggers INSERT/UPDATE; rejeitar atribuição directa repetida e permitir a mesma permissão em perfis diferentes.
