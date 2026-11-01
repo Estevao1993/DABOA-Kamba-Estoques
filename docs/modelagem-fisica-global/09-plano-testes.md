@@ -66,9 +66,9 @@ Este plano tem como objetivo validar a integridade, a precisão, as transações
 
 ### 9.2.8 Estoque negativo
 
-- saída normal sem saldo suficiente falha em regra estrita
-- saída ou perda com política diferenciada pode registar saldo negativo e alerta
-- motivo e trilho de auditoria devem permanecer
+- qualquer débito que produza saldo negativo é rejeitado na contenção V1.0 actual, incluindo saída, perda, desperdício e ajuste negativo;
+- nenhuma excepção é activada até decisão explícita do Product Owner sobre tipos, limites, permissões, motivo, aprovação e auditoria;
+- o teste de saldo negativo só pode ser alterado depois da decisão funcional formal; não inferir permissão a partir de alerta ou perfil.
 
 ### 9.2.8A Concorrência de saldo e política negativa
 
@@ -80,14 +80,14 @@ Este plano tem como objetivo validar a integridade, a precisão, as transações
 - UI/ViewModel informar saldo suficiente não permite confirmar débito quando a verificação transaccional encontrar saldo insuficiente;
 - falha após obtenção do lock, durante escrita de linhas ou antes da confirmação → rollback integral e nenhum saldo parcial.
 
-### 9.2.8B Transferência em trânsito e conservação
+### 9.2.8B Transferência em trânsito e conservação — bloqueado por decisão de produto
 
-- saída confirmada e recepção ainda não confirmada → quantidade expedida permanece visível e reconciliável como em trânsito, sem ser confundida com stock disponível na origem ou destino;
-- recepção confirmada → quantidade deixa o estado em trânsito e passa a integrar o balde de destino exactamente uma vez;
+- depois de aprovada a representação de trânsito (localização/balde próprio ou custódia explicitamente ligada às linhas expedidas), testar que a saída confirmada permanece reconciliável como trânsito e não como stock disponível na origem/destino;
+- depois da recepção confirmada, testar entrada exactamente uma vez e baixa correspondente da custódia/trânsito;
 - cancelamento/rejeição antes da expedição não altera o livro;
 - falha ou repetição da recepção não duplica a entrada;
-- total por estabelecimento reconcilia stock em localizações + custódia em trânsito, conforme a representação que vier a ser aprovada;
-- transferência entre armazéns não pode fazer desaparecer temporariamente quantidade do relatório de custódia sem indicação explícita de trânsito.
+- total por estabelecimento reconcilia stock em localizações e custódia em trânsito sem duplicação;
+- até a representação ser aprovada, estes casos são critérios pendentes, não testes aprovados nem comportamento implementado.
 
 ### 9.2.9 Lotes e validade
 
@@ -114,10 +114,17 @@ Este plano tem como objetivo validar a integridade, a precisão, as transações
 - duas entradas simultâneas do mesmo produto devem ser serializadas
 - transação crítica não deixa saldo inconsistente
 
-### 9.2.13 Migrações
+### 9.2.13 Migrações Room/SQLite
 
-- schema antigo migrado para o novo esquema preserva histórico
-- itens críticos seguem `NOT NULL`, `UNIQUE` e `CHECK` previstos
+- executar cada caminho de migração entre todos os schemas de origem suportados e o schema final, sem saltos;
+- preservar contagens, IDs, FKs, quantidades, lotes, sequências e snapshots históricos;
+- validar constraints simples/compostas, índices parciais e triggers instalados em `sqlite_master`;
+- `PRAGMA integrity_check` devolve `ok` e `PRAGMA foreign_key_check` não devolve linhas;
+- duplicados, órfãos ou relações cruzadas legadas bloqueiam a migração e são encaminhados para revisão, sem reparação silenciosa;
+- falha durante migração faz rollback integral e deixa a base de origem recuperável;
+- schemas exportados Room correspondem ao schema efectivo, incluindo as estruturas que exigem criação manual;
+- nenhuma versão de produção recorre a fallback destrutivo;
+- restaurar backup de versão antiga e executar a cadeia de migração preserva o histórico.
 
 ### 9.2.14 Recuperação após falha, backup e restauro
 
