@@ -112,3 +112,12 @@ A aprovação da arquitectura-base de 2026-10-25 e o fecho conceptual A–D de 2
 **Ainda não fechado:** esquema físico Room/SQLite; matriz operacional detalhada e autoridade de conferências; produtos obrigados a lote/prazos/excepções; relógio offline; reversões com dependências; correcção de produtos; contrato completo de backup/restauro; filtros/permissões de relatórios; critérios finais, testes e homologação.
 
 O próximo gate é a modelagem/revisão do esquema físico global com rastreabilidade de requisito, entidade, relação, constraint, transacção e teste. A aprovação deste pacote-base não autoriza alterações ao código, migrações, APK ou release. Os itens históricos não assinalados nas checklists devem ser interpretados segundo este estado actual, não como anulação da aprovação já concedida à base.
+
+
+## 11. Fecho operacional E–M e gate do esquema físico — 2026-11-01
+
+Por delegação expressa do Product Owner, o Coordenador Técnico Principal consolidou a baseline operacional E–M em [decisoes-operacionais-fecho-e-m.md](decisoes-operacionais-fecho-e-m.md). Os contratos cobrem lotes/validade/FEFO, conferência e corte, reversões dependentes, ordenação offline, correcção de produtos, backup/restauro, relatórios, precisão e rastreabilidade/testes. Os limites e capacidades bloqueadas estão discriminados no próprio registo; não devem ser inferidos nem activados.
+
+**Estado actual:** arquitectura-base e modelo conceptual A–D fechados nos respectivos limites; baseline operacional E–M fechada documentalmente; esquema físico Room/SQLite ainda **NÃO APROVADO**. Não houve alteração de entidades Room, migrações, código, execução de testes, build, APK ou homologação.
+
+**Próximo trabalho do Coordenador:** produzir o esquema físico candidato e a matriz requisito→entidade→relação/constraint→transacção→teste; reconciliar com o código e as branches existentes; realizar uma revisão integrada única; apresentar o modelo para aprovação formal própria. A autorização de coordenação não equivale à aprovação formal do esquema físico nem autoriza merge ou release.
