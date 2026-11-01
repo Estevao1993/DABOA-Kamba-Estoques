@@ -462,3 +462,16 @@ Foi executado um protótipo SQL mínimo em SQLite 3.46.1 para sequência por dis
 - item e linha com produto/lote/localização/quantidade divergentes → rejeitado;
 - movimento saldo_inicial com linha extra ou item sem linha → rollback;
 - tentativa de reutilizar movimento_id ou movimento_linha_id noutra sessão/item → UNIQUE rejeita.
+
+
+## 9.21 Testes do contrato canónico de auditoria
+
+- UPDATE/DELETE em auditoria_eventos → trigger rejeita;
+- evento actor_type=usuario sem usuario_id activo → rejeitado;
+- evento actor_type=sistema sem origem_tecnica → rejeitado;
+- evento com actor humano e origem_tecnica simultâneos → rejeitado;
+- operação crítica sem motivo obrigatório → rejeitada;
+- evento com aprovação referenciada inexistente → FK rejeita;
+- falha ao inserir auditoria na transacção crítica → rollback do efeito de stock/permissão;
+- pedido, decisão e execução partilham correlation_id/operacao_id sem alterar eventos anteriores;
+- snapshots excluem dados de autenticação e campos pessoais desnecessários.
