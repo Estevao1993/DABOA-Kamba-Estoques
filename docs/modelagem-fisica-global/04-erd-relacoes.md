@@ -142,3 +142,9 @@ ERD note: `sequencia_livro` is a temporal watermark, not a foreign-key relations
 - `inventario_contagem` 1:0..1 `inventario_divergencia`
 - `inventario_divergencia` 1:0..1 `ajustes_estoque`
 - `ajustes_estoque` 1:1 opcional `movimentos_estoque` (cada movimento de ajuste é referenciado no máximo uma vez)
+
+
+### Outbox e conflitos offline
+
+- `dispositivos_local` 1:N `offline_eventos`
+- `offline_eventos` 1:N `offline_eventos_conflitos` (evento original e tentativas de envelope conflitante)
