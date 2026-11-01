@@ -7,6 +7,7 @@
 - `DEFAULT` assume valor de caso normal
 - cada tabela deve ter índices em campos de pesquisa e filtros comuns
 - todas as FK devem ser validadas por integridade referencial
+- a precisão decimal máxima é `3`, sem arredondamento silencioso em qualquer cálculo
 
 ## 3.2 Entidade: `estabelecimentos`
 
@@ -285,34 +286,27 @@
 
 ## 3.19 Entidade: `movimentos_estoque`
 
-- Finalidade: livro de movimentos de stock
+- Finalidade: livro de movimentos de stock, contendo apenas o cabeçalho do evento
 - Campos:
   - `id INTEGER PRIMARY KEY AUTOINCREMENT`
   - `external_id TEXT UNIQUE NOT NULL`
   - `transferencia_id INTEGER NULL`
-  - `produto_id INTEGER NOT NULL`
-  - `lote_id INTEGER NULL`
-  - `localizacao_origem_id INTEGER NULL`
-  - `localizacao_destino_id INTEGER NULL`
-  - `usuario_id INTEGER NOT NULL`
   - `tipo_movimento TEXT NOT NULL`
   - `operacao TEXT NULL`
   - `motivo TEXT NULL`
   - `referencia_externa TEXT NULL`
+  - `usuario_id INTEGER NOT NULL`
   - `estado TEXT NOT NULL DEFAULT 'confirmado'`
-  - `quantidade_escala INTEGER NOT NULL`
-  - `quantidade_original TEXT NOT NULL`
-  - `apresentacao_id INTEGER NULL`
-  - `conversao_id INTEGER NULL`
-  - `fator_snapshot TEXT NULL`
   - `data_operacao TEXT NOT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `transferencia_id -> transferencias_estoque.id`, `produto_id -> produtos.id`, `lote_id -> lotes_produto.id`, `localizacao_origem_id -> localizacoes.id`, `localizacao_destino_id -> localizacoes.id`, `usuario_id -> usuarios.id`, `apresentacao_id -> apresentacoes_produto.id`, `conversao_id -> conversoes_produto.id`
+  - `observacao TEXT NULL`
+- FKs: `transferencia_id -> transferencias_estoque.id`, `usuario_id -> usuarios.id`
 - UNIQUE: `external_id`
 - CHECK: `tipo_movimento IN ('entrada','saida','transferencia_saida','transferencia_entrada','perda','desperdicio','ajuste_pos','ajuste_neg','inventario','reversao','saldo_inicial')`
 - CHECK: `estado IN ('rascunho','confirmado','cancelado','pendente_revisao','revertido')`
-- CHECK: `quantidade_escala <> 0` when the movement requires a non-zero quantity
-- Índices: `(produto_id, data_operacao)`, `(lote_id)`, `(localizacao_origem_id)`, `(localizacao_destino_id)`, `(transferencia_id)`, `(estado)`
+- Índices: `(usuario_id, data_operacao)`, `(transferencia_id)`, `(estado)`
+
+Observação: os dados de produto, lote, localização e quantidade de stock ficam em `movimento_linhas`; o cabeçalho não repete os dados operacionais do detalhe.
 
 ## 3.20 Entidade: `movimento_linhas`
 
@@ -322,17 +316,18 @@
   - `movimento_id INTEGER NOT NULL`
   - `produto_id INTEGER NOT NULL`
   - `lote_id INTEGER NULL`
-  - `localizacao_id INTEGER NOT NULL`
+  - `localizacao_origem_id INTEGER NULL`
+  - `localizacao_destino_id INTEGER NULL`
   - `quantidade_escala INTEGER NOT NULL`
   - `quantidade_original TEXT NOT NULL`
   - `apresentacao_id INTEGER NULL`
   - `conversao_id INTEGER NULL`
   - `fator_snapshot TEXT NULL`
   - `observacao TEXT NULL`
-- FKs: `movimento_id -> movimentos_estoque.id`, `produto_id -> produtos.id`, `lote_id -> lotes_produto.id`, `localizacao_id -> localizacoes.id`, `apresentacao_id -> apresentacoes_produto.id`, `conversao_id -> conversoes_produto.id`
-- UNIQUE: `(movimento_id, produto_id, lote_id, localizacao_id)`
+- FKs: `movimento_id -> movimentos_estoque.id`, `produto_id -> produtos.id`, `lote_id -> lotes_produto.id`, `localizacao_origem_id -> localizacoes.id`, `localizacao_destino_id -> localizacoes.id`, `apresentacao_id -> apresentacoes_produto.id`, `conversao_id -> conversoes_produto.id`
+- UNIQUE: `(movimento_id, produto_id, lote_id, localizacao_origem_id, localizacao_destino_id)`
 - CHECK: `quantidade_escala <> 0`
-- Índices: `(movimento_id)`, `(produto_id, localizacao_id)`, `(lote_id)`
+- Índices: `(movimento_id)`, `(produto_id, localizacao_origem_id)`, `(produto_id, localizacao_destino_id)`, `(lote_id)`
 
 ## 3.21 Entidade: `transferencias_estoque`
 
@@ -535,12 +530,16 @@
 
 A proposta recomenda que após confirmação de operação crítica estes campos sejam imutáveis ou muito restritos:
 
-- `movimentos_estoque.quantidade_escala`
-- `movimentos_estoque.fator_snapshot`
+- `movimento_linhas.quantidade_escala`
+- `movimento_linhas.apresentacao_id`
+- `movimento_linhas.conversao_id`
+- `movimento_linhas.fator_snapshot`
 - `movimentos_estoque.data_operacao`
+- `movimentos_estoque.transferencia_id`
 - `transferencias_estoque.movimento_saida_id`
 - `transferencias_estoque.movimento_entrada_id`
 - `revertes_movimento.movimento_original_id`
 - `inventario_sessao.corte_inicial`
 
 Em vez de alterar estes valores, o sistema deve registrar uma nova correção ou uma nova compensação.
+
