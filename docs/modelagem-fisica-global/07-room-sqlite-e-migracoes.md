@@ -262,3 +262,6 @@ O trigger BEFORE UPDATE de `transferencias_estoque.estado` para `revertida` deve
 - Fecho da sessão captura `corte_final_sequencia` e rejeita estados pendentes. Sessão fechada, contagens validadas e ajustes aprovados são imutáveis; não implementar reabertura mutável na V1.0.
 - `data_operacao`, `created_at` e `contado_em` são para apresentação/auditoria; não substituem sequência na ordenação contabilística local.
 - Migrações que introduzam sequências não devem inventar ordem exacta a partir de timestamps empatados ou relógios de dispositivos. Para histórico legado, atribuir sequência determinística apenas quando a ordem puder ser comprovada; caso contrário, marcar a base/registos para reconciliação e não declarar corte histórico exacto.
+
+- `AjustesEstoqueEntity` inclui `movimentoLinhaId` e FK composta `(movimentoId, movimentoLinhaId)` para `MovimentoLinhaEntity(movimentoId,id)`; índices UNIQUE em `movimentoId` e `movimentoLinhaId`, além de UNIQUE parcial/normal em `divergenciaId` quando não NULL.
+- Trigger de aprovação de ajuste de inventário exige que o movimento tenha exactamente uma linha, a linha corresponda ao produto/lote/localização da contagem (lote com `IS`), a orientação da localização corresponda ao sinal, o tipo do cabeçalho seja `ajuste_pos`/`ajuste_neg` correcto e a quantidade seja `ABS(delta)`.
