@@ -261,3 +261,21 @@ Foi executado um protótipo mínimo em SQLite 3.46.1, em memória, para validar 
 ### Protótipo de correspondência da linha de ajuste
 
 Um segundo protótipo SQL mínimo em SQLite 3.46.1 validou a FK composta e a guarda da linha exacta do ajuste: **9/9 verificações passaram** (ajuste positivo/negativo válidos; rejeição de sinal, quantidade, produto, lote, localização, linha extra e linha pertencente a outro cabeçalho). Esta evidência é isolada e não representa execução Room/Android ou schema completo.
+
+
+## 9.10 Testes de lote obrigatório, validade e FEFO
+
+- produto com `exige_lote=1` e nova linha sem lote em entrada/saída/transferência/estoque inicial/inventário → rejeitado.
+- produto com `exige_lote=0` pode operar sem lote; se lote for informado, deve pertencer ao produto.
+- alterar `exige_lote` de 0 para 1 com saldo positivo sem lote → rejeitado; após reconciliação do saldo sem lote → aceite.
+- alteração de `exige_lote` não invalida nem bloqueia reversão exacta de movimento histórico sem lote.
+- `data_fabricacao` posterior a `data_validade` ou data em formato diferente de `YYYY-MM-DD` → rejeitada.
+- lote válido até hoje inclusive → saída permitida; data local posterior à validade → saída normal bloqueada mesmo que estado esteja `ativo`.
+- lote vencido com excepção sem permissão/motivo/auditoria → rejeitado; com autorização registada → aceite conforme política.
+- lote `bloqueado` ou `fechado` → saída/transferência normal bloqueada sem override.
+- entrada de lote já vencido é registada e lote permanece indisponível para saída normal.
+- perda/desperdício/ajuste negativo/reversão em lote vencido/bloqueado preserva o histórico e aplica o efeito permitido.
+- FEFO ordena datas mais próximas primeiro; lote sem validade fica depois; empate usa primeira sequência positiva e ID.
+- selecção manual de lote posterior ao primeiro elegível sem autorização/motivo → rejeitada; com override auditado → aceite.
+- cada lote seleccionado gera linha independente; quantidades de lotes diferentes nunca se compensam.
+- cache `quantidade_ativa_escala` divergente do livro é detectada pela reconciliação e não altera o saldo oficial.
