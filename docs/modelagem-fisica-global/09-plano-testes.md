@@ -81,6 +81,8 @@ Este plano tem como objetivo validar a integridade, a precisão, as transações
 - contagem sem ajuste não altera saldo
 - corte inicial não é sobrescrito após fecho
 - sessão fechada não pode ser reaberta para editar contagens ou ajustes; nova verificação exige nova sessão
+- `aberta`/`em_contagem` são os únicos estados activos persistidos; `submetida`/`em_revisao` são derivados das contagens/divergências e não podem ser gravados em `inventario_sessao.estado`.
+- tentativa de usar `reaberta` num novo fluxo V1.0, ou de alterar sessão `fechada`/`cancelada`, é rejeitada; nova conferência cria nova sessão.
 
 ### 9.2.11 Operações offline
 
