@@ -313,7 +313,7 @@ Esta matriz agrupa as pendências dispersas numa sequência de decisões de prod
 
 | ID | Tema a decidir | Recomendação conservadora para V1.0 | Impacto se a recomendação não for aceite |
 |---|---|---|---|
-| PO-01 | Âmbito offline e múltiplos dispositivos | Uma instalação/base local por dispositivo; sem sincronização multi-dispositivo na V1.0. A fila offline é local e não é apresentada como sincronização remota. | Exige desenho de servidor, identidade global, resolução de conflitos, relógio/ordenação e reconciliação entre dispositivos. |
+| PO-01 | Âmbito offline e múltiplos dispositivos | **DECISÃO DO PRODUCT OWNER:** V1.0 funciona 100% offline, com uma única instalação/base operacional num dispositivo de cada vez e sem sincronização multi-dispositivo. A arquitectura deve preservar uma evolução futura para sincronização entre dispositivos, sem a implementar nem prometer na V1.0. | A sincronização futura exigirá desenho próprio de servidor/serviço, identidade global, protocolo idempotente, ordenação, resolução de conflitos, reconciliação, segurança e recuperação; não pode ser obtida apenas por partilha/cópia da base SQLite. |
 | PO-02 | Stock em trânsito | Representar trânsito como balde de custódia controlado pelo sistema, no mesmo estabelecimento e no mesmo livro: expedição debita origem e credita trânsito; recepção debita trânsito e credita destino. | Sem esta decisão, transferências expedidas e não recebidas não podem garantir reconciliação completa. |
 | PO-03 | Abertura e localização | Exigir localização válida para todo item de abertura com quantidade positiva; não criar stock positivo não alocado. Itens com quantidade zero não geram movimento e devem ser omitidos/rejeitados na sessão. | Exige uma localização operacional explícita de não alocado e regras de contagem/transferência próprias. |
 | PO-04 | Permissões e âmbito | Permissões atribuídas por estabelecimento e, quando necessário, armazém/sector; autorização fail-closed; negação explícita prevalece; concessões directas não ultrapassam uma negação; perfil admin não concede poderes críticos implicitamente. | Exige semântica alternativa formal e migração/estrutura de escopo antes da implementação. |
@@ -326,6 +326,17 @@ Esta matriz agrupa as pendências dispersas numa sequência de decisões de prod
 | PO-11 | Produtos e histórico | Não apagar fisicamente produtos com movimentos; permitir desactivação. Alterações de nome/categoria afectam o estado actual, mas não reescrevem snapshots históricos. | Qualquer edição retroactiva exige regras de correcção, auditoria e impacto em relatórios. |
 | PO-12 | Cancelamentos e transições | Cancelar apenas antes da expedição/lançamento no livro. Depois de confirmado/expedido, não apagar nem cancelar o efeito: usar recepção, rejeição formal ou reversão compensatória conforme a etapa. | Exige matriz completa de estados, actores, efeitos contabilísticos e condições de compensação. |
 | PO-13 | Histórico legado e migrações | Se existirem órfãos, duplicados ou ordem temporal ambígua, bloquear migração e encaminhar para revisão; nunca corrigir ou descartar silenciosamente. | Exige ferramenta explícita de reconciliação e aprovação de cada classe de reparação. |
+
+## 10.7 Decisões do Product Owner registadas
+
+### PO-01 — Operação offline e evolução para sincronização futura
+
+- **Decisão recebida:** “Um dispositivo único, sendo 100% offiline e futuramente sincronização entre dispositivos”.
+- **Interpretação operacional aprovada para V1.0:** uma instalação/base local activa num único dispositivo de cada vez; todas as operações essenciais de stock funcionam sem ligação à Internet; não existe sincronização automática ou partilha de stock entre dispositivos na V1.0.
+- **Direcção futura aprovada:** o produto poderá evoluir para sincronização entre dispositivos numa fase posterior, sujeita a arquitectura, requisitos, segurança e aprovação próprios.
+- **Limite importante:** “futuramente” não autoriza construir agora servidor, API, cloud, sincronização, replicação ou resolução de conflitos. Também não transforma backup/exportação em sincronização.
+- **Salvaguarda arquitectural:** manter identificadores estáveis, eventos idempotentes e metadados de origem local quando justificados, mas não assumir que sequências locais ou relógios de dispositivos diferentes definem uma ordem global. A futura sincronização terá de definir autoridade do servidor, identidade da instalação/dispositivo, protocolo, conflitos de stock, reconciliação, revogação/acesso e recuperação.
+- **Estado:** decisão PO-01 fechada e registada; PO-02 a PO-13 continuam pendentes. A proposta física global permanece **NÃO APROVADA**.
 
 ### Ordem recomendada para fechar as decisões
 
