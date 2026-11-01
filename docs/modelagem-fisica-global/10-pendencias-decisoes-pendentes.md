@@ -93,5 +93,5 @@ As ambiguidades e regras técnicas de escopo abaixo foram resolvidas pelo arquit
 
 ## 10.4 Conclusão da fase documental
 
-As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02, DEC-FIS-SCOPE-03, DEC-FIS-UNIQUE-04 e DEC-FIS-REVERSAL-01 estão registadas por delegação explícita do Product Owner. A proposta física continua sujeita a revisão independente, validação de coerência integral e aprovação formal do Product Owner. Foi validado um protótipo SQL isolado para a regra de reversão (19/19 verificações), mas nenhuma implementação, migração real, teste instrumentado Room/Android ou homologação é declarada por este documento.
+As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02, DEC-FIS-SCOPE-03, DEC-FIS-UNIQUE-04 e DEC-FIS-REVERSAL-01 estão registadas por delegação explícita do Product Owner. A proposta física continua sujeita a revisão independente, validação de coerência integral e aprovação formal do Product Owner. Foi validado um protótipo SQL isolado para a regra de reversão (21/21 verificações), mas nenhuma implementação, migração real, teste instrumentado Room/Android ou homologação é declarada por este documento.
 
