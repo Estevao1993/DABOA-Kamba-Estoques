@@ -35,6 +35,9 @@ O ERD estrutura a base em cinco grupos principais:
 - `movimentos_estoque` 1:N `movimento_linhas`
 - `movimentos_estoque` N:1 `usuarios`
 - `movimentos_estoque` N:1 `transferencias_estoque` (opcional, para transferências)
+- `estabelecimentos` 1:1 `armazens` de sistema do tipo transito_sistema
+- `armazens` de trânsito 1:N `localizacoes` lógicas, uma exclusiva por transferência
+- `transferencias_estoque` 1:1 `localizacoes` de trânsito via localizacao_transito_id
 - `transferencias_estoque` 1:N `transferencia_etapas`
 - `transferencias_estoque` 1:2 `movimentos_estoque` por meio de `movimento_saida_id` e `movimento_entrada_id`
 - `movimentos_estoque` 1:N `movimento_dependencias` (origem)
@@ -114,7 +117,7 @@ Uma transferência é representada por:
 - dois registos em `movimentos_estoque`
 - uma série de `transferencia_etapas`
 
-O “trânsito” é um estado da transferência, não um stock paralelo ou tabela duplicada.
+O trânsito é representado por uma localização lógica exclusiva da transferência, dentro do armazém de sistema do estabelecimento. As linhas de movimentos debitam a origem e creditam essa localização na expedição; na recepção debitam a mesma localização e creditam o destino. Não existe saldo paralelo: o balde é calculado pelo mesmo livro de movimentos e é excluído do stock físico disponível.
 
 ### 4.4.3 Ajuste e reversão
 
@@ -161,3 +164,12 @@ ERD note: `sequencia_livro` is a temporal watermark, not a foreign-key relations
 - `sectores` 0..N `usuario_permissoes`; quando preenchido, restringe a atribuição ao sector do armazém indicado.
 - `usuarios` 1:N `aprovacoes_operacao` como solicitante e 0..N como aprovador; solicitante e aprovador têm de ser distintos.
 - `aprovacoes_operacao` referencia a operação protegida por tipo + entidade_tipo + entidade_id, validada por trigger, e conserva hash/versionamento do payload aprovado.
+
+
+### 4.2.8 Custódia de trânsito por transferência
+
+- `estabelecimentos` 1:1 `armazens` com tipo `transito_sistema` (índice único parcial por estabelecimento).
+- `armazens` de trânsito 1:N `localizacoes` com tipo `transito_transferencia` e gestão exclusiva do sistema.
+- `transferencias_estoque` 1:1 `localizacoes` de trânsito por `localizacao_transito_id` (UNIQUE); cada localização pertence ao armazém transitório do mesmo estabelecimento.
+- `movimento_linhas` da expedição liga localização física de origem à localização transitória; linhas de recepção ligam a mesma localização transitória ao destino físico.
+- Recepção integral é obrigatória na V1.0; divergência mantém a transferência em custódia até resolução explícita, sem crédito parcial ao destino.
