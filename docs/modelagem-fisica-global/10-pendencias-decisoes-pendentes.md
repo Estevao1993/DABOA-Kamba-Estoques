@@ -140,9 +140,47 @@ As decisões abaixo fecham ambiguidades técnicas/documentais ao abrigo da deleg
 
 ### Backup e restauro
 
-- Validar SHA-256 e integridade antes de disponibilizar/restaurar cópia.
-- Criar cópia de segurança da base actual antes de qualquer restauração.
-- Exigir confirmação reforçada e registo auditável para restauração.
+- Validar SHA-256, `PRAGMA integrity_check`, `PRAGMA foreign_key_check`, formato e compatibilidade antes de disponibilizar/restaurar cópia.
+- Criar e validar cópia pré-restauração da base actual antes de qualquer substituição.
+- Restaurar em staging; só substituir base activa depois de validação completa e com estratégia recuperável para WAL/SHM.
+- Exigir confirmação reforçada, permissão específica e registo auditável para restauração.
+- Definir política de destino externo: cópia no mesmo telefone não protege contra perda, roubo ou avaria do dispositivo.
+- Definir retenção, rotação, quantidade mínima de cópias e comportamento quando o armazenamento está cheio.
+- Definir encriptação em repouso, gestão/recuperação de chaves e autenticação do manifesto; SHA-256 isolado não prova autenticidade.
+- Definir tratamento de eventos offline e operações locais criadas depois do backup que será restaurado, para evitar perda silenciosa ou replay duplicado.
+- Definir compatibilidade entre versões da aplicação/schema, restauração após downgrade e migrações futuras.
+- Definir recuperação se o processo terminar entre troca de ficheiros, abertura da base e confirmação final.
+- Definir política para cópias automáticas sem actor humano e acesso/exportação por utilizadores autorizados.
+
+### AUD-GLOBAL-BACKUP-11 — Manifesto de backup incompleto
+
+- **Achado:** `backup_metadados` guarda caminho, SHA-256, tipo, estado, actor e datas, mas não identifica versão de schema/formato, tamanho, corte consistente, instalação/base, resultado detalhado nem relação com cópia pré-restauração.
+- **Risco:** cópia pode ser íntegra em bytes mas incompatível, incompleta ou impossível de recuperar; caminho local não prova durabilidade.
+- **Correcção documental:** definir hash sobre ficheiro final fechado e exigir metadados/versionamento e validações SQLite antes da promoção/restauração.
+- **Estado:** requisitos documentados; manifesto físico completo ainda pendente.
+
+### AUD-GLOBAL-BACKUP-12 — Segurança de snapshot SQLite e WAL
+
+- **Achado:** o fluxo anterior não explicava como obter snapshot consistente quando WAL contém transacções confirmadas ainda não incorporadas no ficheiro principal.
+- **Risco:** cópia feita por simples cópia do ficheiro principal pode perder transacções confirmadas.
+- **Correcção documental:** exigir API/procedimento SQLite compatível com WAL e testar transacções activas/confirmadas no corte.
+- **Estado:** requisito técnico documentado; validação Room/Android pendente.
+
+### AUD-GLOBAL-RESTORE-13 — Substituição e recuperação não suficientemente especificadas
+
+- **Achado:** havia apenas regra genérica de validar hash e criar cópia da base activa, sem staging, verificações de integridade/FKs, gestão de WAL/SHM ou recuperação após falha na troca.
+- **Risco:** corrupção, perda da base actual ou mistura de ficheiros de gerações diferentes.
+- **Correcção documental:** staging, validação integral, cópia pré-restauração e substituição controlada/recuperável.
+- **Estado:** fluxo reforçado documentalmente; implementação e testes reais pendentes.
+
+### AUD-GLOBAL-BACKUP-14 — Retenção, destino externo e encriptação por decidir
+
+- **Achado:** não existe política fechada para destino fora do dispositivo, retenção/rotação, armazenamento cheio, encriptação, chaves ou autenticidade do manifesto.
+- **Risco:** cópias locais podem desaparecer com o dispositivo; SHA-256 não impede adulteração conjunta do ficheiro e hash; chaves mal geridas podem tornar cópias irrecuperáveis.
+- **Decisão reservada ao Product Owner:** aprovar destino de backup, retenção, encriptação e recuperação de chaves, considerando utilização offline e distribuição directa de APK.
+- **Estado:** decisão de produto/segurança pendente; não assumir cloud ou serviço pago.
+
+
 
 ## 10.4 Conclusão da fase documental
 
