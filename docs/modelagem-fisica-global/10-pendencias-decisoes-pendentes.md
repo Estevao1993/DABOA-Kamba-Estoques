@@ -309,7 +309,7 @@ Próxima etapa autorizada após este encerramento: preparar uma revisão consoli
 
 ## 10.6 Matriz consolidada para decisão do Product Owner
 
-Esta matriz foi criada como pacote de recomendações. O estado vigente está consolidado na secção 10.5: PO-01 e PO-02 foram decididas pelo Product Owner; PO-03 a PO-13 foram fechadas pelo Coordenador Técnico Principal ao abrigo da delegação expressa. A tabela permanece como registo da proposta e dos impactos, não como lista de decisões ainda abertas.
+Esta matriz foi criada como pacote de recomendações. O estado vigente está consolidado na secção 10.8: PO-01 e PO-02 foram decididas pelo Product Owner; PO-03 a PO-13 foram fechadas pelo Coordenador Técnico Principal ao abrigo da delegação expressa. A tabela permanece como registo da proposta e dos impactos, não como lista de decisões ainda abertas.
 
 | ID | Tema a decidir | Recomendação conservadora para V1.0 | Impacto se a recomendação não for aceite |
 |---|---|---|---|
@@ -336,7 +336,7 @@ Esta matriz foi criada como pacote de recomendações. O estado vigente está co
 - **Direcção futura aprovada:** o produto poderá evoluir para sincronização entre dispositivos numa fase posterior, sujeita a arquitectura, requisitos, segurança e aprovação próprios.
 - **Limite importante:** “futuramente” não autoriza construir agora servidor, API, cloud, sincronização, replicação ou resolução de conflitos. Também não transforma backup/exportação em sincronização.
 - **Salvaguarda arquitectural:** manter identificadores estáveis, eventos idempotentes e metadados de origem local quando justificados, mas não assumir que sequências locais ou relógios de dispositivos diferentes definem uma ordem global. A futura sincronização terá de definir autoridade do servidor, identidade da instalação/dispositivo, protocolo, conflitos de stock, reconciliação, revogação/acesso e recuperação.
-- **Estado:** PO-01 fechada e registada; PO-02 a PO-13 têm estado consolidado na secção 10.5. A proposta física global permanece **NÃO APROVADA**.
+- **Estado:** PO-01 fechada e registada; PO-02 a PO-13 têm estado consolidado na secção 10.8. A proposta física global permanece **NÃO APROVADA**.
 
 ### PO-02 — Representação do stock em trânsito
 
@@ -345,7 +345,7 @@ Esta matriz foi criada como pacote de recomendações. O estado vigente está co
 - **Âmbito:** trânsito pertence ao mesmo estabelecimento e ao mesmo livro de movimentos. O saldo em trânsito deve ser reconciliável por produto, lote e quantidade; não pode existir como tabela/saldo paralelo independente do livro.
 - **Integridade:** antes da recepção confirmada, a quantidade não pertence ao stock disponível do destino. Expedição e recepção são etapas distintas, auditáveis e idempotentes; cada etapa deve aplicar os seus efeitos atomicamente.
 - **Ainda por especificar tecnicamente:** representação física do balde (sem assumir antecipadamente uma tabela ou tipo de localização), constraints, estados, diferenças na recepção, rejeição/devolução e respectivos testes. Estas definições não alteram a regra operacional aprovada.
-- **Estado:** PO-02 fechada no plano funcional; detalhes físicos e transaccionais serão consolidados na revisão do modelo. PO-03 a PO-13 têm estado consolidado na secção 10.5. A proposta física global permanece **NÃO APROVADA**.
+- **Estado:** PO-02 fechada no plano funcional; detalhes físicos e transaccionais serão consolidados na revisão do modelo. PO-03 a PO-13 têm estado consolidado na secção 10.8. A proposta física global permanece **NÃO APROVADA**.
 
 ### Ordem de execução técnica após fecho das decisões
 
@@ -358,7 +358,7 @@ Esta matriz foi criada como pacote de recomendações. O estado vigente está co
 **Gate de aprovação:** as decisões PO-01 a PO-13 estão fechadas como baseline documental. O passo seguinte é produzir e reconciliar a versão candidata do modelo físico; só depois de revisão integrada será submetida à aprovação formal. Até lá, o modelo permanece **NÃO APROVADO** e a implementação física global não deve começar.
 
 
-## 10.5 Estado consolidado das decisões PO-01 a PO-13 — 2026-11-01
+## 10.8 Estado consolidado das decisões PO-01 a PO-13 — 2026-11-01
 
 As listas de pendências e estados de auditoria anteriores neste documento são registos históricos. Para o estado vigente, prevalecem os fechos documentais abaixo, adoptados pelo Coordenador Técnico Principal ao abrigo da delegação expressa do Product Owner:
 
