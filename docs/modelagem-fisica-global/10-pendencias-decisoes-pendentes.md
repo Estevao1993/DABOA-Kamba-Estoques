@@ -37,6 +37,7 @@ As duas ambiguidades de modelagem abaixo foram resolvidas pelo arquitecto, ao ab
 8. Excepções reais à precisão máxima de 3 casas decimais.
 9. Definição final do modelo Room/SQLite e nomes de Entity/DAO.
 10. Critérios finais e plano de testes de homologação.
+11. Auditoria NULL-safe da unicidade de usuario_permissoes (perfil_id anulável) e demais chaves UNIQUE com colunas NULL.
 
 ## 10.3 Recomendações técnicas ainda não aprovadas
 
