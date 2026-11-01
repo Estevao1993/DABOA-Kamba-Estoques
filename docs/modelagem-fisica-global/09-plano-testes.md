@@ -91,9 +91,9 @@ Este plano tem como objetivo validar a integridade, a precisão, as transações
 
 ### 9.2.9 Lotes e validade
 
-- lote vencido bloqueia saída normal por defeito
+- lote vencido bloqueia saída/transferência normal na V1.0, sem override genérico
 - lote obrigatório numa operação sem lote -> rejeitado
-- movimentos com lotes diferentes não são misturados sem regra explicita
+- movimentos com lotes diferentes não são misturados sem regra explícita; escolha manual fora de FEFO só entre lotes elegíveis e com permissão/motivo/auditoria
 
 ### 9.2.10 Inventário com corte temporal
 
