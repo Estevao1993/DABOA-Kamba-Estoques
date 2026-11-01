@@ -16,7 +16,7 @@ A matriz tem como objetivo ligar requisito, decisão, entidade, constraint e tes
 | propriedade de lote | lote pertence ao mesmo produto usado no item, movimento ou contagem | lotes_produto + movimento_linhas + estoque_inicial_item + inventario_contagem | UNIQUE(produto_id,id) + FK composta (produto_id,lote_id) | gravação/edição | rejeitar lote de outro produto; aceitar lote NULL quando permitido |
 | propriedade de localização | sector/localização pertencem ao armazém; produto e localização pertencem ao mesmo estabelecimento | armazens + sectores + localizacoes + produtos + movimento_linhas | UNIQUE e FKs compostas; triggers de escopo | criação/confirmacão | rejeitar sector de outro armazém, produto/localização de estabelecimentos diferentes e movimento multi-estabelecimento |
 | sessão e armazém | sessão de abertura/inventário usa armazém do próprio estabelecimento e sector do próprio armazém | estoque_inicial_sessao + inventario_sessao | FKs compostas estabelecimento/armazém e armazém/sector | abertura/contagem | rejeitar armazém de outro estabelecimento, sector de outro armazém e localização fora do armazém da sessão |
-| reversão compensatória | compensação ligada ao original | reverses_movimento | movimento_original_id | reversão | histórico original preservado |
+| reversão compensatória | relação 1:1 entre cabeçalhos e correspondência 1:1 entre todas as linhas | revertes_movimento + reversao_linhas | movimento_original_id, movimento_reversao_id, linha_original_id, linha_reversao_id | reversão | rejeitar linhas sem par, duplicadas ou com dados/localizações divergentes; original continua no livro |
 | idempotência | external_id único e referência externa única | movimentos_estoque + offline_eventos | external_id | repetição de pedido | segunda submissão não duplica |
 | contagem separada do ajuste | contagem não altera saldo | inventario_contagem + ajustes_estoque | diferenca_escala | fecho de inventário | ajuste autoriza delta |
 | auditoria | log do evento | auditoria_eventos | payload_json | qualquer ação crítica | evento registado |
@@ -72,3 +72,14 @@ As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02 e DEC-FIS-SCOPE-03 estão 
 - inventário: identidade sessão/produto/lote/localização, com lote NULL-safe; triggers INSERT/UPDATE; testar duas contagens equivalentes sem lote.
 
 - permissões: identidade utilizador/perfil/permissão, com perfil NULL-safe para atribuição directa; triggers INSERT/UPDATE; rejeitar atribuição directa repetida e permitir a mesma permissão em perfis diferentes.
+
+| dependência de saldo | movimentos posteriores no mesmo produto/lote/localização bloqueiam reversão até serem compensados | movimento_dependencias | movimento_origem_id, movimento_dependente_id, tipo_relacao='saldo', estado | confirmação/reversão | criar arestas conservadoras; bloquear reversão com dependentes activos; resolver ao reverter o dependente |
+| reversão de transferência | as duas pernas são compensadas como um único agregado | transferencias_estoque + revertes_movimento + reversao_linhas | transferencia_id e os dois pares de cabeçalho/linhas | reversão da transferência | não permitir uma perna isolada; só contar compensações quando agregado estiver revertida |
+
+### 8.6 Rastreabilidade da reversão integral
+
+- cabeçalho original e cabeçalho compensatório: relação 1:1; cada cabeçalho só participa uma vez.
+- linhas: correspondência explícita 1:1; todos os atributos operacionais iguais, excepto origem/destino invertidos.
+- reversão parcial e segunda reversão do mesmo original: rejeitadas na V1.0.
+- dependências de saldo: qualquer movimento posterior no mesmo balde produto/lote/localização bloqueia a reversão até ser compensado.
+- transferência: duas pernas revertidas em conjunto; o estado `revertida` é a barreira de activação das duas compensações no saldo.
