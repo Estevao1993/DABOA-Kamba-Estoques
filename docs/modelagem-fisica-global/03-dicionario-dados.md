@@ -253,12 +253,16 @@
   - `usuario_id INTEGER NOT NULL`
   - `perfil_id INTEGER NULL`
   - `permissao_id INTEGER NOT NULL`
-  - `valor INTEGER NOT NULL DEFAULT 0`
+  - `estabelecimento_id INTEGER NOT NULL`
+  - `armazem_id INTEGER NULL`
+  - `sector_id INTEGER NULL`
+  - `valor INTEGER NOT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `usuario_id -> usuarios.id`, `perfil_id -> perfis.id`, `permissao_id -> permissoes.id`
-- UNIQUE: `(usuario_id, perfil_id, permissao_id)`
-- CHECK: `valor IN (0,1)`
-- Índices: `(usuario_id)`, `(permissao_id)`
+- FKs: `usuario_id -> usuarios.id`, `perfil_id -> perfis.id`, `permissao_id -> permissoes.id`, `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id)` quando armazem_id não é NULL, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando sector_id não é NULL
+- CHECK: `valor IN (0,1)`; `sector_id IS NULL OR armazem_id IS NOT NULL`
+- UNIQUE lógico NULL-safe: `(usuario_id, perfil_id, permissao_id, estabelecimento_id, armazem_id, sector_id)`, implementado com triggers porque perfil_id/armazem_id/sector_id podem ser NULL
+- Sem escopo global implícito: estabelecimento_id é obrigatório; armazem_id/sector_id restringem progressivamente o alcance
+- Índices: `(usuario_id, estabelecimento_id)`, `(permissao_id, estabelecimento_id)`, `(armazem_id, sector_id)`
 
 ## 3.17 Entidade: `estoque_inicial_sessao`
 
@@ -290,8 +294,8 @@
   - `quantidade_original TEXT NOT NULL`
   - `created_at TEXT NOT NULL`
 - FKs: `sessao_id -> estoque_inicial_sessao.id`, `produto_id -> produtos.id`, `(produto_id, lote_id) -> lotes_produto(produto_id, id)`, `localizacao_id -> localizacoes.id`; compatibilidade de estabelecimento/armazém/sector e estado activo validada por trigger
-- UNIQUE: `(sessao_id, produto_id, lote_id, localizacao_id)`; complementar com triggers NULL-safe porque lote_id e localizacao_id são anuláveis
-- CHECK: `quantidade_escala >= 0`
+- UNIQUE lógico NULL-safe: `(sessao_id, produto_id, lote_id, localizacao_id)`; triggers com comparação `IS` para lote_id anulável (localizacao_id é NOT NULL)
+- CHECK: `quantidade_escala > 0`
 - Índices: `(sessao_id)`, `(produto_id)`
 
 ## 3.19 Entidade: `movimentos_estoque`
@@ -751,3 +755,15 @@ A relação `movimento_dependencias` com `tipo_relacao='saldo'` é criada no mom
 Em estoque_inicial_item, localizacao_id é NOT NULL para todas as linhas contabilísticas. Cada linha deve ter quantidade_escala > 0; linhas zero são rejeitadas e não criam movimento. A localização deve estar activa, pertencer ao armazém da sessão e, se a sessão estiver limitada a sector, pertencer também a esse sector. O produto deve pertencer ao estabelecimento da sessão. A sessão não pode ser confirmada sem pelo menos uma linha positiva válida.
 
 A confirmação deve criar uma correspondência 1:1 entre cada item positivo e uma linha de movimento saldo_inicial, com FKs/UNIQUE e triggers que provem a pertença à sessão/cabeçalho, produto, lote, localização e igualdade exacta da quantidade. A sessão, itens, movimento, linhas, vínculos e auditoria são confirmados na mesma transacção. Esta regra de abertura não altera a entidade inventario_contagem nem o fluxo de contagem regular.
+
+
+## 3.38 Entidade: aprovacoes_operacao
+
+- Finalidade: pedido e decisão auditável de segunda aprovação para operações protegidas, sem produzir efeitos de stock enquanto estiver pendente.
+- Campos candidatos: id INTEGER PRIMARY KEY AUTOINCREMENT; tipo_operacao TEXT NOT NULL; entidade_tipo TEXT NOT NULL; entidade_id INTEGER NOT NULL; payload_json TEXT NOT NULL; payload_sha256 TEXT NOT NULL; payload_versao INTEGER NOT NULL; solicitante_id INTEGER NOT NULL; aprovador_id INTEGER NULL; estabelecimento_id INTEGER NOT NULL; armazem_id INTEGER NULL; sector_id INTEGER NULL; motivo TEXT NOT NULL; estado TEXT NOT NULL DEFAULT 'pendente'; solicitado_em TEXT NOT NULL; decidido_em TEXT NULL; executado_em TEXT NULL; resultado TEXT NULL.
+- FKs: solicitante_id/aprovador_id -> usuarios.id; estabelecimento_id -> estabelecimentos.id; (estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id) quando armazem_id não é NULL; (armazem_id, sector_id) -> sectores(armazem_id, id) quando sector_id não é NULL.
+- CHECK: estado IN ('pendente','aprovada','rejeitada','cancelada','invalidada','executada'); aprovador_id IS NULL OR aprovador_id <> solicitante_id; sector_id IS NULL OR armazem_id IS NOT NULL; payload_versao > 0.
+- UNIQUE/índices: (tipo_operacao, entidade_tipo, entidade_id, payload_sha256); (estado, solicitado_em); (solicitante_id, estado); (aprovador_id, estado).
+- Integridade polimórfica: entidade_tipo + entidade_id é validado por trigger contra a tabela-alvo permitida para cada tipo_operacao; não aceitar tipo/tabela fora da lista V1.0.
+- Imutabilidade: tipo, referência, payload, hash, versão, solicitante, escopo, motivo e solicitado_em são imutáveis após criação. Só a decisão e execução podem avançar por transições controladas e auditadas; qualquer alteração material do payload cria novo pedido/hash e invalida o anterior.
+- Atomicidade: aprovação, revalidação do hash/escopo/permissões, execução da operação e auditoria ocorrem na mesma transacção. Pedido pendente/rejeitado/cancelado/invalidado não altera stock nem permissões.
