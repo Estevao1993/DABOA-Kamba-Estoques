@@ -43,7 +43,7 @@
   - `created_at TEXT NOT NULL`
 - FK: `estabelecimento_id -> estabelecimentos.id`
 - UNIQUE: `(estabelecimento_id, codigo)`, `(estabelecimento_id, id)` (chave candidata para validar o estabelecimento proprietário)
-- CHECK: `estado IN ('ativo','inativo')`; `tipo_armazem IN ('fisico','transito_sistema')`; `is_system_managed IN (0,1)`
+- CHECK: `estado IN ('ativo','inativo')`; `tipo_armazem IN ('fisico','transito_sistema')`; `is_system_managed IN (0,1)`; `tipo_armazem='transito_sistema'` exige `is_system_managed=1`
 - Índice único parcial: um único armazém `transito_sistema` por estabelecimento; o registo deve ter `is_system_managed=1`
 - Índices: `(estabelecimento_id, codigo)`, `(estado)`
 
@@ -75,7 +75,7 @@
   - `estado TEXT NOT NULL DEFAULT 'ativo'`
 - FKs: `armazem_id -> armazens.id`, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando `sector_id` não é NULL
 - UNIQUE: `(armazem_id, sector_id, codigo)`, `(armazem_id, id)`; a primeira também exige triggers NULL-safe porque sector_id é anulável
-- CHECK: `tipo_localizacao IN ('geral','prateleira','balcao','zona','outro','transito_transferencia')`
+- CHECK: `tipo_localizacao IN ('geral','prateleira','balcao','zona','outro','transito_transferencia')`; `tipo_localizacao='transito_transferencia'` exige `is_system_managed=1`
 - CHECK: `is_system_managed IN (0,1)`; `estado IN ('ativo','inativo')`
 - Regra: `transito_transferencia` exige armazém do tipo `transito_sistema`, is_system_managed=1, sector NULL e ligação única a uma transferência; não pode ser usada em movimentos normais nem contagens.
 - Índices: `(armazem_id, sector_id, codigo)`
@@ -295,7 +295,7 @@
   - `produto_id INTEGER NOT NULL`
   - `lote_id INTEGER NULL`
   - `localizacao_id INTEGER NOT NULL`
-  - `quantidade_planeada_escala INTEGER NOT NULL`
+  - `quantidade_escala INTEGER NOT NULL`
   - `quantidade_original TEXT NOT NULL`
   - `created_at TEXT NOT NULL`
 - FKs: `sessao_id -> estoque_inicial_sessao.id`, `produto_id -> produtos.id`, `(produto_id, lote_id) -> lotes_produto(produto_id, id)`, `localizacao_id -> localizacoes.id`; compatibilidade de estabelecimento/armazém/sector e estado activo validada por trigger
@@ -360,7 +360,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 - Regra: quando preenchidas, as FKs compostas garantem que apresentação e conversão pertencem ao mesmo produto indicado na linha.
 - Identidade lógica da linha: `(movimento_id, produto_id, lote_id, localizacao_origem_id, localizacao_destino_id, apresentacao_id, conversao_id)`; cada componente participa na comparação, incluindo valores NULL.
 - Unicidade desta identidade garantida por triggers SQLite `BEFORE INSERT` e `BEFORE UPDATE` com comparação NULL-safe (`IS`) de cada coluna; em UPDATE, excluir a própria linha (`id <> NEW.id`). Não confiar num índice `UNIQUE` simples sobre colunas anuláveis, porque SQLite considera NULL distinto de NULL em constraints UNIQUE.
-- CHECK: `quantidade_escala <> 0`
+- CHECK: `quantidade_escala > 0`
 - Regra de domínio: a combinação de `localizacao_origem_id` e `localizacao_destino_id` é validada contra `movimentos_estoque.tipo_movimento` por triggers SQLite, porque o tipo reside no cabeçalho.
 - Índices: `(movimento_id)`, `(produto_id, localizacao_origem_id)`, `(produto_id, localizacao_destino_id)`, `(lote_id)`, `(produto_id, apresentacao_id)`, `(produto_id, apresentacao_id, conversao_id)`
 
@@ -381,7 +381,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `usuario_solicitante_id INTEGER NOT NULL`
   - `usuario_confirmou_id INTEGER NULL`
   - `estado TEXT NOT NULL DEFAULT 'agendada'`
-  - `quantidade_escala INTEGER NOT NULL`
+  - `quantidade_planeada_escala INTEGER NOT NULL`
   - `observacao TEXT NULL`
   - `data_operacao TEXT NOT NULL`
   - `created_at TEXT NOT NULL`
