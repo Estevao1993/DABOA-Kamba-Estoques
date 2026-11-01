@@ -308,3 +308,10 @@ O trigger BEFORE UPDATE de `transferencias_estoque.estado` para `revertida` deve
 ## 7.19 Estado de implementação e aprovação
 
 O texto deste documento é especificação documental. `version = X` é placeholder: a versão física final, schemas exportados, entidades Room, DAOs, cadeia de migrações e triggers executáveis só podem ser fixados após resolução das decisões pendentes e aprovação formal do modelo. Nenhuma migração real nem teste instrumentado é declarado como concluído nesta fase.
+
+
+## 7.20 Baseline real observada nas branches de desenvolvimento
+
+Na branch feat/fase-02-categorias, SHA 6b3e09e93baae00dad7c509f338121ff754ac1dc, foi observado AppDatabase Room versão 4, com cadeia MIGRATION_1_2, MIGRATION_2_3 e MIGRATION_3_4 e schema exportado app/schemas/com.daboa.kamba.estoques.data.local.AppDatabase/4.json. A mesma versão de AppDatabase e os principais ficheiros de produto foram encontrados com blobs idênticos na branch feat/fase-02-produtos-arquitetura. A branch feat/fase-02-setores observada permanece em Room v3.
+
+Esta é evidência da fundação de autenticação/categorias/sectores/produtos, não da implementação do modelo físico global. O modelo candidato deverá evoluir de forma compatível a partir da versão 4 (a próxima versão de schema será definida apenas após aprovação), preservando dados e migrações existentes. Não assumir que o schema v4 exportado já contém entidades de movimentos, transferências, inventário, lotes, permissões com escopo ou backup/restauro globais. Nenhuma alteração de Room foi feita por este registo documental.
