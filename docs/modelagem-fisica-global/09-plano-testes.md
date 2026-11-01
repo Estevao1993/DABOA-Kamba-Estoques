@@ -446,3 +446,10 @@ Foi executado um protótipo SQL mínimo em SQLite 3.46.1 para sequência por dis
 - divergência de quantidade/lote/dano bloqueia recepção e mantém saldo em trânsito;
 - recepção parcial → rejeitada na V1.0;
 - falha entre pernas ou na auditoria → rollback integral da etapa afectada; nunca deixar origem debitada sem crédito em trânsito ou recepção debitada sem crédito em destino.
+
+
+- criação da transferência em agendada com vínculos NULL → permitida apenas dentro da transacção de composição;
+- tentar transição para expedida com localizacao_transito_id ou movimento_saida_id/entrada_id NULL → rejeitada;
+- falha ao criar localização ou cabeçalho de movimento → rollback da transferência e de todos os recursos criados;
+- associar movimento de outra transferência ou usar o mesmo cabeçalho como saída e entrada → rejeitado;
+- cancelar transferência agendada → sem efeito no livro; cancelar depois de expedida → rejeitado.
