@@ -28,7 +28,7 @@ O ERD estrutura a base em cinco grupos principais:
 - `apresentacoes_produto` 1:N `conversoes_produto`
 - `produtos` 1:N `lotes_produto`
 - `produtos` 1:N `estoque_inicial_item`
-- `produtos` 1:N `movimentos_estoque`
+- `produtos` 1:N `movimento_linhas`
 
 ### 4.2.3 Operações de stock
 
