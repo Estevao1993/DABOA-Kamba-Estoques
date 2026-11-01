@@ -168,22 +168,22 @@ A implementação Room deverá reflectir exactamente as chaves candidatas e FKs 
 
 ### Índices/chaves compostas requeridos
 
-- armazens: UNIQUE (estabelecimento_id, id).
+- armazens e categorias: UNIQUE (estabelecimento_id, id).
 - sectores e localizacoes: UNIQUE (armazem_id, id).
 - produtos: UNIQUE (estabelecimento_id, id).
 - lotes_produto: UNIQUE (produto_id, id).
-- FKs compostas para localizações/sectores, sessões/armazéns e itens/lotes, conforme secções 3.33 e 5.8.
+- FKs compostas para categoria/produto, localizações/sectores, sessões/armazéns/sectores e itens/lotes, conforme secções 3.33 e 5.8.
 - Criar índices nas colunas filhas de cada FK composta para evitar scans nas operações de integridade.
 
 ### Triggers de propriedade
 
-Criar triggers BEFORE INSERT e BEFORE UPDATE para movimento_linhas, estoque_inicial_item, inventario_contagem e transferencia_etapas, cobrindo as validações de produto-estabelecimento-localização, sessão-armazém-localização e cadeia armazém-sector-localização. A confirmação de movimentos/sessões deve repetir a validação de estado activo das localizações na mesma transacção.
+Criar triggers BEFORE INSERT e BEFORE UPDATE para movimento_linhas, estoque_inicial_item, inventario_contagem e transferencia_etapas, cobrindo as validações de produto-estabelecimento-localização, sessão-armazém-localização e cadeia armazém-sector-localização. Em rascunhos, validar propriedade e pertença sem exigir estado activo; na confirmação, validar novamente e exigir localizações activas na mesma transacção.
 
 Os triggers devem ser instalados em RoomDatabase.Callback.onCreate e em cada Migration aplicável. Como triggers e algumas constraints podem não estar representados integralmente no schema exportado pelo Room, os testes instrumentados devem abrir a base real, consultar sqlite_master, executar casos válidos/inválidos e executar PRAGMA foreign_key_check.
 
 ### Transferências V1.0
 
-Implementar validação transacional que limite cada transferencias_estoque a um único produto_id, permita vários lotes, exija um único armazém de origem e um único armazém de destino, ambos distintos e do mesmo estabelecimento, e compare quantidades totais e por lote entre saída e entrada. Transferência multi-produto ou entre estabelecimentos não deve ser aceite pelo esquema/serviços V1.0.
+Implementar triggers BEFORE INSERT/UPDATE em movimento_linhas que, quando o cabeçalho tiver transferencia_id, exijam NEW.produto_id = transferencias_estoque.produto_id. Na confirmação/recepção, validar o conjunto completo: um produto, um armazém de origem, um armazém de destino, armazéns distintos e do mesmo estabelecimento, total exacto e correspondência por lote/apresentação/conversão/snapshot. Transferência multi-produto ou entre estabelecimentos não deve ser aceite pelo esquema/serviços V1.0.
 
 ### Migração e dados históricos
 
