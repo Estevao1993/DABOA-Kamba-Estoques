@@ -326,7 +326,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `conversao_id INTEGER NULL`
   - `fator_snapshot TEXT NULL`
   - `observacao TEXT NULL`
-- FKs: `movimento_id -> movimentos_estoque.id`, `produto_id -> produtos.id`, `lote_id -> lotes_produto.id`, `localizacao_origem_id -> localizacoes.id`, `localizacao_destino_id -> localizacoes.id`
+- FKs: `movimento_id -> movimentos_estoque.id`, `produto_id -> produtos.id`, `lote_id -> lotes_produto.id`, `localizacao_origem_id -> localizacoes.id`, `localizacao_destino_id -> localizacoes.id`, `apresentacao_id -> apresentacoes_produto.id`, `conversao_id -> conversoes_produto.id`
 - UNIQUE: `(movimento_id, produto_id, lote_id, localizacao_origem_id, localizacao_destino_id)`
 - CHECK: `quantidade_escala <> 0`
 - Índices: `(movimento_id)`, `(produto_id, localizacao_origem_id)`, `(produto_id, localizacao_destino_id)`, `(lote_id)`
