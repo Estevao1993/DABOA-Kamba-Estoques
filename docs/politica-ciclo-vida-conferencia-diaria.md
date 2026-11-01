@@ -8,14 +8,15 @@ Definir um ciclo simples e rastreável para conferência diária sem obrigar o a
 
 ## 2. Ciclo de vida recomendado
 
-Estados propostos:
-1. **Rascunho:** conferência criada, ainda sem submissão.
-2. **Em contagem:** linhas/produtos estão a ser contados.
-3. **Submetida:** contagens registadas; alterações passam a exigir correção rastreável.
-4. **Em revisão:** existem diferenças, dados inválidos ou casos que exigem autorização.
-5. **Encerrada:** revisão concluída; diferenças resolvidas ou formalmente deixadas pendentes conforme permissão/política aprovada.
-6. **Reaberta:** estado excecional, com motivo, autor e instante; mantém o histórico anterior.
-7. **Cancelada:** estado terminal proposto para uma conferência que não prossegue; exige motivo e responsável, não apaga a contagem nem os eventos já registados e não cria ajuste contabilístico.
+Estados operacionais apresentados ao utilizador (com separação entre estado persistido e estado derivado):
+1. **Rascunho:** corresponde ao estado persistido `aberta`; sessão criada, ainda sem contagem iniciada/submetida.
+2. **Em contagem:** corresponde ao estado persistido `em_contagem`; linhas estão a ser registadas.
+3. **Submetida:** estado de apresentação derivado quando o conjunto de contagens foi submetido/congelado para revisão; não é, nesta versão documental, um valor autónomo de `inventario_sessao.estado`.
+4. **Em revisão:** estado de apresentação derivado quando existem divergências abertas/em revisão ou validações pendentes; os estados das linhas e divergências são persistidos nas respectivas tabelas.
+5. **Encerrada:** corresponde ao estado persistido `fechada`, depois de satisfeitas as condições de fecho.
+6. **Cancelada:** corresponde ao estado persistido `cancelada`; exige motivo e responsável, preserva contagens/eventos já registados e não cria ajuste contabilístico.
+
+**Regra V1.0:** uma sessão fechada é imutável e não pode ser reaberta. Uma nova verificação exige nova sessão, mantendo a referência à anterior quando aplicável. O valor legado `reaberta` pode permanecer no CHECK por compatibilidade documental/migratória, mas fica reservado e não pode ser produzido por novos fluxos V1.0.
 
 A conferência pode terminar sem diferenças. Uma diferença não deve ser escondida para permitir o encerramento. Se a política de negócio não permitir encerrar com divergência pendente, a conferência fica em revisão.
 
@@ -44,13 +45,13 @@ Os nomes abaixo são funções propostas, não contas nem perfis já aprovados:
 
 Para reduzir burocracia, a mesma pessoa poderá contar e rever divergências pequenas apenas se o proprietário aprovar essa regra. Como recomendação de controlo, ajustes devem sempre exigir permissão explícita; segunda aprovação por limite permanece pendente até se definir o limite e o risco operacional. A interface deve explicar o que o utilizador pode fazer a seguir quando não tem permissão.
 
-## 5. Correções, encerramento e reabertura
+## 5. Correções, cancelamento e encerramento
 
 - Antes da submissão, permitir editar ou cancelar o rascunho, registando o motivo quando aplicável; cancelar a conferência não cria movimento de estoque.
 - Após início/submissão, eventual cancelamento deve seguir permissão e motivo explícitos, preservando o histórico e sem apagar movimentos ou ajustes já confirmados.
 - Depois da submissão, preservar a versão submetida; correções devem registar valor anterior, valor novo, motivo, autor e instante.
 - Encerrar só quando os campos obrigatórios e a revisão definida estiverem completos. Divergências podem ficar pendentes se a política aprovada permitir; devem permanecer visíveis e rastreáveis.
-- Reabrir exige permissão e motivo, preservando encerramento e histórico anteriores.
+- Sessão encerrada não pode ser reaberta na V1.0; qualquer nova verificação cria nova sessão. A sessão anterior e o seu histórico permanecem imutáveis.
 - Uma entrada posterior ou saldo positivo não encerra automaticamente uma divergência antiga.
 - A conferência não cria ajuste automaticamente; o ajuste é um evento separado.
 - Uma contagem repetida não deve apagar silenciosamente a contagem anterior.
@@ -98,7 +99,7 @@ O registo de auditoria deve identificar a contagem e a aprovação, mesmo quando
 
 O proprietário aceitou a direção geral recomendada: corte temporal explícito; separação entre estados do ciclo de vida e resultados da comparação; contagem sem alteração automática do saldo; regularização separada, autorizada, justificada e auditável; revalidação dos movimentos posteriores e aplicação do delta ao saldo corrente, nunca substituição do saldo corrente por uma contagem antiga. Se a sequência temporal ou o delta não forem fiáveis, a regularização automática fica bloqueada e segue para revisão.
 
-**Continuam pendentes antes de fechar esta capacidade:** matriz concreta de permissões; quem submete, revê, encerra e reabre; se é permitido encerrar com divergência não resolvida; granularidade por setor/produto/lote; política de autoaprovação (não autorizada por omissão); e regras de relógio/fuso horário para casos operacionais concretos.
+**Continuam pendentes antes de fechar esta capacidade:** matriz concreta de permissões; quem submete, revê e encerra; se é permitido encerrar com divergência não resolvida; granularidade por setor/produto/lote; política de autoaprovação (não autorizada por omissão); e regras de relógio/fuso horário para casos operacionais concretos.
 
 **Estado atualizado:** direção geral aceite documentalmente; ciclo operacional completo ainda não aprovado como parte da arquitetura e não implementado/testado/homologado.
 
@@ -107,4 +108,4 @@ O proprietário aceitou a direção geral recomendada: corte temporal explícito
 
 A direcção geral desta política foi aceite documentalmente e consolidada no fecho A–D: cada conferência tem corte temporal explícito; estado do ciclo de vida é distinto do resultado da contagem; a contagem não altera saldo; qualquer regularização é separada, autorizada, justificada e auditável; movimentos posteriores são revalidados e o delta é aplicado ao saldo corrente, nunca substituindo-o por uma contagem antiga. Se a ordem temporal relevante não for fiável, a regularização automática fica bloqueada e segue para revisão.
 
-**Não confundir direcção aceite com ciclo operacional integralmente fechado.** Permanecem pendentes: perfis e autoridades para abrir/submeter/rever/encerrar/reabrir; possibilidade de encerrar com divergência não resolvida e estado correspondente; granularidade por produto/setor/lote; retoma de rascunho e prevenção de conferências sobrepostas; regras detalhadas de relógio/fuso horário offline. Autoaprovação pelo próprio conferente não fica activa por omissão. Critérios CONF-* são candidatos até aprovação e execução. Não há implementação nem homologação demonstrada.
+**Não confundir direcção aceite com ciclo operacional integralmente fechado.** Permanecem pendentes: perfis e autoridades para abrir/submeter/rever/encerrar; possibilidade de encerrar com divergência não resolvida e estado correspondente; granularidade por produto/setor/lote; retoma de rascunho e prevenção de conferências sobrepostas; regras detalhadas de relógio/fuso horário offline. Autoaprovação pelo próprio conferente não fica activa por omissão. Critérios CONF-* são candidatos até aprovação e execução. Não há implementação nem homologação demonstrada.
