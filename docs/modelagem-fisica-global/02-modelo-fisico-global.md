@@ -35,6 +35,14 @@ Importante: continua a ser documentação técnica e não implementação. Não 
 9. Plano de testes
 10. Pendências e decisões dependentes de aprovação
 
+## Âmbito operacional offline — decisão PO-01
+
+A V1.0 deve funcionar integralmente offline, com uma única instalação/base operacional num dispositivo de cada vez. As operações essenciais de cadastro, consulta, movimentos, transferências e inventário não podem depender de ligação à Internet. A V1.0 não inclui sincronização multi-dispositivo, servidor, API de sincronização nem partilha concorrente da base SQLite.
+
+A evolução futura para sincronização entre dispositivos é uma direcção de produto, não uma capacidade da V1.0. A modelagem actual não deve pressupor que sequências locais, relógios ou cópias de bases distintas possam ser combinados sem protocolo. Uma fase futura terá de definir identidade global, autoridade e ordenação, idempotência remota, conflitos e reconciliação de stock, segurança, revogação de dispositivos e recuperação. Backup/exportação continua a ser distinto de sincronização.
+
+Esta decisão de âmbito não aprova o modelo físico global nem autoriza implementação antes da aprovação formal.
+
 ## Decisão principal da proposta
 
 A proposta baseia-se na regra de que o histórico de movimentos confirmados é a fonte de verdade. Saldos e projecções são visões derivadas do histórico, nunca fontes independentes.
