@@ -220,3 +220,8 @@ Este plano de testes é uma proposta para garantia e homologação futuras. Não
 - UPDATE/DELETE de mapa ou relação aprovada → rejeitado.
 - relação aprovada antes de o cabeçalho compensatório estar confirmado → rejeitada.
 - transferência com apenas uma perna revertida não altera saldo; só a transição validada do agregado para `revertida` activa as duas compensações.
+
+
+### Evidência de protótipo isolado — reversões V1.0
+
+Foi executado um protótipo isolado em SQLite 3.46.1, em memória, para validar a proposta de FKs compostas, triggers de correspondência por linha, unicidade 1:1, dependências de saldo, imutabilidade após aprovação e activação conjunta das duas pernas de uma reversão de transferência. Resultado: **19/19 verificações passaram**, incluindo rejeição de mapas incompletos/divergentes, bloqueio por dependência activa, reversão do dependente antes do original, transferência com apenas uma perna rejeitada e rollback integral quando a segunda perna falha. Esta evidência valida apenas o protótipo SQL mínimo; não é teste instrumentado Room/Android, não executa a base real da aplicação e não substitui revisão independente nem CI.
