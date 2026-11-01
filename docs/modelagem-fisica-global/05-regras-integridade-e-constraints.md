@@ -341,3 +341,25 @@ Em usuario_permissoes, perfil_id NULL representa atribuição directa da permiss
 - `offline_eventos` não pode ser apagado. Depois de `processado`, estado, `processed_at` e `resultado_json` são imutáveis; não remover nem substituir ack já confirmado.
 - `offline_eventos_conflitos` é append-only: impedir UPDATE de `evento_existente_id`, chave recebida, hash, envelope, motivo e `created_at`; permitir apenas transição controlada do estado de resolução, com actor/instante, e impedir DELETE.
 - O envelope hash inclui `source_clock` e `created_at` originais, que são capturados uma vez e não mudam em retries; não incluir status, lease, tentativas, erro ou resultado.
+
+
+## 5.18 Invariantes vinculativas PO-03 a PO-05
+
+### Abertura inicial
+- Cada item contabilístico de estoque_inicial_item tem quantidade_escala > 0 e localizacao_id NOT NULL.
+- A localização é activa e pertence ao armazém da sessão; se a sessão definir sector, a localização pertence ao mesmo sector.
+- Produto, lote e localização têm de pertencer ao estabelecimento/armazém da sessão, validados por FKs compostas e triggers quando a FK não for suficiente.
+- Zero é rejeitado como linha de abertura; nenhuma linha zero cria movimento. A sessão não confirma sem pelo menos uma linha positiva.
+- Cada item positivo liga-se a exactamente uma linha de movimento saldo_inicial; cada sessão tem no máximo um cabeçalho de abertura confirmado. Correspondência de produto/lote/localização/quantidade é validada NULL-safe e atomicamente.
+
+### Autorização
+- A decisão de permissão é fail-closed e exige actor, capacidade e escopo activos.
+- Atribuições directas e por perfil podem agregar concessões, mas negação explícita aplicável prevalece sempre.
+- Escopo de estabelecimento é obrigatório; armazém/sector restringem o alcance quando definidos. Ausência de escopo não significa acesso global.
+- A autorização é revalidada na transacção de confirmação; conflito ou escopo não comprovado implica rejeição.
+
+### Separação de funções
+- O solicitante não pode ser o aprovador de um pedido protegido.
+- A aprovação fica ligada a uma versão/hash imutável do payload; qualquer alteração material invalida a aprovação.
+- Pedido pendente não altera stock, permissões ou estado contabilístico.
+- Limites numéricos não configurados não podem ser substituídos por constantes inventadas; os fluxos que dependem deles permanecem bloqueados/revistos.
