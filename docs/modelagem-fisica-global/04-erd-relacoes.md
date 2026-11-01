@@ -54,7 +54,7 @@ O ERD estrutura a base em cinco grupos principais:
 ### 4.2.5 Segurança e auditoria
 
 - `usuarios` 1:N `auditoria_eventos`
-- `usuarios` 1:N `backup_metadados`
+- `usuarios` 0..N `backup_metadados` (`criado_por` é NULL apenas para backup automático genuinamente executado pelo sistema; a origem técnica fica auditada).
 - `usuarios` N:N `permissoes` via `usuario_permissoes`
 
 ## 4.3 Diagrama textual do ERD
