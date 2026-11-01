@@ -289,25 +289,25 @@ A consulta de alocação considera apenas lotes com saldo positivo na origem e e
 - Evento outbox e conflito são históricos: não apagar eventos; após `processado`, preservar imutavelmente o ack e instante. Conflitos guardam envelope recebido e só admitem resolução auditada.
 
 
-## 6.11 Abertura inicial — PO-03
+## 6.16 Abertura inicial — PO-03
 
 A sessão de abertura é um rascunho único até confirmação. Cada linha contabilística tem quantidade estritamente positiva, produto válido e localização activa pertencente ao armazém da sessão; se houver sector definido na sessão, a localização tem de pertencer a esse sector. Linha com zero é rejeitada e omitida; quantidade negativa é proibida. A sessão sem pelo menos uma linha positiva não confirma. A confirmação revalida todos os itens e, numa única transacção, cria o movimento saldo_inicial, as linhas, os vínculos 1:1 item→linha e a auditoria. Falha em qualquer validação faz rollback integral. Correcções após confirmação são novos movimentos autorizados, nunca reabertura da sessão.
 
-## 6.12 Autorização e segunda aprovação — PO-04/PO-05
+## 6.17 Autorização e segunda aprovação — PO-04/PO-05
 
 A permissão é calculada por actor activo + capacidade explícita + escopo de estabelecimento e, quando aplicável, armazém/sector. A negação explícita prevalece sobre concessões directas e por perfil. A decisão é revalidada dentro da transacção imediatamente antes de escrever. Operações protegidas exigem solicitante e aprovador distintos; a aprovação vincula-se ao payload congelado e qualquer alteração material exige nova aprovação. Sem actor autorizado, escopo demonstrável ou aprovação exigida, não há efeito contabilístico. Não se inventam limiares numéricos.
 
 
-## 6.15 Contenção de saldo negativo — baseline V1.0
+## 6.18 Contenção de saldo negativo — baseline V1.0
 
 Antes de confirmar qualquer débito, a transacção de escrita recalcula o saldo canónico do balde produto/lote/localização. Se o resultado ficar abaixo de zero, rejeitar toda a operação sem confirmar cabeçalho, linhas ou sequência de livro. A regra aplica-se a saída, transferência expedida, perda, desperdício, ajuste negativo e reversão. Uma ocorrência física que exceda o saldo contabilístico é registada como incidente/auditoria sem efeito no livro, até investigação; a regularização posterior limita-se ao saldo contabilístico demonstrado e não fabrica quantidade negativa.
 
-## 6.16 Lote vencido — baseline V1.0
+## 6.19 Lote vencido — baseline V1.0
 
 A data de validade é inclusiva até ao fim do dia local. Depois desse dia, o lote não pode ser seleccionado para saída ou transferência normal e não existe override genérico na V1.0. A escolha manual fora da ordem FEFO só é permitida entre lotes ainda elegíveis, com permissão, motivo e auditoria. Perdas e reversões preservam o histórico, mas continuam sujeitas à regra de saldo não negativo.
 
 
-## 6.17 Fluxo de custódia de trânsito — DEC-FIS-TRANSIT-03
+## 6.20 Fluxo de custódia de trânsito — DEC-FIS-TRANSIT-03
 
 1. Iniciar uma transacção de escrita e validar origem/destino distintos no mesmo estabelecimento; obter o armazém lógico de trânsito.
 2. Inserir transferencias_estoque em estado agendada com os três vínculos ainda NULL.
