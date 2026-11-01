@@ -158,7 +158,7 @@ Contagens validadas e snapshots são imutáveis. Sessão fechada não é reabert
 
 ### Idempotência e eventos offline
 
-- `offline_eventos.external_id` identifica o evento lógico e permanece igual em todas as repetições; `envelope_sha256` cobre identidade, sequência, entidade, acção, versão e payload.
+- `offline_eventos.external_id` identifica o evento lógico e permanece igual em todas as repetições; `envelope_sha256` cobre external_id, dispositivo, sequência, entidade, acção, versão, payload e metadados originais source_clock/created_at.
 - mesma chave e mesmo hash devolvem o resultado anterior; mesma chave com hash diferente ou sequência local colidida gera `offline_eventos_conflitos`, sem reaplicar efeitos.
 - preservar evento e ack original se já estiver `processado`; se ainda não foi processado, marcar o original `suspeito` e bloquear a fila do dispositivo.
 - `referencia_externa` é metadado de origem, não idempotency key; não deduplicar apenas por esse campo.
