@@ -189,3 +189,23 @@ Este plano de testes é uma proposta para garantia e homologação futuras. Não
 - mesma permissão para o mesmo utilizador em perfis diferentes → aceite.
 - mesma permissão no mesmo perfil e utilizador → segunda rejeitada.
 - UPDATE que transforma uma permissão de perfil numa atribuição directa já existente → rejeitado.
+
+
+## 9.8 Testes de reversão integral, correspondência e dependências
+
+- reversão total de movimento confirmado com uma linha → aceite e mapa 1:1 criado.
+- original com várias linhas → cada linha original tem exactamente um par compensatório.
+- linha original sem mapa, linha compensatória extra ou duas compensações para a mesma linha → confirmação rejeitada.
+- produto, lote (incluindo NULL), quantidade_escala, quantidade_original, apresentação, conversão ou snapshot divergente → rejeitado.
+- origem/destino não exactamente invertidos → rejeitado.
+- tentar mapear linha pertencente a outro cabeçalho → FK/trigger rejeita.
+- tentar segunda reversão do mesmo cabeçalho ou reutilizar uma linha já mapeada → rejeitado.
+- tentar reverter movimento não confirmado, cancelado ou que já seja uma reversão → rejeitado.
+- tentar alterar/apagar mapa ou relação após confirmação → rejeitado.
+- movimento posterior confirmado que partilha produto/lote/localização → cria dependência `saldo`; reversão do movimento anterior fica bloqueada.
+- reverter primeiro o movimento dependente → dependência fica resolvida; depois a reversão do anterior pode prosseguir.
+- movimento posterior em produto, lote ou localização diferentes → não cria dependência entre os cabeçalhos.
+- transferência com as duas pernas → duas relações e dois mapas completos; só depois o agregado passa a `revertida` e ambas as compensações entram no saldo.
+- transferência com apenas uma perna compensada, um mapa incompleto ou dependência activa em qualquer perna → operação rejeitada/rollback; saldo permanece no estado anterior.
+- falha na segunda perna da reversão de transferência → rollback integral de ambas as pernas, relações, mapas e estado do agregado.
+- original continua a contar no livro após reversão; original + compensação produzem efeito líquido zero.
