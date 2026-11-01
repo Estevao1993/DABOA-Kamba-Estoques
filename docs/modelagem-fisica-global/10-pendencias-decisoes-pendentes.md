@@ -91,12 +91,6 @@ As ambiguidades e regras técnicas de escopo abaixo foram resolvidas pelo arquit
 - Transferências são revertidas pelas duas pernas na mesma transacção e só passam a `revertida` quando ambos os mapas e cabeçalhos estão completos.
 - A quantidade total da reversão é derivada das linhas; não se guarda uma quantidade agregada redundante em `revertes_movimento`.
 
-## 10.4 Conclusão da fase documental
-
-As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02, DEC-FIS-SCOPE-03, DEC-FIS-UNIQUE-04, DEC-FIS-REVERSAL-01 e DEC-FIS-INVENTORY-02 estão registadas por delegação explícita do Product Owner. A proposta física continua sujeita a revisão independente, validação de coerência integral e aprovação formal do Product Owner. Foi validado um protótipo SQL isolado para a regra de reversão (21/21 verificações), mas nenhuma implementação, migração real, teste instrumentado Room/Android ou homologação é declarada por este documento.
-
-
-
 ### DEC-FIS-INVENTORY-02 — Corte temporal e aplicação de delta
 
 - Cada movimento confirmado recebe `sequencia_livro` monotónica e imutável na base SQLite local.
@@ -107,3 +101,8 @@ As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02, DEC-FIS-SCOPE-03, DEC-FIS
 - Divergência e ajuste têm cardinalidade 1:0..1; o mesmo ajuste/movimento não pode ser aplicado duas vezes.
 - Fecho exige contagens e divergências em estados finais. Sessão fechada não é reaberta para alterar histórico; nova contagem exige nova sessão.
 - Sequência só ordena a base local; não representa ordem global entre dispositivos offline.
+
+## 10.4 Conclusão da fase documental
+
+As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02, DEC-FIS-SCOPE-03, DEC-FIS-UNIQUE-04, DEC-FIS-REVERSAL-01 e DEC-FIS-INVENTORY-02 estão registadas por delegação explícita do Product Owner. A proposta física continua sujeita a revisão independente, validação de coerência integral e aprovação formal do Product Owner. Foi validado um protótipo SQL isolado para a regra de reversão (21/21 verificações), mas nenhuma implementação, migração real, teste instrumentado Room/Android ou homologação é declarada por este documento.
+
