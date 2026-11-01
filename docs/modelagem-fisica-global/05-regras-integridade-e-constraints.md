@@ -190,6 +190,18 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 - O servidor futuro deve persistir a mesma chave idempotente, hash e resultado atomicamente. Se a resposta de rede se perder após aceitação remota, a repetição da mesma chave/hash devolve o resultado anterior.
 - Movimentos confirmados são append-only: `update`/`delete` offline não podem alterar histórico confirmado; correcção exige evento de reversão/ajuste. Não usar last-write-wins para saldo.
 
+## 5.6C Integridade de backup e restauração
+
+- Uma cópia só pode ser marcada `validado` depois de a escrita terminar, o ficheiro ser fechado e o SHA-256 ser recalculado sobre os bytes finais.
+- A cópia tem de representar um snapshot SQLite consistente. Não copiar apenas o ficheiro principal enquanto a base estiver em modo WAL; usar mecanismo de backup SQLite suportado ou procedimento documentado que inclua correctamente WAL/checkpoint e impeça omissão de transacções confirmadas.
+- A validação inclui formato/versão suportados, tamanho, SHA-256, `PRAGMA integrity_check` com resultado `ok` e `PRAGMA foreign_key_check` sem violações. Verificar também que o schema é compatível com a aplicação e migrações disponíveis.
+- Nunca restaurar directamente sobre a única base activa. Restaurar primeiro para ficheiro temporário/staging, validar integralmente e preservar cópia de segurança da base activa antes da substituição.
+- A troca da base activa deve ser controlada e recuperável: fechar instâncias/conexões, tratar ficheiros auxiliares `-wal` e `-shm`, substituir atomicamente quando suportado e reabrir/verificar a base antes de declarar sucesso. Se falhar, manter ou recuperar a base anterior.
+- Backup inválido, incompleto, incompatível, com hash divergente ou FKs inválidas nunca substitui a base activa.
+- Registar tentativa, actor/origem, ficheiro, hash, versão, resultado, erro técnico redigido e cópia preservada antes da restauração. Não guardar credenciais ou chaves em logs.
+- A existência de SHA-256 no mesmo manifesto/armazenamento não protege contra adulteração conjunta do ficheiro e do hash; autenticidade exige mecanismo separado, cuja escolha depende da política de segurança.
+- Nunca apagar automaticamente a única cópia conhecida nem eliminar a cópia pré-restauração antes de validação pós-restauro e período de segurança definido.
+
 ## 5.6A Integridade da auditoria
 
 - Criar triggers SQLite `BEFORE UPDATE` e `BEFORE DELETE` em `auditoria_eventos`, abortando qualquer alteração ou remoção.
