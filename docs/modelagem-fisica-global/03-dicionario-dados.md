@@ -309,12 +309,16 @@
   - `observacao TEXT NULL`
 - FKs: `transferencia_id -> transferencias_estoque.id`, `usuario_id -> usuarios.id`
 - UNIQUE: `external_id`
-- CHECK: `tipo_movimento IN ('entrada','saida','transferencia_saida','transferencia_entrada','perda','desperdicio','ajuste_pos','ajuste_neg','inventario','reversao','saldo_inicial')`
+- CHECK: `tipo_movimento IN ('entrada','saida','transferencia_saida','transferencia_entrada','perda','desperdicio','ajuste_pos','ajuste_neg','inventario','reversao','saldo_inicial')` (`inventario` fica reservado para compatibilidade histórica e não deve ser usado em novos movimentos confirmados com impacto no saldo; a contagem pertence a `inventario_sessao`/`inventario_contagem`, e a diferença aprovada gera `ajuste_pos` ou `ajuste_neg`).
 - CHECK: `estado IN ('rascunho','confirmado','cancelado','pendente_revisao','revertido')`
 - Regra de ciclo de vida: o cabeçalho nasce em `rascunho`; não pode ser inserido directamente em `confirmado`.
 - Regra de confirmação: a transição para `confirmado` só é permitida quando existe pelo menos uma linha em `movimento_linhas` associada ao cabeçalho.
 - Regra de edição: linhas só podem ser inseridas, alteradas ou removidas enquanto o movimento associado estiver em `rascunho`; depois de sair desse estado, o detalhe fica imutável e qualquer correcção exige novo evento compensatório.
 - Um movimento sem linhas pode permanecer em `rascunho` ou ser cancelado; nunca pode ser confirmado nem afectar o saldo.
+- Matriz obrigatória de localização por tipo: `entrada`, `transferencia_entrada`, `ajuste_pos` e `saldo_inicial` exigem `localizacao_origem_id IS NULL` e `localizacao_destino_id IS NOT NULL`; `saida`, `transferencia_saida`, `perda`, `desperdicio` e `ajuste_neg` exigem `localizacao_origem_id IS NOT NULL` e `localizacao_destino_id IS NULL`.
+- `inventario` não pode ser usado para novos movimentos confirmados que alterem stock; contagens são registadas em `inventario_contagem` e diferenças aprovadas geram movimentos `ajuste_pos`/`ajuste_neg`.
+- `reversao` exige vínculo a um movimento original confirmado e replica integralmente as suas linhas, invertendo origem e destino, mantendo produto, lote, quantidade e apresentação/conversão aplicáveis. Reversão parcial permanece bloqueada por omissão.
+- Para `transferencia_saida`, a origem é obrigatória e o destino é NULL; para `transferencia_entrada`, a origem é NULL e o destino é obrigatório. A recepção deve corresponder à expedição do mesmo `transferencia_id`, com produto, lote e quantidade-base correspondentes e localizações distintas.
 - Índices: `(usuario_id, data_operacao)`, `(transferencia_id)`, `(estado)`
 
 Observação: os dados de produto, lote, localização e quantidade de stock ficam em `movimento_linhas`; o cabeçalho não repete os dados operacionais do detalhe. Em todas as linhas de stock a quantidade e as conversões são tratadas em escala `INTEGER × 1000`, nunca em `FLOAT`.
@@ -342,6 +346,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 - Identidade lógica da linha: `(movimento_id, produto_id, lote_id, localizacao_origem_id, localizacao_destino_id, apresentacao_id, conversao_id)`; cada componente participa na comparação, incluindo valores NULL.
 - Unicidade desta identidade garantida por triggers SQLite `BEFORE INSERT` e `BEFORE UPDATE` com comparação NULL-safe (`IS`) de cada coluna; em UPDATE, excluir a própria linha (`id <> NEW.id`). Não confiar num índice `UNIQUE` simples sobre colunas anuláveis, porque SQLite considera NULL distinto de NULL em constraints UNIQUE.
 - CHECK: `quantidade_escala <> 0`
+- Regra de domínio: a combinação de `localizacao_origem_id` e `localizacao_destino_id` é validada contra `movimentos_estoque.tipo_movimento` por triggers SQLite, porque o tipo reside no cabeçalho.
 - Índices: `(movimento_id)`, `(produto_id, localizacao_origem_id)`, `(produto_id, localizacao_destino_id)`, `(lote_id)`, `(produto_id, apresentacao_id)`, `(produto_id, apresentacao_id, conversao_id)`
 
 ## 3.21 Entidade: `transferencias_estoque`
