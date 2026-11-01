@@ -70,6 +70,25 @@ Este plano tem como objetivo validar a integridade, a precisão, as transações
 - saída ou perda com política diferenciada pode registar saldo negativo e alerta
 - motivo e trilho de auditoria devem permanecer
 
+### 9.2.8A Concorrência de saldo e política negativa
+
+- saldo disponível 10; duas saídas concorrentes de 7 para o mesmo balde → apenas uma confirma; a segunda relê o saldo sob transacção de escrita e é rejeitada;
+- duas confirmações concorrentes de 6 e 4 sobre saldo 10 → ambas podem confirmar serialmente e saldo final é zero;
+- tentativa de confirmar débito após leitura de saldo desactualizada → transacção revalida e rejeita se o saldo já foi consumido;
+- saldo insuficiente não atribui sequência de livro, não confirma cabeçalho/linhas, não actualiza cache nem regista auditoria de sucesso;
+- perda, desperdício ou ajuste negativo que produza saldo negativo → rejeitados enquanto não existir política de excepção aprovada;
+- UI/ViewModel informar saldo suficiente não permite confirmar débito quando a verificação transaccional encontrar saldo insuficiente;
+- falha após obtenção do lock, durante escrita de linhas ou antes da confirmação → rollback integral e nenhum saldo parcial.
+
+### 9.2.8B Transferência em trânsito e conservação
+
+- saída confirmada e recepção ainda não confirmada → quantidade expedida permanece visível e reconciliável como em trânsito, sem ser confundida com stock disponível na origem ou destino;
+- recepção confirmada → quantidade deixa o estado em trânsito e passa a integrar o balde de destino exactamente uma vez;
+- cancelamento/rejeição antes da expedição não altera o livro;
+- falha ou repetição da recepção não duplica a entrada;
+- total por estabelecimento reconcilia stock em localizações + custódia em trânsito, conforme a representação que vier a ser aprovada;
+- transferência entre armazéns não pode fazer desaparecer temporariamente quantidade do relatório de custódia sem indicação explícita de trânsito.
+
 ### 9.2.9 Lotes e validade
 
 - lote vencido bloqueia saída normal por defeito
