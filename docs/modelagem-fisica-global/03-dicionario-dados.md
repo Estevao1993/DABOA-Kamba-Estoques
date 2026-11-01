@@ -154,8 +154,8 @@
   - `estado TEXT NOT NULL DEFAULT 'ativo'`
   - `created_at TEXT NOT NULL`
   - `created_by INTEGER NULL`
-- FK: `produto_id -> produtos.id`, `created_by -> usuarios.id`
-- UNIQUE: `(produto_id, codigo)`
+- FKs: `produto_id -> produtos.id`, `created_by -> usuarios.id`
+- UNIQUE: `(produto_id, codigo)`, `(produto_id, id)` (chave candidata composta para referências que validam a propriedade do produto)
 - CHECK: `tipo_apresentacao IN ('embalagem','dose','caixa','unidade','outro')`
 - CHECK: `estado IN ('ativo','inativo','historico')`
 - Índices: `(produto_id, estado)`
@@ -175,8 +175,9 @@
   - `estado TEXT NOT NULL DEFAULT 'ativo'`
   - `created_by INTEGER NULL`
 - Semântica: uma unidade da apresentação equivale a `fator_numerador / fator_denominador` unidades-base; exemplo: 1 caixa = 12 unidades-base usa `12/1`.
-- FKs: `produto_id -> produtos.id`, `apresentacao_id -> apresentacoes_produto.id`, `created_by -> usuarios.id`
-- UNIQUE: `(apresentacao_id, versao)`
+- FKs: `produto_id -> produtos.id`, `(produto_id, apresentacao_id) -> apresentacoes_produto(produto_id, id)`, `created_by -> usuarios.id`
+- UNIQUE: `(apresentacao_id, versao)`, `(produto_id, apresentacao_id, id)` (chave candidata composta para referências que validam a propriedade do produto)
+- Regra: a apresentação referenciada tem de pertencer ao mesmo `produto_id` da conversão; a FK composta torna esta condição obrigatória no SQLite.
 - CHECK: `fator_numerador > 0`
 - CHECK: `fator_denominador > 0`
 - Regra: a fracção deve estar reduzida (máximo divisor comum igual a 1), validada pela aplicação antes da gravação.
@@ -331,7 +332,9 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `fator_snapshot_numerador INTEGER NULL`
   - `fator_snapshot_denominador INTEGER NULL`
   - `observacao TEXT NULL`
-- FKs: `movimento_id -> movimentos_estoque.id`, `produto_id -> produtos.id`, `lote_id -> lotes_produto.id`, `localizacao_origem_id -> localizacoes.id`, `localizacao_destino_id -> localizacoes.id`, `apresentacao_id -> apresentacoes_produto.id`, `conversao_id -> conversoes_produto.id`
+- FKs: `movimento_id -> movimentos_estoque.id`, `produto_id -> produtos.id`, `lote_id -> lotes_produto.id`, `localizacao_origem_id -> localizacoes.id`, `localizacao_destino_id -> localizacoes.id`, `(produto_id, apresentacao_id) -> apresentacoes_produto(produto_id, id)`, `(produto_id, apresentacao_id, conversao_id) -> conversoes_produto(produto_id, apresentacao_id, id)`
+- CHECK: apresentação e conversão devem estar ambas NULL ou ambas preenchidas: `CHECK((apresentacao_id IS NULL AND conversao_id IS NULL) OR (apresentacao_id IS NOT NULL AND conversao_id IS NOT NULL))`
+- Regra: quando preenchidas, as FKs compostas garantem que apresentação e conversão pertencem ao mesmo produto indicado na linha.
 - UNIQUE: `(movimento_id, produto_id, lote_id, localizacao_origem_id, localizacao_destino_id)`
 - CHECK: `quantidade_escala <> 0`
 - Índices: `(movimento_id)`, `(produto_id, localizacao_origem_id)`, `(produto_id, localizacao_destino_id)`, `(lote_id)`
