@@ -116,3 +116,12 @@ Ajuste e reversão não substituem o histórico; ambos ligam-se ao movimento ori
 ## 4.5 Recomendação de relacionamento Room
 
 No Room, as entidades devem estar separadas e os relacionamentos `@Relation` devem ser usados apenas em queries de leitura. Não devem existir entidades “resumo de saldo” como fonte de verdade; as vistas de saldo devem ser derivadas de queries ou caches explícitos, nunca assumidas como registos primários.
+
+
+## 4.5 Propriedade e cardinalidade operacional complementares
+
+- armazens pertence a um único estabelecimento; sectores e localizacoes pertencem ao mesmo armazem.
+- lotes_produto pertence ao mesmo produto referenciado por cada item de estoque inicial, linha de movimento ou contagem.
+- estoque_inicial_sessao e inventario_sessao referenciam um armazém do próprio estabelecimento.
+- transferencias_estoque representa um único produto e liga exactamente um movimento de saída e um movimento de entrada; cada lado pode conter várias linhas/lotes desse produto.
+- Uma transferência V1.0 liga dois armazéns distintos do mesmo estabelecimento; transferências multi-produto ou entre estabelecimentos exigem revisão futura do modelo.
