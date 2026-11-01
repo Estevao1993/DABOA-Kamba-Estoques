@@ -43,3 +43,7 @@
 - PO-05 detalha a matriz B.3 sem inventar limites numéricos e mantém a segunda aprovação proporcional ao risco.
 - As regras não autorizam saldo negativo, alteração do histórico confirmado, sincronização multi-dispositivo ou acesso administrativo implícito.
 - O esquema físico continua NÃO APROVADO até revisão integrada e aprovação formal própria.
+
+### Salvaguarda do último gestor de utilizadores
+
+Uma conta só pode perder, suspender ou ter removida a permissão explícita de gestão de utilizadores se existir outra conta activa, autenticável e autorizada com a mesma capacidade e escopo. A validação ocorre dentro da transacção; não existe bypass de emergência na V1.0. A operação é auditada e, por ser alteração privilegiada, exige segunda aprovação.
