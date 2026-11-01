@@ -233,3 +233,17 @@ O trigger BEFORE UPDATE de `transferencias_estoque.estado` para `revertida` deve
 - Criar triggers que impeçam UPDATE/DELETE de `reversao_linhas` depois de o cabeçalho compensatório estar confirmado. Em `revertes_movimento`, impedir UPDATE de campos de conteúdo e DELETE depois de o cabeçalho compensatório estar confirmado; permitir apenas a transição controlada `pendente` → `aprovada`, com cabeçalho confirmado e mapa completo; bloquear transições para `rejeitada` ou `cancelada` após confirmação. Após aprovação, bloquear qualquer UPDATE/DELETE.
 - A criação de dependências `saldo` usa comparação NULL-safe do lote (`IS`) e a localização efectiva da linha; criar uma relação por par de cabeçalhos com pelo menos um balde comum. Não criar dependências `saldo` para movimentos `reversao`.
 - Ao aprovar reversão normal, resolver apenas as arestas em que o original era `movimento_dependente_id`; não resolver dependências em que o original é a origem e tem movimentos posteriores activos.
+
+
+## 7.15 Room: idempotência e fila offline
+
+- Criar `DispositivoLocalEntity` com UUIDv4 persistente e `ultima_sequencia`; incrementar o contador e inserir `OfflineEventoEntity` na mesma transacção.
+- `OfflineEventoEntity` declara UNIQUE em `external_id` e `(dispositivo_id, sequencia_local)`, FK para `DispositivoLocalEntity`, CHECKs de estado/versão/tentativas e índices de fila.
+- `payload_sha256` é calculado sobre JSON canónico UTF-8 e `payload_version`; não recalcular nem alterar payload/hash em retries.
+- Repetição com mesma chave/hash retorna `resultado_entidade_id`/`resultado_json`; chave repetida com hash diferente é conflito suspeito e não executa o domínio.
+- Claim do worker: numa transacção, mudar `pendente` ou `processando` com lease expirada para `processando`, atribuir `lease_token` e `lease_expira_em`, incrementar tentativas. Só o worker com lease/token válido pode concluir a linha.
+- Falha transitória: limpar lease e agendar `proxima_tentativa_em` com backoff; erro definitivo: `falhou`; colisão ou conflito de stock: `suspeito` para revisão.
+- A alteração local de stock e a criação do evento devem ser atómicas. A sincronização remota, quando existir, precisa de chave idempotente persistida no servidor; a base Android actual não comprova serviço/backend remoto.
+- `source_clock` é preservado para auditoria, mas não define ordem global. `sequencia_local` ordena apenas a instalação de origem.
+- Triggers/serviços rejeitam `update`/`delete` de movimento confirmado; a acção `revert` só pode executar o fluxo `revertes_movimento` + `reversao_linhas`.
+- Migrações devem detectar external_ids duplicados, sequência de dispositivo repetida, payload sem hash/versão e eventos em estado incompatível; não inventar hashes nem reprocessar automaticamente dados ambíguos.
