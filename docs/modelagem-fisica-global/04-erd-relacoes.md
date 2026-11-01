@@ -133,3 +133,12 @@ No Room, as entidades devem estar separadas e os relacionamentos `@Relation` dev
 ### 4.2.6 Correspondência de reversão
 
 `revertes_movimento` liga um cabeçalho original a exactamente um cabeçalho compensatório. `reversao_linhas` liga cada linha original à sua linha inversa, com FKs compostas que comprovam a pertença aos cabeçalhos da relação. A cardinalidade é um-para-um nos dois lados; reversão integral sem correspondência completa não pode ser confirmada.
+
+
+### Inventário temporal
+
+- `movimentos_estoque` 1:N `inventario_sessao` por watermark de sequência (relação temporal, não FK)
+- `inventario_sessao` 1:N `inventario_contagem`
+- `inventario_contagem` 1:0..1 `inventario_divergencia`
+- `inventario_divergencia` 1:0..1 `ajustes_estoque`
+- `ajustes_estoque` N:1 `movimentos_estoque` (cada movimento de ajuste é referenciado no máximo uma vez)
