@@ -280,3 +280,6 @@ O trigger BEFORE UPDATE de `transferencias_estoque.estado` para `revertida` deve
 - A selecção manual fora do primeiro lote elegível requer permissão de override e motivo persistido/auditado. A consulta de sugestão não substitui validação de elegibilidade no trigger de confirmação.
 - `quantidade_ativa_escala` é cache; actualizar atomicamente com o movimento e disponibilizar reconciliação contra o livro. Não usar a cache como única prova de saldo.
 - A data local do dispositivo não é fonte temporal inviolável. Enquanto não existir serviço de tempo confiável, guardar o instante capturado e marcar anomalias de relógio para revisão; nunca reescrever silenciosamente a validade ou o histórico.
+
+- Triggers impedem DELETE de `offline_eventos`; depois de `processado`, impedem alteração do estado, `processedAt` e `resultadoJson`. Em `offline_eventos_conflitos`, conteúdo recebido/motivo/identidade são imutáveis e DELETE é bloqueado; só estado de resolução, actor e instante podem mudar com auditoria.
+- CHECKs garantem lease/token apenas em `processando` e `processedAt`/ack obrigatório em `processado`.
