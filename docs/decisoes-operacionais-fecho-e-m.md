@@ -160,3 +160,17 @@ Esta decisão fecha a representação física base do balde. O modelo físico de
 7. As unidades-base legadas são convertidas por mapeamento fechado dos códigos suportados (un, kg, g, L, mL, m) para unidades/dimensões normalizadas. Tipo contável recebe precisão 0; tipo mensurável recebe precisão inicial 3. Código desconhecido, referência inválida ou duplicado que impeça a integridade bloqueia a migração e exige revisão; nunca descartar silenciosamente.
 8. A migração preserva autenticação, IDs, categorias, sectores, produtos, estado activo, códigos e timestamps; não inventa movimentos, lotes ou saldos, porque a v4 não os contém.
 9. A cadeia de migração parte do schema v4 observado e é contínua, com schema exportado e MigrationTestHelper para cada passo. O número final da versão e a divisão exacta de migrações são fixados na implementação aprovada.
+
+
+## Q. Máquina de estados das transferências — DEC-FIS-TRANSIT-04 — DECIDIDO
+
+1. Estados persistidos V1.0: agendada, em_transito, em_revisao, recebida, rejeitada, cancelada e revertida. `expedida` é etapa/evento, não estado persistido separado.
+2. `agendada` não tem efeito no livro e pode ser cancelada. A expedição confirmada movimenta origem→localização transitória e muda a transferência para `em_transito` na mesma transacção.
+3. Divergência de quantidade, lote, dano, rejeição ou destino cria etapa `divergencia` e muda o estado para `em_revisao`; não movimenta stock nem credita destino. A quantidade permanece no balde transitório.
+4. De `em_revisao`, só se pode regressar a `em_transito` após resolução documentada sem divergência contabilística, ou concluir por recepção integral exacta, ou por devolução integral à origem. A decisão e a etapa são auditadas.
+5. `recebida` exige uma única recepção integral confirmada que debita todo o saldo transitório da transferência e credita o destino. `rejeitada` exige devolução integral confirmada que debita todo o saldo transitório e credita a origem. As duas conclusões são mutuamente exclusivas.
+6. Recepção parcial, devolução parcial e baixa parcial por perda/dano não são suportadas na V1.0. Se a quantidade não puder ser recebida ou devolvida integralmente, a transferência permanece em revisão; não forçar fecho, não criar saldo negativo e não ajustar quantidades silenciosamente.
+7. `cancelada` só é permitida a partir de `agendada`, antes de qualquer efeito confirmado no livro. Depois da expedição, cancelamento é proibido.
+8. `revertida` só é permitida após compensação integral e autorizada das duas pernas originais, com correspondência 1:1 de linhas e sem dependências por resolver. Não reverter apenas expedição ou apenas recepção.
+9. `recebida`, `rejeitada`, `cancelada` e `revertida` são terminais na V1.0, salvo novo processo compensatório explicitamente ligado ao original; nunca editar o histórico.
+10. A tabela transferencia_etapas conserva cada etapa e, quando houver efeito contabilístico, referencia o movimento correspondente. Triggers validam transições permitidas, estado anterior, tipo de movimento, transferência e actor.
