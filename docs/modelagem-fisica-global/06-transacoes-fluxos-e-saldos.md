@@ -40,7 +40,7 @@ Garantias:
 - inserir registo em `movimentos_estoque`
 - inserir registos em `movimento_linhas` com origem NULL e destino obrigatório
 - validar que a localização de destino está activa e pertence ao escopo do produto/estabelecimento
-- actualizar estado do lote quando aplicável
+- actualizar estado do lote quando aplicável; entrada/recepção cuja validade já passou pode ser registada para preservar a realidade recebida e, na mesma transacção, mudar `ativo` para `vencido`; nunca reactivar `bloqueado` ou `fechado`;
 - registrar auditoria
 
 ## 6.5 Operação crítica: confirmação de saída
@@ -225,6 +225,3 @@ A sequência local só é comparável dentro do mesmo `dispositivo_id`. Eventos 
 
 A consulta de alocação considera apenas lotes com saldo positivo na origem e estado elegível. Ordena primeiro lotes com `data_validade` preenchida pela menor data; lotes sem validade ficam depois. Empates são resolvidos pela primeira sequência positiva do livro para o lote (FIFO) e, por fim, pelo ID do lote. A sugestão FEFO não mistura lotes: cada lote gera linha própria. Override manual fica registado no mesmo movimento/auditoria com utilizador, motivo e permissão.
 
-- entrada/recepção de lote cuja validade já passou pode ser registada para preservar a realidade recebida; na mesma transacção, se o lote estava `ativo`, marcar `vencido`. Lote `bloqueado` permanece bloqueado.
-
-- Entrada/recepção de lote cuja validade já passou pode ser registada para preservar a realidade recebida; se o lote estava `ativo`, actualizar para `vencido` na mesma transacção. Nunca reactivar lote `bloqueado` ou `fechado`.
