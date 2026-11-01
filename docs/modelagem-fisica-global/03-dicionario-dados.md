@@ -481,6 +481,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 - Campos:
   - `id INTEGER PRIMARY KEY AUTOINCREMENT`
   - `movimento_id INTEGER NOT NULL`
+  - `movimento_linha_id INTEGER NOT NULL`
   - `divergencia_id INTEGER NULL`
   - `tipo_ajuste TEXT NOT NULL`
   - `motivo TEXT NOT NULL`
@@ -489,11 +490,11 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `aprovado_por INTEGER NULL`
   - `aprovado_em TEXT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `movimento_id -> movimentos_estoque.id`, `divergencia_id -> inventario_divergencia.id`, `usuario_id -> usuarios.id`, `aprovado_por -> usuarios.id`
+- FKs: `movimento_id -> movimentos_estoque.id`, `(movimento_id, movimento_linha_id) -> movimento_linhas(movimento_id, id)`, `divergencia_id -> inventario_divergencia.id`, `usuario_id -> usuarios.id`, `aprovado_por -> usuarios.id`
 - CHECK: `tipo_ajuste IN ('correcao','ajuste_inventario','reclassificacao')`
 - CHECK: `estado IN ('pendente','aprovado','rejeitado','cancelado')`
-- UNIQUE: `(movimento_id)` e UNIQUE parcial `(divergencia_id)` quando NOT NULL; um movimento/uma divergência não pode ser aplicado por dois registos de ajuste.
-- Regra: `usuario_id` identifica quem criou/solicitou o ajuste; ajuste de inventário referencia divergência não-zero; `tipo_ajuste='ajuste_inventario'`; `movimento_id` aponta para movimento `ajuste_pos` se delta > 0 ou `ajuste_neg` se delta < 0, com quantidade absoluta igual a `ABS(diferenca_escala)`. `aprovado_por` e `aprovado_em` são preenchidos apenas na aprovação; a regra de separação de funções permanece pendente de política de permissões.
+- UNIQUE: `(movimento_id)`, `(movimento_linha_id)` e UNIQUE parcial `(divergencia_id)` quando NOT NULL; um movimento, uma linha e uma divergência não podem ser aplicados por dois registos de ajuste.
+- Regra: `usuario_id` identifica quem criou/solicitou o ajuste; ajuste de inventário referencia divergência não-zero; `tipo_ajuste='ajuste_inventario'`; `movimento_id` aponta para movimento `ajuste_pos` se delta > 0 ou `ajuste_neg` se delta < 0, com exactamente uma linha operacional (`movimento_linha_id`) correspondente ao mesmo produto/lote/localização da contagem e quantidade absoluta igual a `ABS(diferenca_escala)`. `aprovado_por` e `aprovado_em` são preenchidos apenas na aprovação; a regra de separação de funções permanece pendente de política de permissões.
 - Índices: `(movimento_id)`, `(usuario_id)`, `(divergencia_id)`
 
 ## 3.28 Entidade: `revertes_movimento`
