@@ -96,3 +96,12 @@ As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02 e DEC-FIS-SCOPE-03 estão 
 | validade e FEFO | lote vencido/bloqueado/fechado não sai normalmente; FEFO sugere menor validade | lotes_produto + movimentos_estoque | data_validade, estado, sequencia_livro | alocação/confirmação | ordenar FEFO/FIFO, exigir override auditado, permitir baixas/reversões históricas |
 
 | idempotência do evento | repetição idêntica devolve ack; reutilização conflitante nunca reaplica efeitos | offline_eventos + offline_eventos_conflitos + dispositivos_local | external_id, envelope_sha256, dispositivo_id, sequencia_local | criação/claim/retry/ack | hash do envelope completo, conflito append-only, token de lease e ordem por dispositivo |
+
+
+## 8.4 Rastreabilidade adicional PO-03 a PO-05
+
+| Requisito | Decisão | Entidade | Campo / Constraint | Transacção | Teste |
+|---|---|---|---|---|---|
+| abertura com localização | PO-03: quantidade positiva exige localização activa no armazém/sector da sessão | estoque_inicial_sessao + estoque_inicial_item + localizacoes + movimentos_estoque + movimento_linhas | localizacao_id NOT NULL; quantidade_escala > 0; FK de armazém/sector; vínculo 1:1 item→linha saldo_inicial | validar e confirmar sessão, itens, movimento, linhas e auditoria atomicamente | rejeitar localização NULL/inactiva/fora do armazém/sector; rejeitar zero/negativo; rejeitar sessão vazia; confirmar correspondência 1:1 e rollback integral |
+| permissão com escopo | PO-04: actor + capacidade + escopo; negação explícita prevalece | usuarios + perfis + permissoes + usuario_permissoes + escopos de atribuição | actor/perfil/permissão activos; escopo estabelecimento/armazém/sector; precedência deny-overrides | revalidar autorização dentro da transacção antes de confirmar | negar actor inactivo, escopo alheio, ausência de concessão, conflito e concessão positiva contrariada por negação |
+| separação de funções | PO-05: solicitante diferente do aprovador; aprovação vinculada ao payload | pedidos_aprovacao + auditoria_eventos + operação protegida | solicitante_id <> aprovador_id; payload_hash/versao; estado pendente sem efeito | solicitar → aprovar/rejeitar → revalidar payload → executar atomicamente | rejeitar autoaprovação; invalidar aprovação após alteração de payload; impedir efeito antes da aprovação; garantir rollback |
