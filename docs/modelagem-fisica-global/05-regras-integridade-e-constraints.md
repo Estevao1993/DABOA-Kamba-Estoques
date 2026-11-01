@@ -38,6 +38,10 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 - linhas só podem ser inseridas, alteradas ou removidas enquanto o movimento pai estiver em `rascunho`; após sair desse estado, o detalhe é imutável e correcções são registadas por evento compensatório
 - `quantidade_escala`, `fator_snapshot_numerador` e `fator_snapshot_denominador` não devem mudar após confirmação
 - idempotência deve ser protegida por `external_id` e `referencia_externa`
+- `entrada`, `transferencia_entrada`, `ajuste_pos` e `saldo_inicial` exigem destino preenchido e origem NULL
+- `saida`, `transferencia_saida`, `perda`, `desperdicio` e `ajuste_neg` exigem origem preenchida e destino NULL
+- `inventario` fica reservado para compatibilidade histórica; novas contagens usam `inventario_sessao`/`inventario_contagem`, e só uma divergência aprovada gera movimento `ajuste_pos` ou `ajuste_neg`
+- `reversao` exige movimento original confirmado e reversão total por omissão; cada linha compensatória deve manter produto, lote, quantidade, apresentação/conversão e inverter exactamente origem/destino da linha original
 
 ### Transferências
 
@@ -45,12 +49,25 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 - `transferencias_estoque` define o agrupamento lógico da operação
 - o “trânsito” é um estado da transferência e não um saldo paralelo
 - origem e destino devem manter ligação explícita ao mesmo `transferencia_id`
+- o cabeçalho de saída deve ser exactamente `movimento_saida_id` e ter tipo `transferencia_saida`; o cabeçalho de entrada deve ser exactamente `movimento_entrada_id` e ter tipo `transferencia_entrada`
+- a recepção só pode ser confirmada se a saída correspondente estiver confirmada e as linhas coincidirem por produto, lote (incluindo NULL), quantidade-base e apresentação/conversão; a localização de destino da entrada não pode ser a mesma localização de origem da saída
+- a soma das quantidades expedidas e recebidas por produto/lote deve coincidir; não permitir recepção superior nem inferior sem processo explícito de divergência e ajuste
 
 ### Inventário
 
 - contagem, divergência e ajuste são eventos distintos
-- a contagem não deve reescrever o saldo histórico
+- a contagem não deve reescrever o saldo histórico nem ser lançada como movimento `inventario` com impacto directo no saldo
 - o ajuste deve preservar o corte da sessão e revalidar movimentos posteriores
+- diferenças positivas aprovadas geram `ajuste_pos` com destino; diferenças negativas aprovadas geram `ajuste_neg` com origem
+
+### Localizações por tipo de movimento
+
+- A regra depende de `movimentos_estoque.tipo_movimento`, embora as localizações estejam em `movimento_linhas`; por isso, não pode ser garantida por `CHECK` simples na tabela filha.
+- Para `entrada`, `transferencia_entrada`, `ajuste_pos` e `saldo_inicial`, exigir origem NULL e destino não-NULL.
+- Para `saida`, `transferencia_saida`, `perda`, `desperdicio` e `ajuste_neg`, exigir origem não-NULL e destino NULL.
+- Para `reversao`, validar por linha a inversão exacta das localizações da linha original vinculada em `revertes_movimento`; não aceitar localização arbitrária.
+- Rejeitar localizações inactivas no momento da confirmação e validar que produto, armazém e localização pertencem ao mesmo estabelecimento/escopo operacional.
+- `inventario` não é um movimento de stock confirmado em novos registos; a contagem fica nas tabelas de inventário e o ajuste aprovado usa `ajuste_pos`/`ajuste_neg`.
 
 ### Lotes e validade
 
@@ -100,6 +117,11 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 - FK composta `movimento_linhas(produto_id, apresentacao_id) -> apresentacoes_produto(produto_id, id)`
 - FK composta `movimento_linhas(produto_id, apresentacao_id, conversao_id) -> conversoes_produto(produto_id, apresentacao_id, id)`
 - as FKs compostas devem usar a mesma ordem de colunas das chaves UNIQUE referenciadas; manter índices nas colunas filhas para suportar verificações e joins
+- Triggers `BEFORE INSERT` e `BEFORE UPDATE` em `movimento_linhas` devem consultar o cabeçalho pai e rejeitar combinações de origem/destino incompatíveis com `tipo_movimento`; aplicar a matriz descrita na secção 5.2 e abortar com `RAISE(ABORT, 'localizacoes_incompativeis_com_movimento')`.
+- A confirmação de cabeçalho `inventario` deve ser rejeitada para novos movimentos; contagem e divergência permanecem no domínio de inventário.
+- A confirmação de `transferencia_entrada` deve validar a relação `transferencias_estoque`: `NEW.id = movimento_entrada_id`, o movimento de saída indicado tem tipo `transferencia_saida`, ambos pertencem ao mesmo `transferencia_id`, e a saída está confirmada.
+- Antes de confirmar a entrada de transferência, comparar todas as linhas de saída e entrada por produto, lote NULL-safe, quantidade-base, apresentação/conversão; exigir igualdade de quantidades agregadas e destino diferente da origem. Qualquer diferença deve suspender recepção e seguir para divergência/ajuste autorizado, nunca ser aceite silenciosamente.
+- A confirmação de `reversao` deve exigir relação em `revertes_movimento` para movimento original confirmado; comparar cada linha com a linha original por produto, lote NULL-safe, quantidade, apresentação/conversão e localizações invertidas. Reversão parcial permanece rejeitada por omissão. Como o modelo actual só relaciona cabeçalhos em `revertes_movimento`, se não for possível provar correspondência inequívoca das linhas, bloquear a confirmação e abrir decisão de modelagem para uma tabela de correspondência por linha.
 - `CHECK(movimento_saida_id <> movimento_entrada_id)` em `transferencias_estoque`
 - `CHECK(movimento_original_id <> movimento_reversao_id)` em `revertes_movimento`
 - `CHECK((estado = 'confirmado' AND usuario_id IS NOT NULL) OR estado <> 'confirmado')` em movimentos e sessões críticas
