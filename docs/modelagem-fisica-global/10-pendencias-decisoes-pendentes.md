@@ -64,9 +64,10 @@ As ambiguidades e regras técnicas de escopo abaixo foram resolvidas pelo arquit
 
 ### Reversões
 
-- usar revertes_movimento como registo de compensação e manter movimento_original_id
-- bloquear reversão parcial por omissão
-- encaminhar dependências para revisão e não automatizar cascata
+- aplicar DEC-FIS-REVERSAL-01 e manter correspondência por linha em `reversao_linhas`
+- bloquear reversão parcial, segunda reversão do mesmo original e reversão de movimento com dependências `saldo` activas
+- reverter transferências apenas como agregado atómico de duas pernas
+- encaminhar dependências para revisão/compensação em ordem inversa; não automatizar cascata
 
 ### Offline
 
@@ -81,4 +82,16 @@ As ambiguidades e regras técnicas de escopo abaixo foram resolvidas pelo arquit
 
 ## 10.4 Conclusão da fase documental
 
-As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02, DEC-FIS-SCOPE-03 e DEC-FIS-UNIQUE-04 estão registadas por delegação explícita do Product Owner. A proposta física continua sujeita a revisão independente, validação de coerência integral e aprovação formal do Product Owner. Nenhuma implementação, migração real, teste instrumentado ou homologação é declarada por este documento.
+As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02, DEC-FIS-SCOPE-03, DEC-FIS-UNIQUE-04 e DEC-FIS-REVERSAL-01 estão registadas por delegação explícita do Product Owner. A proposta física continua sujeita a revisão independente, validação de coerência integral e aprovação formal do Product Owner. Nenhuma implementação, migração real, teste instrumentado ou homologação é declarada por este documento.
+
+
+### DEC-FIS-REVERSAL-01 — Correspondência explícita e reversão integral
+
+- V1.0 permite apenas reversão integral, nunca parcial.
+- Cada cabeçalho original só pode ter uma reversão; cada cabeçalho de reversão só pode corresponder a um original.
+- Cada linha original tem exactamente uma linha compensatória e vice-versa, persistidas em `reversao_linhas` com FKs compostas.
+- A compensação preserva produto, lote, quantidade, apresentação/conversão e snapshots, invertendo origem/destino.
+- O original permanece `confirmado` no livro; a relação aprovada assinala que foi integralmente compensado.
+- Movimentos posteriores no mesmo balde produto/lote/localização geram dependências `saldo`; devem ser revertidos primeiro. Não existe cascata automática.
+- Transferências são revertidas pelas duas pernas na mesma transacção e só passam a `revertida` quando ambos os mapas e cabeçalhos estão completos.
+- A quantidade total da reversão é derivada das linhas; não se guarda uma quantidade agregada redundante em `revertes_movimento`.
