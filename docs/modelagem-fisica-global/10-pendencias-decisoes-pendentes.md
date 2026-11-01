@@ -72,16 +72,21 @@ As decisões abaixo fecham ambiguidades técnicas/documentais ao abrigo da deleg
 
 ## 10.2 Pendências que continuam abertas
 
-1. Matriz detalhada de permissões e autorizações por operação.
-2. Revisão funcional de lotes: confirmar política FEFO, validade inclusiva e poderes de excepção/override.
-3. Relógio offline e ordenação temporal confiável entre instalações; a outbox garante apenas ordem local por dispositivo.
-4. Correção de produtos e desativação sem perder histórico.
-5. Backup/restauro detalhado e verificação de integridade.
-6. Regras finais de segunda aprovação e autoaprovação.
-7. Excepções reais à precisão máxima de 3 casas decimais.
-8. Definição final do modelo Room/SQLite e nomes de Entity/DAO.
-9. Critérios finais e plano de testes de homologação.
-10. Reconciliação de histórico legado quando a ordem cronológica não puder ser comprovada.
+1. Fechar a semântica de permissões (negação, precedência entre atribuição directa/perfis e conflitos) e o âmbito por estabelecimento/armazém/sector.
+2. Aprovar a revisão funcional de lotes, validade, FEFO e excepções/override.
+3. Definir política de relógio offline e ordenação entre instalações; a outbox actual garante apenas ordem local por dispositivo.
+4. Definir correcção, desactivação e eventual eliminação lógica de produtos sem perder histórico.
+5. Definir segunda aprovação, autoaprovação, último administrador e recuperação de emergência.
+6. Decidir se a V1.0 precisa de custos/valorização de stock; não existem campos nem snapshots de custo/preço no modelo actual.
+7. Decidir excepções à precisão máxima de 3 casas decimais, se existirem.
+8. Definir a representação de stock em trânsito e a política de cancelamento depois da expedição.
+9. Resolver a localização obrigatória/stock não alocado e a regra para itens de abertura com quantidade zero.
+10. Definir destino externo, retenção, encriptação, autenticação do manifesto e recuperação de chaves para backup.
+11. Completar o manifesto físico de backup (versão, tamanho, corte, origem/destino, resultado e relação pré-restauro).
+12. Fixar versão final do schema Room, schemas exportados, entidades/DAOs e cadeia de migrações após aprovação do modelo.
+13. Definir reconciliação segura de histórico legado quando a ordem temporal não puder ser comprovada.
+14. Aprovar critérios de homologação e executar testes instrumentados Room/SQLite e CI na implementação real.
+15. Definir a matriz de transições/cancelamento para movimentos, transferências e operações críticas, sobretudo depois de expedição/confirmacão.
 
 
 
@@ -243,3 +248,33 @@ Nenhum código Kotlin, Entity/DAO Room, migração, APK, workflow, PR ou merge f
 - **Decisão reservada ao Product Owner:** escolher entre localização/balde de trânsito dentro do estabelecimento ou representação explícita de custódia em trânsito ligada às linhas expedidas. A solução deve reconciliar quantidades por produto/lote e não duplicar stock disponível.
 - **Estado:** lacuna de modelagem e decisão funcional aberta; não foi inventado saldo paralelo nem localização.
 
+
+
+### AUD-GLOBAL-MIGRATION-15 — Cadeia de migrações ainda é apenas genérica
+
+- **Achado:** a estratégia Room proibia fallback destrutivo e exigia migrações explícitas, mas usava `version = X` e `Migration(1,2)` como exemplos sem cadeia real, schemas exportados ou testes por versão suportada.
+- **Risco:** upgrades podem saltar versões, perder snapshots, omitir triggers/FKs compostas ou falhar em dados históricos.
+- **Correcção documental:** exigir cadeia contínua, schemas exportados versionados, diagnóstico prévio, preservação de contagens/IDs/snapshots, reinstalação de triggers, validação SQLite e rollback integral; ampliar testes com MigrationTestHelper e restauro seguido de migração.
+- **Estado:** requisitos documentados; versão física final e execução instrumentada pendentes da aprovação e implementação.
+
+### AUD-GLOBAL-LIFECYCLE-16 — Transições e cancelamentos não estão fechados
+
+- **Achado:** movimentos e transferências enumeram estados como `cancelado`, `pendente_revisao`, `expedida`, `em_transito`, `recebida` e `rejeitada`, mas não existe matriz completa e única de transições permitidas, actor, efeitos no livro e condições de cancelamento.
+- **Risco:** cancelamento depois da expedição ou revisão após confirmação pode contradizer a imutabilidade do livro e a conservação de quantidades.
+- **Correcção documental:** manter cancelamento pré-expedição sem impacto no livro; não inferir cancelamento pós-expedição nem mutação de movimento confirmado. Exigir decisão funcional e evento compensatório explícito quando aplicável.
+- **Decisão reservada ao Product Owner:** aprovar matriz de transições e tratamento da transferência após expedição.
+- **Estado:** lacuna identificada; não declarar fluxo completo nem implementável até aprovação.
+
+### AUD-GLOBAL-COST-17 — Custos e valorização não fazem parte do modelo actual
+
+- **Achado:** o dicionário contém snapshots de quantidade e conversão, mas não contém custo unitário, preço, moeda, método de valorização, custo médio/FIFO financeiro nem snapshots de custo por movimento.
+- **Risco:** relatórios financeiros ou margens não podem ser calculados com fiabilidade a partir do modelo actual; preço actual do produto não deve ser usado para reconstruir custos históricos.
+- **Decisão reservada ao Product Owner:** confirmar se custos/valorização pertencem ao escopo V1.0 ou ficam fora da primeira versão.
+- **Contenção:** não inventar campos nem assumir método de valorização; se o requisito entrar no escopo, modelar custo histórico imutável e moeda antes da aprovação física.
+- **Estado:** escopo funcional pendente; não bloqueia a integridade quantitativa do livro, mas bloqueia qualquer promessa de relatórios de custo/margem.
+
+### AUD-GLOBAL-DOC-CONSISTENCY-18 — Lista de pendências e testes divergiam das decisões conservadoras
+
+- **Achado:** a lista inicial mantinha backup/restauro como se não houvesse requisitos documentados; o plano de testes ainda permitia saldo negativo por política diferenciada, apesar da contenção fail-closed já definida; os testes de trânsito pressupunham custódia visível sem representação aprovada.
+- **Correcção:** actualizar a lista de pendências, alinhar o teste de saldo negativo com a rejeição conservadora e marcar testes de trânsito como bloqueados até decisão do Product Owner.
+- **Estado:** incoerências documentais corrigidas e sujeitas à verificação final de leitura/SHAs.
