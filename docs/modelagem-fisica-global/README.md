@@ -81,3 +81,5 @@ A arquitectura física tenta reduzir ambiguidade, preservar histórico, impedir 
 A proposta incorpora a decisão técnica de propriedade e escopo operacional e a cardinalidade de transferência V1.0. Continua pronta para revisão independente, mas não está aprovada como esquema físico global; as pendências remanescentes e os critérios de homologação constam do documento 10.
 
 - reversões V1.0 integrais com correspondência 1:1 por linha (`reversao_linhas`), dependências de saldo e reversão atómica das duas pernas de transferência
+
+- inventário temporal: sequência local imutável do livro, snapshot esperado por linha de contagem e ajuste por delta sobre o saldo corrente
