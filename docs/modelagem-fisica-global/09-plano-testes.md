@@ -391,3 +391,32 @@ Foi executado um protótipo SQL mínimo em SQLite 3.46.1 para obrigatoriedade de
 ### Evidência de protótipo isolado — idempotência offline
 
 Foi executado um protótipo SQL mínimo em SQLite 3.46.1 para sequência por dispositivo, hash do envelope semântico, replay idempotente, registo de conflito append-only, preservação do ack processado, lease/token, rejeição de worker obsoleto, bloqueio de sequência posterior, colisão de sequência, imutabilidade e proibição de eliminação. Resultado: **18/18 verificações passaram**. É protótipo isolado; não representa servidor remoto, sincronização real, implementação Room/Android ou CI.
+
+
+## 9.18 Testes adicionais PO-03 a PO-05
+
+### Abertura inicial
+- linha positiva sem localizacao_id → rejeitada;
+- localização inactiva, de outro armazém ou de outro sector da sessão → rejeitada;
+- linha zero ou negativa → rejeitada e sem movimento;
+- sessão sem linhas positivas → confirmação rejeitada;
+- produto de outro estabelecimento ou lote de outro produto → rejeitado;
+- item positivo sem correspondência única com linha saldo_inicial → constraint/trigger rejeita;
+- quantidade, produto, lote ou localização divergentes entre item e linha → rollback integral;
+- falha de auditoria durante confirmação → rollback de sessão, movimento, linhas e vínculos.
+
+### Permissões e escopo
+- actor inactivo, perfil/permissão inactivos ou ausência de concessão → negação;
+- concessão de outro estabelecimento/armazém/sector → negação;
+- concessão directa positiva e negação explícita aplicável → negação;
+- concessões directas e por perfil sem negação → união apenas das capacidades e escopos concedidos;
+- escopo ausente não pode ser interpretado como global;
+- alteração de permissão entre preparação e confirmação → revalidação bloqueia a operação.
+
+### Segunda aprovação
+- solicitante igual a aprovador → rejeição;
+- pedido pendente → nenhum efeito em stock/permissões;
+- alteração material do payload após aprovação → aprovação invalidada;
+- aprovador inactivo ou sem permissão/escopo → rejeição;
+- limite não configurado → fluxo dependente do limite não executa automaticamente;
+- falha na execução após aprovação → rollback do efeito e preservação auditável do pedido.
