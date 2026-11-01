@@ -1,0 +1,123 @@
+# Fecho técnico das decisões operacionais E–M — DABOA Kamba Estoques v1.0
+
+**Data:** 2026-11-01  
+**Branch:** `docs/modelagem-fisica-global-2026-11-01`  
+**Autoridade:** Coordenador Técnico Principal, ao abrigo da delegação expressa do Product Owner para tomar decisões e conduzir o projecto.  
+**Estado:** decisões técnicas e operacionais adoptadas como baseline de modelagem V1.0; não constituem aprovação formal do esquema físico, implementação, testes ou homologação.
+
+## 1. Objectivo e regra de prevalência
+
+Este documento fecha, numa única passagem, os contratos que a secção O.2 de `docs/decisoes-pendentes.md` identificou como dependências do modelo físico. Evita reabrir decisões já consolidadas em `docs/decisoes-operacionais-fecho-a-d.md`.
+
+As decisões abaixo são a baseline de engenharia da V1.0, tomada por delegação do Product Owner. Quando um parâmetro numérico ou uma política de operação não tem evidência suficiente, adopta-se o comportamento conservador indicado; não se inventam limites. Uma capacidade que dependa de parâmetro ainda não definido permanece desactivada/bloqueada, sem impedir o restante modelo.
+
+## E. Lotes, validade e FEFO — DECIDIDO
+
+1. O rastreio por lote é configurável por produto. Cada produto declara explicitamente se exige lote nas operações de stock.
+2. Quando o produto exige lote, toda a operação que altera stock positivo deve identificar um lote válido. Não se permite uma linha sem lote nem um lote fictício/«desconhecido» para contornar a regra.
+3. Quando o produto não exige lote, a operação pode usar lote nulo; a identidade do saldo deve distinguir correctamente lote nulo de qualquer lote real.
+4. Um lote pertence a um único produto e estabelecimento. Código de lote, fabrico e validade são atributos rastreáveis; não se presume que o código do fabricante seja globalmente único.
+5. A validade é inclusiva até ao fim do dia local indicado. Para comparações e auditoria, o sistema conserva o dia de validade como data civil e o instante da operação em UTC.
+6. FEFO é sugestão de ordenação, nunca selecção silenciosa nem movimento automático. O utilizador confirma o lote efectivamente movimentado.
+7. A saída normal de lote vencido é bloqueada na V1.0. Não existe override genérico na primeira versão; uma excepção futura exige capacidade própria, permissão específica, motivo, auditoria e revisão.
+8. Alertas de proximidade são configuráveis. Até existir configuração explícita, não se fixa um número universal de dias nem se altera o comportamento contabilístico.
+9. A granularidade de contagem e saldo é produto + localização + lote quando o produto exige rastreio; caso contrário, produto + localização.
+
+## F. Conferência diária — DECIDIDO
+
+1. O âmbito mínimo de uma sessão é uma localização e um conjunto explícito de produtos; quando aplicável, as linhas são separadas por lote.
+2. Estados persistidos da sessão: `aberta`, `em_contagem`, `fechada`, `cancelada`. «Submetida» e «em revisão» são estados derivados da sessão/linhas/divergências, não estados adicionais concorrentes da sessão.
+3. A sessão guarda um corte temporal imutável, o saldo esperado nesse corte, o responsável e o âmbito. A contagem não altera o saldo.
+4. Submeter congela uma versão da contagem. Correcções posteriores são eventos versionados/auditados, nunca substituição silenciosa.
+5. Uma sessão só pode ser fechada quando todas as linhas obrigatórias estão completas e não existem divergências por resolver. Divergências permanecem abertas e visíveis; não se fecha para as esconder.
+6. Uma sessão fechada é imutável e não é reaberta na V1.0. Uma nova verificação cria nova sessão ligada à anterior, quando aplicável. Esta regra prevalece sobre formulações antigas que admitiam reabertura da sessão fechada.
+7. Cancelar exige motivo e responsável, preserva o histórico e não cria ajuste.
+8. O ajuste é separado da contagem, exige permissão explícita e motivo, revalida movimentos posteriores e aplica o delta validado ao saldo corrente.
+9. Autoaprovação pelo próprio conferente permanece desactivada. A autorização de ajuste deve identificar solicitante e aprovador; quando a política exigir segunda aprovação, são pessoas diferentes.
+10. Se o relógio, corte, sequência de movimentos ou delta não puderem ser determinados com confiança, o ajuste fica bloqueado para revisão; nunca se substitui o saldo corrente pela quantidade contada no corte.
+
+## G. Reversões e movimentos dependentes — DECIDIDO
+
+1. Na V1.0, só existe reversão integral. Reversão parcial permanece desactivada.
+2. Cada movimento confirmado pode ter no máximo uma reversão integral efectiva. Repetições do mesmo pedido são idempotentes e não criam segunda compensação.
+3. A reversão deve referenciar o movimento original e preservar produto, localização, lote, quantidade normalizada, snapshot de unidade/conversão e pernas originais.
+4. Se não existirem movimentos posteriores dependentes e as invariantes forem satisfeitas, a reversão integral pode seguir o fluxo autorizado normal.
+5. Se houver movimentos posteriores dependentes, conferência fechada afectada, lote afectado ou risco de saldo negativo, não há reversão automática. O caso fica em investigação controlada, com efeitos suspensos até revisão.
+6. A investigação só pode ser encerrada por Supervisor/Responsável com permissão explícita; a resolução exige aprovação de outra pessoa autorizada quando a reversão altera movimentos dependentes ou afecta uma conferência fechada.
+7. Não se executam cascatas automáticas nem se apagam/reordenam movimentos posteriores. A solução deve ser composta por eventos compensatórios explícitos, na ordem autorizada e dentro de uma transacção coerente.
+
+## H. Tempo e ordenação offline — DECIDIDO
+
+1. O dispositivo é a única origem operacional da V1.0; não existe sincronização multi-dispositivo nem ordenação global entre dispositivos.
+2. Cada evento conserva instante UTC de registo, fuso/offset local observado, actor e sequência local monotónica persistida atribuída dentro da base de dados.
+3. A sequência local persistida é a ordem determinística do livro neste dispositivo; timestamps apresentados ao utilizador são informativos e não substituem a sequência para ordenar eventos locais.
+4. Se a hora do dispositivo recuar relativamente ao último instante observado, ou houver salto temporal material detectável, o sistema regista anomalia de relógio e sinaliza os eventos afectados. Não reescreve timestamps anteriores nem infere uma hora correcta.
+5. A data/hora operacional introduzida pelo utilizador, quando necessária, é guardada separadamente do instante de registo e nunca determina a ordem contabilística.
+6. Eventos com sequência local inconsistente, instante inválido ou anomalia temporal relevante não podem fundamentar automaticamente cortes, ajustes ou reversões dependentes; seguem para revisão.
+7. Não se usam relógios, UUIDs ou timestamps locais como mecanismo de resolução de conflitos entre dispositivos. Sincronização futura exige arquitectura e decisão próprias.
+
+## I. Correcção e ciclo de vida de produtos — DECIDIDO
+
+1. Produtos com histórico não são apagados fisicamente. A desactivação impede novas operações normais, mas preserva movimentos, contagens e relatórios históricos.
+2. Campos descritivos e não estruturais podem ser corrigidos com permissão e auditoria, sem alterar snapshots históricos.
+3. Códigos internos e códigos de barras devem respeitar unicidade no âmbito definido para o estabelecimento; duplicados são rejeitados e encaminhados para correcção, nunca fundidos automaticamente.
+4. Alterar unidade-base, dimensão, tipo contável/mensurável ou precisão depois de existir movimento é bloqueado no fluxo normal da V1.0. Exige processo extraordinário de migração/reconciliação, fora do âmbito desta versão.
+5. Alterar categoria, nome, descrição, observações ou parâmetros não estruturais não reescreve movimentos anteriores.
+6. Desactivar produto exige motivo e permissão explícita. Reactivar é permitido com permissão de cadastro, desde que as invariantes sejam novamente validadas.
+7. Não se fundem produtos duplicados automaticamente. A consolidação de duplicados com histórico exige plano de migração e reconciliação separado.
+
+## J. Backup e restauro — DECIDIDO COMO CONTRATO DE SEGURANÇA; FORMATO FINAL BLOQUEADO
+
+1. V1.0 oferece backup manual local exportável pelo selector de documentos Android (SAF), sem cloud, servidor ou sincronização.
+2. A criação do backup deve produzir snapshot consistente da base SQLite, incluindo transacções confirmadas e sem cópia incoerente de ficheiros WAL.
+3. Cada backup inclui versão do formato/schema, instante UTC, identificador da instalação, tamanho e hash SHA-256 para detecção de corrupção.
+4. Restauro nunca substitui directamente a base activa: importar para staging, validar formato/versão/hash, executar verificações de integridade e chaves estrangeiras, apresentar resumo e exigir confirmação explícita.
+5. Antes de substituir a base activa, criar cópia de segurança local de recuperação. A troca deve ser controlada e permitir rollback integral se qualquer etapa falhar.
+6. A última cópia válida nunca é eliminada automaticamente. Cópias antigas só podem ser removidas por acção explícita do utilizador depois de existir outra cópia validada.
+7. Backup/restauro exigem permissão explícita; restauro exige confirmação reforçada e registo de auditoria.
+8. **Bloqueio de implementação:** cifragem, gestão/recuperação da chave, compatibilidade entre dispositivos e política de retenção detalhada não ficam inventadas neste documento. O formato final só pode ser implementado depois de uma decisão de segurança específica. Até lá, o esquema físico não deve depender de um formato de backup proprietário.
+
+## K. Relatórios e exportação — DECIDIDO PARA O ÂMBITO V1.0
+
+1. V1.0 inclui consultas e relatórios operacionais de stock, movimentos, lotes/validade, inventário e conferência, com gráficos básicos.
+2. Campos limitam-se a dados operacionais: produto, categoria, localização, lote/validade quando aplicável, quantidades/unidades, tipo de operação, motivo, estado, actor e datas.
+3. Filtros mínimos: período, localização, produto/categoria, tipo de movimento e estado; filtros por lote quando o rastreio estiver activo.
+4. Relatórios são de leitura e derivados de dados confirmados; não alteram saldos nem fecham divergências.
+5. Exportação PDF é o formato V1.0. CSV, preços, custos, margens e valorização financeira ficam fora da V1.0.
+6. Acesso e exportação respeitam permissões explícitas; a exportação regista actor, instante, filtros e resultado.
+
+## L. Precisão e excepções — DECIDIDO
+
+1. Itens contáveis usam quantidades inteiras.
+2. Produtos mensuráveis usam precisão configurada de 0 a 3 casas decimais na unidade-base.
+3. Valores que excedam a precisão do produto são rejeitados sem arredondamento silencioso.
+4. Não há excepção superior a três casas decimais na V1.0. Uma necessidade real futura exige caso de uso, análise de impacto e decisão específica.
+5. Aritmética decimal é exacta; `Float`/`Double` não podem ser usados para quantidades de stock.
+
+## M. Testes, rastreabilidade e gate do esquema físico — DECIDIDO
+
+1. Cada requisito/invariante físico deve mapear para entidade, relação/chave, constraint/índice, transacção e pelo menos um teste verificável.
+2. O plano deve cobrir: constraints e unicidade NULL-safe; chaves estrangeiras; atomicidade; idempotência; concorrência; reversões; transferências e trânsito; lotes/validade; snapshots de conversão; cortes e movimentos posteriores; relógio offline; permissões; backup/restauro; migrações Room.
+3. Testes unitários não substituem testes de persistência Room/SQLite. Testes instrumentados não são declarados executados sem resultado de CI ou log reproduzível para o SHA exacto.
+4. Migrações têm cadeia contínua, schemas Room exportados, sem fallback destrutivo, com preservação do histórico e validação de integridade.
+5. Nenhuma entidade Room, migração, SQL executável ou código é alterado por este fecho documental.
+6. O esquema físico candidato será produzido e submetido a revisão integrada e aprovação formal própria antes da implementação.
+
+## 2. Pendências explicitamente bloqueadas
+
+Não se inventam nem se activam nesta passagem:
+- limites numéricos de segunda aprovação e limiares de alerta de validade;
+- cifragem e recuperação de chave do backup;
+- compatibilidade/restauro entre dispositivos;
+- sincronização multi-dispositivo;
+- excepções a lote vencido;
+- excepções de precisão acima de três casas;
+- reversão parcial e resolução automática de movimentos dependentes;
+- encerramento de conferência com divergência não resolvida;
+- custos, preços, margens e CSV.
+
+Estas pendências não impedem a modelagem física base desde que as capacidades correspondentes permaneçam desactivadas e os contratos sejam representados sem permissões implícitas.
+
+## 3. Estado de conclusão
+
+As decisões E–M ficam fechadas como baseline técnica documental da V1.0 por delegação do Product Owner. O esquema físico continua **NÃO APROVADO** até ser produzido, reconciliado com as branches de código, revisto e submetido ao gate próprio. Não houve alteração de código, execução de testes, build, APK, merge ou release.
