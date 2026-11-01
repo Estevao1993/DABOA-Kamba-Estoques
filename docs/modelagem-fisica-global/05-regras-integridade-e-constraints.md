@@ -9,23 +9,27 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 ### Quantidades e precisão
 
 - nenhuma quantidade em stock deve ser armazenada em `FLOAT`, `DOUBLE` ou `REAL`
-- a partir da V1.0, o valor decimal exato deve ser representado em `INTEGER` escalado
-- a escala recomendada é `1000` para 3 casas decimais
-- caso a conversão gere mais casas do que a precisão permitida, a operação falha sem arredondamento
+- a partir da V1.0, o valor decimal exacto deve ser representado em `INTEGER` escalado por `1000`, permitindo no máximo 3 casas decimais na unidade-base
+- a quantidade original deve ser interpretada sem perda e convertida para inteiro escalado antes de qualquer cálculo
+- caso uma conversão não produza um quociente inteiro exacto na escala permitida, a operação falha sem arredondamento ou truncamento
+- os cálculos intermediários devem usar `BigInteger`; antes de persistir, validar que cada resultado cabe no intervalo SQLite `INTEGER` assinado de 64 bits (`-9223372036854775808` a `9223372036854775807`)
 - o saldo nunca deve ser calculado fora do contexto do histórico de movimentos
 
 ### Conversões
 
-- `conversoes_produto` guarda um factor directo e positivo
-- a versão e o factor usados no movimento confirmado são imutáveis
+- `conversoes_produto` guarda o factor directo e positivo de unidades-base por unidade de apresentação como fracção `fator_numerador / fator_denominador`
+- numerador e denominador devem ser inteiros positivos e a fracção deve estar reduzida (máximo divisor comum igual a 1); a aplicação valida esta condição antes da gravação
+- fórmula: `quantidade_base_escala = (quantidade_apresentacao_escala * fator_numerador) / fator_denominador`; a divisão deve ser exacta e o resultado inteiro
+- exemplo: 1 caixa = 12 unidades-base corresponde a `12/1`; 1 apresentação = meia unidade-base corresponde a `1/2`
 - conversões entre dimensões incompatíveis devem ser rejeitadas sem regra específica validada
-- campos do snapshot (`fator_snapshot`, `conversao_id`) devem ser preservados como snapshot histórico
+- quando `conversao_id` está preenchido, o snapshot deve guardar numerador e denominador positivos e iguais ao factor efectivamente aplicado; quando `conversao_id` é NULL, ambos os campos de snapshot devem ser NULL
+- a versão, o factor e os campos do snapshot usados no movimento confirmado são imutáveis
 
 ### Movimentos
 
 - `movimentos_estoque` é a fonte principal do livro de stock
 - `movimento_linhas` detalha a parcela do movimento, mas não substitui a entidade mãe
-- `quantidade_escala` e `fator_snapshot` não devem mudar após confirmação
+- `quantidade_escala`, `fator_snapshot_numerador` e `fator_snapshot_denominador` não devem mudar após confirmação
 - idempotência deve ser protegida por `external_id` e `referencia_externa`
 
 ### Transferências
@@ -59,8 +63,11 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 
 - `CHECK(quantidade_escala >= 0)` para valores de stock em movimento normal, salvo casos explícitos de diferença positiva/negativa
 - `CHECK(precisao_decimal BETWEEN 0 AND 3)`
-- `CHECK(fator_base > 0)`
-- `CHECK(fator_escala > 0)`
+- `CHECK(fator_numerador > 0)`
+- `CHECK(fator_denominador > 0)`
+- `CHECK(fator_snapshot_numerador IS NULL OR fator_snapshot_numerador > 0)`
+- `CHECK(fator_snapshot_denominador IS NULL OR fator_snapshot_denominador > 0)`
+- em `movimento_linhas`, exigir o par de snapshot completo: `CHECK((conversao_id IS NULL AND fator_snapshot_numerador IS NULL AND fator_snapshot_denominador IS NULL) OR (conversao_id IS NOT NULL AND fator_snapshot_numerador IS NOT NULL AND fator_snapshot_denominador IS NOT NULL))`
 
 ### Estados
 
