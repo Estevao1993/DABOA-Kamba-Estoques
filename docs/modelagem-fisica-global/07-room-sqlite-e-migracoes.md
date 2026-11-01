@@ -160,3 +160,33 @@ Os testes devem cobrir:
 ## 7.11 Recomendação final
 
 A base deve ser desenhada para manter a integridade do livro de movimentos e a compatibilidade de migração. O desenho físico proposto deve ser visto como uma proposta documental e não como implementação em código.
+
+
+## 7.12 FKs compostas e triggers de escopo operacional
+
+A implementação Room deverá reflectir exactamente as chaves candidatas e FKs compostas documentadas no dicionário e na secção 5.8. A ordem de childColumns e parentColumns deve ser idêntica à ordem da chave UNIQUE referenciada.
+
+### Índices/chaves compostas requeridos
+
+- armazens: UNIQUE (estabelecimento_id, id).
+- sectores e localizacoes: UNIQUE (armazem_id, id).
+- produtos: UNIQUE (estabelecimento_id, id).
+- lotes_produto: UNIQUE (produto_id, id).
+- FKs compostas para localizações/sectores, sessões/armazéns e itens/lotes, conforme secções 3.33 e 5.8.
+- Criar índices nas colunas filhas de cada FK composta para evitar scans nas operações de integridade.
+
+### Triggers de propriedade
+
+Criar triggers BEFORE INSERT e BEFORE UPDATE para movimento_linhas, estoque_inicial_item, inventario_contagem e transferencia_etapas, cobrindo as validações de produto-estabelecimento-localização, sessão-armazém-localização e cadeia armazém-sector-localização. A confirmação de movimentos/sessões deve repetir a validação de estado activo das localizações na mesma transacção.
+
+Os triggers devem ser instalados em RoomDatabase.Callback.onCreate e em cada Migration aplicável. Como triggers e algumas constraints podem não estar representados integralmente no schema exportado pelo Room, os testes instrumentados devem abrir a base real, consultar sqlite_master, executar casos válidos/inválidos e executar PRAGMA foreign_key_check.
+
+### Transferências V1.0
+
+Implementar validação transacional que limite cada transferencias_estoque a um único produto_id, permita vários lotes, exija um único armazém de origem e um único armazém de destino, ambos distintos e do mesmo estabelecimento, e compare quantidades totais e por lote entre saída e entrada. Transferência multi-produto ou entre estabelecimentos não deve ser aceite pelo esquema/serviços V1.0.
+
+### Migração e dados históricos
+
+Antes de activar FKs/triggers numa base existente, executar diagnóstico de órfãos e referências cruzadas: lotes associados a produto diferente, sector/localização de armazém diferente, sessão e armazém de estabelecimentos diferentes, itens/contagens fora do armazém da sessão, e linhas de movimento que cruzem estabelecimentos. Registos inválidos devem ser colocados em revisão com relatório explícito; nunca reatribuir IDs, trocar lotes ou localizações, nem corrigir silenciosamente.
+
+As migrações devem validar contagens antes/depois, preservar os dados válidos, bloquear a migração se existirem conflitos não resolvidos e terminar com PRAGMA foreign_key_check sem resultados.
