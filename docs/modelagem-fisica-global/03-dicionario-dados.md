@@ -70,7 +70,7 @@
   - `tipo_localizacao TEXT NOT NULL DEFAULT 'geral'`
   - `estado TEXT NOT NULL DEFAULT 'ativo'`
 - FKs: `armazem_id -> armazens.id`, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando `sector_id` não é NULL
-- UNIQUE: `(armazem_id, sector_id, codigo)`, `(armazem_id, id)`
+- UNIQUE: `(armazem_id, sector_id, codigo)`, `(armazem_id, id)`; a primeira também exige triggers NULL-safe porque sector_id é anulável
 - CHECK: `tipo_localizacao IN ('geral','prateleira','balcao','zona','outro')`
 - CHECK: `estado IN ('ativo','inativo')`
 - Índices: `(armazem_id, sector_id, codigo)`
@@ -287,7 +287,7 @@
   - `quantidade_original TEXT NOT NULL`
   - `created_at TEXT NOT NULL`
 - FKs: `sessao_id -> estoque_inicial_sessao.id`, `produto_id -> produtos.id`, `(produto_id, lote_id) -> lotes_produto(produto_id, id)`, `localizacao_id -> localizacoes.id`; compatibilidade de estabelecimento/armazém/localização validada por trigger
-- UNIQUE: `(sessao_id, produto_id, lote_id, localizacao_id)`
+- UNIQUE: `(sessao_id, produto_id, lote_id, localizacao_id)`; complementar com triggers NULL-safe porque lote_id e localizacao_id são anuláveis
 - CHECK: `quantidade_escala >= 0`
 - Índices: `(sessao_id)`, `(produto_id)`
 
@@ -439,8 +439,8 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `usuario_id INTEGER NOT NULL`
   - `created_at TEXT NOT NULL`
 - FKs: `sessao_id -> inventario_sessao.id`, `produto_id -> produtos.id`, `(produto_id, lote_id) -> lotes_produto(produto_id, id)`, `localizacao_id -> localizacoes.id`, `usuario_id -> usuarios.id`; compatibilidade com estabelecimento/armazém da sessão validada por trigger
-- UNIQUE: `(sessao_id, produto_id, lote_id, localizacao_id)`
-- CHECK: `estado IN ('pendente','valida','rejeitada')`
+- UNIQUE: `(sessao_id, produto_id, lote_id, localizacao_id)`; complementar com triggers NULL-safe porque lote_id é anulável
+- CHECK: `estado IN ('pendente','valida','rejeitada')
 - Índices: `(sessao_id, produto_id)`, `(produto_id, localizacao_id)`
 
 ## 3.26 Entidade: `inventario_divergencia`
@@ -611,3 +611,16 @@ Esta secção complementa e prevalece sobre qualquer descrição anterior mais g
 
 
 A categoria de um produto também é limitada ao estabelecimento proprietário: a FK composta de produtos para categorias impede que um produto do estabelecimento A use uma categoria do estabelecimento B. categoria_id NULL continua permitido.
+
+
+## 3.34 Unicidade NULL-safe em localizações, abertura de stock e contagens
+
+SQLite considera NULL diferente de NULL em constraints UNIQUE. Por isso, as UNIQUE declaradas abaixo não impedem, por si só, duplicados quando os campos opcionais são NULL. A regra lógica deve ser garantida também por triggers:
+
+- localizacoes: identidade (armazem_id, sector_id, codigo); sector_id NULL deve comparar como igual a outro NULL.
+- estoque_inicial_item: identidade (sessao_id, produto_id, lote_id, localizacao_id); lote_id e localizacao_id podem ser NULL e ambos devem participar na comparação.
+- inventario_contagem: identidade (sessao_id, produto_id, lote_id, localizacao_id); lote_id pode ser NULL e deve participar na comparação.
+
+Para cada tabela, criar trigger BEFORE INSERT e trigger BEFORE UPDATE OF todas as colunas da identidade. O predicado deve comparar cada coluna anulável com IS (por exemplo, existente.lote_id IS NEW.lote_id e existente.sector_id IS NEW.sector_id). No UPDATE, excluir o próprio registo por id <> NEW.id. Em caso de colisão, abortar com mensagens estáveis: localizacao_duplicada_no_armazem_sector, estoque_inicial_item_duplicado e inventario_contagem_duplicada.
+
+A quantidade não faz parte da identidade. Se o mesmo produto/lote/localização já existir na mesma sessão, a quantidade deve ser actualizada na linha de rascunho ou a operação deve ser explicitamente revista; não criar segunda linha equivalente.
