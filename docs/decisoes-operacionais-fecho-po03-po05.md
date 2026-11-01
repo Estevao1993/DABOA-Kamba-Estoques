@@ -33,7 +33,7 @@
 3. Confirmação de abertura inicial e ajuste normal seguem a matriz de permissões já definida; uma segunda aprovação só é exigida quando a política de risco acima a activar. A aprovação simples continua a exigir actor autorizado distinto quando o fluxo já o determina.
 4. Não se fixa limite numérico universal nesta fase. Enquanto o limite ou critério objectivo de suspeita/recorrência não estiver configurado e validado, a automação dependente desse parâmetro permanece desactivada e o caso que dela dependa é encaminhado para revisão; não se presume um valor.
 5. O pedido protegido congela o payload relevante (entidade, linhas, quantidades, lote, localização, motivo e referências) por hash/versionamento. Qualquer alteração material invalida a aprovação e exige nova análise/aprovação.
-6. Solicitante e aprovador têm de ser utilizadores distintos, activos, autorizados no mesmo escopo e com sessão válida. A aprovação, rejeição e execução ficam auditadas; pedido pendente não altera stock nem permissões.
+6. Solicitante e aprovador têm de ser utilizadores distintos, activos, autorizados no mesmo escopo e com sessão válida. A aprovação, rejeição e execução ficam auditadas; pedido pendente não altera stock nem permissões. O restauro de backup segue staging, journal e rollback controlado, com auditoria por fase, sem presumir uma única transacção SQLite através da troca do ficheiro.
 7. Não existe bypass de emergência ou autoaprovação administrativa na V1.0. Se não houver segundo actor autorizado disponível, a operação protegida aguarda.
 
 ## Prevalência e compatibilidade
