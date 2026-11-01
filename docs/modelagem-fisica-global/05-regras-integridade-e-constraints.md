@@ -385,3 +385,11 @@ Em usuario_permissoes, perfil_id NULL representa atribuição directa da permiss
 - Cabeçalhos de saída/entrada têm tipos correctos, mesma transferência e produto; linhas coincidem por produto, lote NULL-safe e quantidade-base. A localização transitória nunca é alterada entre expedição e recepção.
 - Recepção parcial está desactivada na V1.0. Divergência bloqueia recepção integral, mantém custódia e exige resolução auditável; não creditar destino por quantidade não aceite.
 - Localização de trânsito não participa em inventário físico normal, contagem, FEFO de saída, nem disponibilidade de armazém. Relatórios apresentam-na separadamente como stock em trânsito.
+
+
+### Dependências circulares da transferência
+
+- Para evitar FK circular não inserível, transferencias_estoque pode nascer em estado agendada com localizacao_transito_id, movimento_saida_id e movimento_entrada_id NULL.
+- Na mesma transacção de criação devem ser criados a localização transitória exclusiva e os dois cabeçalhos de movimento em rascunho; depois, preencher os três vínculos no cabeçalho da transferência.
+- A transição para expedida exige todos os vínculos não NULL, distintos e pertencentes ao mesmo transferencia_id; cabeçalhos de saída/entrada têm tipos correctos.
+- Estados em_transito/recebida/rejeitada/revertida não podem existir sem os vínculos completos. Cancelamento só é permitido antes da expedição e não cria efeitos no livro.
