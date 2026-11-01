@@ -143,3 +143,12 @@ Estes critérios ainda não foram executados nem aprovados.
 - **NÃO IMPLEMENTADO:** código, base de dados física, esquema definitivo ou telas.
 - **NÃO TESTADO/HOMOLOGADO:** todos os critérios NEG-* e REV-*.
 - **Próxima ação:** alinhar requisitos, registo de decisões, fluxos e auditoria com a política selecionada; depois continuar a revisão das restantes decisões P0.
+
+
+## Reconciliação normativa — 2026-11-01
+
+A política diferenciada de saldo negativo está registada como decisão documental, não como mera alternativa: saídas/vendas e perdas, extravios ou desperdícios efectivamente ocorridos podem gerar saldo negativo com alerta e rastreabilidade; transferências normais exigem saldo suficiente na origem; inventário/conferência não ajustam automaticamente o saldo; entrada posterior não apaga a origem nem fecha automaticamente a divergência.
+
+O fluxo de cancelamento/reversão também tem direcção consolidada: cancelar antes da confirmação; após persistência, compensação auditável; transferências/reversões atómicas; repetição idempotente; reversão parcial bloqueada por omissão; dependências encaminhadas para revisão, sem cascata automática. Ver `politica-ajustes-cancelamentos-reversoes.md` e `decisoes-operacionais-fecho-a-d.md`.
+
+**Atenção ao alcance:** o tratamento operacional detalhado do alerta de saldo negativo (quem analisa, quando se considera resolvido e escalonamento) continua em revisão; não está fechado por esta decisão. Também permanecem pendentes a matriz detalhada de permissões, autoridade para resolver movimentos dependentes e os testes NEG/REV. Não declarar os critérios como executados ou homologados.
