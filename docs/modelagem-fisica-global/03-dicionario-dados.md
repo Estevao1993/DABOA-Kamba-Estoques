@@ -577,26 +577,37 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 
 ## 3.30 Entidade: `backup_metadados`
 
-- Finalidade: manifesto e metadados de cópia de segurança e restauração; não representa o conteúdo da cópia nem prova, isoladamente, que ela é recuperável.
-- Campos actualmente propostos:
+- Finalidade: manifesto e metadados de cópia de segurança/restauro; não representa o conteúdo da cópia nem prova isoladamente que é recuperável.
+- Campos:
   - `id INTEGER PRIMARY KEY AUTOINCREMENT`
   - `external_id TEXT UNIQUE NOT NULL`
   - `tipo_backup TEXT NOT NULL`
-  - `arquivo_path TEXT NOT NULL`
+  - `destino_tipo TEXT NOT NULL`
+  - `destino_uri TEXT NOT NULL`
+  - `formato_versao INTEGER NOT NULL`
+  - `schema_versao INTEGER NOT NULL`
+  - `app_versao TEXT NOT NULL`
+  - `instalacao_id TEXT NOT NULL`
+  - `tamanho_bytes INTEGER NOT NULL`
+  - `corte_sequencia_livro INTEGER NULL`
+  - `sha256_algoritmo TEXT NOT NULL DEFAULT 'SHA-256'`
   - `sha256 TEXT NOT NULL`
   - `estado TEXT NOT NULL DEFAULT 'criado'`
   - `criado_por INTEGER NULL`
   - `criado_em TEXT NOT NULL`
   - `verificado_em TEXT NULL`
-- FK: `criado_por -> usuarios.id` (NULL apenas para execução genuinamente automática/sistema, cuja origem técnica deve ser registada).
-- CHECK: `tipo_backup IN ('manual','automatico','recuperacao')`
-- CHECK: `estado IN ('criado','validado','falhou','restaurado')`
-- Índices: `(criado_por)`, `(estado)`
-- Integridade: SHA-256 calculado sobre os bytes exactos do ficheiro final, depois de concluída a escrita; nunca sobre caminho, nome ou conteúdo ainda em escrita.
-- Lacunas de manifesto: versão de schema/aplicação, versão de formato, tamanho em bytes, instante/corte consistente, identificador de instalação/base, algoritmo de hash versionado, origem/destino do backup, resultado detalhado de validação e referência à cópia anterior à restauração não estão modelados.
-- `arquivo_path` é caminho local e não garante sobrevivência à perda/avaria do dispositivo; a política de destino externo, exportação e retenção está pendente.
-- A entidade não define encriptação, gestão/recuperação de chaves, nem protecção contra substituição maliciosa do ficheiro e do próprio SHA-256. Hash de integridade não é assinatura/autenticação.
-- Estados `validado` e `restaurado` precisam de transições e evidências distintas: validação do ficheiro não significa restauração concluída, e restauração concluída não substitui o manifesto original.
+  - `restaurado_em TEXT NULL`
+  - `backup_pre_restauro_id INTEGER NULL`
+  - `resultado_json TEXT NULL`
+- FKs: `criado_por -> usuarios.id`, `backup_pre_restauro_id -> backup_metadados.id`.
+- CHECK: `tipo_backup IN ('manual_exportado','copia_local','pre_restauro')`; `destino_tipo IN ('saf','local')`; `formato_versao > 0`; `schema_versao > 0`; `tamanho_bytes > 0`; `sha256_algoritmo = 'SHA-256'`; `length(sha256) = 64`; `estado IN ('criado','validado','falhou','restaurado')`.
+- CHECK de estado: validado exige verificado_em NOT NULL; restaurado exige restaurado_em NOT NULL; pre_restauro não pode apontar para si próprio.
+- Índices: `(criado_por)`, `(estado)`, `(tipo_backup, criado_em)`, `(instalacao_id, schema_versao)`.
+- Integridade: SHA-256 calculado sobre os bytes exactos do ficheiro final, depois de concluída a escrita; nunca sobre caminho, nome ou conteúdo ainda em escrita. Snapshot deve incluir transacções confirmadas em WAL.
+- Destino: V1.0 oferece exportação manual SAF e cópia local; destino_tipo/URI identificam a localização efectiva. A cópia local não protege contra perda/avaria do dispositivo.
+- Restauro: importar para staging, validar formato/versão/tamanho/hash, integrity_check e foreign_key_check, criar cópia pre_restauro da base activa, executar troca controlada e guardar resultado/journal. Não substituir directamente a base activa.
+- Retenção: não apagar automaticamente a última cópia válida; remoção de cópias antigas exige acção explícita do utilizador depois de existir outra cópia validada.
+- Bloqueio de implementação: cifragem, gestão/recuperação de chave e formato final só avançam após especificação de segurança; SHA-256 isolado não autentica o manifesto nem protege contra adulteração conjunta.
 
 ## 3.31 Entidade: `offline_eventos`
 
