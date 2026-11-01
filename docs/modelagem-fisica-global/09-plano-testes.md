@@ -304,3 +304,8 @@ Foi executado um protótipo SQL mínimo em SQLite 3.46.1 para obrigatoriedade de
 - resposta remota perdida após aceitação → retry com mesma chave/hash devolve ack original no servidor futuro.
 - `sequencia_local` de dispositivo diferente não é comparada; `source_clock` não ordena eventos globais.
 - migração com hash ausente, colisão ou envelope legado ambíguo → quarentena/revisão; não fabricar hash nem reprocessar automaticamente.
+
+- tentar inserir evento `processando` sem lease/token ou evento `processado` sem ack/instante → CHECK rejeita.
+- alterar/apagar evento outbox ou ack já processado → trigger rejeita.
+- alterar envelope recebido de conflito ou apagar conflito → trigger rejeita; resolução sem actor/instante → rejeitada.
+- colisão de sequência do mesmo dispositivo é detectada mesmo quando `external_id` recebido é diferente.
