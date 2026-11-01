@@ -193,3 +193,16 @@ As migrações devem validar contagens antes/depois, preservar os dados válidos
 
 
 As chaves compostas de categoria/produto e sessão/sector também são obrigatórias: categorias UNIQUE (estabelecimento_id, id); FK produtos(estabelecimento_id, categoria_id) → categorias(estabelecimento_id, id); FK estoque_inicial_sessao(armazem_id, sector_id) → sectores(armazem_id, id). Para valores opcionais NULL, manter a semântica documentada e testar explicitamente os dois estados.
+
+
+## 7.13 Triggers de unicidade NULL-safe
+
+Implementar os triggers definidos na secção 3.34 em RoomDatabase.Callback.onCreate e em cada Migration que crie ou altere localizacoes, estoque_inicial_item ou inventario_contagem:
+
+- TR_LOCALIZACOES_UNICA_BI e TR_LOCALIZACOES_UNICA_BU.
+- TR_ESTOQUE_INICIAL_ITEM_UNICO_BI e TR_ESTOQUE_INICIAL_ITEM_UNICO_BU.
+- TR_INVENTARIO_CONTAGEM_UNICA_BI e TR_INVENTARIO_CONTAGEM_UNICO_BU.
+
+Os triggers devem comparar todas as colunas de identidade, usando IS nas colunas anuláveis. Os UPDATE devem excluir a própria linha. Antes da instalação em bases existentes, localizar grupos duplicados com a mesma identidade NULL-safe e encaminhar cada conflito para revisão explícita; não somar quantidades, apagar linhas ou escolher um registo automaticamente.
+
+Os testes instrumentados devem validar INSERT e UPDATE em todas as combinações NULL permitidas, além de provar que identidades distintas continuam aceites.
