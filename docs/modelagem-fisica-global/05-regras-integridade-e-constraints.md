@@ -71,9 +71,14 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 
 ### Lotes e validade
 
-- lote deve ser opcional por produto, mas obrigatório quando a regra assim exigir
-- lote vencido deve bloquear saída normal por defeito
-- saída de lotes diferentes não deve ser agregada sem clareza explícita de regra de negócio
+- `produtos.exige_lote=1` exige `lote_id` em novas linhas de entrada, saída, transferência, estoque inicial e inventário; quando 0, o lote continua opcional. A regra é aplicada na confirmação, não retroactivamente sobre movimentos históricos.
+- Antes de alterar `exige_lote` de 0 para 1, verificar saldo positivo sem lote; se existir, bloquear a alteração até reconciliação explícita, para não deixar stock sem rastreabilidade.
+- `data_validade` usa ISO `YYYY-MM-DD` e é inclusiva até ao fim do dia; lote é vencido quando a data local no momento de confirmação for posterior à validade. Não confiar apenas em `estado='vencido'`, pois a data pode ter passado sem actualização do estado.
+- Lote vencido, bloqueado ou fechado bloqueia `saida` e `transferencia_saida` normais. A excepção para lote vencido exige permissão específica, motivo e auditoria; lote bloqueado/fechado não admite override normal. `perda`, `desperdicio`, `ajuste_neg` e `reversao` mantêm-se possíveis para registar baixa, reconciliação ou compensação histórica.
+- Entrada de lote já vencido pode ser registada para não perder a realidade recebida, mas o lote deve ficar `vencido`/indisponível para saída normal. Lote bloqueado mantém o bloqueio após entrada/transferência.
+- FEFO é a ordem padrão de sugestão/alocação: menor `data_validade` primeiro; lotes sem validade depois dos datados; desempate FIFO pela primeira sequência positiva do livro e depois `lotes_produto.id`. Se o utilizador escolher outro lote elegível, exigir autorização de override, motivo e auditoria.
+- Linhas com lotes diferentes permanecem separadas; nunca compensar falta de um lote com excesso de outro.
+- `quantidade_ativa_escala` em `lotes_produto` é cache/projecção; o livro confirmado continua a ser a fonte de verdade e a cache deve ser reconciliável.
 
 ### Usuários e permissões
 
