@@ -50,17 +50,17 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 - A confirmação deve validar, NULL-safe, produto e lote, localização, quantidade normalizada, estabelecimento/armazém/sector, tipo do cabeçalho e actor; rejeitar linhas extra, em falta ou duplicadas.
 - Sessão, cabeçalho, linhas, vínculos e auditoria confirmam numa única transacção. Repetição idempotente devolve o resultado anterior; não cria novo movimento de abertura.
 - Itens de quantidade zero não criam linha de movimento porque `movimento_linhas.quantidade_escala <> 0`; a política de retenção desses itens deve ser explícita.
-- **Incompatibilidade por resolver:** `estoque_inicial_item.localizacao_id` admite NULL, mas `saldo_inicial` exige localização de destino não-NULL. Até decisão do Product Owner sobre localização obrigatória ou localização explícita de stock não alocado, não confirmar abertura positiva sem localização e não mapear NULL para uma localização arbitrária.
+- PO-03 fechada: `estoque_inicial_item.localizacao_id` é NOT NULL para toda linha positiva; zero é rejeitado e não cria movimento.
 
 ### Transferências
 
 - a operação de transferência deve ser atómica entre origem e destino
 - `transferencias_estoque` define o agrupamento lógico da operação
-- o “trânsito” é um estado da transferência e não um saldo paralelo
+- o trânsito é um balde de custódia representado por localização lógica exclusiva da transferência dentro de armazém de sistema do mesmo estabelecimento; o saldo continua derivado do livro, não de tabela paralela
 - origem e destino devem manter ligação explícita ao mesmo `transferencia_id`
 - o cabeçalho de saída deve ser exactamente `movimento_saida_id` e ter tipo `transferencia_saida`; o cabeçalho de entrada deve ser exactamente `movimento_entrada_id` e ter tipo `transferencia_entrada`
 - a recepção só pode ser confirmada se a saída correspondente estiver confirmada e as linhas coincidirem por produto, lote (incluindo NULL), quantidade-base e apresentação/conversão; a localização de destino da entrada não pode ser a mesma localização de origem da saída;
-- a quantidade expedida e ainda não recebida deve permanecer reconciliável durante o estado `em_transito`; a modelagem actual não declara um balde de trânsito. A escolha entre localização de trânsito e representação explícita de custódia em trânsito fica pendente de decisão funcional, sem criar saldo paralelo não reconciliável
+- a quantidade expedida e ainda não recebida fica na localização transitória exclusiva ligada à transferência e permanece reconciliável por produto/lote; o balde é excluído da disponibilidade física normal
 - a soma das quantidades expedidas e recebidas por produto/lote deve coincidir; não permitir recepção superior nem inferior sem processo explícito de divergência e ajuste
 
 ### Inventário
@@ -374,3 +374,14 @@ Em usuario_permissoes, perfil_id NULL representa atribuição directa da permiss
 - aprovacoes_operacao impede solicitante_id = aprovador_id; pedido pendente não pode confirmar operação protegida.
 - O payload aprovado é congelado por payload_sha256 + payload_versao; mudança de entidade/linhas/quantidades/lote/localização/motivo/escopo invalida a aprovação.
 - tipo_operacao e entidade_tipo devem pertencer a uma lista fechada V1.0; triggers validam a existência da entidade-alvo. Para operações transaccionais, execução e auditoria são atómicas com a transição para executada; restauro de backup segue staging/journal/rollback e regista fases auditáveis sem presumir atomicidade SQLite através da troca do ficheiro.
+
+
+## 5.20 Constraints do balde de trânsito — DEC-FIS-TRANSIT-03
+
+- Criar no máximo um armazém transito_sistema por estabelecimento, com is_system_managed=1; utilizadores não podem criar, editar, desactivar ou seleccionar este armazém em operações normais.
+- Cada transferência tem uma localização transitória exclusiva, is_system_managed=1, tipo_localizacao=transito_transferencia, sector_id NULL, pertencente ao armazém de trânsito do mesmo estabelecimento; UNIQUE impede reutilização.
+- armazem_origem_id e armazem_destino_id são distintos e pertencem ao mesmo estabelecimento; armazem_transito_id pertence ao mesmo estabelecimento e não pode ser origem/destino físico.
+- A perna de expedição só confirma se debitar localização física e creditar a localização transitória ligada ao mesmo transferencia_id; a perna de recepção só confirma se debitar essa localização e creditar localização física de destino.
+- Cabeçalhos de saída/entrada têm tipos correctos, mesma transferência e produto; linhas coincidem por produto, lote NULL-safe e quantidade-base. A localização transitória nunca é alterada entre expedição e recepção.
+- Recepção parcial está desactivada na V1.0. Divergência bloqueia recepção integral, mantém custódia e exige resolução auditável; não creditar destino por quantidade não aceite.
+- Localização de trânsito não participa em inventário físico normal, contagem, FEFO de saída, nem disponibilidade de armazém. Relatórios apresentam-na separadamente como stock em trânsito.
