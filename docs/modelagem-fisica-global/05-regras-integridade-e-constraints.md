@@ -43,6 +43,15 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 - `inventario` fica reservado para compatibilidade histórica; novas contagens usam `inventario_sessao`/`inventario_contagem`, e só uma divergência aprovada gera movimento `ajuste_pos` ou `ajuste_neg`
 - `reversao` exige movimento original confirmado e reversão total; cada linha compensatória tem de estar ligada à linha original por `reversao_linhas`, mantendo produto, lote, quantidade, apresentação/conversão e snapshots, e invertendo exactamente origem/destino
 
+### Abertura de stock
+
+- `estoque_inicial_item` é a origem documental da abertura, mas não pode ser somado directamente ao saldo depois de existir o movimento `saldo_inicial`.
+- Antes da aprovação do modelo físico, definir vínculos referenciais explícitos: uma sessão de abertura para, no máximo, um cabeçalho `saldo_inicial`; cada item positivo para exactamente uma linha desse cabeçalho; cada linha `saldo_inicial` para exactamente um item. A implementação deve usar FKs/UNIQUE e triggers de pertença, não apenas correspondência em código da UI.
+- A confirmação deve validar, NULL-safe, produto e lote, localização, quantidade normalizada, estabelecimento/armazém/sector, tipo do cabeçalho e actor; rejeitar linhas extra, em falta ou duplicadas.
+- Sessão, cabeçalho, linhas, vínculos e auditoria confirmam numa única transacção. Repetição idempotente devolve o resultado anterior; não cria novo movimento de abertura.
+- Itens de quantidade zero não criam linha de movimento porque `movimento_linhas.quantidade_escala <> 0`; a política de retenção desses itens deve ser explícita.
+- **Incompatibilidade por resolver:** `estoque_inicial_item.localizacao_id` admite NULL, mas `saldo_inicial` exige localização de destino não-NULL. Até decisão do Product Owner sobre localização obrigatória ou localização explícita de stock não alocado, não confirmar abertura positiva sem localização e não mapear NULL para uma localização arbitrária.
+
 ### Transferências
 
 - a operação de transferência deve ser atómica entre origem e destino
