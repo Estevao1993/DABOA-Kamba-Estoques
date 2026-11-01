@@ -111,3 +111,8 @@ A reversão V1.0 é integral e exige correspondência persistida, um-para-um, en
 ### Eventos offline, idempotência e ordenação
 
 Cada evento offline tem identificador de idempotência estável, hash do payload canónico, versão do payload, dispositivo de origem e sequência monotónica local. Repetições com o mesmo identificador e mesmo hash devolvem o resultado anterior; o mesmo identificador com payload diferente é conflito suspeito, nunca uma actualização silenciosa. A sequência só ordena eventos do mesmo dispositivo; relógios locais não definem ordem global. Conflitos de stock não usam last-write-wins.
+
+
+### Inventário com corte temporal e ajuste por delta
+
+O livro local recebe `sequencia_livro` monotónica e imutável no instante de confirmação de cada movimento. Datas de dispositivo (`data_operacao`, `created_at`, `source_clock`) são metadados e não definem a ordem do saldo. A sessão regista o watermark no início e no fecho; cada linha de contagem guarda a sequência exacta em que a quantidade física foi registada e o saldo esperado calculado até esse ponto. A divergência é `contada − esperada`. O ajuste aprovado lança apenas esse delta no saldo corrente, sem substituir o saldo pelo snapshot antigo; movimentos ocorridos depois da contagem permanecem preservados.
