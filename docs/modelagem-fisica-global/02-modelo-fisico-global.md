@@ -61,9 +61,12 @@ A arquitectura física tenta reduzir ambiguidade, preservar histórico, impedir 
 - Todas as quantidades, incluindo contáveis, mensuráveis e de lote, devem guardar-se em `INTEGER` escalado por unidade-base com factor de escala `1000`.
 - Regra de escala: `quantidade_escala = quantidade_base * 1000` para qualquer valor com precisão até 3 casas decimais.
 - Em contagem inteira, `quantidade_escala` continua em escala 1000; por exemplo: `13` unidades => `13000` e `1` unidade => `1000`.
-- Cálculo exacto: todas as operações de soma, subtracção, conversão, saldo e comparação usam inteiros em escala 1000; nunca `Float`/`Double`.
-- Precisão limite: `0` a `3` casas decimais. Qualquer resultado fora desse limite falha explicitamente, sem arredondamento nem truncamento silencioso.
-- Overflow: validar antes da gravação; se a soma, conversão ou saldo exceder o intervalo seguro do `INTEGER` em SQLite, a operação é bloqueada.
+- Cálculo exacto: quantidades são convertidas para inteiros escalados por 1000; soma, subtracção, conversão, saldo e comparação não usam `Float`/`Double`.
+- Conversão racional: cada factor representa unidades-base por unidade de apresentação como fracção positiva e reduzida `fator_numerador / fator_denominador`; por exemplo, uma caixa com 12 unidades é `12/1`, e meia unidade-base é `1/2`.
+- Fórmula: primeiro converter a quantidade original, com até 3 casas decimais, para `quantidade_apresentacao_escala`; depois calcular `quantidade_base_escala = (quantidade_apresentacao_escala * fator_numerador) / fator_denominador`. O quociente tem de ser inteiro e a divisão tem de ser exacta; caso contrário, rejeitar sem arredondar ou truncar.
+- Precisão limite: `0` a `3` casas decimais na unidade-base. Qualquer resultado que não caiba exactamente nessa escala falha explicitamente.
+- A aplicação deve usar `BigInteger` nos cálculos intermediários e verificar o resultado antes de o converter para SQLite `INTEGER`.
+- Limite de armazenamento: aceitar apenas valores no intervalo de inteiro assinado de 64 bits (`-9223372036854775808` a `9223372036854775807`); bloquear qualquer operação cujo resultado ou intermediário persistido exceda esse intervalo.
 - Qualquer valor fora da escala 1000 deve ser rejeitado antes de gravar.
 
 ## Separação entre cabeçalho e linhas de movimento
