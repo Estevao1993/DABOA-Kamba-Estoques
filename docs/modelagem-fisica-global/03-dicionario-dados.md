@@ -431,7 +431,9 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `observacao TEXT NULL`
   - `created_at TEXT NOT NULL`
 - FKs: `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id)`, `usuario_id -> usuarios.id`
-- CHECK: `estado IN ('aberta','em_contagem','fechada','reaberta','cancelada')`
+- CHECK: `estado IN ('aberta','em_contagem','fechada','reaberta','cancelada')`; `reaberta` fica reservado para compatibilidade e não pode ser produzido em novos fluxos V1.0.
+- Semântica: `aberta` representa rascunho; `em_contagem` representa recolha activa; `fechada` representa sessão encerrada e imutável; `cancelada` é terminal. Os rótulos operacionais `submetida` e `em_revisao` são derivados do estado das contagens/divergências e não valores persistidos nesta coluna.
+- Regra: sessão `fechada` não pode voltar a `aberta`, `em_contagem` ou `reaberta`; nova conferência exige nova sessão.
 - Regra: `corte_inicial_sequencia` captura o maior `sequencia_livro` confirmado no início da sessão; `corte_final_sequencia` captura o watermark no fecho. Ambos são imutáveis depois de registados, salvo o preenchimento único do corte final.
 - Índices: `(armazem_id, corte_inicial)`, `(estado)`
 
