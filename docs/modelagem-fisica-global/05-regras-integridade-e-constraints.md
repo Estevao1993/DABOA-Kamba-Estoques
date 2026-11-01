@@ -217,3 +217,8 @@ Criar pares de triggers BEFORE INSERT e BEFORE UPDATE OF colunas de identidade:
 - inventario_contagem: comparar sessao_id, produto_id, lote_id e localizacao_id; lote_id deve ser comparado com IS.
 
 No UPDATE, excluir a própria linha por id <> NEW.id. Rejeitar colisões com RAISE(ABORT, ...) e os códigos definidos na secção 3.34. Quantidade não participa na identidade. As constraints UNIQUE existentes continuam úteis para casos totalmente preenchidos, mas os triggers são necessários para a semântica NULL-safe completa.
+
+
+### Unicidade NULL-safe de permissões directas
+
+Em usuario_permissoes, perfil_id NULL representa atribuição directa da permissão ao utilizador. A UNIQUE (usuario_id, perfil_id, permissao_id) não impede duplicados quando perfil_id é NULL. Criar TR_USUARIO_PERMISSOES_UNICA_BI e TR_USUARIO_PERMISSOES_UNICA_BU, comparando usuario_id, perfil_id e permissao_id com IS no perfil. No UPDATE, excluir a própria linha. Rejeitar colisão com RAISE(ABORT, 'usuario_permissao_duplicada'). Permissões iguais em perfis diferentes continuam permitidas; a mesma permissão directa não pode ser repetida.
