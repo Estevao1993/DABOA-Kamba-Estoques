@@ -137,8 +137,8 @@ As recomendações desta secção foram incorporadas, limitadas ou bloqueadas pe
 
 ### Lotes e validade
 
-- Rever funcionalmente a proposta DEC-FIS-LOT-03 antes de a tratar como regra de negócio aprovada.
-- Manter excepções de validade e FEFO sempre autorizadas, justificadas e auditadas.
+- Implementar e testar a baseline DEC-FIS-LOT-03 já adoptada; não reabrir decisão funcional sem evidência nova ou risco concreto.
+- Não permitir override genérico para lote vencido; escolha manual fora de FEFO só entre lotes elegíveis, com permissão, motivo e auditoria.
 - Não permitir que a cache `quantidade_ativa_escala` substitua o livro de movimentos.
 
 ### Offline
