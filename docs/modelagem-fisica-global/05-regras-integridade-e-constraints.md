@@ -41,7 +41,7 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 - `entrada`, `transferencia_entrada`, `ajuste_pos` e `saldo_inicial` exigem destino preenchido e origem NULL
 - `saida`, `transferencia_saida`, `perda`, `desperdicio` e `ajuste_neg` exigem origem preenchida e destino NULL
 - `inventario` fica reservado para compatibilidade histórica; novas contagens usam `inventario_sessao`/`inventario_contagem`, e só uma divergência aprovada gera movimento `ajuste_pos` ou `ajuste_neg`
-- `reversao` exige movimento original confirmado e reversão total por omissão; cada linha compensatória deve manter produto, lote, quantidade, apresentação/conversão e inverter exactamente origem/destino da linha original
+- `reversao` exige movimento original confirmado e reversão total; cada linha compensatória tem de estar ligada à linha original por `reversao_linhas`, mantendo produto, lote, quantidade, apresentação/conversão e snapshots, e invertendo exactamente origem/destino
 
 ### Transferências
 
@@ -65,7 +65,7 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 - A regra depende de `movimentos_estoque.tipo_movimento`, embora as localizações estejam em `movimento_linhas`; por isso, não pode ser garantida por `CHECK` simples na tabela filha.
 - Para `entrada`, `transferencia_entrada`, `ajuste_pos` e `saldo_inicial`, exigir origem NULL e destino não-NULL.
 - Para `saida`, `transferencia_saida`, `perda`, `desperdicio` e `ajuste_neg`, exigir origem não-NULL e destino NULL.
-- Para `reversao`, validar por linha a inversão exacta das localizações da linha original vinculada em `revertes_movimento`; não aceitar localização arbitrária.
+- Para `reversao`, validar por linha a inversão exacta através de `reversao_linhas`; não inferir pares por ordem, produto ou semelhança de valores e não aceitar localização arbitrária.
 - Rejeitar localizações inactivas no momento da confirmação e validar que produto, armazém e localização pertencem ao mesmo estabelecimento/escopo operacional.
 - `inventario` não é um movimento de stock confirmado em novos registos; a contagem fica nas tabelas de inventário e o ajuste aprovado usa `ajuste_pos`/`ajuste_neg`.
 
@@ -121,7 +121,7 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 - A confirmação de cabeçalho `inventario` deve ser rejeitada para novos movimentos; contagem e divergência permanecem no domínio de inventário.
 - A confirmação de `transferencia_entrada` deve validar a relação `transferencias_estoque`: `NEW.id = movimento_entrada_id`, o movimento de saída indicado tem tipo `transferencia_saida`, ambos pertencem ao mesmo `transferencia_id`, e a saída está confirmada.
 - Antes de confirmar a entrada de transferência, comparar todas as linhas de saída e entrada por produto, lote NULL-safe, quantidade-base, apresentação/conversão; exigir igualdade de quantidades agregadas e destino diferente da origem. Qualquer diferença deve suspender recepção e seguir para divergência/ajuste autorizado, nunca ser aceite silenciosamente.
-- A confirmação de `reversao` deve exigir relação em `revertes_movimento` para movimento original confirmado; comparar cada linha com a linha original por produto, lote NULL-safe, quantidade, apresentação/conversão e localizações invertidas. Reversão parcial permanece rejeitada por omissão. Como o modelo actual só relaciona cabeçalhos em `revertes_movimento`, se não for possível provar correspondência inequívoca das linhas, bloquear a confirmação e abrir decisão de modelagem para uma tabela de correspondência por linha.
+- A confirmação de `reversao` exige exactamente uma relação `revertes_movimento` do tipo `total`, original confirmado e não anteriormente revertido, e correspondência um-para-um completa em `reversao_linhas`. Validar produto, lote com `IS`, quantidade_escala, quantidade_original, apresentação, conversão, numerador/denominador snapshot e inversão exacta de origem/destino. Rejeitar qualquer linha original ou compensatória sem par. O original permanece no estado `confirmado`; a compensação aprovada é outro evento confirmado e ambos participam no livro, produzindo efeito líquido zero.
 - `CHECK(movimento_saida_id <> movimento_entrada_id)` em `transferencias_estoque`
 - `CHECK(movimento_original_id <> movimento_reversao_id)` em `revertes_movimento`
 - `CHECK((estado = 'confirmado' AND usuario_id IS NOT NULL) OR estado <> 'confirmado')` em movimentos e sessões críticas
@@ -222,3 +222,20 @@ No UPDATE, excluir a própria linha por id <> NEW.id. Rejeitar colisões com RAI
 ### Unicidade NULL-safe de permissões directas
 
 Em usuario_permissoes, perfil_id NULL representa atribuição directa da permissão ao utilizador. A UNIQUE (usuario_id, perfil_id, permissao_id) não impede duplicados quando perfil_id é NULL. Criar TR_USUARIO_PERMISSOES_UNICA_BI e TR_USUARIO_PERMISSOES_UNICA_BU, comparando usuario_id, perfil_id e permissao_id com IS no perfil. No UPDATE, excluir a própria linha. Rejeitar colisão com RAISE(ABORT, 'usuario_permissao_duplicada'). Permissões iguais em perfis diferentes continuam permitidas; a mesma permissão directa não pode ser repetida.
+
+
+## 5.12 Correspondência integral de reversões e dependências
+
+- `movimentos_estoque` deve expor a chave candidata `UNIQUE(movimento_id, id)`? Não; a chave correcta está em `movimento_linhas`: `UNIQUE(movimento_id, id)`. Usá-la como pai das FKs compostas de `reversao_linhas`.
+- `revertes_movimento` é 1:1: `UNIQUE(movimento_original_id)` e `UNIQUE(movimento_reversao_id)`. O original não pode ser revertido mais de uma vez; o cabeçalho compensatório não pode servir duas relações.
+- V1.0 aceita apenas `tipo_reversao='total'`. Remover `quantidade_escala` do cabeçalho de relação: a quantidade total é derivada das linhas mapeadas e não representa uma única unidade quando o movimento contém vários produtos/linhas.
+- Criar `reversao_linhas` com FKs compostas para a relação de cabeçalhos e para as linhas pertencentes a cada cabeçalho; UNIQUE individual em `linha_original_id` e `linha_reversao_id`.
+- Triggers BEFORE INSERT/UPDATE em `reversao_linhas` verificam que original e reversão pertencem à relação, original está confirmado, reversão está em rascunho, e que todos os valores operacionais são idênticos com excepção da inversão exacta das localizações. Comparar `lote_id` com `IS` e preservar os snapshots.
+- No trigger de confirmação da reversão, exigir contagem de mapas = contagem de linhas do original = contagem de linhas da reversão; rejeitar qualquer linha sem par. Relação e mapas tornam-se imutáveis depois da confirmação.
+- O original permanece `confirmado` no livro. Não alterar o estado original para `revertido`, porque isso poderia removê-lo do cálculo do saldo e duplicar o efeito da compensação. A relação aprovada é o indicador de que foi integralmente compensado; `revertido` no cabeçalho fica reservado para compatibilidade/uso futuro expressamente definido.
+- Uma reversão não pode ser feita se existir qualquer dependência `saldo` activa cujo `movimento_origem_id` seja o original. Primeiro devem ser revertidos os movimentos dependentes, em ordem inversa, e as relações correspondentes passam a `resolvida`. Não executar cascata automática.
+- Ao confirmar um movimento normal, a transacção cria dependências `saldo` para movimentos previamente confirmados que partilhem produto, lote NULL-safe e localização de stock com qualquer linha nova. A detecção é conservadora ao nível do cabeçalho: qualquer intersecção de balde cria uma dependência. Ao aprovar a reversão de um movimento dependente, resolver as dependências em que ele é `movimento_dependente_id`.
+- Movimento de tipo `reversao` não cria novas dependências `saldo`; a relação explícita de reversão governa a sua linhagem. Movimentos normais futuros continuam a considerar os eventos confirmados do livro.
+- Transferência só pode ser revertida como agregado: criar uma reversão integral para a perna de saída e outra para a perna de entrada, ambas com o mesmo `transferencia_id`, cada uma com seu `revertes_movimento` e `reversao_linhas`. Confirmar as duas e alterar `transferencias_estoque.estado` para `revertida` na mesma transacção Room.
+- A transferência só passa a `revertida` quando ambos os cabeçalhos de reversão estão confirmados e ambos os mapas são completos. A consulta de saldo só inclui as linhas de reversão de transferência quando o agregado está `revertida`; assim, uma perna confirmada isoladamente não altera o saldo antes da conclusão do par. Falha em qualquer passo deve provocar rollback integral.
+- Bloquear reversão das duas pernas se qualquer uma tiver dependência `saldo` activa. A operação de reversão de transferência nunca pode reverter apenas saída ou apenas entrada.
