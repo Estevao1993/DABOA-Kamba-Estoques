@@ -62,7 +62,7 @@ Este plano tem como objetivo validar a integridade, a precisão, as transações
 - relação original → reversão guardada em `revertes_movimento`
 - dependências relevantes ficam em `movimento_dependencias`
 - reversão com produto/lote/quantidade divergente ou sem inversão exacta de localizações → rejeitada
-- reversão sem correspondência inequívoca entre linhas originais e compensatórias → bloqueada para decisão de modelagem
+- reversão sem correspondência 1:1 persistida em `reversao_linhas` → rejeitada
 
 ### 9.2.8 Estoque negativo
 
