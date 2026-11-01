@@ -324,7 +324,7 @@ Em usuario_permissoes, perfil_id NULL representa atribuição directa da permiss
 - Ao abrir sessão, capturar `corte_inicial_sequencia = MAX(sequencia_livro)` confirmado no mesmo snapshot transaccional.
 - Cada contagem física captura `sequencia_contagem` e calcula `quantidade_esperada_escala` do livro até essa sequência, no mesmo acto transaccional. Guardar `contado_em` apenas como informação auditável; a sequência é a referência de ordenação.
 - Exigir `corte_inicial_sequencia <= sequencia_contagem <= corte_final_sequencia` quando a sessão fechar. `corte_final_sequencia` é capturado no fecho.
-- Validar `diferenca_escala = quantidade_contada_escala - quantidade_esperada_escala`; contagem física não pode ser negativa. O esperado pode ser negativo se a política de stock negativo tiver permitido movimentos anteriores.
+- Validar `diferenca_escala = quantidade_contada_escala - quantidade_esperada_escala`; contagem física não pode ser negativa. O saldo esperado nunca é negativo na V1.0, porque qualquer movimento que o produzisse é rejeitado.
 - Contagem validada e seus campos de snapshot são imutáveis. Uma divergência só existe quando a diferença é diferente de zero; no máximo uma divergência por contagem e a quantidade da divergência tem de ser igual ao delta da contagem.
 
 ### Aprovação e aplicação do ajuste
