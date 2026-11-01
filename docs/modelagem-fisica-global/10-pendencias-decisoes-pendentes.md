@@ -278,3 +278,30 @@ Nenhum código Kotlin, Entity/DAO Room, migração, APK, workflow, PR ou merge f
 - **Achado:** a lista inicial mantinha backup/restauro como se não houvesse requisitos documentados; o plano de testes ainda permitia saldo negativo por política diferenciada, apesar da contenção fail-closed já definida; os testes de trânsito pressupunham custódia visível sem representação aprovada.
 - **Correcção:** actualizar a lista de pendências, alinhar o teste de saldo negativo com a rejeição conservadora e marcar testes de trânsito como bloqueados até decisão do Product Owner.
 - **Estado:** incoerências documentais corrigidas e sujeitas à verificação final de leitura/SHAs.
+
+
+## 10.5 Encerramento da fase de auditorias documentais
+
+A ronda de auditorias documentais desta fase fica **CONCLUÍDA**, com os achados técnicos tratados nos documentos aplicáveis e as decisões reservadas ao Product Owner explicitamente mantidas como pendências. O encerramento desta ronda não equivale a aprovação do esquema físico global, homologação ou autorização de implementação.
+
+Escopo revisto nesta ronda:
+- abertura de stock, inventário temporal, cálculo e reconciliação de saldos;
+- integridade de produto, categoria, lote, estabelecimento, armazém, sector e localização;
+- transferências, trânsito, concorrência, atomicidade, idempotência e reversões;
+- permissões, âmbito de acesso, auditoria e separação de funções;
+- estados, cancelamentos e imutabilidade do histórico;
+- quantidades, unidades, conversões e snapshots históricos;
+- backup, restauração, integridade de ficheiros e recuperação;
+- Room/SQLite, migrações, compatibilidade e preservação de dados;
+- rastreabilidade entre dicionário, ERD, constraints, fluxos e plano de testes.
+
+Verificação documental final: os dez documentos do pacote foram relidos directamente do branch e os SHAs foram confirmados; as verificações de coerência desta ronda passaram. O estado CI consultado para o commit de encerramento não apresentou status checks (statuses: []), portanto não existe evidência de CI nesta consulta.
+
+Limites mantidos:
+- não foram executados testes instrumentados Room/Android nem migrações reais;
+- não foi criado código Kotlin, APK, workflow ou schema Room executável;
+- não foi feita integração, PR, merge ou release;
+- decisões funcionais/segurança enumeradas em 10.2 continuam a exigir Product Owner;
+- a proposta física global permanece **NÃO APROVADA**.
+
+Próxima etapa autorizada após este encerramento: preparar uma revisão consolidada do modelo físico e uma lista curta de decisões do Product Owner, antes de qualquer aprovação formal ou implementação.
