@@ -534,19 +534,50 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 
 ## 3.31 Entidade: `offline_eventos`
 
-- Finalidade: fila de eventos de operação offline para sincronização futura
+- Finalidade: fila persistente de eventos locais para sincronização/reprocessamento idempotente.
 - Campos:
   - `id INTEGER PRIMARY KEY AUTOINCREMENT`
-  - `external_id TEXT UNIQUE NOT NULL`
+  - `external_id TEXT UNIQUE NOT NULL` (UUIDv4 aleatório, gerado uma vez e preservado em todas as tentativas)
+  - `dispositivo_id TEXT NOT NULL`
+  - `sequencia_local INTEGER NOT NULL`
   - `entidade TEXT NOT NULL`
+  - `entidade_id INTEGER NULL`
   - `acao TEXT NOT NULL`
+  - `payload_version INTEGER NOT NULL`
   - `payload_json TEXT NOT NULL`
+  - `payload_sha256 TEXT NOT NULL`
   - `status TEXT NOT NULL DEFAULT 'pendente'`
-  - `created_at TEXT NOT NULL`
+  - `tentativas INTEGER NOT NULL DEFAULT 0`
+  - `proxima_tentativa_em TEXT NULL`
+  - `lease_token TEXT NULL`
+  - `lease_expira_em TEXT NULL`
+  - `ultimo_erro_codigo TEXT NULL`
+  - `ultimo_erro_detalhe TEXT NULL`
+  - `resultado_entidade_id INTEGER NULL`
+  - `resultado_json TEXT NULL`
+  - `source_clock TEXT NOT NULL` (hora original do dispositivo, ISO-8601 com offset)
+  - `created_at TEXT NOT NULL` (instante capturado e normalizado em UTC)
   - `processed_at TEXT NULL`
-- CHECK: `acao IN ('create','update','delete','revert')`
-- CHECK: `status IN ('pendente','processado','falhou','suspeito')`
-- Índices: `(status)`, `(created_at)`
+- FKs: `dispositivo_id -> dispositivos_local.id`
+- UNIQUE: `external_id`, `(dispositivo_id, sequencia_local)`
+- CHECK: `acao IN ('create','update','delete','revert')`; `status IN ('pendente','processando','processado','falhou','suspeito')`; `sequencia_local > 0`; `payload_version > 0`; `tentativas >= 0`.
+- Regras: payload JSON serializado de forma canónica UTF-8, com chaves ordenadas e representação numérica estável; `payload_sha256` calculado sobre essa representação e versão. O mesmo `external_id` + mesmo hash é repetição idempotente e devolve o resultado já guardado; o mesmo `external_id` + hash diferente é conflito, marca `suspeito` e não aplica o payload.
+- Ciclo de vida: `pendente` → `processando` por lease exclusivo → `processado`; falha transitória regressa a `pendente` com `proxima_tentativa_em`; erro definitivo vai para `falhou`; conflito de identidade/payload ou conflito de stock vai para `suspeito`.
+- `processado` exige guardar resultado/ack; leases expiradas podem ser recuperadas por outro worker sem gerar segunda aplicação.
+- `sequencia_local` é monotónica por instalação e é alocada/incrementada na mesma transacção que insere o evento. Não ordenar eventos entre dispositivos por `source_clock` ou `created_at`.
+- Índices: `(status, proxima_tentativa_em, sequencia_local)`, `(dispositivo_id, sequencia_local)`, `(created_at)`.
+
+## 3.36 Entidade: `dispositivos_local`
+
+- Finalidade: identidade persistente de uma instalação e contador de sequência dos seus eventos offline.
+- Campos:
+  - `id TEXT PRIMARY KEY` (UUIDv4 da instalação)
+  - `ultima_sequencia INTEGER NOT NULL DEFAULT 0`
+  - `created_at TEXT NOT NULL`
+  - `ultimo_evento_em TEXT NULL`
+- CHECK: `ultima_sequencia >= 0`.
+- Regra: o identificador permanece estável entre reinícios/actualizações da app; reinstalação gera nova identidade. Não apagar nem reiniciar o contador enquanto existirem eventos históricos associados.
+
 
 ## 3.32 Regras adicionais de imutabilidade
 
