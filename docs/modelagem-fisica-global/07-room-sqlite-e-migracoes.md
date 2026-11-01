@@ -56,6 +56,17 @@ A futura estrutura da base em Room deve seguir esta organização:
 - `@Index` em campos de pesquisa, filtro, ordenação e chave estrangeira
 - nenhuma tabela deve duplicar a fonte de verdade de stock
 
+### Unicidade NULL-safe de linhas de movimento
+
+- A identidade lógica única de `movimento_linhas` é `(movimento_id, produto_id, lote_id, localizacao_origem_id, localizacao_destino_id, apresentacao_id, conversao_id)`.
+- Não declarar esta identidade apenas como índice/constraint `UNIQUE`: no SQLite, duas linhas com NULL numa ou mais colunas dessa combinação não são consideradas duplicadas por uma constraint UNIQUE.
+- Criar `TR_MOVIMENTO_LINHAS_UNICA_BI` como trigger `BEFORE INSERT` e `TR_MOVIMENTO_LINHAS_UNICA_BU` como trigger `BEFORE UPDATE OF` todas as sete colunas de identidade.
+- A condição `WHEN EXISTS` deve comparar cada componente com `IS`, por exemplo `existente.lote_id IS NEW.lote_id`, para que NULL corresponda a NULL. Comparar todos os sete componentes.
+- O trigger de UPDATE deve acrescentar `existente.id <> NEW.id` para não comparar a linha consigo própria.
+- Se existir correspondência, executar `SELECT RAISE(ABORT, 'movimento_linha_duplicada')`.
+- Criar os dois triggers em `RoomDatabase.Callback.onCreate` e em cada `Migration` que crie ou reconstrua `movimento_linhas`; manter SQL idêntico e versionado. As migrações devem detectar e resolver duplicados históricos antes de instalar os triggers, sem apagar ou agregar silenciosamente dados.
+- Testar INSERT duplicado e UPDATE que colida com outra linha, incluindo NULL/NULL e NULL em cada campo anulável; testar também linhas distintas apenas por apresentação/conversão e confirmar que são aceites.
+
 ### Integridade composta de produto, apresentação e conversão
 
 - `ApresentacaoProdutoEntity` deve declarar índice UNIQUE `(produto_id, id)`, além da FK simples de `produto_id` para `produtos.id`.
