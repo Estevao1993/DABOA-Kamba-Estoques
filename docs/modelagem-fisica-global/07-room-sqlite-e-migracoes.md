@@ -190,3 +190,6 @@ Implementar validação transacional que limite cada transferencias_estoque a um
 Antes de activar FKs/triggers numa base existente, executar diagnóstico de órfãos e referências cruzadas: lotes associados a produto diferente, sector/localização de armazém diferente, sessão e armazém de estabelecimentos diferentes, itens/contagens fora do armazém da sessão, e linhas de movimento que cruzem estabelecimentos. Registos inválidos devem ser colocados em revisão com relatório explícito; nunca reatribuir IDs, trocar lotes ou localizações, nem corrigir silenciosamente.
 
 As migrações devem validar contagens antes/depois, preservar os dados válidos, bloquear a migração se existirem conflitos não resolvidos e terminar com PRAGMA foreign_key_check sem resultados.
+
+
+As chaves compostas de categoria/produto e sessão/sector também são obrigatórias: categorias UNIQUE (estabelecimento_id, id); FK produtos(estabelecimento_id, categoria_id) → categorias(estabelecimento_id, id); FK estoque_inicial_sessao(armazem_id, sector_id) → sectores(armazem_id, id). Para valores opcionais NULL, manter a semântica documentada e testar explicitamente os dois estados.
