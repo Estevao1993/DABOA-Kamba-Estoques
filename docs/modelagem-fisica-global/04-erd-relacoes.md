@@ -131,7 +131,7 @@ Ajuste e reversão não substituem o histórico; ambos ligam-se ao movimento ori
 No Room, as entidades devem estar separadas e os relacionamentos `@Relation` devem ser usados apenas em queries de leitura. Não devem existir entidades “resumo de saldo” como fonte de verdade; as vistas de saldo devem ser derivadas de queries ou caches explícitos, nunca assumidas como registos primários.
 
 
-## 4.5 Propriedade e cardinalidade operacional complementares
+## 4.6 Propriedade e cardinalidade operacional complementares
 
 - armazens pertence a um único estabelecimento; sectores e localizacoes pertencem ao mesmo armazem.
 - lotes_produto pertence ao mesmo produto referenciado por cada item de estoque inicial, linha de movimento ou contagem.
@@ -140,12 +140,12 @@ No Room, as entidades devem estar separadas e os relacionamentos `@Relation` dev
 - Uma transferência V1.0 liga dois armazéns distintos do mesmo estabelecimento; transferências multi-produto ou entre estabelecimentos exigem revisão futura do modelo.
 
 
-### 4.2.6 Correspondência de reversão
+### 4.6.1 Correspondência de reversão
 
 `revertes_movimento` liga um cabeçalho original a exactamente um cabeçalho compensatório. `reversao_linhas` liga cada linha original à sua linha inversa, com FKs compostas que comprovam a pertença aos cabeçalhos da relação. A cardinalidade é um-para-um nos dois lados; reversão integral sem correspondência completa não pode ser confirmada.
 
 
-### Inventário temporal
+### 4.6.2 Inventário temporal
 
 ERD note: `sequencia_livro` is a temporal watermark, not a foreign-key relationship.
 - `inventario_sessao` 1:N `inventario_contagem`
@@ -154,13 +154,13 @@ ERD note: `sequencia_livro` is a temporal watermark, not a foreign-key relations
 - `ajustes_estoque` 1:1 opcional `movimentos_estoque` (cada movimento de ajuste é referenciado no máximo uma vez)
 
 
-### Outbox e conflitos offline
+### 4.6.3 Outbox e conflitos offline
 
 - `dispositivos_local` 1:N `offline_eventos`
 - `offline_eventos` 1:N `offline_eventos_conflitos` (evento original e tentativas de envelope conflitante)
 
 
-### 4.2.7 Aprovação e escopo de autorização
+### 4.6.4 Aprovação e escopo de autorização
 
 - `estabelecimentos` 1:N `usuario_permissoes`; cada atribuição pertence obrigatoriamente a um estabelecimento.
 - `armazens` 0..N `usuario_permissoes`; quando preenchido, restringe a atribuição ao armazém.
@@ -169,7 +169,7 @@ ERD note: `sequencia_livro` is a temporal watermark, not a foreign-key relations
 - `aprovacoes_operacao` referencia a operação protegida por tipo + entidade_tipo + entidade_id, validada por trigger, e conserva hash/versionamento do payload aprovado.
 
 
-### 4.2.8 Custódia de trânsito por transferência
+### 4.6.5 Custódia de trânsito por transferência
 
 - `estabelecimentos` 1:1 `armazens` com tipo `transito_sistema` (índice único parcial por estabelecimento).
 - `armazens` de trânsito 1:N `localizacoes` com tipo `transito_transferencia` e gestão exclusiva do sistema.
@@ -178,7 +178,7 @@ ERD note: `sequencia_livro` is a temporal watermark, not a foreign-key relations
 - Recepção integral é obrigatória na V1.0; divergência mantém a transferência em custódia até resolução explícita, sem crédito parcial ao destino.
 
 
-### 4.2.9 Correspondência da abertura inicial
+### 4.6.6 Correspondência da abertura inicial
 
 - `estoque_inicial_sessao` referencia no máximo um cabeçalho `movimentos_estoque` por movimento_id UNIQUE; quando confirmada, a referência é obrigatória e o cabeçalho tem tipo saldo_inicial.
 - Cada `estoque_inicial_item` referencia no máximo uma `movimento_linhas` por movimento_linha_id UNIQUE; quando a sessão é confirmada, cada item positivo tem exactamente uma linha.
