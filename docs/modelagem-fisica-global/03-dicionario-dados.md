@@ -573,6 +573,7 @@ Esta secção complementa e prevalece sobre qualquer descrição anterior mais g
 ### Chaves candidatas obrigatórias
 
 - armazens: UNIQUE (estabelecimento_id, id).
+- categorias: UNIQUE (estabelecimento_id, id).
 - sectores: UNIQUE (armazem_id, id).
 - localizacoes: UNIQUE (armazem_id, id).
 - produtos: UNIQUE (estabelecimento_id, id).
@@ -582,7 +583,8 @@ Esta secção complementa e prevalece sobre qualquer descrição anterior mais g
 ### Relações compostas
 
 - localizacoes(armazem_id, sector_id) referencia sectores(armazem_id, id); sector_id pode ser NULL para localização geral sem sector.
-- estoque_inicial_sessao(estabelecimento_id, armazem_id) referencia armazens(estabelecimento_id, id).
+- produtos(estabelecimento_id, categoria_id) referencia categorias(estabelecimento_id, id); categoria_id pode ser NULL.
+- estoque_inicial_sessao(estabelecimento_id, armazem_id) referencia armazens(estabelecimento_id, id) e (armazem_id, sector_id) referencia sectores(armazem_id, id) quando sector_id não é NULL.
 - inventario_sessao(estabelecimento_id, armazem_id) referencia armazens(estabelecimento_id, id).
 - movimento_linhas(produto_id, lote_id), estoque_inicial_item(produto_id, lote_id) e inventario_contagem(produto_id, lote_id) referenciam lotes_produto(produto_id, id). lote_id NULL significa operação sem lote e é permitido pela FK composta.
 - transferencia_etapas(armazem_id, sector_id) referencia sectores(armazem_id, id) quando sector_id não é NULL.
