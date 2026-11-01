@@ -38,7 +38,7 @@ As ambiguidades e regras técnicas de escopo abaixo foram resolvidas pelo arquit
 
 1. Matriz detalhada de permissões e autorizações por operação.
 2. Revisão funcional de lotes: confirmar a política FEFO, a validade inclusiva e os poderes de excepção/override propostos para V1.0.
-3. Relógio offline e ordenação temporal confiável entre instalações.
+3. Relógio offline e ordenação temporal confiável entre instalações; a outbox garante apenas ordem local por dispositivo.
 4. Correção de produtos e desativação sem perder histórico.
 5. Backup/restauro detalhado e verificação de integridade.
 6. Regras finais de segunda aprovação e autoaprovação.
@@ -114,7 +114,7 @@ As ambiguidades e regras técnicas de escopo abaixo foram resolvidas pelo arquit
 
 ## 10.4 Conclusão da fase documental
 
-As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02, DEC-FIS-SCOPE-03, DEC-FIS-UNIQUE-04, DEC-FIS-REVERSAL-01, DEC-FIS-INVENTORY-02 e DEC-FIS-LOT-03 estão registadas por delegação explícita do Product Owner. A proposta física continua sujeita a revisão independente, validação de coerência integral e aprovação formal do Product Owner. Foi validado um protótipo SQL isolado para a regra de reversão (21/21 verificações), outro para inventário temporal/aplicação de delta (17/17) e um terceiro para correspondência da linha de ajuste (9/9) e um quarto para lote obrigatório/validade/FEFO (9/9). São protótipos mínimos; não constituem implementação, migração real, teste instrumentado Room/Android ou homologação.
+As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02, DEC-FIS-SCOPE-03, DEC-FIS-UNIQUE-04, DEC-FIS-REVERSAL-01, DEC-FIS-INVENTORY-02, DEC-FIS-LOT-03 e DEC-FIS-OFFLINE-04 estão registadas por delegação explícita do Product Owner. A proposta física continua sujeita a revisão independente, validação de coerência integral e aprovação formal do Product Owner. Foi validado um protótipo SQL isolado para a regra de reversão (21/21 verificações), outro para inventário temporal/aplicação de delta (17/17) e um terceiro para correspondência da linha de ajuste (9/9) e um quarto para lote obrigatório/validade/FEFO (9/9). São protótipos mínimos; não constituem implementação, migração real, teste instrumentado Room/Android ou homologação.
 
 ## 10.4 Conclusão da fase documental
 
@@ -131,3 +131,13 @@ As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02, DEC-FIS-SCOPE-03, DEC-FIS
 - Saída/transferência normal de lote vencido, bloqueado ou fechado é bloqueada; excepção só para vencido e sempre autorizada/auditada. Perda, desperdício, ajustes positivos/negativos e reversão continuam possíveis.
 - A data local é uma limitação offline, não uma fonte de tempo inviolável; sincronização futura deverá tratar anomalias de relógio.
 - Esta proposta técnica é conservadora e fica sinalizada para revisão funcional do Product Owner; não aprova o modelo global.
+
+
+### DEC-FIS-OFFLINE-04 — Envelope idempotente e fila ordenada por instalação
+
+- `envelope_sha256` cobre a identidade semântica completa do evento e o payload canónico.
+- Repetição idêntica devolve ack; reutilização de chave/sequência com envelope diferente gera `offline_eventos_conflitos` append-only.
+- Conflito não sobrescreve evento/ack já processado; evento ainda não processado fica `suspeito`.
+- Worker usa lease/token e não ultrapassa sequência anterior não processada; falha definitiva/suspeita bloqueia a fila da instalação.
+- `sequencia_local` é por instalação e não define ordem global entre dispositivos; `sequencia_livro` é outra sequência, apenas local à base.
+- A sincronização remota e a deduplicação no servidor continuam fora do que está implementado; este contrato é especificação documental.
