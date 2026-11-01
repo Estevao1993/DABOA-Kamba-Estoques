@@ -278,12 +278,14 @@
   - `armazem_id INTEGER NOT NULL`
   - `sector_id INTEGER NULL`
   - `usuario_id INTEGER NOT NULL`
+  - `movimento_id INTEGER NULL` (vínculo único para o cabeçalho saldo_inicial, preenchido na confirmação)
   - `observacao TEXT NULL`
   - `estado TEXT NOT NULL DEFAULT 'rascunho'`
   - `data_operacao TEXT NOT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id)`, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando sector_id não é NULL, `usuario_id -> usuarios.id`
-- CHECK: `estado IN ('rascunho','confirmado','cancelado')`
+- FKs: `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id)`, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando sector_id não é NULL, `usuario_id -> usuarios.id`, `movimento_id -> movimentos_estoque.id`
+- CHECK: `estado IN ('rascunho','confirmado','cancelado')`; estado `confirmado` exige movimento_id NOT NULL
+- UNIQUE: `movimento_id` quando NOT NULL (um cabeçalho saldo_inicial por sessão)
 - Índices: `(armazem_id, data_operacao)`, `(usuario_id)`
 
 ## 3.18 Entidade: `estoque_inicial_item`
@@ -295,12 +297,14 @@
   - `produto_id INTEGER NOT NULL`
   - `lote_id INTEGER NULL`
   - `localizacao_id INTEGER NOT NULL`
+  - `movimento_linha_id INTEGER NULL` (vínculo único para a linha saldo_inicial, preenchido na confirmação)
   - `quantidade_escala INTEGER NOT NULL`
   - `quantidade_original TEXT NOT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `sessao_id -> estoque_inicial_sessao.id`, `produto_id -> produtos.id`, `(produto_id, lote_id) -> lotes_produto(produto_id, id)`, `localizacao_id -> localizacoes.id`; compatibilidade de estabelecimento/armazém/sector e estado activo validada por trigger
+- FKs: `sessao_id -> estoque_inicial_sessao.id`, `produto_id -> produtos.id`, `(produto_id, lote_id) -> lotes_produto(produto_id, id)`, `localizacao_id -> localizacoes.id`, `movimento_linha_id -> movimento_linhas.id`; compatibilidade de estabelecimento/armazém/sector e estado activo validada por trigger
 - UNIQUE lógico NULL-safe: `(sessao_id, produto_id, lote_id, localizacao_id)`; triggers com comparação `IS` para lote_id anulável (localizacao_id é NOT NULL)
-- CHECK: `quantidade_escala > 0`
+- CHECK: `quantidade_escala > 0`; sessão confirmada exige movimento_linha_id NOT NULL
+- UNIQUE: `movimento_linha_id` quando NOT NULL (uma linha de livro por item de abertura)
 - Índices: `(sessao_id)`, `(produto_id)`
 
 ## 3.19 Entidade: `movimentos_estoque`
@@ -795,3 +799,6 @@ Nota de modelagem: o estado e o motivo da aprovação não substituem o evento d
 
 
 Nota de criação da transferência: os vínculos para localização e movimentos são temporariamente NULL apenas enquanto estado=agendada, para evitar dependência circular entre transferencias_estoque, localizacoes e movimentos_estoque. A criação do cabeçalho, localização de trânsito, cabeçalhos de movimento em rascunho e preenchimento dos vínculos ocorre numa única transacção; a transição para expedida é impossível enquanto qualquer vínculo estiver NULL.
+
+
+Regra de vínculo de abertura: estoque_inicial_sessao.movimento_id referencia exactamente um cabeçalho movimentos_estoque do tipo saldo_inicial; cada estoque_inicial_item.movimento_linha_id referencia exactamente uma movimento_linhas pertencente a esse cabeçalho. Triggers validam que todos os itens positivos de uma sessão confirmada têm uma linha ligada, que não existem linhas extra, e que produto/lote/localização/quantidade coincidem exactamente. Os vínculos são NULL apenas em rascunho; a confirmação preenche tudo na mesma transacção.
