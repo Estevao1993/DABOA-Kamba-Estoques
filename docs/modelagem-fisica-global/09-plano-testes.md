@@ -256,3 +256,8 @@ Foi executado um protótipo mínimo em SQLite 3.46.1, em memória, para validar 
 
 - ajuste ligado a uma linha de outro cabeçalho, ou movimento com mais de uma linha para uma única divergência → rejeitado.
 - linha do ajuste com produto/lote/localização diferentes da contagem, lote NULL tratado como igualdade ou quantidade diferente de ABS(delta) → rejeitado.
+
+
+### Protótipo de correspondência da linha de ajuste
+
+Um segundo protótipo SQL mínimo em SQLite 3.46.1 validou a FK composta e a guarda da linha exacta do ajuste: **9/9 verificações passaram** (ajuste positivo/negativo válidos; rejeição de sinal, quantidade, produto, lote, localização, linha extra e linha pertencente a outro cabeçalho). Esta evidência é isolada e não representa execução Room/Android ou schema completo.
