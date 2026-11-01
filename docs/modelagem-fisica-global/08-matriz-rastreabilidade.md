@@ -6,6 +6,7 @@ A matriz tem como objetivo ligar requisito, decisão, entidade, constraint e tes
 
 | Requisito | Decisão | Entidade | Campo / Constraint | Transação | Teste |
 |---|---|---|---|---|---|
+| operação offline V1.0 | uma instalação/base operacional num único dispositivo de cada vez; funções essenciais sem Internet; sem sync multi-dispositivo nesta versão; evolução futura exige protocolo próprio | App Android + Room/SQLite local + `offline_eventos` | identidade local da instalação, `external_id`, `envelope_sha256`, `dispositivo_id`, `sequencia_local` | operações locais e fila local | executar fluxos sem rede; garantir que sequências só ordenam eventos da instalação; não tratar exportação/backup como sincronização |
 | unidade-base por produto | produto com uma unidade-base explícita | produtos | unidade_base_id | criação do produto | validar ausência de unidade-base |
 | precisão máxima 3 casas decimais | escala inteira com precisão máxima 3 | produtos | precisao_decimal | validação de entrada | rejeitar 3,4567 |
 | conversão explícita por apresentação | factor racional positivo, reduzido e versionado (unidades-base por unidade de apresentação) | conversoes_produto | fator_numerador + fator_denominador + versao | criação/uso de apresentação | divisão exacta na escala 1000; rejeitar resto, fracção não reduzida ou overflow |
