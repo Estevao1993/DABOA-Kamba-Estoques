@@ -67,3 +67,12 @@ Esta consolidação **não fecha o esquema físico**. Nomes finais das tabelas, 
 O código de produto identificado na branch `feat/fase-02-produtos-arquitetura` inclui uma entidade `ProductEntity` com `base_unit` e `quantity_type`, e uma `AppDatabase` Room versão 4 com migração 3→4. Essa observação é específica daquela branch; não demonstra integração em `main`, nem implementação de apresentações configuráveis, versões de conversão, snapshots em movimentos ou inventário normalizado.
 
 O código observado é ponto de partida para revisão; não aprova a estrutura lógica nem substitui o modelo global aqui descrito. Antes de qualquer integração, comparar a branch com a base de integração escolhida e confirmar migrations, testes e evidência de CI para os SHAs exactos.
+
+
+## Reconciliação das pendências do modelo — 2026-11-01
+
+As políticas funcionais gerais para unidades/conversões, estoque inicial, permissões mínimas, ciclo de vida de movimentos, saldo negativo e corte/delta de conferência estão consolidadas documentalmente nos respectivos documentos. Por isso, não devem continuar a ser apresentadas genericamente como decisões inteiramente por tomar.
+
+Antes de fechar o esquema físico, ainda é necessário traduzir essas invariantes para estruturas e constraints e resolver os detalhes que afectam a granularidade dos dados: lotes obrigatórios e excepções; identidade das pernas de transferência e reversões dependentes; estados/versões de conferência e movimentos posteriores; permissões/autorizações; ordenação temporal offline; correcção/desactivação de produtos; contrato de backup/restauro.
+
+O esquema físico global permanece **NÃO APROVADO**: faltam nomes/estruturas finais, tipos e codificação decimal exacta, chaves e relações, constraints, índices, transacções, migrações Room e estratégia de projecção/cache reconciliável. Esta etapa documental não altera entidades Room nem prova integração de branches.
