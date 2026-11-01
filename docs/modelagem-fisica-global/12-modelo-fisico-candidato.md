@@ -17,13 +17,13 @@ Este documento consolida a arquitectura física candidata a partir do dicionári
 4. Quantidades usam INTEGER escalado por 1000, precisão máxima de três casas, sem Float/Double nem arredondamento silencioso.
 5. Qualquer débito que produza saldo negativo é rejeitado integralmente na V1.0.
 6. Abertura inicial positiva exige localização activa; zero/negativo é rejeitado; cada item liga-se 1:1 à linha saldo_inicial.
-7. Transferência de um produto por agregado, entre armazéns do mesmo estabelecimento, com armazém lógico de trânsito e localização exclusiva por transferência; recepção integral na V1.0.
+7. Transferência de um produto por agregado, entre armazéns do mesmo estabelecimento, com armazém lógico de trânsito e localização exclusiva por transferência (DEC-FIS-TRANSIT-03); recepção integral na V1.0.
 8. Lote é obrigatório quando configurado; validade inclusiva; FEFO é sugestão; lote vencido não tem override genérico na V1.0.
 9. Conferência preserva corte imutável; ajuste aplica delta ao saldo corrente; sessão fechada não reabre.
 10. Reversão é integral, idempotente e com correspondência 1:1 por linha; dependências bloqueiam execução automática.
 11. Permissões são explícitas, por estabelecimento e opcionalmente armazém/sector; fail-closed; negação explícita prevalece; Administrador não recebe poderes críticos implicitamente.
 12. Autoaprovação desactivada; segunda aprovação baseada em risco, com solicitante e aprovador distintos e payload congelado.
-13. Auditoria geral append-only, com actor, acção, resultado, escopo, motivo, correlação e snapshots mínimos.
+13. Auditoria geral append-only, com actor, acção, resultado, escopo, motivo, correlação e snapshots mínimos (DEC-FIS-AUDIT-01).
 14. Backup manual exportável SAF e cópia local; manifesto versionado, hash, staging e rollback; cifragem/recuperação de chave bloqueiam implementação até especificação própria.
 15. Produtos com histórico não são apagados; custos, margens, valorização financeira, CSV, sincronização multi-dispositivo e recepção parcial de transferências ficam fora da V1.0.
 
@@ -77,3 +77,11 @@ Backup manual exportável SAF e cópia local são requisitos definidos, mas o fo
 ## 12.8 Gate de aprovação
 
 Este candidato só pode ser submetido à aprovação formal depois de uma revisão integrada única dos documentos 01–11, confirmação da coerência entre dicionário/ERD/constraints/transacções/testes e validação do plano de migração v4. Até essa aprovação, o esquema físico global permanece **NÃO APROVADO**. Não houve alteração de código, merge, build, APK ou release nesta etapa.
+
+## 12.9 Referências de decisões técnicas fechadas
+
+- DEC-FIS-ID-01: PK/FK UUID TEXT e compatibilidade/migração Room v4.
+- DEC-FIS-TRANSIT-03: armazém lógico de trânsito por estabelecimento e localização exclusiva por transferência; recepção integral na V1.0.
+- DEC-FIS-AUDIT-01: contrato canónico append-only de auditoria.
+- PO-03: vínculo único da sessão de abertura ao cabeçalho saldo_inicial e de cada item à sua linha de movimento.
+- PO-04/PO-05: escopo de permissões, negação prevalecente, aprovação separada e salvaguarda do último gestor de utilizadores.
