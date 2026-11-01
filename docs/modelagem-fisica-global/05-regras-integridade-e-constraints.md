@@ -199,3 +199,6 @@ Decisão técnica desta etapa: um agregado transferencias_estoque movimenta um �
 - Se sector_id e localizacao_id estiverem ambos preenchidos, a localização tem de pertencer ao sector indicado.
 - Quando uma etapa de expedição/recepção representa uma ponta da transferência, o armazém/localização deve corresponder respectivamente ao armazém de origem/destino validado nos movimentos.
 - A validação é feita também por triggers SQLite, pois as referências opcionais e a relação entre três tabelas não são cobertas por FKs simples.
+
+
+Complemento de escopo: categorias devem declarar UNIQUE (estabelecimento_id, id), e produtos devem usar FK composta (estabelecimento_id, categoria_id) → categorias(estabelecimento_id, id). Em estoque_inicial_sessao, o sector opcional deve usar FK composta (armazem_id, sector_id) → sectores(armazem_id, id), impedindo sessão limitada a sector de outro armazém.
