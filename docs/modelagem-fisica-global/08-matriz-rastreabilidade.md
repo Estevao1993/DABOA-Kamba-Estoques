@@ -10,8 +10,11 @@ A matriz tem como objetivo ligar requisito, decisão, entidade, constraint e tes
 | precisão máxima 3 casas decimais | escala inteira com precisão máxima 3 | produtos | precisao_decimal | validação de entrada | rejeitar 3,4567 |
 | conversão explícita por apresentação | factor racional positivo, reduzido e versionado (unidades-base por unidade de apresentação) | conversoes_produto | fator_numerador + fator_denominador + versao | criação/uso de apresentação | divisão exacta na escala 1000; rejeitar resto, fracção não reduzida ou overflow |
 | movimento confirmado imutável | histórico permanece e não é alterado; factor aplicado fica congelado no detalhe | movimento_linhas | quantidade_escala, fator_snapshot_numerador, fator_snapshot_denominador, conversao_id | confirmação/reversão | snapshot completo e imutável; edição após confirmação falha |
-| transferência atómica | saída + entrada ligadas ao mesmo `transferencia_id` | transferencias_estoque + movimentos_estoque | movimento_saida_id + movimento_entrada_id | despacho/recepção | falha parcial não grava metade |
+| transferência atómica | saída + entrada ligadas ao mesmo `transferencia_id`; um produto por agregado, vários lotes permitidos | transferencias_estoque + movimentos_estoque + movimento_linhas | produto_id, quantidade_escala, movimento_saida_id, movimento_entrada_id | despacho/recepção | rejeitar produto múltiplo, armazéns iguais ou estabelecimentos diferentes; comparar total e quantidade por lote |
 | trânsito sem stock paralelo | estado da transferência e não tabela paralela | transferencias_estoque | estado | expedição/transito/recepção | estado em_transito sem saldo paralelo |
+| propriedade de lote | lote pertence ao mesmo produto usado no item, movimento ou contagem | lotes_produto + movimento_linhas + estoque_inicial_item + inventario_contagem | UNIQUE(produto_id,id) + FK composta (produto_id,lote_id) | gravação/edição | rejeitar lote de outro produto; aceitar lote NULL quando permitido |
+| propriedade de localização | sector/localização pertencem ao armazém; produto e localização pertencem ao mesmo estabelecimento | armazens + sectores + localizacoes + produtos + movimento_linhas | UNIQUE e FKs compostas; triggers de escopo | criação/confirmacão | rejeitar sector de outro armazém, produto/localização de estabelecimentos diferentes e movimento multi-estabelecimento |
+| sessão e armazém | sessão de abertura/inventário usa armazém do próprio estabelecimento e sector do próprio armazém | estoque_inicial_sessao + inventario_sessao | FKs compostas estabelecimento/armazém e armazém/sector | abertura/contagem | rejeitar armazém de outro estabelecimento, sector de outro armazém e localização fora do armazém da sessão |
 | reversão compensatória | compensação ligada ao original | reverses_movimento | movimento_original_id | reversão | histórico original preservado |
 | idempotência | external_id único e referência externa única | movimentos_estoque + offline_eventos | external_id | repetição de pedido | segunda submissão não duplica |
 | contagem separada do ajuste | contagem não altera saldo | inventario_contagem + ajustes_estoque | diferenca_escala | fecho de inventário | ajuste autoriza delta |
@@ -35,7 +38,7 @@ A matriz tem como objetivo ligar requisito, decisão, entidade, constraint e tes
 
 - requisito: origem/destino atómicos
 - entidade: `transferencias_estoque`, `transferencia_etapas`, `movimentos_estoque`
-- regra: mesma operação com duas pernas e um estado de trânsito
+- regra: mesma operação com duas pernas e um estado de trânsito; um único produto por agregado, vários lotes permitidos, armazéns distintos do mesmo estabelecimento; comparar totais e quantidades por lote
 
 ### 8.2.4 Inventário
 
@@ -54,3 +57,8 @@ Toda decisão funcional ou técnica deve responder a:
 - teste correspondente
 
 Se faltar um destes elementos, a decisão deve continuar a ser tratada como recomendação a validar.
+
+
+## 8.4 Rastreabilidade das regras de propriedade e transferência V1.0
+
+As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02 e DEC-FIS-SCOPE-03 estão detalhadas em 10-pendencias-decisoes-pendentes.md e ligadas às constraints das secções 3.33 e 5.8–5.10, aos fluxos da secção 6.15, às instruções Room da secção 7.12 e aos casos de teste das secções 9.5–9.6.
