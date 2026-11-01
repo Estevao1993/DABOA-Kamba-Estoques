@@ -67,6 +67,17 @@ A futura estrutura da base em Room deve seguir esta organização:
 - Criar os dois triggers em `RoomDatabase.Callback.onCreate` e em cada `Migration` que crie ou reconstrua `movimento_linhas`; manter SQL idêntico e versionado. As migrações devem detectar e resolver duplicados históricos antes de instalar os triggers, sem apagar ou agregar silenciosamente dados.
 - Testar INSERT duplicado e UPDATE que colida com outra linha, incluindo NULL/NULL e NULL em cada campo anulável; testar também linhas distintas apenas por apresentação/conversão e confirmar que são aceites.
 
+### Ciclo de vida e integridade entre cabeçalho e linhas de movimento
+
+- `MovimentoEstoqueEntity.estado` deve usar `DEFAULT 'rascunho'`; a aplicação não deve criar cabeçalhos confirmados directamente.
+- Criar trigger `TR_MOVIMENTOS_SEM_CONFIRMACAO_BI` (`BEFORE INSERT`) para rejeitar `NEW.estado = 'confirmado'`, com `RAISE(ABORT, 'movimento_deve_iniciar_rascunho')`.
+- Criar trigger `TR_MOVIMENTOS_EXIGIR_LINHA_BU` (`BEFORE UPDATE OF estado`) para rejeitar a transição de qualquer estado diferente de `confirmado` para `confirmado` quando `NOT EXISTS (SELECT 1 FROM movimento_linhas WHERE movimento_id = OLD.id)`, com `RAISE(ABORT, 'movimento_sem_linhas')`.
+- Criar triggers `BEFORE INSERT`, `BEFORE UPDATE` e `BEFORE DELETE` em `movimento_linhas` para permitir mutações apenas quando o movimento pai está em `rascunho`; no UPDATE, validar o estado dos pais identificados por `OLD.movimento_id` e `NEW.movimento_id`. Abortar com `RAISE(ABORT, 'movimento_fechado')` se qualquer pai não estiver em `rascunho` ou não existir.
+- Um cabeçalho sem linhas pode continuar em `rascunho` ou ser cancelado; não pode ser confirmado nem contribuir para qualquer saldo. A aplicação só contabiliza movimentos confirmados.
+- Inserção do cabeçalho, inserção de uma ou mais linhas, validações finais e confirmação devem integrar uma única transacção SQLite/Room; actualizar o cabeçalho para `confirmado` por último. Se qualquer validação falhar, fazer rollback de toda a operação.
+- Criar estes triggers em `RoomDatabase.Callback.onCreate` e em cada `Migration` aplicável, com SQL versionado e consistente; antes de instalar em bases existentes, identificar cabeçalhos já confirmados sem linhas e colocá-los em revisão/correcção explícita, sem inventar linhas nem alterar silenciosamente o histórico.
+- Testar: INSERT directo de cabeçalho confirmado (rejeitado); rascunho sem linhas (aceite); confirmação sem linhas (rejeitada); confirmação com uma ou várias linhas (aceite); INSERT/UPDATE/DELETE de linha após confirmação (rejeitado); edição de linhas em rascunho (aceite); cancelamento de rascunho sem linhas (aceite); rollback quando a confirmação falha.
+
 ### Integridade composta de produto, apresentação e conversão
 
 - `ApresentacaoProdutoEntity` deve declarar índice UNIQUE `(produto_id, id)`, além da FK simples de `produto_id` para `produtos.id`.
