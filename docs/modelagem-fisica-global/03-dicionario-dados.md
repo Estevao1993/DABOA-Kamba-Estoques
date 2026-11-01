@@ -198,7 +198,10 @@
   - `created_at TEXT NOT NULL`
 - FK: `produto_id -> produtos.id`
 - UNIQUE: `(produto_id, codigo_lote)`, `(produto_id, id)`
-- CHECK: `estado IN ('ativo','vencido','bloqueado','fechado')
+- CHECK: `estado IN ('ativo','vencido','bloqueado','fechado')`
+- CHECK: `data_fabricacao IS NULL OR data_validade IS NULL OR data_fabricacao <= data_validade` (datas ISO `YYYY-MM-DD`).
+- Regra: `quantidade_ativa_escala` é projecção/cache derivada do livro, actualizada na mesma transacção dos movimentos e sempre reconciliável; nunca é fonte de verdade.
+- Regra: `estado='vencido'` é estado operacional/projecção; a validação de validade consulta sempre `data_validade` no instante de confirmação, mesmo que o estado ainda esteja `ativo`.
 - Índices: `(produto_id, estado)`, `(data_validade)`
 
 ## 3.13 Entidade: `usuarios`
