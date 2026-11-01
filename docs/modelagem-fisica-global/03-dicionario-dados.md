@@ -23,7 +23,7 @@
   - `nome TEXT NOT NULL`
   - `estado TEXT NOT NULL DEFAULT 'ativo'`
   - `created_at TEXT NOT NULL`
-  - `created_by INTEGER NULL`
+  - `created_by TEXT NULL`
   - `updated_at TEXT NULL`
 - FK: `created_by -> auth_users.id`
 - CHECK: `estado IN ('ativo','inativo','em_analise')`
@@ -137,7 +137,7 @@
   - `exige_lote INTEGER NOT NULL DEFAULT 0`
   - `status TEXT NOT NULL DEFAULT 'ativo'`
   - `created_at TEXT NOT NULL`
-  - `created_by INTEGER NULL`
+  - `created_by TEXT NULL`
   - `updated_at TEXT NULL`
 - FKs: `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, categoria_id) -> categorias(estabelecimento_id, id)` quando categoria_id não é NULL, `unidade_base_id -> unidades_medida.id`, `created_by -> auth_users.id`
 - UNIQUE: `(estabelecimento_id, codigo_interno)`, `(estabelecimento_id, codigo_barras)` where not null, `(estabelecimento_id, id)`
@@ -158,7 +158,7 @@
   - `tipo_apresentacao TEXT NOT NULL DEFAULT 'outro'`
   - `estado TEXT NOT NULL DEFAULT 'ativo'`
   - `created_at TEXT NOT NULL`
-  - `created_by INTEGER NULL`
+  - `created_by TEXT NULL`
 - FKs: `produto_id -> produtos.id`, `created_by -> auth_users.id`
 - UNIQUE: `(produto_id, codigo)`, `(produto_id, id)` (chave candidata composta para referências que validam a propriedade do produto)
 - CHECK: `tipo_apresentacao IN ('embalagem','dose','caixa','unidade','outro')`
@@ -178,7 +178,7 @@
   - `vigente_desde TEXT NOT NULL`
   - `vigente_ate TEXT NULL`
   - `estado TEXT NOT NULL DEFAULT 'ativo'`
-  - `created_by INTEGER NULL`
+  - `created_by TEXT NULL`
 - Semântica: uma unidade da apresentação equivale a `fator_numerador / fator_denominador` unidades-base; exemplo: 1 caixa = 12 unidades-base usa `12/1`.
 - FKs: `produto_id -> produtos.id`, `(produto_id, apresentacao_id) -> apresentacoes_produto(produto_id, id)`, `created_by -> auth_users.id`
 - UNIQUE: `(apresentacao_id, versao)`, `(produto_id, apresentacao_id, id)` (chave candidata composta para referências que validam a propriedade do produto)
@@ -515,7 +515,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `motivo TEXT NOT NULL`
   - `estado TEXT NOT NULL DEFAULT 'pendente'`
   - `usuario_id TEXT NOT NULL`
-  - `aprovado_por INTEGER NULL`
+  - `aprovado_por TEXT NULL`
   - `aprovado_em TEXT NULL`
   - `created_at TEXT NOT NULL`
 - FKs: `movimento_id -> movimentos_estoque.id`, `(movimento_id, movimento_linha_id) -> movimento_linhas(movimento_id, id)`, `divergencia_id -> inventario_divergencia.id`, `usuario_id -> auth_users.id`, `aprovado_por -> auth_users.id`
@@ -596,7 +596,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `sha256_algoritmo TEXT NOT NULL DEFAULT 'SHA-256'`
   - `sha256 TEXT NOT NULL`
   - `estado TEXT NOT NULL DEFAULT 'criado'`
-  - `criado_por INTEGER NULL`
+  - `criado_por TEXT NULL`
   - `criado_em TEXT NOT NULL`
   - `verificado_em TEXT NULL`
   - `restaurado_em TEXT NULL`
@@ -783,7 +783,7 @@ A relação `movimento_dependencias` com `tipo_relacao='saldo'` é criada no mom
   - `envelope_json_recebido TEXT NOT NULL`
   - `motivo TEXT NOT NULL`
   - `estado TEXT NOT NULL DEFAULT 'aberto'`
-  - `resolvido_por INTEGER NULL`
+  - `resolvido_por TEXT NULL`
   - `resolvido_em TEXT NULL`
   - `created_at TEXT NOT NULL`
 - FKs: `evento_existente_id -> offline_eventos.id`, `resolvido_por -> auth_users.id`.
