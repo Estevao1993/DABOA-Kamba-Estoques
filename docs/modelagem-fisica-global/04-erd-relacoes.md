@@ -186,3 +186,13 @@ ERD note: `sequencia_livro` is a temporal watermark, not a foreign-key relations
 
 
 Nota física: AUTH_USERS corresponde à tabela existente auth_users do Room v4; IDs UUID TEXT são preservados. A trilha auth_audit_events existente mantém eventos de autenticação, enquanto auditoria_eventos regista operações gerais de negócio/segurança.
+
+### 4.6.7 Divergências, recontagem e devolução de transferências
+
+- `transferencias_estoque` 1:N `transferencia_divergencias`; apenas uma divergência pode estar aberta por transferência.
+- `transferencia_divergencias` 1:N `transferencia_divergencia_itens`; cada item identifica produto/lote e quantidades enviadas/observadas.
+- `transferencia_etapas` 0..1 `transferencia_divergencias` por etapa via divergencia_id; todas as etapas são append-only.
+- `transferencias_estoque.movimento_devolucao_id` 0..1 referencia o movimento compensatório da perna de saída quando uma expedição é integralmente devolvida/rejeitada.
+- A devolução pós-expedição usa `revertes_movimento` para ligar a reversão ao movimento de saída original; não cria uma segunda fonte de stock.
+- Uma transferência recebida só passa a revertida com duas reversões totais: entrada destino→trânsito e saída trânsito→origem.
+
