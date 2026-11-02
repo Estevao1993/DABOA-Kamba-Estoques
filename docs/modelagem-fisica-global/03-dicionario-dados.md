@@ -420,7 +420,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `observacao TEXT NULL`
   - `created_at TEXT NOT NULL`
 - FKs: `transferencia_id -> transferencias_estoque.id`, `divergencia_id -> transferencia_divergencias.id`, `armazem_id -> armazens.id`, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando sector_id não é NULL, `(armazem_id, localizacao_id) -> localizacoes(armazem_id, id)`, `usuario_id -> auth_users.id`
-- CHECK: `tipo_etapa IN ('solicitacao','expedicao','transito','recepcao','divergencia','recontagem','resolucao_divergencia','pedido_devolucao','devolucao','rejeicao')`
+- CHECK: `tipo_etapa IN ('solicitacao','expedicao','transito','recepcao','divergencia','recontagem','resolucao_divergencia','pedido_devolucao','devolucao','rejeicao')`; `divergencia_id` só é permitido nas etapas divergencia/recontagem/resolucao_divergencia/pedido_devolucao/devolucao/rejeicao.
 - CHECK: `estado IN ('registrado','concluido','cancelado')`
 - Imutabilidade: etapas são append-only; UPDATE/DELETE são rejeitados por trigger. Cada transição acrescenta nova etapa com actor, instante, escopo e motivo/observação.
 - Índices: `(transferencia_id, tipo_etapa)`, `(divergencia_id)`, `(usuario_id)`
@@ -902,7 +902,7 @@ As tabelas novas usam UUID TEXT nas suas PKs e nas FKs correspondentes. A migra�
   - `diferenca_escala INTEGER NOT NULL`
   - `observacao TEXT NULL`
 - FKs: `divergencia_id -> transferencia_divergencias.id`, `produto_id -> produtos.id`, `(produto_id, lote_id) -> lotes_produto(produto_id, id)`.
-- CHECK: `quantidade_enviada_escala > 0`; `quantidade_observada_escala >= 0`; `diferenca_escala = quantidade_observada_escala - quantidade_enviada_escala`.
+- CHECK: `quantidade_enviada_escala >= 0`; `quantidade_observada_escala >= 0`; `quantidade_enviada_escala + quantidade_observada_escala > 0`; `diferenca_escala = quantidade_observada_escala - quantidade_enviada_escala`. Quantidade enviada zero permite registar lote inesperado observado.
 - UNIQUE lógico NULL-safe: `(divergencia_id, produto_id, lote_id)`; lote_id NULL compara como igual via trigger.
 - Regra: produto tem de coincidir com transferencias_estoque.produto_id; quantidade enviada tem de coincidir exactamente com a soma expedida no livro para o lote; o conjunto de itens tem de cobrir todos os lotes expedidos, incluindo o lote NULL se aplicável. Itens e observações ficam imutáveis depois de a divergência ser resolvida. Nenhuma linha desta entidade gera saldo.
 - Índices: `(divergencia_id)`, `(produto_id, lote_id)`.
