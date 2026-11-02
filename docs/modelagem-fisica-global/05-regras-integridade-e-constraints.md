@@ -376,24 +376,41 @@ Em usuario_permissoes, perfil_id NULL representa atribuição directa da permiss
 - tipo_operacao e entidade_tipo devem pertencer a uma lista fechada V1.0; triggers validam a existência da entidade-alvo. Para operações transaccionais, execução e auditoria são atómicas com a transição para executada; restauro de backup segue staging/journal/rollback e regista fases auditáveis sem presumir atomicidade SQLite através da troca do ficheiro.
 
 
-## 5.20 Constraints do balde de trânsito — DEC-FIS-TRANSIT-03
+## 5.20 Constraints do balde de trânsito e ciclo de transferência — DEC-FIS-TRANSIT-03
 
-- Criar no máximo um armazém transito_sistema por estabelecimento, com is_system_managed=1; utilizadores não podem criar, editar, desactivar ou seleccionar este armazém em operações normais.
-- Cada transferência tem uma localização transitória exclusiva, is_system_managed=1, tipo_localizacao=transito_transferencia, sector_id NULL, pertencente ao armazém de trânsito do mesmo estabelecimento; UNIQUE impede reutilização.
-- armazem_origem_id e armazem_destino_id são distintos e pertencem ao mesmo estabelecimento; armazem_transito_id pertence ao mesmo estabelecimento e não pode ser origem/destino físico.
-- A perna de expedição só confirma se debitar localização física e creditar a localização transitória ligada ao mesmo transferencia_id; a perna de recepção só confirma se debitar essa localização e creditar localização física de destino.
-- Cabeçalhos de saída/entrada têm tipos correctos, mesma transferência e produto; linhas coincidem por produto, lote NULL-safe e quantidade-base. A localização transitória nunca é alterada entre expedição e recepção.
-- Recepção parcial está desactivada na V1.0. Divergência bloqueia recepção integral, mantém custódia e exige resolução auditável; não creditar destino por quantidade não aceite.
-- Localização de trânsito não participa em inventário físico normal, contagem, FEFO de saída, nem disponibilidade de armazém. Relatórios apresentam-na separadamente como stock em trânsito.
+- Criar no máximo um armazém `transito_sistema` por estabelecimento, com `is_system_managed=1`; utilizadores não podem criar, editar, desactivar ou seleccionar este armazém em operações normais.
+- Cada transferência expedida tem uma localização transitória exclusiva, `is_system_managed=1`, `tipo_localizacao=transito_transferencia`, `sector_id NULL`, pertencente ao armazém de trânsito do mesmo estabelecimento; UNIQUE impede reutilização.
+- `armazem_origem_id` e `armazem_destino_id` são distintos e pertencem ao mesmo estabelecimento; `armazem_transito_id` pertence ao mesmo estabelecimento e não pode ser origem/destino físico.
+- A transferência nasce `agendada`, sem localização transitória nem cabeçalhos de movimento. Cancelamento só é permitido neste estado e não produz efeitos no livro.
+- A expedição cria, na mesma transacção, a localização transitória exclusiva e o cabeçalho/linhas de saída; confirma a perna física→trânsito e grava os vínculos no agregado. Falha em qualquer passo faz rollback integral.
+- A recepção cria o cabeçalho/linhas de entrada apenas depois de validar a totalidade do envio; confirma trânsito→destino na mesma transacção. Os dois lados coincidem por produto, lote NULL-safe, quantidade-base e snapshots de conversão.
+- Recepção parcial está desactivada na V1.0. Divergência bloqueia a recepção, mantém toda a custódia no trânsito e exige recontagem integral ou devolução integral; nunca creditar destino por quantidade não aceite.
+- A localização de trânsito não participa em inventário físico normal, contagem, FEFO de saída nem disponibilidade de armazém. Relatórios apresentam-na separadamente como stock em trânsito.
 
+### Estados permitidos e efeitos
 
-### Dependências circulares da transferência
+| Estado | Condição de entrada | Efeito no livro | Próximas transições |
+|---|---|---|---|
+| `agendada` | Transferência criada e validada | Nenhum | `expedida`, `cancelada` |
+| `expedida` | Perna de saída confirmada; quantidade está no trânsito | Origem debitada; trânsito creditado | `em_transito`, `em_divergencia`, `devolucao_pendente`, `recebida` |
+| `em_transito` | Transporte em curso, custódia mantida | Nenhum efeito adicional | `em_divergencia`, `devolucao_pendente`, `recebida` |
+| `em_divergencia` | Receptor regista falta, sobra, lote divergente, avaria ou divergência documental | Nenhum; saldo permanece no trânsito | `em_transito` após recontagem integral exacta; `devolucao_pendente` |
+| `devolucao_pendente` | Devolução integral solicitada | Nenhum; saldo permanece no trânsito até confirmação física do retorno | `rejeitada` após reversão integral da saída |
+| `recebida` | Quantidade total e lotes coincidem exactamente; entrada confirmada | Trânsito debitado; destino creditado | `revertida` apenas por reversão total das duas pernas |
+| `rejeitada` | Totalidade da expedição regressou à origem e reversão da saída foi confirmada | Trânsito debitado; origem creditada por compensação | Terminal |
+| `revertida` | Após recepção, ambas as pernas originais foram integralmente compensadas | Efeito líquido da transferência anulado | Terminal |
+| `cancelada` | Cancelamento antes da expedição | Nenhum | Terminal |
 
-- Para evitar FK circular não inserível, transferencias_estoque pode nascer em estado agendada com localizacao_transito_id, movimento_saida_id e movimento_entrada_id NULL.
-- Na mesma transacção de criação devem ser criados a localização transitória exclusiva e os dois cabeçalhos de movimento em rascunho; depois, preencher os três vínculos no cabeçalho da transferência.
-- A transição para expedida exige todos os vínculos não NULL, distintos e pertencentes ao mesmo transferencia_id; cabeçalhos de saída/entrada têm tipos correctos.
-- Estados em_transito/recebida/rejeitada/revertida não podem existir sem os vínculos completos. Cancelamento só é permitido antes da expedição e não cria efeitos no livro.
+### Regras de divergência e devolução
 
+- `transferencia_divergencias` regista a ocorrência e `transferencia_divergencia_itens` regista quantidades esperadas/observadas por produto/lote. Só pode existir uma divergência aberta por transferência.
+- Abrir divergência muda o agregado para `em_divergencia`, acrescenta etapa append-only e não cria movimento de entrada, perda ou ajuste.
+- `recontagem_integral` só resolve a divergência se todas as quantidades observadas coincidirem exactamente com as linhas expedidas, por lote e incluindo o lote NULL. Depois, a recepção integral pode ser confirmada normalmente.
+- `devolucao_integral` exige retorno físico de toda a quantidade expedida. A confirmação cria um movimento `reversao` trânsito→origem, ligado 1:1 ao movimento de saída por `revertes_movimento`; preenche `movimento_devolucao_id` e fecha a transferência como `rejeitada`.
+- Falta, sobra ou lote não reconciliado mantém a divergência aberta. Não existe baixa automática, recepção parcial, crédito provisório ao destino nem ajuste silencioso na V1.0. Um fluxo futuro de perda parcial exige decisão funcional própria.
+- Após `recebida`, uma reversão integral exige compensar primeiro a entrada (destino→trânsito) e depois a saída (trânsito→origem), ambas aprovadas, confirmadas e na mesma transacção; só então o agregado passa a `revertida`.
+- As etapas são append-only. UPDATE/DELETE são bloqueados; cada solicitação, expedição, trânsito, recepção, divergência, recontagem, resolução, pedido de devolução e devolução cria novo evento com actor, instante, escopo e motivo.
+- Triggers validam transições permitidas, existência/estado da divergência, correspondência dos movimentos e localização de custódia; não aceitar alteração directa de estado sem a operação transaccional correspondente.
 
 ### Correspondência relacional da abertura
 
