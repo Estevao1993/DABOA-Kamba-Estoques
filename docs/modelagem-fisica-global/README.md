@@ -78,7 +78,7 @@ A arquitectura física tenta reduzir ambiguidade, preservar histórico, impedir 
 
 - Não substitui a aprovação formal do modelo físico pelo Product Owner.
 - A baseline PO-01 a PO-13 está fechada documentalmente; os limites técnicos remanescentes estão enumerados nos documentos 10 e 13.
-- Máquina documental de divergência/recontagem/devolução está especificada; faltam implementação e testes. Cifragem/recuperação de chaves, parâmetros numéricos de risco e execução Room permanecem por especificar/implementar.
+- Máquina documental de divergência/recontagem/devolução está especificada; faltam implementação e testes. A política criptográfica de backup está aprovada; parâmetros KDF/envelope e testes reais permanecem por validar. Parâmetros numéricos de risco e execução Room também permanecem pendentes.
 - Define requisitos documentais de backup/restauro e migração segura, mas não contém implementação Room/SQLite, cadeia real de migrações, schemas exportados nem testes instrumentados executados.
 - Não cria código, não altera ficheiros Kotlin, nem migrações reais.
 - Mantém explícito o que é “proposta a validar” versus “decisão consolidada”
