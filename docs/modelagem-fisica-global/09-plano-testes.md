@@ -488,3 +488,17 @@ Foi executado um protótipo SQL mínimo em SQLite 3.46.1 para sequência por dis
 - estado validado sem verificado_em e restaurado sem restaurado_em → rejeitado;
 - tentativa de apagar última cópia válida automaticamente → rejeitada;
 - cifragem/chave inválida → bloqueio quando formato cifrado for definido; não declarar este teste executado antes da implementação.
+
+
+## 9.23 Testes da entidade aprovacoes_operacao
+
+- pedido pendente não altera stock, permissões nem estado contabilístico;
+- solicitante igual a aprovador → rejeitado por CHECK/trigger;
+- aprovador inactivo ou sem capacidade/escopo → rejeitado;
+- payload/hash/versão alterados depois do pedido → aprovação invalidada e execução bloqueada;
+- tipo_operacao/entidade_tipo não permitidos ou entidade_id inexistente → rejeitado por trigger;
+- transição pendente→executada sem aprovação prévia → rejeitada;
+- pedido rejeitado, cancelado ou invalidado não pode executar;
+- aprovação executada sem efeito operacional correspondente ou sem auditoria → rollback;
+- tentativa de alterar campos imutáveis do pedido após criação → rejeitada;
+- solicitante, aprovador e executor ficam ligados por correlation_id/operacao_id e eventos append-only.
