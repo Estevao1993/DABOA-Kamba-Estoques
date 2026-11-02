@@ -166,7 +166,7 @@ As recomendações desta secção foram incorporadas, limitadas ou bloqueadas pe
 - **Achado:** `backup_metadados` guarda caminho, SHA-256, tipo, estado, actor e datas, mas não identifica versão de schema/formato, tamanho, corte consistente, instalação/base, resultado detalhado nem relação com cópia pré-restauração.
 - **Risco:** cópia pode ser íntegra em bytes mas incompatível, incompleta ou impossível de recuperar; caminho local não prova durabilidade.
 - **Correcção documental:** definir hash sobre ficheiro final fechado e exigir metadados/versionamento e validações SQLite antes da promoção/restauração.
-- **Estado:** SUPERADO no plano documental pelo dicionário 3.30 e constraints 5.22; cifragem/autenticação do manifesto e execução de validação/restauro permanecem bloqueadas/pendentes.
+- **Estado:** SUPERADO no plano documental pelo dicionário 3.30, constraints 5.22 e decisão DEC-FIS-BACKUP-02; a implementação e os testes reais de validação/restauro permanecem pendentes.
 
 ### AUD-GLOBAL-BACKUP-12 — Segurança de snapshot SQLite e WAL
 
@@ -186,8 +186,8 @@ As recomendações desta secção foram incorporadas, limitadas ou bloqueadas pe
 
 - **Achado:** não existe política fechada para destino fora do dispositivo, retenção/rotação, armazenamento cheio, encriptação, chaves ou autenticidade do manifesto.
 - **Risco:** cópias locais podem desaparecer com o dispositivo; SHA-256 não impede adulteração conjunta do ficheiro e hash; chaves mal geridas podem tornar cópias irrecuperáveis.
-- **Decisão reservada ao Product Owner:** aprovar destino de backup, retenção, encriptação e recuperação de chaves, considerando utilização offline e distribuição directa de APK.
-- **Estado:** decisão de produto/segurança pendente; não assumir cloud ou serviço pago.
+- **Registo histórico superado:** a decisão do Product Owner foi posteriormente fechada em PO-09/PO-10 e DEC-FIS-BACKUP-01. V1.0 usa exportação manual SAF com palavra-passe própria, cópia local Keystore e retenção que nunca elimina automaticamente a última cópia válida; não assumir cloud ou serviço pago.
+- **Estado actual:** política funcional/criptográfica aprovada; parâmetros e interoperabilidade continuam sujeitos ao gate técnico de `14-validacao-tecnica-criptografia-backup.md`.
 
 
 
