@@ -599,6 +599,13 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `corte_sequencia_livro INTEGER NULL`
   - `sha256_algoritmo TEXT NOT NULL DEFAULT 'SHA-256'`
   - `sha256 TEXT NOT NULL`
+  - `cifra_algoritmo TEXT NOT NULL`
+  - `kdf_algoritmo TEXT NULL`
+  - `kdf_iteracoes INTEGER NULL`
+  - `kdf_salt BLOB NULL`
+  - `gcm_nonce BLOB NOT NULL`
+  - `dek_wrapped BLOB NULL`
+  - `protecao_chave TEXT NOT NULL` — `passphrase_kdf` para exportação SAF; `android_keystore` para cópia local
   - `estado TEXT NOT NULL DEFAULT 'criado'`
   - `criado_por TEXT NULL`
   - `criado_em TEXT NOT NULL`
