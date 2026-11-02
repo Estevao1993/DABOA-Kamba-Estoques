@@ -46,7 +46,7 @@ O plano 4→5→6→7 é candidato. Os números finais, schemas exportados e mig
 ## 13.5 Pendências que continuam a bloquear implementação
 
 1. **Transferências:** a máquina de estados documental está definida em DEC-FIS-TRANSIT-04 e detalhada nos documentos 03–09; falta implementar e testar divergência, recontagem, devolução e reversão atómica, preservando a custódia no trânsito.
-2. **Backup/restauro:** fechar cifragem, autenticação do manifesto, gestão e recuperação de chaves e formato final antes de implementar a funcionalidade.
+2. **Backup/restauro:** política criptográfica aprovada em DEC-FIS-BACKUP-01 e reflectida nos documentos 03, 05, 06, 09 e 12; antes da implementação, validar parâmetros PBKDF2, política de palavra-passe, envelope/AAD e biblioteca/API por revisão criptográfica e benchmark Android.
 3. **Parâmetros de risco:** definir valores/limites operacionais para automações de segunda aprovação e alertas. Até configuração, automações dependentes ficam desactivadas.
 4. **Reconciliação Git:** comparar e resolver diferenças funcionais/documentais remanescentes entre categorias e produtos; avaliar a branch de sectores como histórico. Nenhuma integração automática.
 5. **Implementação e prova:** após aprovação do modelo, produzir DDL/Room, entidades, DAOs, triggers, índices, migrações e testes instrumentados. Executar MigrationTestHelper, integridade, concorrência, movimentos, inventário, permissões, auditoria e backup/restauro.
