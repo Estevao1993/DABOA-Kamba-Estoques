@@ -67,7 +67,7 @@ Backup manual exportável SAF e cópia local são requisitos definidos, mas o fo
 
 ## 12.7 Gates e pendências técnicas remanescentes
 
-- Especificar e implementar máquina de estados de divergência, rejeição e devolução de transferências; recepção parcial continua desactivada.
+- Implementar e testar a máquina de estados de divergência, recontagem integral, devolução e reversão especificada nos documentos 03–09; recepção parcial continua desactivada.
 - Fechar cifragem, gestão/recuperação de chave e formato final do backup.
 - Definir limites numéricos para automações de segunda aprovação e alertas; até lá, automações dependentes permanecem desactivadas.
 - Produzir SQL/Room entities/DAOs/triggers/índices e cadeia real de migrações a partir do modelo aprovado.
