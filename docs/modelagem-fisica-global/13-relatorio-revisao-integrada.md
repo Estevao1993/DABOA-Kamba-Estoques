@@ -20,7 +20,8 @@ Não foram alterados ficheiros Kotlin, schemas Room executáveis ou workflows. N
 4. **Unicidade NULL-safe:** corrigido o texto que dizia que `localizacao_id` podia ser NULL em `estoque_inicial_item`. Só `lote_id` é anulável nessa identidade; localização é obrigatória.
 5. **Plano de testes:** removido o teste que mantinha a decisão de localização em aberto e especificado o uso de `MigrationTestHelper` com schemas exportados reais, partindo do Room v4.
 6. **Estado da fase:** actualizado o gate documental para reconhecer que o candidato já existe no documento 12 e que o trabalho actual é a revisão integrada, não a produção inicial do candidato.
-7. **Pendências:** actualizada a matriz consolidada para separar decisões PO-01 a PO-13 já fechadas de pendências de engenharia que ainda bloqueiam implementação.
+7. **Transferências:** especificada a máquina de estados documental para divergência, recontagem integral, devolução/rejeição e reversão pós-recepção, com custódia preservada e sem recepção parcial.
+8. **Pendências:** actualizada a matriz consolidada para separar decisões PO-01 a PO-13 já fechadas de pendências de engenharia que ainda bloqueiam implementação.
 
 ## 13.3 Verificações estáticas documentais
 
@@ -44,7 +45,7 @@ O plano 4→5→6→7 é candidato. Os números finais, schemas exportados e mig
 
 ## 13.5 Pendências que continuam a bloquear implementação
 
-1. **Transferências:** a máquina de estados documental foi detalhada nos documentos 03–09; falta implementar e testar divergência, recontagem, devolução e reversão atómica, preservando a custódia no trânsito.
+1. **Transferências:** a máquina de estados documental está detalhada nos documentos 03–09; falta implementar e testar divergência, recontagem, devolução e reversão atómica, preservando a custódia no trânsito.
 2. **Backup/restauro:** fechar cifragem, autenticação do manifesto, gestão e recuperação de chaves e formato final antes de implementar a funcionalidade.
 3. **Parâmetros de risco:** definir valores/limites operacionais para automações de segunda aprovação e alertas. Até configuração, automações dependentes ficam desactivadas.
 4. **Reconciliação Git:** comparar e resolver diferenças funcionais/documentais remanescentes entre categorias e produtos; avaliar a branch de sectores como histórico. Nenhuma integração automática.
