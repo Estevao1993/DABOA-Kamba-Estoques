@@ -307,14 +307,45 @@ Antes de confirmar qualquer débito, a transacção de escrita recalcula o saldo
 A data de validade é inclusiva até ao fim do dia local. Depois desse dia, o lote não pode ser seleccionado para saída ou transferência normal e não existe override genérico na V1.0. A escolha manual fora da ordem FEFO só é permitida entre lotes ainda elegíveis, com permissão, motivo e auditoria. Perdas e reversões preservam o histórico, mas continuam sujeitas à regra de saldo não negativo.
 
 
-## 6.20 Fluxo de custódia de trânsito — DEC-FIS-TRANSIT-03
+## 6.20 Fluxo de custódia, divergência e devolução — DEC-FIS-TRANSIT-03
 
-1. Iniciar uma transacção de escrita e validar origem/destino distintos no mesmo estabelecimento; obter o armazém lógico de trânsito.
-2. Inserir transferencias_estoque em estado agendada com os três vínculos ainda NULL.
-3. Criar a localização transitória exclusiva, criar os cabeçalhos de saída/entrada em rascunho com o mesmo transferencia_id e preencher localizacao_transito_id/movimento_saida_id/movimento_entrada_id no cabeçalho da transferência.
-4. Confirmar a transacção de criação; a transferência continua agendada e ainda não altera saldo.
-5. Antes da expedição, validar saldo suficiente por produto/lote/localização e comparar quantidade planeada com o total das linhas.
-6. Confirmar expedição: numa transacção, debitar a origem e creditar a localização transitória; confirmar cabeçalho de saída, etapa, sequência do livro e auditoria.
-7. Durante trânsito, saldo fica apenas no balde lógico da transferência; não pertence ao stock disponível de origem ou destino.
-8. Confirmar recepção integral: validar correspondência exacta por produto/lote/quantidade, debitar o balde transitório e creditar localização de destino numa transacção; fechar transferência e auditar.
-9. Se houver divergência, rejeitar recepção integral e manter stock no balde até resolução autorizada. Não usar recepção parcial nem crédito silencioso ao destino na V1.0.
+### Criação e expedição
+
+1. Criar `transferencias_estoque` em `agendada`, validando produto, origem/destino distintos e mesmo estabelecimento. Ainda não existe movimento nem localização transitória; cancelamento neste estado não afecta stock.
+2. Ao expedir, iniciar transacção de escrita, recalcular saldo por produto/lote/localização e validar quantidade suficiente.
+3. Na mesma transacção, criar localização transitória exclusiva no armazém de sistema, criar o cabeçalho/linhas de saída, preencher os vínculos do agregado, confirmar o movimento e atribuir sequência do livro.
+4. A linha confirmada debita a localização física de origem e credita a localização transitória. Registar etapa `expedicao` e auditoria. Qualquer falha faz rollback integral.
+5. A transferência pode passar de `expedida` a `em_transito`; esta mudança é operacional e não produz novo efeito no livro.
+
+### Recepção integral
+
+6. Antes de receber, validar que não existe divergência aberta e que todas as quantidades/lotes observados coincidem exactamente com a expedição.
+7. Criar o cabeçalho/linhas de entrada apenas nesta fase. Na mesma transacção, debitar a localização transitória, creditar a localização física de destino, confirmar o movimento, atribuir sequência, fechar o agregado como `recebida`, registar etapa e auditoria.
+8. Não existe recepção parcial na V1.0. Se qualquer quantidade/lote divergir, não criar movimento de entrada nem alterar saldo.
+
+### Divergência e recontagem
+
+9. Registar `transferencia_divergencias` e todas as `transferencia_divergencia_itens` por produto/lote, com quantidades enviadas e observadas, motivo e actor. Uma divergência aberta muda a transferência para `em_divergencia`; toda a quantidade contabilística continua na localização transitória.
+10. A recontagem integral só fecha a divergência se todos os lotes e quantidades coincidirem exactamente com o livro da expedição. Registar evento de recontagem/resolução append-only; depois, permitir o fluxo normal de recepção integral.
+11. Se a diferença persistir, manter a divergência aberta. Não criar perda, ajuste, crédito parcial ou baixa automática. A V1.0 não encerra diferenças sem reconciliação física integral ou devolução integral.
+
+### Devolução/rejeição após expedição
+
+12. Pedido de devolução muda a transferência para `devolucao_pendente`; o stock permanece no trânsito e não pode ser cancelado nem debitado novamente.
+13. Confirmar fisicamente o retorno integral à origem. Na mesma transacção, criar movimento `reversao` que inverte exactamente a perna de saída (trânsito→origem), criar relação `revertes_movimento`, preencher `movimento_devolucao_id`, fechar eventual divergência como `devolucao_integral`, mudar o agregado para `rejeitada`, registar etapa e auditoria.
+14. Se a mercadoria não regressar integralmente, a transferência permanece em divergência/devolução pendente; não confirmar rejeição nem inventar saldo.
+
+### Reversão após recepção
+
+15. Depois de `recebida`, não usar rejeição nem cancelamento. Uma reversão exige aprovação e compensação integral das duas pernas originais, na ordem inversa: destino→trânsito (reversão da entrada), depois trânsito→origem (reversão da saída).
+16. As duas compensações, relações 1:1, estado `revertida` e auditoria são atómicas. Qualquer falha faz rollback de ambas; o movimento original permanece no histórico.
+
+### Regras invariantes
+
+- Cancelamento só em `agendada`; depois da expedição, apenas recepção integral, devolução integral ou reversão integral pós-recepção.
+- O destino nunca recebe saldo antes da recepção integral confirmada.
+- A localização transitória é imutável e exclusiva da transferência.
+- Etapas, divergências e itens de divergência não são apagados; a trilha é append-only.
+- Uma divergência aberta bloqueia recepção, devolução parcial e qualquer ajuste automático.
+- Cada transição revalida actor/permissão/escopo, estado anterior, movimentos, quantidades, lotes e saldo dentro da transacção de escrita.
+
