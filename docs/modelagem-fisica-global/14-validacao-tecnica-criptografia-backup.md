@@ -168,3 +168,8 @@ Nenhum destes testes é declarado executado por esta revisão documental.
 - Modelo físico global: **NÃO APROVADO**.
 
 A política aprovada em DEC-FIS-BACKUP-01 mantém-se. Este documento fecha a investigação documental inicial, não o gate de implementação. O backup/restauro só pode ser implementado depois de concluídos os benchmarks, vectores de interoperabilidade, revisão criptográfica e aprovação formal do modelo físico global.
+
+
+## 10. Prova determinística e benchmark
+
+Os vectores PBKDF2 e AES-256-GCM calculados e cruzados entre Java JCA/OpenJDK e Python, bem como o protocolo de benchmark Android, estão registados em `15-vectores-criptograficos-e-protocolo-benchmark.md`. Esta verificação cruzada não equivale a execução em Android API 26+, Android Keystore ou dispositivos físicos. A matriz Android, os benchmarks, o round-trip interdispositivo e os testes de falha continuam por executar.
