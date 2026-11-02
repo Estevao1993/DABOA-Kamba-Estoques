@@ -106,7 +106,7 @@ A duplicação de identidade e de quantidade deve ser evitada:
 ## Limites desta proposta
 
 - Não substitui decisões de Product Owner
-- As políticas funcionais PO-01 a PO-13 e a representação física base do trânsito estão fechadas como baseline documental. Permanecem bloqueados para implementação a cifragem/recuperação de chave do backup e parâmetros numéricos de risco até especificação própria. A máquina documental de estados de divergência/rejeição/devolução está especificada nos documentos 03–09; falta implementação e validação.
+- As políticas funcionais PO-01 a PO-13 e a representação física base do trânsito estão fechadas como baseline documental. A política criptográfica de backup foi aprovada em DEC-FIS-BACKUP-01; permanecem pendentes a calibração/validação dos parâmetros KDF, envelope/AAD e biblioteca criptográfica, além dos parâmetros numéricos de risco. A máquina documental de estados de divergência/rejeição/devolução está especificada nos documentos 03–09; falta implementação e validação.
 - Define requisitos documentais de backup/restauro e migração segura, mas não contém implementação Room/SQLite, cadeia real de migrações, schemas exportados nem testes instrumentados executados.
 - Não cria código, não altera ficheiros Kotlin, nem migrações reais.
 - Mantém explícito o que é “proposta a validar” versus “decisão consolidada”. A baseline funcional não equivale à aprovação do esquema físico.
