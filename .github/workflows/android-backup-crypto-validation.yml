@@ -52,4 +52,10 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          script: gradle --no-daemon :app:connectedDebugAndroidTest
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -noaudio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -wipe-data -memory 4096 -cores 4
+          script: |
+            adb wait-for-device
+            adb shell getprop sys.boot_completed
+            adb shell pm list packages >/dev/null
+            gradle --no-daemon :app:connectedDebugAndroidTest
