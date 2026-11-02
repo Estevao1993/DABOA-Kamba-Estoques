@@ -49,6 +49,27 @@ jobs:
       - name: Build app and instrumented test APKs before emulator startup
         run: gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
 
+      - name: Free disk space for Android emulator
+        run: |
+          set -eu
+          echo "Disk space before cleanup:"
+          df -h "$HOME"
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /opt/ghc \
+            /usr/local/share/boost \
+            /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/chromium \
+            /usr/local/share/powershell \
+            /usr/share/miniconda
+          echo "Disk space after cleanup:"
+          df -h "$HOME"
+          available_kb="$(df -Pk "$HOME" | awk 'NR == 2 {print $4}')"
+          if [ "$available_kb" -lt 8388608 ]; then
+            echo "::error::Less than 8 GiB is available for the Android emulator after cleanup."
+            exit 1
+          fi
+
       - name: Run instrumented tests on emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -57,9 +78,6 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-boot-timeout: 900
-          disk-size: 4G
-          pre-emulator-launch-script: >-
-            set -eu; config="$ANDROID_AVD_HOME/test.avd/config.ini"; sed -i '/^disk.dataPartition.size=/d' "$config"; printf '%s\n' 'disk.dataPartition.size=4G' >> "$config"; test "$(grep -c '^disk.dataPartition.size=' "$config")" -eq 1; grep -n '^disk.dataPartition.size=' "$config"
           cores: 2
           ram-size: 2048M
           emulator-options: -no-window -noaudio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -wipe-data
