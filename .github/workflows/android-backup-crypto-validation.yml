@@ -46,6 +46,9 @@ jobs:
           yes | sdkmanager --licenses
           sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
+      - name: Build app and instrumented test APKs before emulator startup
+        run: gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+
       - name: Run instrumented tests on emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -57,5 +60,18 @@ jobs:
           emulator-options: -no-window -noaudio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -wipe-data -memory 3072 -cores 2
           script: |
             adb wait-for-device
-            test "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" && test "$(adb shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r')" = "${{ matrix.api-level }}" && adb shell pm list packages >/dev/null
-            gradle --no-daemon :app:connectedDebugAndroidTest
+            test "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" && test "$(adb shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r')" = "${{ matrix.api-level }}"
+            timeout 180s sh -c 'until adb shell service check package 2>&1 | grep -q "found"; do sleep 2; done'
+            adb shell cmd package list packages >/dev/null
+            gradle --no-daemon :app:connectedDebugAndroidTest; result=$?; adb logcat -d -t 3000 > emulator-logcat.txt; adb shell dumpsys package > package-service.txt 2>&1; exit "$result"
+
+      - name: Upload emulator diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-diagnostics-api-${{ matrix.api-level }}
+          path: |
+            emulator-logcat.txt
+            package-service.txt
+          if-no-files-found: ignore
+          retention-days: 7
