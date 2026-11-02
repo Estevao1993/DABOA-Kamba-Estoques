@@ -622,7 +622,9 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 - Destino: V1.0 oferece exportação manual SAF e cópia local; destino_tipo/URI identificam a localização efectiva. A cópia local não protege contra perda/avaria do dispositivo.
 - Restauro: importar para staging, validar formato/versão/tamanho/hash, integrity_check e foreign_key_check, criar cópia pre_restauro da base activa, executar troca controlada e guardar resultado/journal. Não substituir directamente a base activa.
 - Retenção: não apagar automaticamente a última cópia válida; remoção de cópias antigas exige acção explícita do utilizador depois de existir outra cópia validada.
-- Bloqueio de implementação: cifragem, gestão/recuperação de chave e formato final só avançam após especificação de segurança; SHA-256 isolado não autentica o manifesto nem protege contra adulteração conjunta.
+- Criptografia: todos os conteúdos são cifrados com AES-256-GCM. Exportação SAF usa DEK aleatória por backup, protegida por KEK derivada da palavra-passe com PBKDF2-HMAC-SHA256; salt, iterações, nonce, versão e DEK cifrada são metadados não secretos do envelope. Cabeçalho/manifesto canónico é autenticado como AAD. Cópia local usa chave não exportável Android Keystore; não é portátil.
+- SHA-256 dos bytes finais detecta corrupção acidental; a autenticidade criptográfica é fornecida pela verificação GCM do ciphertext/tag e AAD. Nunca guardar palavra-passe, KEK ou DEK em claro em metadados/logs.
+- Parâmetros numéricos PBKDF2, tamanhos mínimos de palavra-passe e envelope final permanecem sujeitos a benchmark/revisão criptográfica antes da implementação. Perda da palavra-passe exportada torna a cópia irrecuperável; perda da chave Keystore pode tornar a cópia local inacessível.
 
 ## 3.31 Entidade: `offline_eventos`
 
