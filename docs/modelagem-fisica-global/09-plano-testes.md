@@ -503,3 +503,23 @@ Foi executado um protótipo SQL mínimo em SQLite 3.46.1 para sequência por dis
 - aprovação executada sem efeito operacional correspondente ou sem auditoria → rollback;
 - tentativa de alterar campos imutáveis do pedido após criação → rejeitada;
 - solicitante, aprovador e executor ficam ligados por correlation_id/operacao_id e eventos append-only.
+
+
+## 9.24 Testes de estados, divergência e devolução de transferências
+
+- cancelar em agendada → aceite sem movimento/saldo; cancelar após expedição → rejeitado;
+- expedição cria localização transitória e perna de saída na mesma transacção; falha em qualquer vínculo → rollback;
+- recepção cria a perna de entrada só após validar igualdade integral por produto/lote; entrada prematura → rejeitada;
+- falta, sobra, lote inesperado, lote em falta ou avaria → cria divergência e mantém todo o saldo no trânsito;
+- divergência aberta impede recepção, cancelamento e nova expedição;
+- segunda divergência aberta para a mesma transferência → rejeitada pelo índice único parcial;
+- itens da divergência não cobrem todos os lotes expedidos ou quantidade enviada não coincide com livro → rejeitado;
+- recontagem integral com quantidades exactas por lote → resolve divergência e permite recepção integral;
+- recontagem ainda divergente → mantém estado aberto, sem movimento nem alteração de saldo;
+- devolução solicitada → estado devolucao_pendente, saldo permanece em trânsito;
+- devolução incompleta → rejeitada, sem fechar transferência;
+- devolução integral → uma reversão da saída trânsito→origem, relação revertes_movimento, estado rejeitada; repetição idempotente não duplica saldo;
+- transferência recebida → reversão total exige compensar entrada e saída na mesma transacção;
+- falha entre as duas pernas da reversão pós-recepção → rollback integral, estado não passa a revertida;
+- tentativa de alterar etapas ou divergência resolvida → trigger rejeita;
+- tentativa de perda/ajuste ou recepção parcial para encerrar divergência na V1.0 → rejeitada.
