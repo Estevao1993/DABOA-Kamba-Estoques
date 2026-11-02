@@ -208,22 +208,25 @@ Contagens validadas e snapshots são imutáveis. Sessão fechada não é reabert
 
 1. autenticar actor e exigir permissão específica;
 2. capturar snapshot SQLite consistente usando API/procedimento de backup compatível com WAL;
-3. gerar DEK aleatória exclusiva para o backup e cifrar o snapshot com AES-256-GCM;
-4. para exportação SAF, exigir palavra-passe própria do backup e derivar KEK por PBKDF2-HMAC-SHA256 com salt aleatório; envolver a DEK. Para cópia local, proteger a DEK com chave não exportável Android Keystore;
-5. autenticar cabeçalho/manifesto canónico como AAD; escrever envelope cifrado para destino temporário, fechar o ficheiro e calcular SHA-256 sobre os bytes finais;
-6. validar envelope, tag GCM, formato, tamanho, hash, versão de schema/aplicação e, após decifragem em staging seguro, `PRAGMA integrity_check` e `PRAGMA foreign_key_check`;
-5. só depois promover o ficheiro ao destino final e marcar manifesto como validado;
-6. registar resultado e auditoria; falha não substitui nem elimina backup anterior válido.
+3. gerar DEK aleatória exclusiva para o backup;
+4. para exportação SAF, exigir palavra-passe própria do backup (nunca o PIN de login), derivar KEK por PBKDF2-HMAC-SHA256 com salt aleatório e envolver a DEK com AES-256-GCM usando nonce próprio; para cópia local/pré-restauro, envolver a DEK com chave não exportável Android Keystore;
+5. cifrar o snapshot com AES-256-GCM usando nonce distinto; autenticar cabeçalho/manifesto canónico e metadados críticos como AAD;
+6. escrever envelope para destino temporário, fechar o ficheiro e calcular SHA-256 sobre os bytes finais;
+7. validar tag GCM, AAD, formato, tamanho, hash, versão de schema/aplicação e, após decifragem em staging protegido, `PRAGMA integrity_check` e `PRAGMA foreign_key_check`;
+8. só depois promover o ficheiro ao destino final e marcar manifesto como validado;
+9. registar resultado e auditoria; falha não promove ficheiro parcial nem elimina backup anterior válido.
 
 ### Ciclo de restauração
 
 1. exigir permissão específica e confirmação reforçada; registar actor e origem;
-2. validar a cópia seleccionada sem tocar na base activa;
-3. criar e verificar uma cópia pré-restauração da base activa;
-4. restaurar para staging e executar verificações de integridade, FKs, versão e compatibilidade;
-5. fechar conexões, gerir WAL/SHM e efectuar substituição controlada/atómica;
-6. reabrir a base, validar novamente e confirmar o resultado;
-7. manter a cópia pré-restauração e o manifesto original; registar sucesso/falha e permitir recuperação da base anterior.
+2. para backup SAF, solicitar a palavra-passe própria e validar derivação, envelope, AAD e tags GCM sem tocar na base activa;
+3. para cópia local, obter a chave não exportável Android Keystore; se a chave estiver indisponível, bloquear sem alterar a base activa;
+4. criar e verificar cópia pré-restauro local cifrada com Android Keystore;
+5. decifrar para staging protegido e validar hash, formato, versão/compatibilidade, `integrity_check` e `foreign_key_check`;
+6. apresentar resumo e exigir confirmação explícita antes da troca;
+7. fechar conexões, gerir WAL/SHM e efectuar substituição controlada/atómica;
+8. reabrir a base, validar novamente e confirmar o resultado;
+9. manter a cópia pré-restauro e o manifesto original; registar sucesso/falha e permitir recuperação da base anterior.
 
 ### Recuperação após falha
 
