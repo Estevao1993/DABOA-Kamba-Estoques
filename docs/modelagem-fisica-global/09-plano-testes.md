@@ -117,6 +117,7 @@ Este plano tem como objetivo validar a integridade, a precisão, as transações
 ### 9.2.13 Migrações Room/SQLite
 
 - executar cada caminho de migração entre todos os schemas de origem suportados e o schema final, sem saltos;
+- usar `MigrationTestHelper` com os schemas exportados reais: Room v4 como origem e cada schema intermédio/final aprovado; testar explicitamente 4→5, 5→6 e 6→7 quando essa divisão for confirmada;
 - preservar contagens, IDs, FKs, quantidades, lotes, sequências e snapshots históricos;
 - validar constraints simples/compostas, índices parciais e triggers instalados em `sqlite_master`;
 - `PRAGMA integrity_check` devolve `ok` e `PRAGMA foreign_key_check` não devolve linhas;
