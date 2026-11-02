@@ -458,8 +458,8 @@ Em usuario_permissoes, perfil_id NULL representa atribuição directa da permiss
 
 - No máximo uma `transferencia_divergencias.estado='aberta'` por transferência, via índice único parcial.
 - Divergência só pode ser criada após saída confirmada e antes da entrada; exige actor activo, motivo e itens para todos os lotes expedidos, incluindo lote NULL.
-- Cada item valida produto igual ao produto do agregado, quantidade enviada igual à soma das linhas de saída daquele lote e diferença igual a observada−enviada; lote compara NULL-safe.
-- Abertura de divergência e transição do agregado para `em_divergencia` são atómicas; não criar movimento nem alterar saldo.
+- Cada item valida produto igual ao produto do agregado, quantidade enviada igual à soma das linhas de saída daquele lote (zero para lote inesperado), pelo menos uma das quantidades enviada/observada positiva e diferença igual a observada−enviada; lote compara NULL-safe.
+- Abertura de divergência e transição do agregado para `em_divergencia` são atómicas; não criar movimento nem alterar saldo. Lote inesperado pode ser registado com quantidade enviada zero e observada positiva.
 - Resolução `recontagem_integral` exige igualdade exacta de todas as quantidades por lote; só então permite recepção integral. Resolução `devolucao_integral` exige retorno físico total e reversão integral da saída.
 - Não existe resolução por perda parcial, sobra não aceite ou recepção parcial na V1.0; divergência sem reconciliação mantém custódia e bloqueia fecho.
 - Devolução após expedição cria um único movimento `reversao` que inverte a saída; UNIQUE e `revertes_movimento` impedem repetição. Estado `rejeitada` só após movimento compensatório confirmado.
