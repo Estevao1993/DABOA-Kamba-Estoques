@@ -20,6 +20,7 @@ jobs:
       fail-fast: false
       matrix:
         api-level: [26, 35]
+        max-parallel: 1
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -53,9 +54,18 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-boot-timeout: 900
-          emulator-options: -no-window -noaudio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -wipe-data -memory 4096 -cores 4
+          emulator-options: -no-window -noaudio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -wipe-data -memory 3072 -cores 2
           script: |
             adb wait-for-device
-            adb shell getprop sys.boot_completed
+            for attempt in $(seq 1 30); do
+              boot_completed="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
+              sdk_level="$(adb shell getprop ro.build.version.sdk 2>/dev/null | tr -d '\r')"
+              if [ "$boot_completed" = "1" ] && [ "$sdk_level" = "${{ matrix.api-level }}" ]; then
+                break
+              fi
+              sleep 2
+            done
+            test "$boot_completed" = "1"
+            test "$sdk_level" = "${{ matrix.api-level }}"
             adb shell pm list packages >/dev/null
             gradle --no-daemon :app:connectedDebugAndroidTest
