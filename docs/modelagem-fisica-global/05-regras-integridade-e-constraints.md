@@ -376,7 +376,7 @@ Em usuario_permissoes, perfil_id NULL representa atribuição directa da permiss
 - tipo_operacao e entidade_tipo devem pertencer a uma lista fechada V1.0; triggers validam a existência da entidade-alvo. Para operações transaccionais, execução e auditoria são atómicas com a transição para executada; restauro de backup segue staging/journal/rollback e regista fases auditáveis sem presumir atomicidade SQLite através da troca do ficheiro.
 
 
-## 5.20 Constraints do balde de trânsito e ciclo de transferência — DEC-FIS-TRANSIT-03
+## 5.20 Constraints do balde de trânsito e ciclo de transferência — DEC-FIS-TRANSIT-03/04
 
 - Criar no máximo um armazém `transito_sistema` por estabelecimento, com `is_system_managed=1`; utilizadores não podem criar, editar, desactivar ou seleccionar este armazém em operações normais.
 - Cada transferência expedida tem uma localização transitória exclusiva, `is_system_managed=1`, `tipo_localizacao=transito_transferencia`, `sector_id NULL`, pertencente ao armazém de trânsito do mesmo estabelecimento; UNIQUE impede reutilização.
@@ -454,7 +454,7 @@ Em usuario_permissoes, perfil_id NULL representa atribuição directa da permiss
 - Limiares numéricos não definidos ficam desactivados; não criar defaults de risco sem decisão explícita.
 
 
-## 5.24 Integridade de divergências e devoluções de transferência
+## 5.24 Integridade de divergências e devoluções de transferência — DEC-FIS-TRANSIT-04
 
 - No máximo uma `transferencia_divergencias.estado='aberta'` por transferência, via índice único parcial.
 - Divergência só pode ser criada após saída confirmada e antes da entrada; exige actor activo, motivo e itens para todos os lotes expedidos, incluindo lote NULL.
