@@ -17,7 +17,7 @@ Este documento consolida a arquitectura física candidata a partir do dicionári
 4. Quantidades usam INTEGER escalado por 1000, precisão máxima de três casas, sem Float/Double nem arredondamento silencioso.
 5. Qualquer débito que produza saldo negativo é rejeitado integralmente na V1.0.
 6. Abertura inicial positiva exige localização activa; zero/negativo é rejeitado; cada item liga-se 1:1 à linha saldo_inicial.
-7. Transferência de um produto por agregado, entre armazéns do mesmo estabelecimento, com armazém lógico de trânsito e localização exclusiva por transferência (DEC-FIS-TRANSIT-03); recepção integral na V1.0.
+7. Transferência de um produto por agregado, entre armazéns do mesmo estabelecimento, com armazém lógico de trânsito e localização exclusiva por transferência (DEC-FIS-TRANSIT-03); recepção integral na V1.0; divergência exige recontagem integral exacta ou devolução integral, sem perda/recepção parcial.
 8. Lote é obrigatório quando configurado; validade inclusiva; FEFO é sugestão; lote vencido não tem override genérico na V1.0.
 9. Conferência preserva corte imutável; ajuste aplica delta ao saldo corrente; sessão fechada não reabre.
 10. Reversão é integral, idempotente e com correspondência 1:1 por linha; dependências bloqueiam execução automática.
@@ -35,7 +35,7 @@ Este documento consolida a arquitectura física candidata a partir do dicionári
 | Catálogo | categorias, dimensoes, unidades_medida, produtos, apresentacoes_produto, conversoes_produto, lotes_produto |
 | Identidade e autorização | auth_users, perfis, permissoes, usuario_permissoes, aprovacoes_operacao |
 | Abertura | estoque_inicial_sessao, estoque_inicial_item |
-| Livro e transferências | movimentos_estoque, movimento_linhas, transferencias_estoque, transferencia_etapas, movimento_dependencias |
+| Livro e transferências | movimentos_estoque, movimento_linhas, transferencias_estoque, transferencia_etapas, transferencia_divergencias, transferencia_divergencia_itens, movimento_dependencias |
 | Inventário | inventario_sessao, inventario_contagem, inventario_divergencia, ajustes_estoque |
 | Reversões | revertes_movimento, reversao_linhas |
 | Auditoria e recuperação | auditoria_eventos, backup_metadados |
