@@ -163,7 +163,7 @@ Este plano tem como objetivo validar a integridade, a precisão, as transações
 - repetição da confirmação com a mesma chave idempotente → devolve o mesmo resultado e mantém um único movimento;
 - falha ao inserir vínculo, linha ou auditoria → rollback da sessão, cabeçalho e todas as linhas;
 - duas sessões tentam confirmar abertura para o mesmo conjunto de stock → serialização/validação impede duplicação silenciosa; a política de múltiplas sessões deve ser respeitada;
-- item positivo com `localizacao_id NULL` → permanece bloqueado até decisão explícita sobre localização obrigatória ou localização de stock não alocado;
+- item positivo com `localizacao_id NULL` → rejeitado por NOT NULL/validação; PO-03 exige localização válida para toda quantidade positiva;
 - item com quantidade zero não gera linha de movimento; confirmar que a sessão não cria linha de quantidade zero;
 - saldo por balde é exactamente soma de destinos menos soma de origens, com lote comparado NULL-safe;
 - transferência reduz o balde de origem e aumenta o de destino sem criar saldo adicional agregado;
