@@ -307,7 +307,7 @@ Antes de confirmar qualquer débito, a transacção de escrita recalcula o saldo
 A data de validade é inclusiva até ao fim do dia local. Depois desse dia, o lote não pode ser seleccionado para saída ou transferência normal e não existe override genérico na V1.0. A escolha manual fora da ordem FEFO só é permitida entre lotes ainda elegíveis, com permissão, motivo e auditoria. Perdas e reversões preservam o histórico, mas continuam sujeitas à regra de saldo não negativo.
 
 
-## 6.20 Fluxo de custódia, divergência e devolução — DEC-FIS-TRANSIT-03
+## 6.20 Fluxo de custódia, divergência e devolução — DEC-FIS-TRANSIT-03/04
 
 ### Criação e expedição
 
