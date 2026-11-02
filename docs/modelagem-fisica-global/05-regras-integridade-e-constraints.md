@@ -199,7 +199,11 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 - A troca da base activa deve ser controlada e recuperável: fechar instâncias/conexões, tratar ficheiros auxiliares `-wal` e `-shm`, substituir atomicamente quando suportado e reabrir/verificar a base antes de declarar sucesso. Se falhar, manter ou recuperar a base anterior.
 - Backup inválido, incompleto, incompatível, com hash divergente ou FKs inválidas nunca substitui a base activa.
 - Registar tentativa, actor/origem, ficheiro, hash, versão, resultado, erro técnico redigido e cópia preservada antes da restauração. Não guardar credenciais ou chaves em logs.
-- A existência de SHA-256 no mesmo manifesto/armazenamento não protege contra adulteração conjunta do ficheiro e do hash; autenticidade exige mecanismo separado, cuja escolha depende da política de segurança.
+- Todo o conteúdo é cifrado com AES-256-GCM. A exportação usa DEK aleatória por backup, envolvida por KEK derivada da palavra-passe via PBKDF2-HMAC-SHA256; salt, parâmetros KDF, nonce e DEK envolvida integram o envelope versionado.
+- O cabeçalho/manifesto canónico e os metadados críticos são autenticados como AAD; qualquer alteração deve fazer falhar a verificação GCM antes de disponibilizar dados ou iniciar restauro.
+- Cópia local e cópia pré-restauro usam chave não exportável Android Keystore, sem depender da palavra-passe portátil. Não exportar nem registar essa chave.
+- SHA-256 continua a detectar corrupção dos bytes finais, mas não substitui a autenticação GCM. Nunca guardar palavra-passe, KEK ou DEK em claro em logs, base de metadados ou telemetria.
+- Parâmetros KDF, política mínima de palavra-passe e envelope final exigem benchmark/revisão criptográfica antes da implementação. Perda da palavra-passe exportada ou da chave Keystore correspondente pode tornar a cópia irrecuperável.
 - Nunca apagar automaticamente a única cópia conhecida nem eliminar a cópia pré-restauração antes de validação pós-restauro e período de segurança definido.
 
 ## 5.6A Integridade da auditoria
