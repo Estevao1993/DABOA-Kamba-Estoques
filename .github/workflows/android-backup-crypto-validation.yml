@@ -18,9 +18,9 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         api-level: [26, 35]
-        max-parallel: 1
     steps:
       - name: Checkout
         uses: actions/checkout@v4
