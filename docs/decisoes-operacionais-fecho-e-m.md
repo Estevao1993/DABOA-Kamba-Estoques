@@ -66,16 +66,20 @@ As decisões abaixo são a baseline de engenharia da V1.0, tomada por delegaçã
 6. Desactivar produto exige motivo e permissão explícita. Reactivar é permitido com permissão de cadastro, desde que as invariantes sejam novamente validadas.
 7. Não se fundem produtos duplicados automaticamente. A consolidação de duplicados com histórico exige plano de migração e reconciliação separado.
 
-## J. Backup e restauro — DECIDIDO COMO CONTRATO DE SEGURANÇA; FORMATO FINAL BLOQUEADO
+## J. Backup e restauro — DEC-FIS-BACKUP-01 — POLÍTICA DE SEGURANÇA APROVADA PELO PRODUCT OWNER
 
-1. V1.0 oferece backup manual local exportável pelo selector de documentos Android (SAF), sem cloud, servidor ou sincronização.
-2. A criação do backup deve produzir snapshot consistente da base SQLite, incluindo transacções confirmadas e sem cópia incoerente de ficheiros WAL.
-3. Cada backup inclui versão do formato/schema, instante UTC, identificador da instalação, tamanho e hash SHA-256 para detecção de corrupção.
-4. Restauro nunca substitui directamente a base activa: importar para staging, validar formato/versão/hash, executar verificações de integridade e chaves estrangeiras, apresentar resumo e exigir confirmação explícita.
-5. Antes de substituir a base activa, criar cópia de segurança local de recuperação. A troca deve ser controlada e permitir rollback integral se qualquer etapa falhar.
-6. A última cópia válida nunca é eliminada automaticamente. Cópias antigas só podem ser removidas por acção explícita do utilizador depois de existir outra cópia validada.
-7. Backup/restauro exigem permissão explícita; restauro exige confirmação reforçada e registo de auditoria.
-8. **Bloqueio de implementação:** cifragem, gestão/recuperação da chave, compatibilidade entre dispositivos e política de retenção detalhada não ficam inventadas neste documento. O formato final só pode ser implementado depois de uma decisão de segurança específica. Até lá, o esquema físico não deve depender de um formato de backup proprietário.
+1. V1.0 oferece backup manual exportável pelo selector de documentos Android (SAF), sem cloud, servidor ou sincronização, e uma cópia local protegida no próprio dispositivo.
+2. Todo o backup é cifrado antes de ser persistido no destino. O snapshot SQLite deve ser consistente e incluir transacções confirmadas, sem cópia incoerente de ficheiros WAL.
+3. **Backup exportado/portátil:** a criação exige uma palavra-passe própria do backup, definida pelo utilizador e independente do PIN/senha de autenticação da aplicação. A palavra-passe é obrigatória em cada criação/exportação; não se usa o PIN de seis dígitos como chave criptográfica.
+4. Perfil criptográfico proposto: AES-256-GCM para cifrar o conteúdo; DEK aleatória por backup; KEK derivada da palavra-passe por PBKDF2-HMAC-SHA256 com salt aleatório e parâmetros registados no cabeçalho. A KEK protege a DEK; nonce GCM é único por chave. Cabeçalho/manifesto canónico e metadados críticos são autenticados como AAD. SHA-256 dos bytes finais mantém-se para detecção de corrupção, não substitui autenticação GCM.
+5. Os parâmetros numéricos da KDF, política mínima de qualidade da palavra-passe, limites de tamanho e versão final do envelope serão fixados após revisão criptográfica e benchmark em dispositivos Android suportados; não inventar iterações nem enfraquecer parâmetros para acelerar sem medição.
+6. **Cópia local:** é cifrada com chave não exportável protegida pelo Android Keystore, sem exigir a palavra-passe do backup portátil. A chave local não é usada para cifrar backups exportados nem permite restauro noutro dispositivo. Perda/reinstalação/reset do dispositivo pode tornar a cópia local inacessível; por isso, não substitui uma exportação SAF.
+7. Não existe recuperação por servidor nem reposição da palavra-passe. Se o utilizador perder a palavra-passe de um backup exportado, esse backup não pode ser decifrado e poderá ficar irrecuperável. A aplicação deve avisar antes da criação e não prometer recuperação inexistente. Não guardar palavra-passe, KEK ou DEK em logs ou metadados.
+8. Restauro nunca substitui directamente a base activa: importar para staging, validar envelope/autenticidade, formato/versão/hash, executar `integrity_check` e `foreign_key_check`, apresentar resumo e exigir confirmação explícita. Antes da troca, criar cópia local pré-restauro protegida pelo Keystore; troca controlada e rollback integral em falha.
+9. A última cópia válida nunca é eliminada automaticamente. Cópias antigas só podem ser removidas por acção explícita do utilizador depois de existir outra cópia validada.
+10. Backup/restauro exigem permissão explícita; restauro exige confirmação reforçada e registo de auditoria.
+11. Compatibilidade entre dispositivos é limitada à portabilidade dos backups exportados mediante a palavra-passe correcta e versão/schema suportados; não introduz sincronização nem operação multi-dispositivo.
+12. **Gate técnico remanescente:** validar biblioteca/API criptográfica, parâmetros KDF por benchmark, serialização canónica do envelope/AAD, rotação/identificação de versão, comportamento de falhas e testes de recuperação antes de implementar. A aprovação desta política não equivale a aprovação do esquema físico global nem a autorização para merge/release.
 
 ## K. Relatórios e exportação — DECIDIDO PARA O ÂMBITO V1.0
 
