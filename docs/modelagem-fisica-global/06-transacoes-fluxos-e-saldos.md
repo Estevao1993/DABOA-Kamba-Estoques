@@ -209,8 +209,8 @@ Contagens validadas e snapshots são imutáveis. Sessão fechada não é reabert
 1. autenticar actor e exigir permissão específica;
 2. capturar snapshot SQLite consistente usando API/procedimento de backup compatível com WAL;
 3. gerar DEK aleatória exclusiva para o backup;
-4. para exportação SAF, exigir palavra-passe própria do backup (nunca o PIN de login), derivar KEK por PBKDF2-HMAC-SHA256 com salt aleatório e envolver a DEK com AES-256-GCM usando nonce próprio; para cópia local/pré-restauro, envolver a DEK com chave não exportável Android Keystore;
-5. cifrar o snapshot com AES-256-GCM usando nonce distinto; autenticar cabeçalho/manifesto canónico e metadados críticos como AAD;
+4. para exportação SAF, exigir palavra-passe própria do backup (nunca o PIN de login), derivar KEK de 32 bytes por PBKDF2-HMAC-SHA256 e envolver a DEK com AES-256-GCM; salt e nonce de wrapping são aleatórios e próprios; para cópia local/pré-restauro, envolver a DEK com chave não exportável Android Keystore;
+5. cifrar o snapshot com AES-256-GCM usando nonce distinto; autenticar cabeçalho binário canónico versionado por AAD, com rótulos de domínio separados para wrapping e payload; tag candidata de 128 bits;
 6. escrever envelope para destino temporário, fechar o ficheiro e calcular SHA-256 sobre os bytes finais;
 7. validar tag GCM, AAD, formato, tamanho, hash, versão de schema/aplicação e, após decifragem em staging protegido, `PRAGMA integrity_check` e `PRAGMA foreign_key_check`;
 8. só depois promover o ficheiro ao destino final e marcar manifesto como validado;
