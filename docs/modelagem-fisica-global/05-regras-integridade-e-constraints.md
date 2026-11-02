@@ -405,7 +405,7 @@ Em usuario_permissoes, perfil_id NULL representa atribuição directa da permiss
 
 - `transferencia_divergencias` regista a ocorrência e `transferencia_divergencia_itens` regista quantidades esperadas/observadas por produto/lote. Só pode existir uma divergência aberta por transferência.
 - Abrir divergência muda o agregado para `em_divergencia`, acrescenta etapa append-only e não cria movimento de entrada, perda ou ajuste.
-- `recontagem_integral` só resolve a divergência se todas as quantidades observadas coincidirem exactamente com as linhas expedidas, por lote e incluindo o lote NULL. Depois, a recepção integral pode ser confirmada normalmente.
+- `recontagem_integral` só resolve a divergência se todas as quantidades observadas coincidirem exactamente com as linhas expedidas, por lote e incluindo o lote NULL, sem avaria. `correcao_documental` só resolve quando a contagem física integral coincide e a documentação foi corrigida com evidência auditável. Depois, a recepção integral pode ser confirmada normalmente.
 - `devolucao_integral` exige retorno físico de toda a quantidade expedida. A confirmação cria um movimento `reversao` trânsito→origem, ligado 1:1 ao movimento de saída por `revertes_movimento`; preenche `movimento_devolucao_id` e fecha a transferência como `rejeitada`.
 - Falta, sobra ou lote não reconciliado mantém a divergência aberta. Não existe baixa automática, recepção parcial, crédito provisório ao destino nem ajuste silencioso na V1.0. Um fluxo futuro de perda parcial exige decisão funcional própria.
 - Após `recebida`, uma reversão integral exige compensar primeiro a entrada (destino→trânsito) e depois a saída (trânsito→origem), ambas aprovadas, confirmadas e na mesma transacção; só então o agregado passa a `revertida`.
@@ -460,7 +460,7 @@ Em usuario_permissoes, perfil_id NULL representa atribuição directa da permiss
 - Divergência só pode ser criada após saída confirmada e antes da entrada; exige actor activo, motivo e itens para todos os lotes expedidos, incluindo lote NULL.
 - Cada item valida produto igual ao produto do agregado, quantidade enviada igual à soma das linhas de saída daquele lote (zero para lote inesperado), pelo menos uma das quantidades enviada/observada positiva e diferença igual a observada−enviada; lote compara NULL-safe.
 - Abertura de divergência e transição do agregado para `em_divergencia` são atómicas; não criar movimento nem alterar saldo. Lote inesperado pode ser registado com quantidade enviada zero e observada positiva.
-- Resolução `recontagem_integral` exige igualdade exacta de todas as quantidades por lote; só então permite recepção integral. Resolução `devolucao_integral` exige retorno físico total e reversão integral da saída.
+- Resolução `recontagem_integral` exige igualdade exacta de todas as quantidades por lote e ausência de avaria; `correcao_documental` exige quantidades exactas e evidência de correcção documental. Ambas permitem recepção integral. `devolucao_integral` exige retorno físico total e reversão integral da saída.
 - Não existe resolução por perda parcial, sobra não aceite ou recepção parcial na V1.0; divergência sem reconciliação mantém custódia e bloqueia fecho.
 - Devolução após expedição cria um único movimento `reversao` que inverte a saída; UNIQUE e `revertes_movimento` impedem repetição. Estado `rejeitada` só após movimento compensatório confirmado.
 - Reversão pós-recepção exige duas relações totais e duas pernas compensatórias confirmadas na mesma transacção; estado `revertida` só muda no commit conjunto.
