@@ -54,6 +54,19 @@ Todos os valores são hexadecimais, salvo indicação em contrário. A password 
 
 Este vector é útil para medir a baseline candidata, mas não define o valor final de produção. O benchmark deve usar password/salt de teste e nunca guardar a DK derivada em logs.
 
+### PBKDF2-04 — caracteres Unicode (UTF-8, sem normalização implícita neste vector)
+
+| Campo | Valor |
+|---|---|
+| Password | `päss🔐` |
+| Password bytes UTF-8 | `70c3a47373f09f9490` |
+| Salt (16 bytes) | `000102030405060708090a0b0c0d0e0f` |
+| Iterações | `2` |
+| DK length | `32 bytes` |
+| DK esperado | `6c918ee5062c212e37ece5d66a598d8d1feb0c004bc89390cc97495525026130` |
+
+Este vector foi cruzado entre `hashlib.pbkdf2_hmac` (Python) e `SecretKeyFactory("PBKDF2WithHmacSHA256")` + `PBEKeySpec` (Java JCA/OpenJDK). O AOSP documenta a implementação `PBKDF2WithHmacSHA256UTF8` e o catálogo Android indica disponibilidade do algoritmo desde API 26; a execução real em API 26 continua obrigatória. O contrato final deve decidir e versionar se a entrada é normalizada em NFC antes de ser entregue ao JCA. Até essa decisão, PBKDF2-04 testa apenas o texto precomposto exacto indicado e não resolve equivalência Unicode.
+
 ## 3. AES-256-GCM — vectores de referência
 
 A saída `ciphertext || tag` usa tag de 128 bits (16 bytes). Nonce tem 12 bytes. Chave, nonce e plaintext são artificiais e exclusivos para testes.
