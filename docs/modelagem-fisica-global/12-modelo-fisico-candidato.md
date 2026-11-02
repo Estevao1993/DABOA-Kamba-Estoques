@@ -68,7 +68,7 @@ Backup manual exportável SAF e cópia local são requisitos definidos, mas o fo
 ## 12.7 Gates e pendências técnicas remanescentes
 
 - Implementar e testar a máquina de estados de divergência, recontagem integral, devolução e reversão especificada nos documentos 03–09; recepção parcial continua desactivada.
-- Fechar cifragem, gestão/recuperação de chave e formato final do backup.
+- Validar por revisão criptográfica e benchmark Android os parâmetros PBKDF2, política de palavra-passe, envelope/AAD, API/biblioteca e testes de recuperação; a política funcional foi aprovada em DEC-FIS-BACKUP-01.
 - Definir limites numéricos para automações de segunda aprovação e alertas; até lá, automações dependentes permanecem desactivadas.
 - Produzir SQL/Room entities/DAOs/triggers/índices e cadeia real de migrações a partir do modelo aprovado.
 - Executar MigrationTestHelper e testes instrumentados de integridade, concorrência, transferência/trânsito, inventário, permissões, auditoria, backup/restauro e preservação de dados v4.
