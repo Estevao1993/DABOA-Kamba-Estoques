@@ -326,7 +326,7 @@ A data de validade é inclusiva até ao fim do dia local. Depois desse dia, o lo
 ### Divergência e recontagem
 
 9. Registar `transferencia_divergencias` e todas as `transferencia_divergencia_itens` por produto/lote, com quantidades enviadas e observadas, motivo e actor. Uma divergência aberta muda a transferência para `em_divergencia`; toda a quantidade contabilística continua na localização transitória.
-10. A recontagem integral só fecha a divergência se todos os lotes e quantidades coincidirem exactamente com o livro da expedição. Registar evento de recontagem/resolução append-only; depois, permitir o fluxo normal de recepção integral.
+10. A recontagem integral só fecha a divergência se todos os lotes e quantidades coincidirem exactamente com o livro da expedição e não existir avaria. Divergência documental pode fechar por correcção documental com evidência auditável, desde que a contagem física integral coincida. Registar evento append-only; depois, permitir o fluxo normal de recepção integral.
 11. Se a diferença persistir, manter a divergência aberta. Não criar perda, ajuste, crédito parcial ou baixa automática. A V1.0 não encerra diferenças sem reconciliação física integral ou devolução integral.
 
 ### Devolução/rejeição após expedição
