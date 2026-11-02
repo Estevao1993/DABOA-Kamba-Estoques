@@ -614,7 +614,8 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `backup_pre_restauro_id TEXT NULL`
   - `resultado_json TEXT NULL`
 - FKs: `criado_por -> auth_users.id`, `backup_pre_restauro_id -> backup_metadados.id`.
-- CHECK: `tipo_backup IN ('manual_exportado','copia_local','pre_restauro')`; `destino_tipo IN ('saf','local')`; `formato_versao > 0`; `schema_versao > 0`; `tamanho_bytes > 0`; `sha256_algoritmo = 'SHA-256'`; `length(sha256) = 64`; `estado IN ('criado','validado','falhou','restaurado')`.
+- CHECK: `tipo_backup IN ('manual_exportado','copia_local','pre_restauro')`; `destino_tipo IN ('saf','local')`; `formato_versao > 0`; `schema_versao > 0`; `tamanho_bytes > 0`; `sha256_algoritmo = 'SHA-256'`; `length(sha256) = 64`; `cifra_algoritmo = 'AES-256-GCM'`; `protecao_chave IN ('passphrase_kdf','android_keystore')`; `estado IN ('criado','validado','falhou','restaurado')`.
+- CHECK condicional: `protecao_chave='passphrase_kdf'` exige `tipo_backup='manual_exportado'`, `kdf_algoritmo='PBKDF2-HMAC-SHA256'`, `kdf_iteracoes>0`, `kdf_salt` não vazio e `dek_wrapped` não vazio; `protecao_chave='android_keystore'` exige `tipo_backup IN ('copia_local','pre_restauro')` e campos KDF/`dek_wrapped` nulos (a referência não secreta da chave Keystore fica em armazenamento seguro local, não no ficheiro exportado).
 - CHECK de estado: validado exige verificado_em NOT NULL; restaurado exige restaurado_em NOT NULL; pre_restauro não pode apontar para si próprio.
 - Índices: `(criado_por)`, `(estado)`, `(tipo_backup, criado_em)`, `(instalacao_id, schema_versao)`.
 - Integridade: SHA-256 calculado sobre os bytes exactos do ficheiro final, depois de concluída a escrita; nunca sobre caminho, nome ou conteúdo ainda em escrita. Snapshot deve incluir transacções confirmadas em WAL.
