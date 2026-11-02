@@ -94,3 +94,4 @@ A baseline funcional PO-01 a PO-13 está consolidada. O candidato físico está 
 - lotes: obrigatoriedade por produto, validade inclusiva, bloqueio de saída vencida e sugestão FEFO com override auditado
 
 - fila offline idempotente por envelope completo, conflitos append-only, lease/token e ordenação local por instalação
+\n\n## Validação técnica de backup\n\nO documento [`14-validacao-tecnica-criptografia-backup.md`](14-validacao-tecnica-criptografia-backup.md) regista a compatibilidade documentada das APIs Android, o perfil criptográfico candidato, o desenho do envelope/AAD e os benchmarks/testes ainda obrigatórios. A análise documental não equivale a execução de testes nem autoriza implementação; o modelo físico global permanece NÃO APROVADO.\n
