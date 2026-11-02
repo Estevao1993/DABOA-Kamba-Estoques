@@ -81,7 +81,8 @@ Este candidato só pode ser submetido à aprovação formal depois de uma revis�
 ## 12.9 Referências de decisões técnicas fechadas
 
 - DEC-FIS-ID-01: PK/FK UUID TEXT e compatibilidade/migração Room v4.
-- DEC-FIS-TRANSIT-03: armazém lógico de trânsito por estabelecimento e localização exclusiva por transferência; recepção integral na V1.0.
+- DEC-FIS-TRANSIT-03: armazém lógico de trânsito por estabelecimento e localização exclusiva por transferência.
+- DEC-FIS-TRANSIT-04: estados de divergência/recontagem/devolução/rejeição e reversão pós-recepção, sem recepção parcial nem baixa automática.
 - DEC-FIS-AUDIT-01: contrato canónico append-only de auditoria.
 - PO-03: vínculo único da sessão de abertura ao cabeçalho saldo_inicial e de cada item à sua linha de movimento.
 - PO-04/PO-05: escopo de permissões, negação prevalecente, aprovação separada e salvaguarda do último gestor de utilizadores.
