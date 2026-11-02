@@ -385,6 +385,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `localizacao_transito_id TEXT NULL` (preenchida antes da expedição)
   - `movimento_saida_id TEXT NULL` (preenchido após criação do cabeçalho de saída)
   - `movimento_entrada_id TEXT NULL` (preenchido após criação do cabeçalho de entrada)
+  - `movimento_devolucao_id TEXT NULL` (reversão integral da perna de saída, usada quando a transferência expedida é rejeitada e devolvida à origem)
   - `usuario_solicitante_id TEXT NOT NULL`
   - `usuario_confirmou_id TEXT NULL`
   - `estado TEXT NOT NULL DEFAULT 'agendada'`
@@ -392,13 +393,14 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `observacao TEXT NULL`
   - `data_operacao TEXT NOT NULL`
   - `created_at TEXT NOT NULL`
-- FKs: `produto_id -> produtos.id`, `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_origem_id) -> armazens(estabelecimento_id, id)`, `(estabelecimento_id, armazem_destino_id) -> armazens(estabelecimento_id, id)`, `(estabelecimento_id, armazem_transito_id) -> armazens(estabelecimento_id, id)`, `(armazem_transito_id, localizacao_transito_id) -> localizacoes(armazem_id, id)`, `movimento_saida_id -> movimentos_estoque.id`, `movimento_entrada_id -> movimentos_estoque.id`, `usuario_solicitante_id -> auth_users.id`, `usuario_confirmou_id -> auth_users.id`
+- FKs: `produto_id -> produtos.id`, `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_origem_id) -> armazens(estabelecimento_id, id)`, `(estabelecimento_id, armazem_destino_id) -> armazens(estabelecimento_id, id)`, `(estabelecimento_id, armazem_transito_id) -> armazens(estabelecimento_id, id)`, `(armazem_transito_id, localizacao_transito_id) -> localizacoes(armazem_id, id)`, `movimento_saida_id -> movimentos_estoque.id`, `movimento_entrada_id -> movimentos_estoque.id`, `movimento_devolucao_id -> movimentos_estoque.id`, `usuario_solicitante_id -> auth_users.id`, `usuario_confirmou_id -> auth_users.id`
 - UNIQUE: `external_id`
-- CHECK: `estado IN ('agendada','expedida','em_transito','recebida','cancelada','rejeitada','revertida')`
-- CHECK: `movimento_saida_id IS NULL OR movimento_entrada_id IS NULL OR movimento_saida_id <> movimento_entrada_id`; `armazem_origem_id <> armazem_destino_id`; `armazem_transito_id NOT IN (armazem_origem_id, armazem_destino_id)`; `quantidade_planeada_escala > 0`
-- CHECK de estado: `agendada` pode manter localizacao_transito_id/movimento_saida_id/movimento_entrada_id NULL durante a criação; `expedida`, `em_transito`, `recebida`, `rejeitada` e `revertida` exigem os três vínculos preenchidos.
-- UNIQUE: `localizacao_transito_id` (uma localização de custódia por transferência, quando NOT NULL); `movimento_saida_id` e `movimento_entrada_id` também únicos quando NOT NULL.
-- Regra de reversão: `revertida` só é permitido quando existem duas relações totais aprovadas, uma para cada perna original, com cabeçalhos compensatórios confirmados e mapas completos; ambos os cabeçalhos compensatórios usam o mesmo `transferencia_id`.
+- CHECK: `estado IN ('agendada','expedida','em_transito','em_divergencia','devolucao_pendente','recebida','cancelada','rejeitada','revertida')`
+- CHECK: `movimento_saida_id IS NULL OR movimento_entrada_id IS NULL OR movimento_saida_id <> movimento_entrada_id`; `movimento_devolucao_id IS NULL OR movimento_devolucao_id <> movimento_saida_id`; `armazem_origem_id <> armazem_destino_id`; `armazem_transito_id NOT IN (armazem_origem_id, armazem_destino_id)`; `quantidade_planeada_escala > 0`
+- CHECK de estado: `agendada` pode manter localizacao_transito_id/movimento_saida_id/movimento_entrada_id NULL durante a criação; `expedida`/`em_transito` exigem localização e saída, sem entrada/devolução; `em_divergencia` exige localização/saída e divergência aberta, sem entrada/devolução; `devolucao_pendente` exige localização/saída e aguarda devolução; `recebida` exige localização/saída/entrada, sem devolução; `rejeitada` exige localização/saída/devolução confirmada e entrada NULL; `revertida` exige saída/entrada e reversões totais das duas pernas.
+- UNIQUE: `localizacao_transito_id` (uma localização de custódia por transferência, quando NOT NULL); `movimento_saida_id`, `movimento_entrada_id` e `movimento_devolucao_id` também únicos quando NOT NULL.
+- Regra de rejeição/devolução: após expedição, rejeição não cancela nem apaga o débito. A transferência passa a `devolucao_pendente`; a confirmação da devolução cria `movimento_devolucao_id` do tipo `reversao`, que compensa integralmente `movimento_saida_id` (trânsito → origem), ligado por `revertes_movimento`, com o mesmo `transferencia_id`. Só então passa a `rejeitada`.
+- Regra de reversão pós-recepção: `revertida` só é permitido quando existem duas relações totais aprovadas, uma para cada perna original, com cabeçalhos compensatórios confirmados e mapas completos; ambos os cabeçalhos compensatórios usam o mesmo `transferencia_id`.
 - Regra de saldo: movimentos `reversao` ligados a uma transferência só entram no saldo quando o agregado está `revertida`; antes disso, nenhuma das duas pernas compensatórias altera o saldo.
 - Índices: `(estado)`, `(produto_id, data_operacao)`, `(usuario_solicitante_id)`
 
@@ -417,7 +419,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `observacao TEXT NULL`
   - `created_at TEXT NOT NULL`
 - FKs: `transferencia_id -> transferencias_estoque.id`, `armazem_id -> armazens.id`, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando sector_id não é NULL, `(armazem_id, localizacao_id) -> localizacoes(armazem_id, id)`, `usuario_id -> auth_users.id`
-- CHECK: `tipo_etapa IN ('solicitacao','expedicao','transito','recepcao','divergencia','rejeicao','devolucao')`
+- CHECK: `tipo_etapa IN ('solicitacao','expedicao','transito','recepcao','divergencia','recontagem','resolucao_divergencia','pedido_devolucao','devolucao','rejeicao')`
 - CHECK: `estado IN ('registrado','concluido','cancelado')`
 - Índices: `(transferencia_id, tipo_etapa)`, `(usuario_id)`
 
@@ -860,3 +862,46 @@ Regra de vínculo de abertura: estoque_inicial_sessao.movimento_id referencia ex
 Todas as PKs e FKs de domínio são TEXT UUID canónico, gerado na aplicação. INTEGER fica reservado a quantidades escaladas, sequências, versões, timestamps, contadores e tamanhos. O dicionário usa nomes lógicos em português; as entidades já existentes preservam as tabelas físicas Room v4: utilizadores → auth_users; categorias → stock_categories; sectores → stock_sectors; produtos → stock_products. auth_audit_events e auth_security_state permanecem preservadas como tabelas de autenticação/segurança existentes; auditoria_eventos é a nova trilha geral.
 
 As tabelas novas usam UUID TEXT nas suas PKs e nas FKs correspondentes. A migração v4 atribui catálogo legado sem escopo a um estabelecimento/armazém placeholder único, assinalado para revisão, e mapeia unidades-base legadas por código suportado. Não inventar IDs numéricos, não recriar registos nem perder IDs existentes.
+
+## 3.40 Entidade: `transferencia_divergencias`
+
+- Finalidade: registar divergência física/documental na recepção sem lançar crédito parcial ao destino.
+- Campos:
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `external_id TEXT NOT NULL UNIQUE`
+  - `transferencia_id TEXT NOT NULL`
+  - `tipo_divergencia TEXT NOT NULL`
+  - `estado TEXT NOT NULL DEFAULT 'aberta'`
+  - `motivo TEXT NOT NULL`
+  - `reportado_por TEXT NOT NULL`
+  - `reportado_em TEXT NOT NULL`
+  - `resolucao_tipo TEXT NULL`
+  - `resolucao TEXT NULL`
+  - `resolvido_por TEXT NULL`
+  - `resolvido_em TEXT NULL`
+- FKs: `transferencia_id -> transferencias_estoque.id`, `reportado_por -> auth_users.id`, `resolvido_por -> auth_users.id`.
+- CHECK: `tipo_divergencia IN ('falta','sobra','lote_inesperado','lote_em_falta','avaria','documental','outro')`; `estado IN ('aberta','resolvida','cancelada')`.
+- CHECK: estado aberta exige resolução/resolvido_por/resolvido_em NULL; estado resolvida exige resolução_tipo, resolução, resolvido_por e resolvido_em.
+- CHECK: `resolucao_tipo IN ('recontagem_integral','devolucao_integral')` quando não NULL.
+- Índice único parcial: no máximo uma divergência aberta por transferência; índices por `(transferencia_id, reportado_em)` e `(estado)`.
+- Regra: a divergência é aberta apenas depois da expedição e antes da recepção. Não confirma movimentos nem altera saldo. A transferência fica `em_divergencia`; toda a quantidade expedida permanece na localização transitória.
+- Resolução V1.0: `recontagem_integral` só fecha se todas as quantidades observadas por produto/lote coincidirem exactamente com as expedidas; depois permite recepção integral normal. `devolucao_integral` só fecha quando toda a mercadoria regressa à origem e a reversão da perna de saída é confirmada. Falta/sobra não explicada mantém a divergência aberta; não há baixa, recepção parcial ou ajuste automático.
+
+## 3.41 Entidade: `transferencia_divergencia_itens`
+
+- Finalidade: detalhe por produto/lote das quantidades esperadas e observadas numa divergência.
+- Campos:
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `divergencia_id TEXT NOT NULL`
+  - `produto_id TEXT NOT NULL`
+  - `lote_id TEXT NULL`
+  - `quantidade_enviada_escala INTEGER NOT NULL`
+  - `quantidade_observada_escala INTEGER NOT NULL`
+  - `diferenca_escala INTEGER NOT NULL`
+  - `observacao TEXT NULL`
+- FKs: `divergencia_id -> transferencia_divergencias.id`, `produto_id -> produtos.id`, `(produto_id, lote_id) -> lotes_produto(produto_id, id)`.
+- CHECK: `quantidade_enviada_escala > 0`; `quantidade_observada_escala >= 0`; `diferenca_escala = quantidade_observada_escala - quantidade_enviada_escala`.
+- UNIQUE lógico NULL-safe: `(divergencia_id, produto_id, lote_id)`; lote_id NULL compara como igual via trigger.
+- Regra: produto tem de coincidir com transferencias_estoque.produto_id; quantidade enviada tem de coincidir exactamente com a soma expedida no livro para o lote; o conjunto de itens tem de cobrir todos os lotes expedidos, incluindo o lote NULL se aplicável. Itens e observações ficam imutáveis depois de a divergência ser resolvida.
+- Índices: `(divergencia_id)`, `(produto_id, lote_id)`.
+
