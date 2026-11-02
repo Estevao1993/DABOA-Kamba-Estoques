@@ -401,7 +401,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 - UNIQUE: `localizacao_transito_id` (uma localização de custódia por transferência, quando NOT NULL); `movimento_saida_id`, `movimento_entrada_id` e `movimento_devolucao_id` também únicos quando NOT NULL.
 - Regra de rejeição/devolução: após expedição, rejeição não cancela nem apaga o débito. A transferência passa a `devolucao_pendente`; a confirmação da devolução cria `movimento_devolucao_id` do tipo `reversao`, que compensa integralmente `movimento_saida_id` (trânsito → origem), ligado por `revertes_movimento`, com o mesmo `transferencia_id`. Só então passa a `rejeitada`.
 - Regra de reversão pós-recepção: `revertida` só é permitido quando existem duas relações totais aprovadas, uma para cada perna original, com cabeçalhos compensatórios confirmados e mapas completos; ambos os cabeçalhos compensatórios usam o mesmo `transferencia_id`.
-- Regra de saldo: movimentos `reversao` ligados a uma transferência só entram no saldo quando o agregado está `revertida`; antes disso, nenhuma das duas pernas compensatórias altera o saldo.
+- Regra de saldo: a reversão da perna de saída só entra no saldo quando a devolução integral está confirmada e o agregado passa a `rejeitada`; as duas reversões pós-recepção só entram quando o agregado passa a `revertida`. Enquanto a operação compensatória não estiver completa, nenhuma das suas pernas altera o saldo.
 - Índices: `(estado)`, `(produto_id, data_operacao)`, `(usuario_solicitante_id)`
 
 ## 3.22 Entidade: `transferencia_etapas`
