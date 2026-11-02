@@ -452,3 +452,16 @@ Em usuario_permissoes, perfil_id NULL representa atribuição directa da permiss
 - Rejeitada, cancelada ou invalidada nunca executa. Pedido pendente não produz efeito.
 - Operações transaccionais gravam efeito, estado executada e auditoria atomicamente; backup/restauro mantém journal próprio de fases.
 - Limiares numéricos não definidos ficam desactivados; não criar defaults de risco sem decisão explícita.
+
+
+## 5.24 Integridade de divergências e devoluções de transferência
+
+- No máximo uma `transferencia_divergencias.estado='aberta'` por transferência, via índice único parcial.
+- Divergência só pode ser criada após saída confirmada e antes da entrada; exige actor activo, motivo e itens para todos os lotes expedidos, incluindo lote NULL.
+- Cada item valida produto igual ao produto do agregado, quantidade enviada igual à soma das linhas de saída daquele lote e diferença igual a observada−enviada; lote compara NULL-safe.
+- Abertura de divergência e transição do agregado para `em_divergencia` são atómicas; não criar movimento nem alterar saldo.
+- Resolução `recontagem_integral` exige igualdade exacta de todas as quantidades por lote; só então permite recepção integral. Resolução `devolucao_integral` exige retorno físico total e reversão integral da saída.
+- Não existe resolução por perda parcial, sobra não aceite ou recepção parcial na V1.0; divergência sem reconciliação mantém custódia e bloqueia fecho.
+- Devolução após expedição cria um único movimento `reversao` que inverte a saída; UNIQUE e `revertes_movimento` impedem repetição. Estado `rejeitada` só após movimento compensatório confirmado.
+- Reversão pós-recepção exige duas relações totais e duas pernas compensatórias confirmadas na mesma transacção; estado `revertida` só muda no commit conjunto.
+- `transferencia_etapas`, cabeçalho de divergência e itens ficam append-only após registo; correcções criam novos eventos/resoluções auditáveis, nunca UPDATE/DELETE do histórico.
