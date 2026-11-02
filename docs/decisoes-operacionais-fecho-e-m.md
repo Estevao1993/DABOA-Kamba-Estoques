@@ -194,3 +194,18 @@ Esta decisão detalha PO-02 e PO-12 sem activar recepção parcial nem introduzi
 8. Etapas e divergências são append-only, com actor, instante, motivo e auditoria. Todas as transições revalidam estado, permissões, escopo, quantidades e lotes dentro da transacção de escrita.
 
 **Limite:** não foi definida política para reconhecer perda parcial ou aceitar quantidade parcial. Essas situações ficam bloqueadas na V1.0 e não podem ser resolvidas por constantes ou permissões implícitas.
+
+
+## R. Validação técnica da criptografia de backup — DEC-FIS-BACKUP-02 — BASELINE TÉCNICA
+
+1. A investigação documental de 2026-11-02 confirma que a API Android documenta `PBKDF2WithHmacSHA256` desde API 26, compatível em termos de nível de API com o minSdk do projecto. A compatibilidade efectiva dos providers e a interoperabilidade entre dispositivos continuam sujeitas a vectores e testes físicos.
+2. A implementação preferida é JCA nativa: `SecretKeyFactory` + `PBEKeySpec` para PBKDF2; `Cipher` com `AES/GCM/NoPadding` para wrapping e payload; `SecureRandom` para salt, DEK e nonces. Não fixar provider para operações JCA software; especificar `AndroidKeyStore` apenas para operações na Keystore.
+3. Para cópia local/pré-restauro, usar chave AES não exportável Android Keystore, autorizada apenas para encrypt/decrypt GCM sem padding. A disponibilidade de StrongBox/hardware-backed não é presumida nem requisito universal.
+4. Não adoptar Jetpack `security-crypto` como dependência nova: APIs depreciadas em 1.1.0 sem versões futuras. Não usar provider Crypto, SHA1PRNG, fallback criptográfico ou algoritmo próprio.
+5. Perfil candidato para benchmark: PBKDF2-HMAC-SHA256 com 600 000 iterações como baseline inicial, salt aleatório de 16 bytes, saída KEK de 32 bytes; AES-256-GCM com nonce de 12 bytes e tag de 16 bytes; DEK aleatória de 32 bytes por backup. Estes valores são referências de ensaio, não parâmetros finais aprovados/congelados.
+6. GCM exige que o nonce não se repita com a mesma chave. O nonce de wrapping da DEK e o nonce do payload são distintos. A DEK é nova por backup; a chave Keystore local persistente exige nonces novos em cada operação.
+7. O envelope deve ter versão, magic bytes, campos em ordem binária fixa, comprimentos explícitos, inteiros big-endian e codificação UTF-8 definida. O AAD do wrapping usa rótulo de domínio próprio e cabeçalho imutável sem o valor wrapped; o AAD do payload usa rótulo distinto e cabeçalho completo incluindo a DEK envolvida. O formato exacto deve ser publicado com vectores de teste.
+8. A codificação Unicode/normalização da palavra-passe, os limites de entrada, política mínima de qualidade, tamanho máximo do payload e estratégia de streaming permanecem gates técnicos/UX; não aplicar trim, conversão de caixa ou normalização silenciosa.
+9. O benchmark deve medir derivação PBKDF2 e operações completas de backup/restauro em dispositivos físicos da classe de menor desempenho suportada e em API 26+, com mediana, p95, memória, temperatura e ficheiros de tamanhos diferentes. A baseline OWASP de 600 000 iterações é referência inicial, não substitui benchmark Android.
+10. O relatório integral, fontes, envelope, riscos e matriz de testes constam em `docs/modelagem-fisica-global/14-validacao-tecnica-criptografia-backup.md`.
+11. Estado: investigação documental inicial concluída; benchmarks, vectores de interoperabilidade, testes instrumentados e revisão criptográfica final não executados. Nenhuma implementação Kotlin/Room fica autorizada por esta decisão. O esquema físico global permanece NÃO APROVADO.
