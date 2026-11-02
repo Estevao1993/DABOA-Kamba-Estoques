@@ -206,10 +206,12 @@ Contagens validadas e snapshots são imutáveis. Sessão fechada não é reabert
 
 ### Ciclo de backup
 
-1. autenticar actor ou identificar execução automática do sistema;
+1. autenticar actor e exigir permissão específica;
 2. capturar snapshot SQLite consistente usando API/procedimento de backup compatível com WAL;
-3. escrever para destino temporário, fechar o ficheiro e calcular SHA-256 sobre os bytes finais;
-4. validar formato, tamanho, hash, versão de schema/aplicação, `PRAGMA integrity_check` e `PRAGMA foreign_key_check`;
+3. gerar DEK aleatória exclusiva para o backup e cifrar o snapshot com AES-256-GCM;
+4. para exportação SAF, exigir palavra-passe própria do backup e derivar KEK por PBKDF2-HMAC-SHA256 com salt aleatório; envolver a DEK. Para cópia local, proteger a DEK com chave não exportável Android Keystore;
+5. autenticar cabeçalho/manifesto canónico como AAD; escrever envelope cifrado para destino temporário, fechar o ficheiro e calcular SHA-256 sobre os bytes finais;
+6. validar envelope, tag GCM, formato, tamanho, hash, versão de schema/aplicação e, após decifragem em staging seguro, `PRAGMA integrity_check` e `PRAGMA foreign_key_check`;
 5. só depois promover o ficheiro ao destino final e marcar manifesto como validado;
 6. registar resultado e auditoria; falha não substitui nem elimina backup anterior válido.
 
