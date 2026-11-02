@@ -542,3 +542,8 @@ Foi executado um protótipo SQL mínimo em SQLite 3.46.1 para sequência por dis
 
 
 Os parâmetros candidatos, os vectores PBKDF2, a especificação binária/AAD e a matriz de benchmark estão detalhados em `14-validacao-tecnica-criptografia-backup.md`. Todos os testes listados permanecem planeados, não executados.
+
+
+## Vectores e benchmark criptográfico
+
+Os casos determinísticos PBKDF2-01/02/03 e GCM-01/02, os bytes esperados, critérios de aprovação e protocolo de benchmark estão especificados em `15-vectores-criptograficos-e-protocolo-benchmark.md`. Não copiar nonces/chaves de teste para produção. A execução em API 26+, dispositivos físicos, Android Keystore e interoperabilidade continua pendente; os vectores locais cruzados em Java SE/Python não contam como testes Android.
