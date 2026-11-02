@@ -272,6 +272,38 @@
 - Sem escopo global implícito: estabelecimento_id é obrigatório; armazem_id/sector_id restringem progressivamente o alcance
 - Índices: `(usuario_id, estabelecimento_id)`, `(permissao_id, estabelecimento_id)`, `(armazem_id, sector_id)`
 
+## 3.16 Entidade: `aprovacoes_operacao`
+
+- Finalidade: registar pedido, decisão independente e execução de operações protegidas, com payload congelado.
+- Campos:
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `external_id TEXT NOT NULL UNIQUE`
+  - `tipo_operacao TEXT NOT NULL`
+  - `entidade_tipo TEXT NOT NULL`
+  - `entidade_id TEXT NOT NULL`
+  - `estabelecimento_id TEXT NOT NULL`
+  - `armazem_id TEXT NULL`
+  - `sector_id TEXT NULL`
+  - `solicitante_id TEXT NOT NULL`
+  - `aprovador_id TEXT NULL`
+  - `estado TEXT NOT NULL DEFAULT 'pendente'`
+  - `payload_versao INTEGER NOT NULL`
+  - `payload_sha256 TEXT NOT NULL`
+  - `payload_snapshot_json TEXT NOT NULL`
+  - `motivo TEXT NOT NULL`
+  - `correlation_id TEXT NOT NULL`
+  - `operacao_id TEXT NOT NULL`
+  - `solicitado_em TEXT NOT NULL`
+  - `decidido_em TEXT NULL`
+  - `executado_em TEXT NULL`
+- FKs: `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id)` quando armazem_id não é NULL, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando sector_id não é NULL, `solicitante_id -> auth_users.id`, `aprovador_id -> auth_users.id`.
+- CHECK: `estado IN ('pendente','aprovada','rejeitada','cancelada','executada','expirada')`; `payload_versao > 0`; `length(payload_sha256) = 64`; `sector_id` exige armazem_id; `aprovador_id IS NULL OR aprovador_id <> solicitante_id`.
+- CHECK de estado: pendente exige aprovador_id/decidido_em/executado_em NULL; aprovada/rejeitada exige aprovador_id e decidido_em; executada exige estado de aprovação prévio, aprovador_id, decidido_em e executado_em; cancelada/expirada não podem executar.
+- Regra: o payload snapshot é imutável após pedido. A aprovação só é válida para o hash/versão exactos; qualquer alteração material invalida-a e exige novo pedido. O trigger valida tipo_operacao + entidade_tipo + entidade_id e escopo contra a entidade-alvo.
+- Separação de funções: solicitante e aprovador são utilizadores distintos e activos; autoaprovação é sempre rejeitada. Limiares numéricos não definidos não são inferidos; operações dependentes desses limiares ficam bloqueadas.
+- Execução: a transição aprovada→executada, efeito da operação e auditoria associada são atómicos para operações transaccionais; restauro usa journal de fases.
+- Índices: `(estado, solicitado_em)`, `(solicitante_id, solicitado_em)`, `(aprovador_id, decidido_em)`, `(entidade_tipo, entidade_id)`, `(estabelecimento_id, armazem_id, sector_id)`, `(correlation_id)`, `(operacao_id)`.
+
 ## 3.17 Entidade: `estoque_inicial_sessao`
 
 - Finalidade: sessão de abertura de stock
@@ -522,7 +554,7 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
 - CHECK: `tipo_ajuste IN ('correcao','ajuste_inventario','reclassificacao')`
 - CHECK: `estado IN ('pendente','aprovado','rejeitado','cancelado')`
 - UNIQUE: `(movimento_id)`, `(movimento_linha_id)` e UNIQUE parcial `(divergencia_id)` quando NOT NULL; um movimento, uma linha e uma divergência não podem ser aplicados por dois registos de ajuste.
-- Regra: `usuario_id` identifica quem criou/solicitou o ajuste; ajuste de inventário referencia divergência não-zero; `tipo_ajuste='ajuste_inventario'`; `movimento_id` aponta para movimento `ajuste_pos` se delta > 0 ou `ajuste_neg` se delta < 0, com exactamente uma linha operacional (`movimento_linha_id`) correspondente ao mesmo produto/lote/localização da contagem e quantidade absoluta igual a `ABS(diferenca_escala)`. `aprovado_por` e `aprovado_em` são preenchidos apenas na aprovação; a regra de separação de funções permanece pendente de política de permissões.
+- Regra: `usuario_id` identifica quem criou/solicitou o ajuste; ajuste de inventário referencia divergência não-zero; `tipo_ajuste='ajuste_inventario'`; `movimento_id` aponta para movimento `ajuste_pos` se delta > 0 ou `ajuste_neg` se delta < 0, com exactamente uma linha operacional (`movimento_linha_id`) correspondente ao mesmo produto/lote/localização da contagem e quantidade absoluta igual a `ABS(diferenca_escala)`. `aprovado_por` e `aprovado_em` são preenchidos apenas na aprovação; a aprovação é obrigatória nos casos críticos definidos em PO-05 e exige aprovador distinto do solicitante; o pedido aprovado é vinculado ao payload imutável.
 - Índices: `(movimento_id)`, `(usuario_id)`, `(divergencia_id)`
 
 ## 3.28 Entidade: `revertes_movimento`
