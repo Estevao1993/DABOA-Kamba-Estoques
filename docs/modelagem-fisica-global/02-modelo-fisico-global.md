@@ -38,6 +38,7 @@ Importante: continua a ser documentação técnica e não implementação. Não 
 10. Pendências, decisões e estado consolidado
 11. Reconciliação de branches e baseline Room v4
 12. Modelo físico candidato
+13. Relatório de revisão integrada
 
 ## Âmbito operacional offline — decisão PO-01
 
