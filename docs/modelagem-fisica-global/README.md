@@ -99,3 +99,8 @@ A baseline funcional PO-01 a PO-13 está consolidada. O candidato físico está 
 ## Validação técnica de backup
 
 O documento [`14-validacao-tecnica-criptografia-backup.md`](14-validacao-tecnica-criptografia-backup.md) regista a compatibilidade documentada das APIs Android, o perfil criptográfico candidato, o desenho do envelope/AAD e os benchmarks/testes ainda obrigatórios. A análise documental não equivale a execução de testes nem autoriza implementação; o modelo físico global permanece NÃO APROVADO.
+
+
+## Vectores e benchmark criptográfico
+
+O documento [`15-vectores-criptograficos-e-protocolo-benchmark.md`](15-vectores-criptograficos-e-protocolo-benchmark.md) contém vectores de referência PBKDF2/AES-GCM cruzados em Java SE/Python e o protocolo de benchmark Android. Estes resultados não são testes Android; o modelo físico global continua NÃO APROVADO.
