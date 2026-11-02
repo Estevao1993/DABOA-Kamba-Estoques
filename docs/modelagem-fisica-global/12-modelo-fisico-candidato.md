@@ -24,7 +24,7 @@ Este documento consolida a arquitectura física candidata a partir do dicionári
 11. Permissões são explícitas, por estabelecimento e opcionalmente armazém/sector; fail-closed; negação explícita prevalece; Administrador não recebe poderes críticos implicitamente.
 12. Autoaprovação desactivada; segunda aprovação baseada em risco, com solicitante e aprovador distintos e payload congelado.
 13. Auditoria geral append-only, com actor, acção, resultado, escopo, motivo, correlação e snapshots mínimos (DEC-FIS-AUDIT-01).
-14. Backup manual exportável SAF e cópia local; manifesto versionado, hash, staging e rollback; cifragem/recuperação de chave bloqueiam implementação até especificação própria.
+14. Backup manual exportável SAF com palavra-passe obrigatória independente do PIN, AES-256-GCM e DEK aleatória por backup protegida por KEK derivada via PBKDF2-HMAC-SHA256; manifesto autenticado como AAD e SHA-256 para detecção de corrupção. Cópia local cifrada por chave Android Keystore não exportável. Perda da palavra-passe torna o backup exportado irrecuperável; perda da chave/dispositivo pode tornar a cópia local inacessível. Parâmetros KDF e envelope final exigem benchmark/revisão antes da implementação.
 15. Produtos com histórico não são apagados; custos, margens, valorização financeira, CSV, sincronização multi-dispositivo e recepção parcial de transferências ficam fora da V1.0.
 
 ## 12.3 Domínios e entidades
