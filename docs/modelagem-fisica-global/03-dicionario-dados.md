@@ -884,10 +884,10 @@ As tabelas novas usam UUID TEXT nas suas PKs e nas FKs correspondentes. A migra�
 - FKs: `transferencia_id -> transferencias_estoque.id`, `reportado_por -> auth_users.id`, `resolvido_por -> auth_users.id`.
 - CHECK: `tipo_divergencia IN ('falta','sobra','lote_inesperado','lote_em_falta','avaria','documental','outro')`; `estado IN ('aberta','resolvida','cancelada')`.
 - CHECK: estado aberta exige resolução/resolvido_por/resolvido_em NULL; estado resolvida exige resolução_tipo, resolução, resolvido_por e resolvido_em.
-- CHECK: `resolucao_tipo IN ('recontagem_integral','devolucao_integral')` quando não NULL.
+- CHECK: `resolucao_tipo IN ('recontagem_integral','correcao_documental','devolucao_integral')` quando não NULL.
 - Índice único parcial: no máximo uma divergência aberta por transferência; índices por `(transferencia_id, reportado_em)` e `(estado)`.
 - Regra: a divergência é aberta apenas depois da expedição e antes da recepção. Não confirma movimentos nem altera saldo. A transferência fica `em_divergencia`; toda a quantidade expedida permanece na localização transitória. Uma nova divergência não pode ser aberta enquanto existir outra aberta para a mesma transferência.
-- Resolução V1.0: `recontagem_integral` só fecha se todas as quantidades observadas por produto/lote coincidirem exactamente com as expedidas; depois permite recepção integral normal. `devolucao_integral` só fecha quando toda a mercadoria regressa à origem e a reversão da perna de saída é confirmada. Falta/sobra não explicada mantém a divergência aberta; não há baixa, recepção parcial ou ajuste automático.
+- Resolução V1.0: `recontagem_integral` só fecha se todas as quantidades observadas por produto/lote coincidirem exactamente com as expedidas e não existir avaria; `correcao_documental` só fecha quando a contagem física integral coincide e a documentação foi corrigida com evidência auditável. Ambas permitem depois a recepção integral normal. `devolucao_integral` só fecha quando toda a mercadoria regressa à origem e a reversão da perna de saída é confirmada. Falta/sobra/avaria não explicada mantém a divergência aberta; não há baixa, recepção parcial ou ajuste automático.
 
 ## 3.41 Entidade: `transferencia_divergencia_itens` — DEC-FIS-TRANSIT-04
 
