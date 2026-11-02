@@ -44,7 +44,7 @@ O plano 4→5→6→7 é candidato. Os números finais, schemas exportados e mig
 
 ## 13.5 Pendências que continuam a bloquear implementação
 
-1. **Transferências:** detalhar a máquina de estados executável para divergência, rejeição e devolução após expedição; preservar custódia no armazém/localização de trânsito e impedir efeitos parciais.
+1. **Transferências:** a máquina de estados documental foi detalhada nos documentos 03–09; falta implementar e testar divergência, recontagem, devolução e reversão atómica, preservando a custódia no trânsito.
 2. **Backup/restauro:** fechar cifragem, autenticação do manifesto, gestão e recuperação de chaves e formato final antes de implementar a funcionalidade.
 3. **Parâmetros de risco:** definir valores/limites operacionais para automações de segunda aprovação e alertas. Até configuração, automações dependentes ficam desactivadas.
 4. **Reconciliação Git:** comparar e resolver diferenças funcionais/documentais remanescentes entre categorias e produtos; avaliar a branch de sectores como histórico. Nenhuma integração automática.
