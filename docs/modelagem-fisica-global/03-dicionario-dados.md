@@ -272,38 +272,6 @@
 - Sem escopo global implícito: estabelecimento_id é obrigatório; armazem_id/sector_id restringem progressivamente o alcance
 - Índices: `(usuario_id, estabelecimento_id)`, `(permissao_id, estabelecimento_id)`, `(armazem_id, sector_id)`
 
-## 3.16 Entidade: `aprovacoes_operacao`
-
-- Finalidade: registar pedido, decisão independente e execução de operações protegidas, com payload congelado.
-- Campos:
-  - `id TEXT NOT NULL PRIMARY KEY`
-  - `external_id TEXT NOT NULL UNIQUE`
-  - `tipo_operacao TEXT NOT NULL`
-  - `entidade_tipo TEXT NOT NULL`
-  - `entidade_id TEXT NOT NULL`
-  - `estabelecimento_id TEXT NOT NULL`
-  - `armazem_id TEXT NULL`
-  - `sector_id TEXT NULL`
-  - `solicitante_id TEXT NOT NULL`
-  - `aprovador_id TEXT NULL`
-  - `estado TEXT NOT NULL DEFAULT 'pendente'`
-  - `payload_versao INTEGER NOT NULL`
-  - `payload_sha256 TEXT NOT NULL`
-  - `payload_snapshot_json TEXT NOT NULL`
-  - `motivo TEXT NOT NULL`
-  - `correlation_id TEXT NOT NULL`
-  - `operacao_id TEXT NOT NULL`
-  - `solicitado_em TEXT NOT NULL`
-  - `decidido_em TEXT NULL`
-  - `executado_em TEXT NULL`
-- FKs: `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id)` quando armazem_id não é NULL, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando sector_id não é NULL, `solicitante_id -> auth_users.id`, `aprovador_id -> auth_users.id`.
-- CHECK: `estado IN ('pendente','aprovada','rejeitada','cancelada','executada','expirada')`; `payload_versao > 0`; `length(payload_sha256) = 64`; `sector_id` exige armazem_id; `aprovador_id IS NULL OR aprovador_id <> solicitante_id`.
-- CHECK de estado: pendente exige aprovador_id/decidido_em/executado_em NULL; aprovada/rejeitada exige aprovador_id e decidido_em; executada exige estado de aprovação prévio, aprovador_id, decidido_em e executado_em; cancelada/expirada não podem executar.
-- Regra: o payload snapshot é imutável após pedido. A aprovação só é válida para o hash/versão exactos; qualquer alteração material invalida-a e exige novo pedido. O trigger valida tipo_operacao + entidade_tipo + entidade_id e escopo contra a entidade-alvo.
-- Separação de funções: solicitante e aprovador são utilizadores distintos e activos; autoaprovação é sempre rejeitada. Limiares numéricos não definidos não são inferidos; operações dependentes desses limiares ficam bloqueadas.
-- Execução: a transição aprovada→executada, efeito da operação e auditoria associada são atómicos para operações transaccionais; restauro usa journal de fases.
-- Índices: `(estado, solicitado_em)`, `(solicitante_id, solicitado_em)`, `(aprovador_id, decidido_em)`, `(entidade_tipo, entidade_id)`, `(estabelecimento_id, armazem_id, sector_id)`, `(correlation_id)`, `(operacao_id)`.
-
 ## 3.17 Entidade: `estoque_inicial_sessao`
 
 - Finalidade: sessão de abertura de stock
@@ -833,18 +801,41 @@ Em estoque_inicial_item, localizacao_id é NOT NULL para todas as linhas contabi
 A confirmação deve criar uma correspondência 1:1 entre cada item positivo e uma linha de movimento saldo_inicial, com FKs/UNIQUE e triggers que provem a pertença à sessão/cabeçalho, produto, lote, localização e igualdade exacta da quantidade. A sessão, itens, movimento, linhas, vínculos e auditoria são confirmados na mesma transacção. Esta regra de abertura não altera a entidade inventario_contagem nem o fluxo de contagem regular.
 
 
-## 3.38 Entidade: aprovacoes_operacao
+## 3.38 Entidade: `aprovacoes_operacao`
 
-- Finalidade: pedido e decisão auditável de segunda aprovação para operações protegidas, sem produzir efeitos de stock enquanto estiver pendente.
-- Campos candidatos: id TEXT NOT NULL PRIMARY KEY; tipo_operacao TEXT NOT NULL; entidade_tipo TEXT NOT NULL; entidade_id TEXT NOT NULL; payload_json TEXT NOT NULL; payload_sha256 TEXT NOT NULL; payload_versao INTEGER NOT NULL; solicitante_id TEXT NOT NULL; aprovador_id TEXT NULL; estabelecimento_id TEXT NOT NULL; armazem_id TEXT NULL; sector_id TEXT NULL; motivo TEXT NOT NULL; estado TEXT NOT NULL DEFAULT 'pendente'; solicitado_em TEXT NOT NULL; decidido_em TEXT NULL; executado_em TEXT NULL; resultado TEXT NULL.
-- FKs: solicitante_id/aprovador_id -> auth_users.id; estabelecimento_id -> estabelecimentos.id; (estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id) quando armazem_id não é NULL; (armazem_id, sector_id) -> sectores(armazem_id, id) quando sector_id não é NULL.
-- CHECK: estado IN ('pendente','aprovada','rejeitada','cancelada','invalidada','executada'); aprovador_id IS NULL OR aprovador_id <> solicitante_id; sector_id IS NULL OR armazem_id IS NOT NULL; payload_versao > 0.
-- UNIQUE/índices: (tipo_operacao, entidade_tipo, entidade_id, payload_sha256); (estado, solicitado_em); (solicitante_id, estado); (aprovador_id, estado).
-- Integridade polimórfica: entidade_tipo + entidade_id é validado por trigger contra a tabela-alvo permitida para cada tipo_operacao; não aceitar tipo/tabela fora da lista V1.0.
-- Imutabilidade: tipo, referência, payload, hash, versão, solicitante, escopo, motivo e solicitado_em são imutáveis após criação. Só a decisão e execução podem avançar por transições controladas e auditadas; qualquer alteração material do payload cria novo pedido/hash e invalida o anterior.
-- Atomicidade: para operações transaccionais de stock/permissões, aprovação, revalidação do hash/escopo/permissões, execução e auditoria ocorrem na mesma transacção. Restauro de backup usa staging, journal de recuperação e eventos auditáveis antes/depois da troca controlada; não se presume uma transacção SQLite única através da substituição da base. Pedido pendente/rejeitado/cancelado/invalidado não altera stock nem permissões.
-
-
+- Finalidade: pedido, decisão independente e execução auditável de operações protegidas, sem efeitos enquanto pendente.
+- Campos:
+  - `id TEXT NOT NULL PRIMARY KEY`
+  - `external_id TEXT NOT NULL UNIQUE`
+  - `tipo_operacao TEXT NOT NULL`
+  - `entidade_tipo TEXT NOT NULL`
+  - `entidade_id TEXT NOT NULL`
+  - `payload_json TEXT NOT NULL`
+  - `payload_sha256 TEXT NOT NULL`
+  - `payload_versao INTEGER NOT NULL`
+  - `solicitante_id TEXT NOT NULL`
+  - `aprovador_id TEXT NULL`
+  - `estabelecimento_id TEXT NOT NULL`
+  - `armazem_id TEXT NULL`
+  - `sector_id TEXT NULL`
+  - `motivo TEXT NOT NULL`
+  - `estado TEXT NOT NULL DEFAULT 'pendente'`
+  - `correlation_id TEXT NOT NULL`
+  - `operacao_id TEXT NOT NULL`
+  - `solicitado_em TEXT NOT NULL`
+  - `decidido_em TEXT NULL`
+  - `executado_em TEXT NULL`
+  - `resultado TEXT NULL`
+- FKs: `solicitante_id -> auth_users.id`, `aprovador_id -> auth_users.id`, `estabelecimento_id -> estabelecimentos.id`, `(estabelecimento_id, armazem_id) -> armazens(estabelecimento_id, id)` quando armazem_id não é NULL, `(armazem_id, sector_id) -> sectores(armazem_id, id)` quando sector_id não é NULL.
+- CHECK: `estado IN ('pendente','aprovada','rejeitada','cancelada','invalidada','executada')`; `aprovador_id IS NULL OR aprovador_id <> solicitante_id`; `sector_id IS NULL OR armazem_id IS NOT NULL`; `payload_versao > 0`; `length(payload_sha256) = 64`.
+- CHECK de estado: pendente exige aprovador_id/decidido_em/executado_em NULL; aprovada/rejeitada exige aprovador_id e decidido_em; executada exige aprovador_id, decidido_em e executado_em; cancelada/invalidada não podem executar.
+- UNIQUE: `external_id`; unicidade lógica do pedido por `(tipo_operacao, entidade_tipo, entidade_id, payload_sha256)`.
+- Índices: `(estado, solicitado_em)`, `(solicitante_id, estado)`, `(aprovador_id, estado)`, `(entidade_tipo, entidade_id)`, `(estabelecimento_id, armazem_id, sector_id)`, `(correlation_id)`, `(operacao_id)`.
+- Integridade polimórfica: `entidade_tipo + entidade_id` é validado por trigger contra a tabela-alvo permitida para cada `tipo_operacao`; tipos/tabelas fora da lista V1.0 são rejeitados.
+- Imutabilidade: tipo, referência, payload, hash, versão, solicitante, escopo, motivo, correlation_id, operacao_id e solicitado_em são imutáveis após criação. Só decisão e execução avançam por transições controladas e auditadas; qualquer alteração material do payload invalida o pedido e exige novo hash/pedido.
+- Separação de funções: solicitante e aprovador são utilizadores distintos e activos; autoaprovação é sempre rejeitada. Limiares numéricos não definidos não são inferidos; operações que dependem deles ficam bloqueadas.
+- Atomicidade: para operações transaccionais de stock/permissões, aprovação, revalidação do hash/escopo/permissões, execução e auditoria ocorrem na mesma transacção. Restauro usa staging, journal e eventos auditáveis antes/depois da troca controlada.
+ 
 Nota de modelagem: o estado e o motivo da aprovação não substituem o evento de auditoria. aprovacoes_operacao conserva pedido, hash e decisão; auditoria_eventos conserva a trilha append-only da solicitação, aprovação/rejeição e execução.
 
 
