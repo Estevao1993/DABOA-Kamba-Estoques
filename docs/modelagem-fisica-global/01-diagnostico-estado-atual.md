@@ -131,3 +131,8 @@ A branch feat/fase-02-setores@4757fa0 permanece em Room v3 e não contém o cat�
 O schema v4 exportado contém seis tabelas de autenticação e catálogo (auth_users, auth_audit_events, auth_security_state, stock_categories, stock_sectors, stock_products). Não contém ainda o modelo físico global de estabelecimentos/armazéns/localizações, lotes, movimentos, transferências, inventário, permissões com escopo ou backup/restauro. Categorias não têm estabelecimento_id, sectores não têm armazem_id e produtos usam base_unit TEXT com category_id FK simples. A evolução global terá de partir de v4 com migração compatível, preservando dados e bloqueando qualquer mapeamento legado ambíguo.
 
 O relatório detalhado e os SHAs/blob hashes estão em 11-reconciliacao-branches-e-room-v4.md. O esquema físico global continua NÃO APROVADO; não foram alterados ficheiros Kotlin, executados testes nesta branch documental, nem efectuado merge/release.
+
+
+## 1.6 Prevalência das decisões consolidadas — 2026-11-02
+
+As secções 1.2–1.4 são um retrato histórico da main no SHA indicado e não devem ser usadas como lista actual de decisões pendentes. A baseline funcional PO-01 a PO-13 está fechada nos documentos de decisão e na secção 10.8 de 10-pendencias-decisoes-pendentes.md. O estado Room v4 mais recente conhecido é o descrito na secção 1.5 e no documento 11. O modelo físico candidato está no documento 12 e o resultado da revisão integrada no documento 13. O modelo continua NÃO APROVADO; a presença do candidato não autoriza implementação global nem merge.
