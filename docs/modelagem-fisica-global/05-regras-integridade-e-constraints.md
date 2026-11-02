@@ -203,7 +203,7 @@ A base deve garantir que qualquer operação de negócio seja consistente, audit
 - O cabeçalho/manifesto canónico e os metadados críticos são autenticados como AAD; qualquer alteração deve fazer falhar a verificação GCM antes de disponibilizar dados ou iniciar restauro.
 - Cópia local e cópia pré-restauro usam chave não exportável Android Keystore, sem depender da palavra-passe portátil. Não exportar nem registar essa chave.
 - SHA-256 continua a detectar corrupção dos bytes finais, mas não substitui a autenticação GCM. Nunca guardar palavra-passe, KEK ou DEK em claro em logs, base de metadados ou telemetria.
-- Parâmetros KDF, política mínima de palavra-passe e envelope final exigem benchmark/revisão criptográfica antes da implementação. Perda da palavra-passe exportada ou da chave Keystore correspondente pode tornar a cópia irrecuperável.
+- Perfil candidato e gate técnico seguem `14-validacao-tecnica-criptografia-backup.md`: PBKDF2-HMAC-SHA256 baseline 600 000 iterações (não congelada), salt 16 bytes; AES-GCM nonce 12 bytes/tag 16 bytes; cabeçalho binário canónico versionado e AAD com separação de domínio. Exigir validação de limites, codificação Unicode, streaming, compatibilidade API 26+, benchmark e vectores antes de implementar. Perda da palavra-passe exportada ou da chave Keystore correspondente pode tornar a cópia irrecuperável.
 - Nunca apagar automaticamente a única cópia conhecida nem eliminar a cópia pré-restauração antes de validação pós-restauro e período de segurança definido.
 
 ## 5.6A Integridade da auditoria
