@@ -83,7 +83,7 @@ Os achados AUD-GLOBAL-AUTH-07, AUTH-SCOPE-08 e SOD-10 foram superados pelos fech
 7. Decidir excepções à precisão máxima de 3 casas decimais, se existirem.
 8. Definir a representação de stock em trânsito e a política de cancelamento depois da expedição.
 9. Resolver a localização obrigatória/stock não alocado e a regra para itens de abertura com quantidade zero.
-10. Definir destino externo, retenção, encriptação, autenticação do manifesto e recuperação de chaves para backup.
+10. Definir parâmetros numéricos PBKDF2, política mínima de palavra-passe, envelope/AAD e biblioteca criptográfica por benchmark/revisão antes da implementação.
 11. Completar o manifesto físico de backup (versão, tamanho, corte, origem/destino, resultado e relação pré-restauro).
 12. Fixar versão final do schema Room, schemas exportados, entidades/DAOs e cadeia de migrações após aprovação do modelo.
 13. Definir reconciliação segura de histórico legado quando a ordem temporal não puder ser comprovada.
@@ -155,7 +155,7 @@ As recomendações desta secção foram incorporadas, limitadas ou bloqueadas pe
 - Exigir confirmação reforçada, permissão específica e registo auditável para restauração.
 - Definir política de destino externo: cópia no mesmo telefone não protege contra perda, roubo ou avaria do dispositivo.
 - Definir retenção, rotação, quantidade mínima de cópias e comportamento quando o armazenamento está cheio.
-- Definir encriptação em repouso, gestão/recuperação de chaves e autenticação do manifesto; SHA-256 isolado não prova autenticidade.
+- Política criptográfica aprovada em DEC-FIS-BACKUP-01: AES-256-GCM, PBKDF2-HMAC-SHA256 para exportação SAF e Android Keystore para cópia local. Permanecem parâmetros KDF, política de palavra-passe, envelope/AAD e API/biblioteca por validar.
 - Definir tratamento de eventos offline e operações locais criadas depois do backup que será restaurado, para evitar perda silenciosa ou replay duplicado.
 - Definir compatibilidade entre versões da aplicação/schema, restauração após downgrade e migrações futuras.
 - Definir recuperação se o processo terminar entre troca de ficheiros, abertura da base e confirmação final.
@@ -376,12 +376,12 @@ As listas de pendências e estados de auditoria anteriores neste documento são 
 | PO-06 — lotes/validade/FEFO | FECHADA | docs/decisoes-operacionais-fecho-e-m.md: lote conforme configuração, validade inclusiva, FEFO sugestivo e sem override genérico de vencido na V1.0. |
 | PO-07 — custos/valorização | FECHADA | Excluídos da V1.0; sem custos, margens ou valorização financeira. |
 | PO-08 — precisão | FECHADA | Máximo de três casas decimais, INTEGER escalado por 1000 e rejeição sem arredondamento silencioso. |
-| PO-09 — backup/restauro | FECHADA como contrato parcial de segurança | Backup manual exportável SAF e cópia local; staging, hash e validações. Cifragem/recuperação de chave e formato final bloqueiam implementação. |
+| PO-09 — backup/restauro | FECHADA quanto à política funcional e criptográfica | Exportação SAF com palavra-passe independente do PIN, AES-256-GCM e DEK por backup protegida por PBKDF2-HMAC-SHA256; cópia local via Android Keystore; perda da palavra-passe torna backup exportado irrecuperável. Parâmetros e envelope exigem validação técnica antes da implementação. |
 | PO-10 — retenção | FECHADA como regra mínima | Nunca apagar automaticamente a última cópia válida; retenção/rotação detalhada permanece limitada ao que está definido no fecho E–M. |
 | PO-11 — produtos/histórico | FECHADA | Produtos com histórico não são apagados fisicamente; desactivação preserva histórico e snapshots. |
 | PO-12 — cancelamentos/transições | FECHADA | Cancelar antes dos efeitos confirmados; depois, usar recepção/rejeição/reversão compensatória conforme etapa, sempre auditável. |
 | PO-13 — legado/migrações | FECHADA | Órfãos, duplicados ou ordem temporal ambígua bloqueiam migração; nunca corrigir ou descartar silenciosamente. |
 
-**Pendências técnicas reais remanescentes (não reabrir PO-01 a PO-13):** (1) implementar e testar a máquina de estados de divergência, recontagem, devolução e rejeição detalhada em DEC-FIS-TRANSIT-04 e nos documentos 03–09, mantendo o balde físico já decidido; (2) fechar cifragem, gestão/recuperação de chave e formato final do backup antes de implementar backup/restauro; (3) definir valores/limites operacionais para automações de segunda aprovação e alertas, mantendo-as desactivadas até configuração; (4) rever o candidato documental 12 contra os documentos 01–11 e fechar as lacunas remanescentes antes de o submeter à aprovação formal; o candidato já foi produzido, mas ainda não está aprovado nem é SQL/Room executável; (5) mapear cada requisito para teste executável e executar testes instrumentados na implementação; (6) reconciliar as branches de código antes de qualquer integração.
+**Pendências técnicas reais remanescentes (não reabrir PO-01 a PO-13):** (1) implementar e testar a máquina de estados de divergência, recontagem, devolução e rejeição detalhada em DEC-FIS-TRANSIT-04 e nos documentos 03–09, mantendo o balde físico já decidido; (2) validar parâmetros KDF, política de palavra-passe, envelope/AAD e biblioteca/API criptográfica por benchmark e revisão antes de implementar backup/restauro; (3) definir valores/limites operacionais para automações de segunda aprovação e alertas, mantendo-as desactivadas até configuração; (4) rever o candidato documental 12 contra os documentos 01–11 e fechar as lacunas remanescentes antes de o submeter à aprovação formal; o candidato já foi produzido, mas ainda não está aprovado nem é SQL/Room executável; (5) mapear cada requisito para teste executável e executar testes instrumentados na implementação; (6) reconciliar as branches de código antes de qualquer integração.
 
 A proposta física global continua **NÃO APROVADA** até revisão integrada e aprovação formal própria. Os fechos acima não declaram implementação, testes, build ou homologação.
