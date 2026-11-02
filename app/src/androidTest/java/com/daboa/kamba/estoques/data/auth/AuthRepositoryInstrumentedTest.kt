@@ -122,10 +122,14 @@ class AuthRepositoryInstrumentedTest {
 
     @Test
     fun persistenceFailureNeverLeavesSessionAuthenticated() = runBlocking {
+        repository.createInitialAdmin("Administrador", login, password, password)
         AuthSession.establish(
             com.daboa.kamba.estoques.domain.auth.AuthUserSummary("old", "Old", "old")
         )
-        database.close()
+        database.openHelper.writableDatabase.execSQL(
+            "CREATE TRIGGER fail_auth_security_state_insert BEFORE INSERT ON auth_security_state BEGIN SELECT RAISE(ABORT, 'simulated persistence failure'); END"
+        )
+
         val result = repository.login(login, password)
         assertTrue(result is AuthResult.Failure)
         assertNull(AuthSession.user.value)
