@@ -209,3 +209,8 @@ Esta decisão detalha PO-02 e PO-12 sem activar recepção parcial nem introduzi
 9. O benchmark deve medir derivação PBKDF2 e operações completas de backup/restauro em dispositivos físicos da classe de menor desempenho suportada e em API 26+, com mediana, p95, memória, temperatura e ficheiros de tamanhos diferentes. A baseline OWASP de 600 000 iterações é referência inicial, não substitui benchmark Android.
 10. O relatório integral, fontes, envelope, riscos e matriz de testes constam em `docs/modelagem-fisica-global/14-validacao-tecnica-criptografia-backup.md`.
 11. Estado: investigação documental inicial concluída; benchmarks, vectores de interoperabilidade, testes instrumentados e revisão criptográfica final não executados. Nenhuma implementação Kotlin/Room fica autorizada por esta decisão. O esquema físico global permanece NÃO APROVADO.
+
+
+## S. Prova determinística criptográfica — estado documental
+
+Em 2026-11-02 foram adicionados os documentos `14-validacao-tecnica-criptografia-backup.md` e `15-vectores-criptograficos-e-protocolo-benchmark.md`. Os vectores PBKDF2-HMAC-SHA256 (1, 2 e 600 000 iterações) foram cruzados entre Java JCA/OpenJDK, Python e OpenSSL 3.5.5. Os vectores AES-256-GCM foram cruzados entre Java JCA/OpenJDK e Python/cryptography. Esta validação foi executada em ambiente de desenvolvimento não Android; não prova compatibilidade Android API 26+, Keystore, hardware, nem interoperabilidade de dispositivos. Os benchmarks e testes Android continuam pendentes e são gate pré-implementação. A baseline de 600 000 iterações continua candidata, não congelada. Nenhuma implementação Kotlin/Room fica autorizada por este registo; o modelo físico global permanece NÃO APROVADO.
