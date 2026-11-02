@@ -63,12 +63,12 @@ Cada estabelecimento tem um armazém lógico de trânsito do sistema. Cada trans
 
 Permissões exigem actor activo, capacidade explícita e escopo compatível; qualquer negação aplicável prevalece. A segunda aprovação usa aprovacoes_operacao com hash/versionamento do payload e actor diferente. A auditoria geral é append-only e a operação transaccional só confirma se o evento de auditoria for gravado na mesma transacção. Restauro usa staging/journal/cópia prévia/rollback, não uma suposta transacção SQLite única.
 
-Backup manual exportável SAF e cópia local são requisitos definidos, mas o formato final, cifragem e recuperação de chave continuam bloqueados. Não implementar backup/restauro antes de fechar esses elementos de segurança.
+Backup manual exportável SAF e cópia local seguem DEC-FIS-BACKUP-01. A investigação inicial de APIs, envelope e parâmetros candidatos está em `14-validacao-tecnica-criptografia-backup.md`; benchmark, vectores, política de palavra-passe, tamanho/streaming e testes físicos continuam bloqueados. Não implementar backup/restauro antes de fechar esses gates.
 
 ## 12.7 Gates e pendências técnicas remanescentes
 
 - Implementar e testar a máquina de estados de divergência, recontagem integral, devolução e reversão especificada nos documentos 03–09; recepção parcial continua desactivada.
-- Validar por revisão criptográfica e benchmark Android os parâmetros PBKDF2, política de palavra-passe, envelope/AAD, API/biblioteca e testes de recuperação; a política funcional foi aprovada em DEC-FIS-BACKUP-01.
+- Concluir o gate técnico descrito em `14-validacao-tecnica-criptografia-backup.md`: benchmark PBKDF2 em hardware suportado, codificação Unicode da palavra-passe, formato binário/AAD e vectores, limites/streaming, compatibilidade Keystore e testes instrumentados; DEC-FIS-BACKUP-01 mantém-se aprovada.
 - Definir limites numéricos para automações de segunda aprovação e alertas; até lá, automações dependentes permanecem desactivadas.
 - Produzir SQL/Room entities/DAOs/triggers/índices e cadeia real de migrações a partir do modelo aprovado.
 - Executar MigrationTestHelper e testes instrumentados de integridade, concorrência, transferência/trânsito, inventário, permissões, auditoria, backup/restauro e preservação de dados v4.
