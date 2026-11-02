@@ -444,7 +444,7 @@ Em usuario_permissoes, perfil_id NULL representa atribuição directa da permiss
 - backup_pre_restauro_id referencia cópia válida da base activa antes da troca; não pode apontar para o próprio registo.
 - A última cópia válida não pode ser apagada automaticamente; retenção antiga só por acção explícita após nova cópia validada.
 - Restauro valida staging, hash, tamanho, formato, versão, integrity_check e foreign_key_check antes da troca; falha deve recuperar a cópia pré-restauro.
-- Cifragem e recuperação de chave permanecem bloqueadas até especificação de segurança; não implementar formato final antes desse gate.
+- Política criptográfica aprovada em DEC-FIS-BACKUP-01: AES-256-GCM; PBKDF2-HMAC-SHA256 para proteger DEK aleatória nos backups SAF; Android Keystore para cópia local. Parâmetros numéricos, biblioteca/API, serialização canónica/AAD e testes continuam gate pré-implementação.
 
 
 ## 5.23 Ciclo de vida de aprovacoes_operacao
