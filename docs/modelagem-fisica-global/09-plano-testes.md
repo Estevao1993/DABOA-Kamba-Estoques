@@ -514,7 +514,9 @@ Foi executado um protótipo SQL mínimo em SQLite 3.46.1 para sequência por dis
 - divergência aberta impede recepção, cancelamento e nova expedição;
 - segunda divergência aberta para a mesma transferência → rejeitada pelo índice único parcial;
 - itens da divergência não cobrem todos os lotes expedidos ou quantidade enviada não coincide com livro → rejeitado;
-- recontagem integral com quantidades exactas por lote → resolve divergência e permite recepção integral;
+- recontagem integral com quantidades exactas por lote e sem avaria → resolve divergência e permite recepção integral;
+- divergência documental com contagem física exacta e evidência de correcção → permite resolução documental e recepção integral;
+- avaria sem devolução integral → não pode ser resolvida apenas por recontagem;
 - recontagem ainda divergente → mantém estado aberto, sem movimento nem alteração de saldo;
 - devolução solicitada → estado devolucao_pendente, saldo permanece em trânsito;
 - devolução incompleta → rejeitada, sem fechar transferência;
