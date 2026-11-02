@@ -424,3 +424,14 @@ Em usuario_permissoes, perfil_id NULL representa atribuição directa da permiss
 - A última cópia válida não pode ser apagada automaticamente; retenção antiga só por acção explícita após nova cópia validada.
 - Restauro valida staging, hash, tamanho, formato, versão, integrity_check e foreign_key_check antes da troca; falha deve recuperar a cópia pré-restauro.
 - Cifragem e recuperação de chave permanecem bloqueadas até especificação de segurança; não implementar formato final antes desse gate.
+
+
+## 5.23 Ciclo de vida de aprovacoes_operacao
+
+- Pedido nasce pendente, com payload/hash/versão congelados e solicitante autenticado.
+- A decisão exige actor aprovador activo, com permissão e escopo compatíveis, diferente do solicitante.
+- Alteração material da operação invalida o pedido anterior; não actualizar o payload aprovado.
+- Só estado aprovada pode avançar para executada, após revalidar hash, actor, permissões, escopo e condições operacionais dentro da transacção.
+- Rejeitada, cancelada ou invalidada nunca executa. Pedido pendente não produz efeito.
+- Operações transaccionais gravam efeito, estado executada e auditoria atomicamente; backup/restauro mantém journal próprio de fases.
+- Limiares numéricos não definidos ficam desactivados; não criar defaults de risco sem decisão explícita.
