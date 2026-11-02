@@ -152,6 +152,7 @@ class BackupCryptoPlatformTest {
                     .build()
             )
             val generated = generator.generateKey()
+            keyStore.load(null)
             assertNull("Android Keystore key material must not be exportable", generated.encoded)
 
             val stored = keyStore.getKey(alias, null) as SecretKey
