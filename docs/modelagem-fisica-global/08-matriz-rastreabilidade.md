@@ -134,3 +134,8 @@ As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02 e DEC-FIS-SCOPE-03 estão 
 | Requisito | Decisão | Entidade | Campo / Constraint | Transacção | Teste |
 |---|---|---|---|---|---|
 | backup/restauro verificável | PO-09/PO-10: SAF + cópia local, manifesto versionado, hash, staging e cópia pré-restauro; cifragem bloqueada | backup_metadados + auditoria_eventos | formato_versao, schema_versao, app_versao, instalacao_id, tamanho_bytes, corte, SHA-256, backup_pre_restauro_id, estado | criar snapshot consistente; validar; staging; swap; rollback | WAL activo; hash/tamanho/versão inválidos; integrity_check/FK falham; swap falha; recuperar cópia anterior; não apagar última cópia válida |
+
+
+| Requisito | Decisão | Entidade | Campo / Constraint | Transacção | Teste |
+|---|---|---|---|---|---|
+| segunda aprovação independente | PO-05: solicitante ≠ aprovador; payload congelado e hash/versionado; sem autoaprovação | aprovacoes_operacao + auditoria_eventos | solicitante_id, aprovador_id, payload_sha256, payload_versao, estado, correlation_id, operacao_id | revalidar aprovação e executar efeito/auditoria atomicamente | autoaprovação, actor inactivo, hash alterado, estado inválido, entidade fora da allowlist, falha audit → rollback |
