@@ -603,9 +603,11 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `kdf_algoritmo TEXT NULL`
   - `kdf_iteracoes INTEGER NULL`
   - `kdf_salt BLOB NULL`
-  - `gcm_nonce BLOB NOT NULL`
-  - `dek_wrapped BLOB NULL`
-  - `protecao_chave TEXT NOT NULL` — `passphrase_kdf` para exportação SAF; `android_keystore` para cópia local
+  - `gcm_nonce BLOB NOT NULL` — nonce exclusivo da cifragem do conteúdo
+  - `dek_nonce BLOB NOT NULL` — nonce exclusivo do envelope da DEK
+  - `dek_wrapped BLOB NOT NULL` — DEK cifrada/protegida, nunca em claro
+  - `protecao_chave TEXT NOT NULL` — `passphrase_kdf` para SAF; `android_keystore` para cópia local/pré-restauro
+  - `keystore_alias TEXT NULL` — referência local não secreta à chave Android Keystore
   - `estado TEXT NOT NULL DEFAULT 'criado'`
   - `criado_por TEXT NULL`
   - `criado_em TEXT NOT NULL`
@@ -615,18 +617,16 @@ Observação: os dados de produto, lote, localização e quantidade de stock fic
   - `resultado_json TEXT NULL`
 - FKs: `criado_por -> auth_users.id`, `backup_pre_restauro_id -> backup_metadados.id`.
 - CHECK: `tipo_backup IN ('manual_exportado','copia_local','pre_restauro')`; `destino_tipo IN ('saf','local')`; `formato_versao > 0`; `schema_versao > 0`; `tamanho_bytes > 0`; `sha256_algoritmo = 'SHA-256'`; `length(sha256) = 64`; `cifra_algoritmo = 'AES-256-GCM'`; `protecao_chave IN ('passphrase_kdf','android_keystore')`; `estado IN ('criado','validado','falhou','restaurado')`.
-- CHECK condicional: `protecao_chave='passphrase_kdf'` exige `tipo_backup='manual_exportado'`, `kdf_algoritmo='PBKDF2-HMAC-SHA256'`, `kdf_iteracoes>0`, `kdf_salt` não vazio e `dek_wrapped` não vazio; `protecao_chave='android_keystore'` exige `tipo_backup IN ('copia_local','pre_restauro')` e campos KDF/`dek_wrapped` nulos (a referência não secreta da chave Keystore fica em armazenamento seguro local, não no ficheiro exportado).
-- CHECK de estado: validado exige verificado_em NOT NULL; restaurado exige restaurado_em NOT NULL; pre_restauro não pode apontar para si próprio.
-- CHECK condicional: `passphrase_kdf` exige `tipo_backup='manual_exportado'`, `kdf_algoritmo='PBKDF2-HMAC-SHA256'`, `kdf_iteracoes>0`, salt não vazio e `keystore_alias IS NULL`; `android_keystore` exige `tipo_backup IN ('copia_local','pre_restauro')`, campos KDF nulos e `keystore_alias` não vazio. `dek_wrapped` e `dek_nonce` são obrigatórios em ambas as modalidades.
+- CHECK condicional: `passphrase_kdf` exige `tipo_backup='manual_exportado'`, `kdf_algoritmo='PBKDF2-HMAC-SHA256'`, `kdf_iteracoes>0`, `kdf_salt` não vazio, `dek_wrapped` e `dek_nonce` não vazios e `keystore_alias IS NULL`; `android_keystore` exige `tipo_backup IN ('copia_local','pre_restauro')`, campos KDF nulos, `keystore_alias` não vazio e `dek_wrapped`/`dek_nonce` não vazios.
+- CHECK de estado: validado exige `verificado_em NOT NULL`; restaurado exige `restaurado_em NOT NULL`; `pre_restauro` não pode apontar para si próprio.
 - Índices: `(criado_por)`, `(estado)`, `(tipo_backup, criado_em)`, `(instalacao_id, schema_versao)`.
 - Integridade: SHA-256 calculado sobre os bytes exactos do ficheiro final, depois de concluída a escrita; nunca sobre caminho, nome ou conteúdo ainda em escrita. Snapshot deve incluir transacções confirmadas em WAL.
+- Criptografia: conteúdo cifrado por AES-256-GCM. DEK aleatória por backup; para SAF, DEK protegida por KEK derivada da palavra-passe com PBKDF2-HMAC-SHA256 e salt aleatório; para cópia local/pré-restauro, DEK protegida por chave não exportável Android Keystore. `dek_nonce` e `gcm_nonce` são nonces distintos, únicos para as respectivas operações/chaves.
+- Cabeçalho/manifesto canónico e metadados críticos são autenticados como AAD. SHA-256 dos bytes finais detecta corrupção; autenticidade criptográfica é verificada pelo GCM. Não guardar palavra-passe, KEK ou DEK em claro.
+- Parâmetros PBKDF2, política de palavra-passe, envelope/AAD e API/biblioteca exigem benchmark/revisão antes da implementação. Perda da palavra-passe exportada torna a cópia irrecuperável; perda da chave Keystore pode tornar a cópia local inacessível.
 - Destino: V1.0 oferece exportação manual SAF e cópia local; destino_tipo/URI identificam a localização efectiva. A cópia local não protege contra perda/avaria do dispositivo.
-- Restauro: importar para staging, validar formato/versão/tamanho/hash, integrity_check e foreign_key_check, criar cópia pre_restauro da base activa, executar troca controlada e guardar resultado/journal. Não substituir directamente a base activa.
+- Restauro: importar para staging, validar envelope/versão/tamanho/hash, autenticidade GCM/AAD, `integrity_check` e `foreign_key_check`, criar cópia pré-restauro da base activa, executar troca controlada e guardar resultado/journal. Não substituir directamente a base activa.
 - Retenção: não apagar automaticamente a última cópia válida; remoção de cópias antigas exige acção explícita do utilizador depois de existir outra cópia validada.
-- Criptografia: todos os conteúdos são cifrados com AES-256-GCM. Exportação SAF usa DEK aleatória por backup, protegida por KEK derivada da palavra-passe com PBKDF2-HMAC-SHA256; salt, iterações, nonce, versão e DEK cifrada são metadados não secretos do envelope. Cabeçalho/manifesto canónico é autenticado como AAD. Cópia local usa chave não exportável Android Keystore; não é portátil.
-- SHA-256 dos bytes finais detecta corrupção acidental; a autenticidade criptográfica é fornecida pela verificação GCM do ciphertext/tag e AAD. Nunca guardar palavra-passe, KEK ou DEK em claro em metadados/logs.
-- Parâmetros numéricos PBKDF2, tamanhos mínimos de palavra-passe e envelope final permanecem sujeitos a benchmark/revisão criptográfica antes da implementação. Perda da palavra-passe exportada torna a cópia irrecuperável; perda da chave Keystore pode tornar a cópia local inacessível.
-
 ## 3.31 Entidade: `offline_eventos`
 
 - Finalidade: fila persistente de eventos locais para sincronização/reprocessamento idempotente.
