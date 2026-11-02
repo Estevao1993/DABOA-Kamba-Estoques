@@ -385,3 +385,11 @@ As listas de pendências e estados de auditoria anteriores neste documento são 
 **Pendências técnicas reais remanescentes (não reabrir PO-01 a PO-13):** (1) implementar e testar a máquina de estados de divergência, recontagem, devolução e rejeição detalhada em DEC-FIS-TRANSIT-04 e nos documentos 03–09, mantendo o balde físico já decidido; (2) validar parâmetros KDF, política de palavra-passe, envelope/AAD e biblioteca/API criptográfica por benchmark e revisão antes de implementar backup/restauro; (3) definir valores/limites operacionais para automações de segunda aprovação e alertas, mantendo-as desactivadas até configuração; (4) rever o candidato documental 12 contra os documentos 01–11 e fechar as lacunas remanescentes antes de o submeter à aprovação formal; o candidato já foi produzido, mas ainda não está aprovado nem é SQL/Room executável; (5) mapear cada requisito para teste executável e executar testes instrumentados na implementação; (6) reconciliar as branches de código antes de qualquer integração.
 
 A proposta física global continua **NÃO APROVADA** até revisão integrada e aprovação formal própria. Os fechos acima não declaram implementação, testes, build ou homologação.
+
+
+### Gate técnico de backup — estado actualizado em 2026-11-02
+
+- **Concluído:** investigação documental das APIs; escolha preferencial de JCA/Android Keystore; vectores PBKDF2 e AES-GCM calculados e cruzados em Java JCA/OpenJDK e Python; protocolo de benchmark e matriz Android definidos.
+- **Pendente:** executar vectores em API 26+; testar Android Keystore; benchmark físico; fixar codificação Unicode e política de palavra-passe; publicar bytes canónicos/AAD definitivos; validar limites/streaming; round-trip entre dispositivos; testes de interrupção, staging e rollback.
+- **Evidência documental:** `14-validacao-tecnica-criptografia-backup.md` e `15-vectores-criptograficos-e-protocolo-benchmark.md`.
+- **Estado:** gate técnico parcialmente preparado; não fechado para implementação. Modelo físico global continua NÃO APROVADO.
