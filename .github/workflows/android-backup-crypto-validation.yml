@@ -58,6 +58,8 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 900
           disk-size: 4G
+          pre-emulator-launch-script: >-
+            set -eu; config="$ANDROID_AVD_HOME/test.avd/config.ini"; sed -i '/^disk.dataPartition.size=/d' "$config"; printf '%s\\n' 'disk.dataPartition.size=4G' >> "$config"; test "$(grep -c '^disk.dataPartition.size=' "$config")" -eq 1; grep -n '^disk.dataPartition.size=' "$config"
           cores: 2
           ram-size: 2048M
           emulator-options: -no-window -noaudio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -wipe-data
