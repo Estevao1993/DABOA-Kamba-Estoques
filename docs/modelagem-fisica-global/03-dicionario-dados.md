@@ -865,7 +865,7 @@ Todas as PKs e FKs de domínio são TEXT UUID canónico, gerado na aplicação. 
 
 As tabelas novas usam UUID TEXT nas suas PKs e nas FKs correspondentes. A migração v4 atribui catálogo legado sem escopo a um estabelecimento/armazém placeholder único, assinalado para revisão, e mapeia unidades-base legadas por código suportado. Não inventar IDs numéricos, não recriar registos nem perder IDs existentes.
 
-## 3.40 Entidade: `transferencia_divergencias`
+## 3.40 Entidade: `transferencia_divergencias` — DEC-FIS-TRANSIT-04
 
 - Finalidade: registar divergência física/documental na recepção sem lançar crédito parcial ao destino.
 - Campos:
@@ -889,7 +889,7 @@ As tabelas novas usam UUID TEXT nas suas PKs e nas FKs correspondentes. A migra�
 - Regra: a divergência é aberta apenas depois da expedição e antes da recepção. Não confirma movimentos nem altera saldo. A transferência fica `em_divergencia`; toda a quantidade expedida permanece na localização transitória. Uma nova divergência não pode ser aberta enquanto existir outra aberta para a mesma transferência.
 - Resolução V1.0: `recontagem_integral` só fecha se todas as quantidades observadas por produto/lote coincidirem exactamente com as expedidas; depois permite recepção integral normal. `devolucao_integral` só fecha quando toda a mercadoria regressa à origem e a reversão da perna de saída é confirmada. Falta/sobra não explicada mantém a divergência aberta; não há baixa, recepção parcial ou ajuste automático.
 
-## 3.41 Entidade: `transferencia_divergencia_itens`
+## 3.41 Entidade: `transferencia_divergencia_itens` — DEC-FIS-TRANSIT-04
 
 - Finalidade: detalhe por produto/lote das quantidades esperadas e observadas numa divergência.
 - Campos:
