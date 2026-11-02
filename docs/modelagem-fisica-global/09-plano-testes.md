@@ -488,7 +488,14 @@ Foi executado um protótipo SQL mínimo em SQLite 3.46.1 para sequência por dis
 - restauro em staging com falha de swap → cópia pré-restauro recuperada;
 - estado validado sem verificado_em e restaurado sem restaurado_em → rejeitado;
 - tentativa de apagar última cópia válida automaticamente → rejeitada;
-- cifragem/chave inválida → bloqueio quando formato cifrado for definido; não declarar este teste executado antes da implementação.
+- backup SAF sem palavra-passe → criação bloqueada; PIN de login não é aceite como palavra-passe do backup;
+- palavra-passe incorrecta, salt/KDF alterados, DEK envolvida adulterada, nonce/tag inválidos ou AAD/manifesto modificado → falha criptográfica e base activa preservada;
+- round-trip exportar/importar em instalação/dispositivo diferente com palavra-passe correcta → dados e schema preservados;
+- palavra-passe perdida → restauro bloqueado, sem mecanismo de recuperação por servidor e sem alegar recuperação possível;
+- cópia local protegida por Android Keystore → abre no mesmo contexto de chave; chave ausente/inacessível após reinstalação/reset → bloqueio sem alterar base activa;
+- nonces não são reutilizados com a mesma chave; DEK é exclusiva por backup;
+- não persistir palavra-passe, KEK ou DEK em claro em logs, metadados ou telemetria;
+- cifragem/chave inválida ou adulteração de ciphertext/AAD → bloqueio e preservação da base activa; não declarar estes testes executados antes da implementação.
 
 
 ## 9.23 Testes da entidade aprovacoes_operacao
