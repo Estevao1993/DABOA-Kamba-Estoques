@@ -359,7 +359,7 @@ Esta matriz foi criada como pacote de recomendações. O estado vigente está co
 4. **Escopo e protecção:** PO-07 (custos) e PO-09/PO-10 (backup).
 5. **Preparação técnica:** PO-13 (legado/migrações), seguida da consolidação final do schema.
 
-**Gate de aprovação:** as decisões PO-01 a PO-13 estão fechadas como baseline documental. O passo seguinte é produzir e reconciliar a versão candidata do modelo físico; só depois de revisão integrada será submetida à aprovação formal. Até lá, o modelo permanece **NÃO APROVADO** e a implementação física global não deve começar.
+**Gate de aprovação:** as decisões PO-01 a PO-13 estão fechadas como baseline documental e a versão candidata foi produzida no documento 12. O passo actual é concluir a revisão integrada dos documentos 01–12, corrigir inconsistências e só então submeter o candidato à aprovação formal. Até lá, o modelo permanece **NÃO APROVADO** e a implementação física global não deve começar.
 
 
 ## 10.8 Estado consolidado das decisões PO-01 a PO-13 — 2026-11-01
