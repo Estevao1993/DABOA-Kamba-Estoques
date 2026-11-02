@@ -354,3 +354,6 @@ A data de validade é inclusiva até ao fim do dia local. Depois desse dia, o lo
 - Uma divergência aberta bloqueia recepção, devolução parcial e qualquer ajuste automático.
 - Cada transição revalida actor/permissão/escopo, estado anterior, movimentos, quantidades, lotes e saldo dentro da transacção de escrita.
 
+
+
+A especificação técnica do perfil candidato, envelope, AAD, codificação de palavra-passe, benchmark e limites de streaming encontra-se em `14-validacao-tecnica-criptografia-backup.md`; os valores numéricos ainda não estão congelados.
