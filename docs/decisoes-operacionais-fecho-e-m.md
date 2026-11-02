@@ -174,3 +174,19 @@ Esta decisão fecha a representação física base do balde. O modelo físico de
 8. `revertida` só é permitida após compensação integral e autorizada das duas pernas originais, com correspondência 1:1 de linhas e sem dependências por resolver. Não reverter apenas expedição ou apenas recepção.
 9. `recebida`, `rejeitada`, `cancelada` e `revertida` são terminais na V1.0, salvo novo processo compensatório explicitamente ligado ao original; nunca editar o histórico.
 10. A tabela transferencia_etapas conserva cada etapa e, quando houver efeito contabilístico, referencia o movimento correspondente. Triggers validam transições permitidas, estado anterior, tipo de movimento, transferência e actor.
+
+
+## Q. Máquina de estados de divergência e devolução de transferências — DEC-FIS-TRANSIT-04 — DECIDIDO PELO COORDENADOR TÉCNICO
+
+Esta decisão detalha PO-02 e PO-12 sem activar recepção parcial nem introduzir baixa automática de stock:
+
+1. A transferência nasce `agendada` sem movimentos nem localização de trânsito. Só pode ser cancelada antes da expedição.
+2. A expedição cria a localização transitória e confirma a perna origem→trânsito atomicamente. Depois disso, não existe cancelamento simples.
+3. A recepção cria a perna trânsito→destino apenas quando a quantidade total e todos os lotes coincidem exactamente com a expedição.
+4. Qualquer falta, sobra, lote inesperado/em falta, avaria ou divergência documental abre registo estruturado por produto/lote, muda o estado para `em_divergencia` e mantém todo o saldo contabilístico no trânsito. Não há movimento parcial, perda automática ou crédito ao destino.
+5. A divergência só pode ser resolvida por `recontagem_integral` exacta (seguida de recepção integral) ou `devolucao_integral` (retorno físico de toda a mercadoria à origem). Diferença não explicada permanece aberta e bloqueia fecho; perda parcial exige decisão funcional própria futura.
+6. Devolução após expedição cria uma reversão integral da perna de saída, trânsito→origem, ligada por `revertes_movimento`; só após confirmação o agregado passa a `rejeitada`.
+7. Depois de recebida, a transferência só pode ser `revertida` pela compensação integral das duas pernas originais, na ordem inversa e numa única transacção.
+8. Etapas e divergências são append-only, com actor, instante, motivo e auditoria. Todas as transições revalidam estado, permissões, escopo, quantidades e lotes dentro da transacção de escrita.
+
+**Limite:** não foi definida política para reconhecer perda parcial ou aceitar quantidade parcial. Essas situações ficam bloqueadas na V1.0 e não podem ser resolvidas por constantes ou permissões implícitas.
