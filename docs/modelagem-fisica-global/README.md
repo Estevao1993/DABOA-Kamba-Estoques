@@ -23,7 +23,7 @@ Importante: continua a ser documentação técnica e não implementação. Não 
 - Modelo lógico de unidades/apresentações/conversões: consolidado e documentado
 - Baseline funcional PO-01 a PO-13: consolidada documentalmente por delegação do Product Owner
 - Room v4: fundação de autenticação/categorias/sectores/produtos observada em branches de desenvolvimento
-- Esquema físico global: candidato ainda por consolidar e sujeito a aprovação formal
+- Esquema físico global: candidato documental produzido no documento 12, revisto no documento 13 e ainda NÃO APROVADO
 - Sem implementação no código da main
 
 ## Índice
@@ -40,6 +40,7 @@ Importante: continua a ser documentação técnica e não implementação. Não 
 10. Pendências, decisões e estado consolidado
 11. Reconciliação de branches e baseline Room v4
 12. Modelo físico candidato
+13. Relatório de revisão integrada
 
 ## Decisão principal da proposta
 
@@ -75,15 +76,16 @@ A arquitectura física tenta reduzir ambiguidade, preservar histórico, impedir 
 
 ## Limites desta proposta
 
-- Não substitui decisões de Product Owner
-- Não fecha a matriz final de permissões, âmbito de acesso, autoaprovação, excepções de lote, representação de trânsito, política de custos/valorização nem política de backup externo/encriptação.
+- Não substitui a aprovação formal do modelo físico pelo Product Owner.
+- A baseline PO-01 a PO-13 está fechada documentalmente; os limites técnicos remanescentes estão enumerados nos documentos 10 e 13.
+- Máquina de estados de divergência/rejeição/devolução, cifragem e recuperação de chaves, parâmetros numéricos de risco e execução Room permanecem por especificar/implementar.
 - Define requisitos documentais de backup/restauro e migração segura, mas não contém implementação Room/SQLite, cadeia real de migrações, schemas exportados nem testes instrumentados executados.
 - Não cria código, não altera ficheiros Kotlin, nem migrações reais.
 - Mantém explícito o que é “proposta a validar” versus “decisão consolidada”
 
-## Status final recomendado
+## Estado actual
 
-A baseline funcional está consolidada. A próxima etapa é produzir o esquema físico candidato a partir da fundação Room v4, reconciliar as branches e executar uma revisão integrada. O esquema físico global continua NÃO APROVADO; as pendências técnicas remanescentes constam do documento 10 e do diagnóstico de branches.
+A baseline funcional PO-01 a PO-13 está consolidada. O candidato físico está no documento 12 e o resultado da revisão integrada está no documento 13. Room v4 na branch de categorias é a baseline provisória de leitura; as branches continuam divergentes e não foram integradas. O esquema físico global continua **NÃO APROVADO**. Não houve implementação física global, migração real, teste instrumentado, merge, build ou release nesta fase.
 
 - reversões V1.0 integrais com correspondência 1:1 por linha (`reversao_linhas`), dependências de saldo e reversão atómica das duas pernas de transferência
 
