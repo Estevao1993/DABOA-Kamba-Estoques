@@ -83,7 +83,7 @@ Os achados AUD-GLOBAL-AUTH-07, AUTH-SCOPE-08 e SOD-10 foram superados pelos fech
 7. Decidir excepções à precisão máxima de 3 casas decimais, se existirem.
 8. Definir a representação de stock em trânsito e a política de cancelamento depois da expedição.
 9. Resolver a localização obrigatória/stock não alocado e a regra para itens de abertura com quantidade zero.
-10. Definir parâmetros numéricos PBKDF2, política mínima de palavra-passe, envelope/AAD e biblioteca criptográfica por benchmark/revisão antes da implementação.
+10. Concluir o gate técnico de backup em `14-validacao-tecnica-criptografia-backup.md`: benchmark PBKDF2, codificação Unicode/política de palavra-passe, envelope binário/AAD/vectores, limites/streaming e testes Keystore em dispositivos API 26+.
 11. Completar o manifesto físico de backup (versão, tamanho, corte, origem/destino, resultado e relação pré-restauro).
 12. Fixar versão final do schema Room, schemas exportados, entidades/DAOs e cadeia de migrações após aprovação do modelo.
 13. Definir reconciliação segura de histórico legado quando a ordem temporal não puder ser comprovada.
@@ -155,7 +155,7 @@ As recomendações desta secção foram incorporadas, limitadas ou bloqueadas pe
 - Exigir confirmação reforçada, permissão específica e registo auditável para restauração.
 - Definir política de destino externo: cópia no mesmo telefone não protege contra perda, roubo ou avaria do dispositivo.
 - Definir retenção, rotação, quantidade mínima de cópias e comportamento quando o armazenamento está cheio.
-- Política criptográfica aprovada em DEC-FIS-BACKUP-01: AES-256-GCM, PBKDF2-HMAC-SHA256 para exportação SAF e Android Keystore para cópia local. Permanecem parâmetros KDF, política de palavra-passe, envelope/AAD e API/biblioteca por validar.
+- Política DEC-FIS-BACKUP-01 aprovada e investigação inicial documentada em `14-validacao-tecnica-criptografia-backup.md`: JCA PBKDF2-HMAC-SHA256 (API 26+ documentada), AES-GCM e Android Keystore; baseline de 600 000 iterações ainda não congelada. Permanecem benchmark físico, codificação Unicode, política de palavra-passe, bytes canónicos/AAD/vectores, limites/streaming e testes de compatibilidade.
 - Definir tratamento de eventos offline e operações locais criadas depois do backup que será restaurado, para evitar perda silenciosa ou replay duplicado.
 - Definir compatibilidade entre versões da aplicação/schema, restauração após downgrade e migrações futuras.
 - Definir recuperação se o processo terminar entre troca de ficheiros, abertura da base e confirmação final.
