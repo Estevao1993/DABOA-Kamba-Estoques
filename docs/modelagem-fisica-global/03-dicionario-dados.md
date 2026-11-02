@@ -733,8 +733,8 @@ A categoria de um produto também é limitada ao estabelecimento proprietário: 
 SQLite considera NULL diferente de NULL em constraints UNIQUE. Por isso, as UNIQUE declaradas abaixo não impedem, por si só, duplicados quando os campos opcionais são NULL. A regra lógica deve ser garantida também por triggers:
 
 - localizacoes: identidade (armazem_id, sector_id, codigo); sector_id NULL deve comparar como igual a outro NULL.
-- estoque_inicial_item: identidade (sessao_id, produto_id, lote_id, localizacao_id); lote_id e localizacao_id podem ser NULL e ambos devem participar na comparação.
-- inventario_contagem: identidade (sessao_id, produto_id, lote_id, localizacao_id); lote_id pode ser NULL e deve participar na comparação.
+- estoque_inicial_item: identidade (sessao_id, produto_id, lote_id, localizacao_id); apenas lote_id pode ser NULL e compara-se com IS. localizacao_id é NOT NULL por PO-03.
+- inventario_contagem: identidade (sessao_id, produto_id, lote_id, localizacao_id); lote_id pode ser NULL e compara-se com IS; localizacao_id é NOT NULL.
 
 Para cada tabela, criar trigger BEFORE INSERT e trigger BEFORE UPDATE OF todas as colunas da identidade. O predicado deve comparar cada coluna anulável com IS (por exemplo, existente.lote_id IS NEW.lote_id e existente.sector_id IS NEW.sector_id). No UPDATE, excluir o próprio registo por id <> NEW.id. Em caso de colisão, abortar com mensagens estáveis: localizacao_duplicada_no_armazem_sector, estoque_inicial_item_duplicado e inventario_contagem_duplicada.
 
