@@ -173,3 +173,8 @@ A política aprovada em DEC-FIS-BACKUP-01 mantém-se. Este documento fecha a inv
 ## 10. Prova determinística e benchmark
 
 Os vectores PBKDF2 e AES-256-GCM calculados e cruzados entre Java JCA/OpenJDK e Python, bem como o protocolo de benchmark Android, estão registados em `15-vectores-criptograficos-e-protocolo-benchmark.md`. Esta verificação cruzada não equivale a execução em Android API 26+, Android Keystore ou dispositivos físicos. A matriz Android, os benchmarks, o round-trip interdispositivo e os testes de falha continuam por executar.
+
+
+### 10.1 Codificação Unicode PBKDF2
+
+O catálogo Android confirma `PBKDF2WithHmacSHA256` desde API 26 e o código-fonte AOSP do provider mapeia a implementação para `PBKDF2WithHmacSHA256UTF8`. O vector Unicode PBKDF2-04 em `15-vectores-criptograficos-e-protocolo-benchmark.md` foi cruzado em Java JCA/OpenJDK e Python. A decisão de normalização NFC ainda não está fechada: deve ser definida e incluída na versão do envelope antes de criar backups de produção. Rejeitar sequências Unicode malformadas; nunca aplicar trim, alteração de caixa ou normalização silenciosa sem contrato versionado.
