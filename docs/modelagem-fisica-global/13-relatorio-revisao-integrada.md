@@ -24,7 +24,7 @@ Não foram alterados ficheiros Kotlin, schemas Room executáveis ou workflows. N
 
 ## 13.3 Verificações estáticas documentais
 
-Foram relidos os documentos 02–12 e executadas verificações automáticas simples sobre o dicionário:
+Foram relidos os documentos 01–12 e executadas verificações automáticas simples sobre o dicionário. O documento 01 foi actualizado para identificar as secções iniciais como retrato histórico da main e remeter para as decisões PO-01 a PO-13 e para o estado candidato vigente:
 
 - 34 entidades físicas/conceptuais identificadas no dicionário.
 - Nenhum nome de tabela referenciado por FK ficou sem entidade correspondente.
