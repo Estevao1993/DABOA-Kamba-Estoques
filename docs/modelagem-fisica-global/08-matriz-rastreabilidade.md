@@ -139,3 +139,8 @@ As decisões DEC-FIS-TRANSFER-01, DEC-FIS-TRANSFER-02 e DEC-FIS-SCOPE-03 estão 
 | Requisito | Decisão | Entidade | Campo / Constraint | Transacção | Teste |
 |---|---|---|---|---|---|
 | segunda aprovação independente | PO-05: solicitante ≠ aprovador; payload congelado e hash/versionado; sem autoaprovação | aprovacoes_operacao + auditoria_eventos | solicitante_id, aprovador_id, payload_sha256, payload_versao, estado, correlation_id, operacao_id | revalidar aprovação e executar efeito/auditoria atomicamente | autoaprovação, actor inactivo, hash alterado, estado inválido, entidade fora da allowlist, falha audit → rollback |
+
+
+| Requisito | Decisão | Entidade | Campo / Constraint | Transacção | Teste |
+|---|---|---|---|---|---|
+| divergência e rejeição de transferência | V1.0: sem recepção parcial; recontagem integral exacta ou devolução integral; falta/sobra não reconciliada mantém custódia | transferencias_estoque, transferencia_etapas, transferencia_divergencias, transferencia_divergencia_itens, revertes_movimento | estados em_divergencia/devolucao_pendente/rejeitada; uma divergência aberta; linhas por lote; movimento_devolucao_id UNIQUE; etapas append-only | abrir divergência sem efeito de stock; recontar; receber integralmente ou devolver integralmente com reversão | mismatch por lote bloqueia entrada; recontagem exacta permite recepção; devolução total compensa saída; falha faz rollback; divergência aberta impede cancelamento/recepção |
