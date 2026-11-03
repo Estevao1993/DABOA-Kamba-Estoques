@@ -16,16 +16,18 @@ class BackupService(
         passphrase: CharArray,
         profileId: Int
     ): ByteArray {
-        val profile = allowedProfiles[profileId]
-            ?: throw IllegalArgumentException("Unsupported backup KDF profile")
-        val snapshot = BackupSnapshotExporter(database).capture()
-        return try {
-            BackupFileCodec.encode(snapshot, passphrase, profile)
+        var snapshot: BackupSnapshotCodec.Snapshot? = null
+        try {
+            val profile = allowedProfiles[profileId]
+                ?: throw IllegalArgumentException("Unsupported backup KDF profile")
+            snapshot = BackupSnapshotExporter(database).capture()
+            return BackupFileCodec.encode(snapshot, passphrase, profile)
         } finally {
-            snapshot.users.forEach {
+            snapshot?.users?.forEach {
                 it.passwordHash.fill(0)
                 it.passwordSalt.fill(0)
             }
+            passphrase.fill('\u0000')
         }
     }
 
@@ -48,11 +50,13 @@ class BackupService(
         source: Uri,
         passphrase: CharArray
     ) {
-        val encrypted = BackupDocumentStore.readDocument(contentResolver, source)
+        var encrypted: ByteArray? = null
         try {
+            encrypted = BackupDocumentStore.readDocument(contentResolver, source)
             restoreEncryptedBackup(encrypted, passphrase)
         } finally {
-            encrypted.fill(0)
+            encrypted?.fill(0)
+            passphrase.fill('\u0000')
         }
     }
 
@@ -60,14 +64,16 @@ class BackupService(
         encryptedBackup: ByteArray,
         passphrase: CharArray
     ) {
-        val snapshot = BackupFileCodec.decode(encryptedBackup, passphrase, allowedProfiles)
+        var snapshot: BackupSnapshotCodec.Snapshot? = null
         try {
+            snapshot = BackupFileCodec.decode(encryptedBackup, passphrase, allowedProfiles)
             BackupSnapshotImporter(database).restore(snapshot)
         } finally {
-            snapshot.users.forEach {
+            snapshot?.users?.forEach {
                 it.passwordHash.fill(0)
                 it.passwordSalt.fill(0)
             }
+            passphrase.fill('\u0000')
         }
     }
 }

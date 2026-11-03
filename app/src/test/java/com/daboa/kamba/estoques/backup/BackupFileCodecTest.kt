@@ -2,9 +2,29 @@ package com.daboa.kamba.estoques.backup
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class BackupFileCodecTest {
+    @Test
+    fun encode_clearsPassphraseWhenSnapshotValidationFails() {
+        val profile = BackupEnvelope.KdfProfile(id = 3, iterations = 100_000)
+        val invalid = BackupSnapshotCodec.Snapshot(
+            backupId = "",
+            createdAtUtcMillis = 0,
+            users = emptyList(),
+            auditEvents = emptyList(),
+            categories = emptyList(),
+            sectors = emptyList(),
+            products = emptyList()
+        )
+        val passphrase = "valid backup phrase".toCharArray()
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupFileCodec.encode(invalid, passphrase, profile)
+        }
+        assertTrue(passphrase.all { it == '\u0000' })
+    }
+
     @Test
     fun completeFileRoundTrip_encryptsAndRestoresLogicalSnapshot() {
         val profile = BackupEnvelope.KdfProfile(id = 3, iterations = 100_000)

@@ -10,6 +10,7 @@ import com.daboa.kamba.estoques.data.local.AuthUserEntity
 import com.daboa.kamba.estoques.data.local.CategoryEntity
 import com.daboa.kamba.estoques.data.local.SectorEntity
 import com.daboa.kamba.estoques.data.local.ProductEntity
+import com.daboa.kamba.estoques.data.local.ProductEntity
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -61,6 +62,21 @@ class BackupServiceInstrumentedTest {
         )
         database.sectorDao().insert(
             SectorEntity("sector-1", "Armazém", "armazem", true, 10, 20)
+        )
+        database.productDao().insert(
+            ProductEntity(
+                id = "product-1",
+                name = "Arroz integral",
+                nameNormalized = "arroz integral",
+                code = "SKU-1",
+                codeNormalized = "sku-1",
+                categoryId = "category-1",
+                baseUnit = "kg",
+                quantityType = "MENSURAVEL",
+                isActive = true,
+                createdAtUtcMillis = 10,
+                updatedAtUtcMillis = 20
+            )
         )
         database.productDao().insert(
             ProductEntity(

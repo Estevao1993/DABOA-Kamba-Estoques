@@ -7,11 +7,13 @@ object BackupFileCodec {
         passphrase: CharArray,
         profile: BackupEnvelope.KdfProfile
     ): ByteArray {
-        val plaintext = BackupSnapshotCodec.encode(snapshot)
-        return try {
-            BackupEnvelope.encrypt(plaintext, passphrase, profile)
+        var plaintext: ByteArray? = null
+        try {
+            plaintext = BackupSnapshotCodec.encode(snapshot)
+            return BackupEnvelope.encrypt(plaintext, passphrase, profile)
         } finally {
-            plaintext.fill(0)
+            plaintext?.fill(0)
+            passphrase.fill('\u0000')
         }
     }
 
@@ -20,11 +22,13 @@ object BackupFileCodec {
         passphrase: CharArray,
         allowedProfiles: Map<Int, BackupEnvelope.KdfProfile>
     ): BackupSnapshotCodec.Snapshot {
-        val plaintext = BackupEnvelope.decrypt(encryptedBackup, passphrase, allowedProfiles)
-        return try {
-            BackupSnapshotCodec.decode(plaintext)
+        var plaintext: ByteArray? = null
+        try {
+            plaintext = BackupEnvelope.decrypt(encryptedBackup, passphrase, allowedProfiles)
+            return BackupSnapshotCodec.decode(plaintext)
         } finally {
-            plaintext.fill(0)
+            plaintext?.fill(0)
+            passphrase.fill('\u0000')
         }
     }
 }

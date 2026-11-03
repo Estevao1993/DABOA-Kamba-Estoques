@@ -184,8 +184,8 @@ object BackupSnapshotCodec {
                     passwordSalt = input.readBytesField(MAX_SECRET_BYTES),
                     passwordScheme = input.readString(),
                     passwordCost = input.readInt(),
-                    isActive = input.readBoolean(),
-                    isInitialAdmin = input.readBoolean(),
+                    isActive = input.readStrictBoolean(),
+                    isInitialAdmin = input.readStrictBoolean(),
                     createdAtUtcMillis = input.readLong(),
                     updatedAtUtcMillis = input.readLong()
                 )
@@ -204,7 +204,7 @@ object BackupSnapshotCodec {
                     id = input.readString(),
                     name = input.readString(),
                     nameNormalized = input.readString(),
-                    isActive = input.readBoolean(),
+                    isActive = input.readStrictBoolean(),
                     createdAtUtcMillis = input.readLong(),
                     updatedAtUtcMillis = input.readLong()
                 )
@@ -214,7 +214,7 @@ object BackupSnapshotCodec {
                     id = input.readString(),
                     name = input.readString(),
                     nameNormalized = input.readString(),
-                    isActive = input.readBoolean(),
+                    isActive = input.readStrictBoolean(),
                     createdAtUtcMillis = input.readLong(),
                     updatedAtUtcMillis = input.readLong()
                 )
@@ -229,7 +229,7 @@ object BackupSnapshotCodec {
                     categoryId = input.readString(),
                     baseUnit = input.readString(),
                     quantityType = input.readString(),
-                    isActive = input.readBoolean(),
+                    isActive = input.readStrictBoolean(),
                     createdAtUtcMillis = input.readLong(),
                     updatedAtUtcMillis = input.readLong()
                 )
@@ -348,7 +348,7 @@ object BackupSnapshotCodec {
     }
 
     private fun DataInputStream.readNullableString(): String? =
-        if (readBoolean()) readString() else null
+        if (readStrictBoolean()) readString() else null
 
     private fun DataOutputStream.writeBytesField(value: ByteArray, max: Int) {
         require(value.size in 1..max) { "Invalid byte field length" }
@@ -360,6 +360,12 @@ object BackupSnapshotCodec {
         val size = readInt()
         require(size in 1..max) { "Invalid byte field length" }
         return ByteArray(size).also { readFully(it) }
+    }
+
+    private fun DataInputStream.readStrictBoolean(): Boolean = when (readUnsignedByte()) {
+        0 -> false
+        1 -> true
+        else -> throw IllegalArgumentException("Invalid boolean encoding")
     }
 
     private fun DataInputStream.readCount(): Int {
