@@ -40,7 +40,7 @@ O leitor nunca usa diretamente o custo fornecido pelo ficheiro como parâmetro d
 
 ## Perfis KDF e bloqueio de produção
 
-O código não define um perfil KDF produtivo padrão. Os testes usam perfis de custo reduzido exclusivamente para validar o protocolo. 600.000 iterações permanece candidato de investigação, não decisão final.
+O código não define um perfil KDF produtivo padrão. O código rejeita perfis abaixo de 100.000 iterações e acima de 2.000.000; os testes usam 100.000 iterações exclusivamente para validar o protocolo. 600.000 iterações permanece candidato de investigação, não decisão final.
 
 A integração de produção só poderá fornecer o mapa de perfis permitido depois de:
 1. calibrar o mesmo caminho PBKDF2 usado em produção em API 26 e API 35;
