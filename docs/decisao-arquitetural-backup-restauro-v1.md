@@ -60,23 +60,25 @@ A codificação exata dos inteiros, campos e offsets será fixada por constantes
 
 ## 5. Restauração transacional e recuperação após crash
 
-A base ativa nunca será aberta a partir de dados parcialmente restaurados.
+**Decisão final de implementação:** substituir apenas as tabelas geridas pelo backup dentro de uma única transação Room/SQLite na base ativa. Não fazer troca de ficheiros SQLite.
+
+Esta opção é mais segura e simples para o esquema atual: Room/SQLite já fornece atomicidade transacional, inclusive através do WAL/journal. Uma interrupção antes do commit faz o SQLite recuperar a transação anterior; depois do commit, a restauração está concluída. Evita renames de ficheiros, problemas de sidecars WAL/SHM, e uma janela de indisponibilidade entre bases.
 
 Fluxo obrigatório:
-1. Descriptografar e autenticar todo o ficheiro antes de tocar no banco ativo.
-2. Validar completamente o snapshot.
-3. Construir um banco Room temporário isolado, com nome distinto, no mesmo diretório de banco da aplicação.
-4. Aplicar constraints e verificar contagens, índices, integridade SQLite e reabertura pelo Room.
-5. Fechar todas as instâncias Room e confirmar checkpoint/ausência de WAL pendente antes da troca.
-6. Criar uma cópia de recuperação do banco ativo e persistir um journal de recuperação com operação e fase.
-7. Substituir o banco por operações de rename no mesmo filesystem, com journal durável e diretório sincronizado quando suportado.
-8. Reabrir e verificar a base instalada antes de marcar a operação como concluída.
-9. Remover a cópia de recuperação apenas depois da verificação final.
-10. Se o processo reiniciar com journal incompleto, a rotina de recuperação deve restaurar a cópia anterior ou concluir a troca de forma determinística **antes de qualquer acesso a Room**.
+1. Descriptografar e autenticar o ficheiro completo antes de abrir qualquer transação de escrita.
+2. Validar integralmente versão, campos, limites, IDs únicos, nomes normalizados e a presença de pelo menos um administrador inicial ativo.
+3. Mapear todos os registos para entidades Room antes de iniciar a transação.
+4. Iniciar `Room.withTransaction`.
+5. Apagar apenas as tabelas incluídas no snapshot e inserir o novo conjunto, mantendo a ordem que respeita dependências.
+6. Preservar `auth_security_state`: o estado de bloqueio/relógio anti-abuso é local à instalação e não é transportado no backup.
+7. Ler novamente todos os registos dentro da mesma transação e comparar todos os campos e bytes de hash/salt com o snapshot esperado.
+8. Executar `PRAGMA integrity_check` e `PRAGMA foreign_key_check` antes do commit.
+9. Só retornar sucesso depois de `withTransaction` terminar sem exceção.
+10. Qualquer erro antes do commit aborta a transação e deixa todas as tabelas anteriores intactas.
 
-A substituição de dois nomes de ficheiro não é presumida atómica como conjunto. A segurança depende do journal, das fases idempotentes e do recovery executado antes de `AppDatabase.getInstance`. Se a ordem de inicialização atual não puder garantir esse gate, a funcionalidade não pode ser ativada.
+O importador não deve executar I/O externo, pedir permissões, navegar SAF ou atualizar UI dentro da transação. O ficheiro é autenticado e validado previamente. A transação deve ser curta e não pode incluir PBKDF2/AES.
 
-WAL/SHM, journal, banco temporário, cópia anterior e journal de recuperação terão regras explícitas de limpeza. Nenhum ficheiro temporário será apagado enquanto o recovery depender dele.
+**Limite de prova:** testes com exceção injetada antes do commit provam o rollback transacional funcional. Para declarar resistência a encerramento abrupto, adicionar teste instrumentado de recuperação SQLite/WAL em processo interrompido ou evidência equivalente de crash-recovery em API 26 e 35. Não afirmar atomicidade por rename de ficheiros, porque essa abordagem foi descartada.
 
 ## 6. Gating de implementação
 
