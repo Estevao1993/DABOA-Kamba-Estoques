@@ -1,6 +1,7 @@
 package com.daboa.kamba.estoques.backup
 
 import android.content.Context
+import androidx.room.Database
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -100,6 +101,16 @@ class BackupSnapshotExporterInstrumentedTest {
         assertEquals(listOf("category-1"), snapshot.categories.map { it.id })
         assertEquals(listOf("sector-1"), snapshot.sectors.map { it.id })
         assertFalse(snapshot.users.single().passwordHash.contentEquals(byteArrayOf()))
+
+        val persistedEntityNames = AppDatabase::class.java
+            .getAnnotation(Database::class.java)
+            .entities
+            .map { it.simpleName }
+            .toSet()
+        assertEquals(
+            setOf("AuthUserEntity", "AuthAuditEventEntity", "AuthSecurityStateEntity", "CategoryEntity", "SectorEntity"),
+            persistedEntityNames
+        )
 
         assertEquals(1, database.authUserDao().listAllForBackup().size)
         assertEquals(1, database.categoryDao().listAllForBackup().size)
