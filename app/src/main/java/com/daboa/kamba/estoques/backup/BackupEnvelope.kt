@@ -78,7 +78,7 @@ object BackupEnvelope {
         allowedProfiles: Map<Int, KdfProfile>
     ): ByteArray {
         require(passphrase.isNotEmpty()) { "Backup passphrase is required" }
-        try {
+        return try {
             require(envelope.size in (HEADER_BYTES + TAG_BYTES)..(HEADER_BYTES + MAX_CIPHERTEXT_BYTES)) {
                 "Invalid backup envelope size"
             }
@@ -109,7 +109,7 @@ object BackupEnvelope {
 
             val ciphertext = envelope.copyOfRange(HEADER_BYTES, envelope.size)
             var keyBytes: ByteArray? = null
-            return try {
+            try {
                 keyBytes = deriveKey(passphrase, salt, profile.iterations)
                 val cipher = Cipher.getInstance("AES/GCM/NoPadding")
                 cipher.init(
