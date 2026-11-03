@@ -22,7 +22,7 @@ import org.junit.runner.RunWith
 class BackupServiceInstrumentedTest {
     private lateinit var database: AppDatabase
     private lateinit var service: BackupService
-    private val profile = BackupEnvelope.KdfProfile(id = 11, iterations = 2)
+    private val profile = BackupEnvelope.KdfProfile(id = 11, iterations = 100_000)
 
     @Before
     fun setUp() {
