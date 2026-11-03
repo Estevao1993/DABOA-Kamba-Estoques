@@ -27,7 +27,7 @@ object BackupEnvelope {
     data class KdfProfile(val id: Int, val iterations: Int) {
         init {
             require(id in 1..255)
-            require(iterations in 2..2_000_000)
+            require(iterations in 100_000..2_000_000)
         }
     }
 
