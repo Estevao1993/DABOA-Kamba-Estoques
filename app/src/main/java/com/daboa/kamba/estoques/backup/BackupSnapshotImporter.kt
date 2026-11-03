@@ -6,6 +6,7 @@ import com.daboa.kamba.estoques.data.local.AuthAuditEventEntity
 import com.daboa.kamba.estoques.data.local.AuthUserEntity
 import com.daboa.kamba.estoques.data.local.CategoryEntity
 import com.daboa.kamba.estoques.data.local.SectorEntity
+import com.daboa.kamba.estoques.data.local.ProductEntity
 
 /**
  * Replaces backup-managed rows inside one Room/SQLite transaction.
@@ -80,10 +81,26 @@ class BackupSnapshotImporter(private val database: AppDatabase) {
                 updatedAtUtcMillis = it.updatedAtUtcMillis
             )
         }
+        val products = snapshot.products.map {
+            ProductEntity(
+                id = it.id,
+                name = it.name,
+                nameNormalized = it.nameNormalized,
+                code = it.code,
+                codeNormalized = it.codeNormalized,
+                categoryId = it.categoryId,
+                baseUnit = it.baseUnit,
+                quantityType = it.quantityType,
+                isActive = it.isActive,
+                createdAtUtcMillis = it.createdAtUtcMillis,
+                updatedAtUtcMillis = it.updatedAtUtcMillis
+            )
+        }
 
         try {
             database.withTransaction {
                 database.authAuditEventDao().deleteAllForRestore()
+                database.productDao().deleteAllForRestore()
                 database.categoryDao().deleteAllForRestore()
                 database.sectorDao().deleteAllForRestore()
                 database.authUserDao().deleteAllForRestore()
@@ -92,6 +109,7 @@ class BackupSnapshotImporter(private val database: AppDatabase) {
                 database.authAuditEventDao().insertAllForRestore(events)
                 database.categoryDao().insertAllForRestore(categories)
                 database.sectorDao().insertAllForRestore(sectors)
+                database.productDao().insertAllForRestore(products)
 
                 verifyRestoredRows(snapshot)
                 beforeCommit()
@@ -109,6 +127,7 @@ class BackupSnapshotImporter(private val database: AppDatabase) {
         val events = database.authAuditEventDao().listAllForBackup()
         val categories = database.categoryDao().listAllForBackup()
         val sectors = database.sectorDao().listAllForBackup()
+        val products = database.productDao().listAllForBackup()
 
         check(users.size == expected.users.size)
         expected.users.forEach { item ->
@@ -148,6 +167,19 @@ class BackupSnapshotImporter(private val database: AppDatabase) {
             val actual = sectors.singleOrNull { it.id == item.id }
                 ?: error("Restored sector is missing")
             check(actual.name == item.name && actual.nameNormalized == item.nameNormalized)
+            check(actual.isActive == item.isActive)
+            check(actual.createdAtUtcMillis == item.createdAtUtcMillis)
+            check(actual.updatedAtUtcMillis == item.updatedAtUtcMillis)
+        }
+
+        check(products.size == expected.products.size)
+        expected.products.forEach { item ->
+            val actual = products.singleOrNull { it.id == item.id }
+                ?: error("Restored product is missing")
+            check(actual.name == item.name && actual.nameNormalized == item.nameNormalized)
+            check(actual.code == item.code && actual.codeNormalized == item.codeNormalized)
+            check(actual.categoryId == item.categoryId)
+            check(actual.baseUnit == item.baseUnit && actual.quantityType == item.quantityType)
             check(actual.isActive == item.isActive)
             check(actual.createdAtUtcMillis == item.createdAtUtcMillis)
             check(actual.updatedAtUtcMillis == item.updatedAtUtcMillis)
