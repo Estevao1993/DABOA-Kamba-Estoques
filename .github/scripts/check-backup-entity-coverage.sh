@@ -3,7 +3,7 @@ set -euo pipefail
 
 database_file="app/src/main/java/com/daboa/kamba/estoques/data/local/AppDatabase.kt"
 
-# Included in snapshot v1: AuthUserEntity, AuthAuditEventEntity, CategoryEntity, SectorEntity.
+# Included in snapshot v1: AuthUserEntity, AuthAuditEventEntity, CategoryEntity, SectorEntity, ProductEntity.
 # Intentionally excluded as device-local transient security state: AuthSecurityStateEntity.
 expected_entities="$(printf '%s\n' \
   AuthAuditEventEntity \
@@ -14,7 +14,7 @@ expected_entities="$(printf '%s\n' \
   ProductEntity | sort)"
 
 actual_entities="$(
-  sed -n '/entities = \[/,/^[[:space:]]*]/p' "$database_file" \
+  sed -n '/entities = \[/,/^[[:space:]]*],/p' "$database_file" \
     | grep -oE '[A-Za-z0-9_]+::class' \
     | sed 's/::class$//' \
     | sort
