@@ -6,7 +6,7 @@ on:
       - test/backup-restore-feasibility
   pull_request:
     branches:
-      - test/backup-restore-feasibility
+      - main
   workflow_dispatch:
 
 permissions:
