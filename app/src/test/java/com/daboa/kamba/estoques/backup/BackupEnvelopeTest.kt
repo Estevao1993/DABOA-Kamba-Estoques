@@ -1,6 +1,7 @@
 package com.daboa.kamba.estoques.backup
 
 import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
@@ -74,8 +75,6 @@ class BackupEnvelopeTest {
     fun encrypt_usesFreshSaltAndNonceForEachBackup() {
         val first = BackupEnvelope.encrypt(byteArrayOf(1), "secret".toCharArray(), profile)
         val second = BackupEnvelope.encrypt(byteArrayOf(1), "secret".toCharArray(), profile)
-        assertThrows(AssertionError::class.java) {
-            assertArrayEquals(first.copyOfRange(16, 44), second.copyOfRange(16, 44))
-        }
+        assertFalse(first.copyOfRange(16, 44).contentEquals(second.copyOfRange(16, 44)))
     }
 }
