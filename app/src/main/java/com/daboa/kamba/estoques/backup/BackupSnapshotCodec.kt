@@ -218,7 +218,7 @@ object BackupSnapshotCodec {
             require(it.createdAtUtcMillis >= 0 && it.updatedAtUtcMillis >= 0)
         }
         snapshot.auditEvents.forEach {
-            require(it.id >= 0 && it.eventType.isNotBlank() && it.resultCode.isNotBlank())
+            require(it.id > 0 && it.eventType.isNotBlank() && it.resultCode.isNotBlank())
             require(it.occurredAtUtcMillis >= 0)
         }
         snapshot.categories.forEach {
