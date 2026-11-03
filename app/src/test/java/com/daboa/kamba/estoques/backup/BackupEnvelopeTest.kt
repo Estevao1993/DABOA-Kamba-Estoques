@@ -6,7 +6,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class BackupEnvelopeTest {
-    private val profile = BackupEnvelope.KdfProfile(id = 7, iterations = 2)
+    private val profile = BackupEnvelope.KdfProfile(id = 7, iterations = 100_000)
     private val profiles = mapOf(profile.id to profile)
 
     @Test
