@@ -86,7 +86,7 @@ O importador não deve executar I/O externo, pedir permissões, navegar SAF ou a
 
 **Gate B — KDF:** calibração válida em API 26 e API 35; run atual de calibração é inconclusivo porque API 26 falhou por timeout de boot do emulador e API 35 ainda não tinha terminado na última leitura. Não usar esse run para escolher o custo produtivo.
 
-**Gate C — restore/crash:** prova por testes de falha injetada em cada transição do journal, incluindo encerramento abrupto entre renames, antes de habilitar restauro.
+**Gate C — restore/crash:** prova de rollback com falha injetada antes do commit, persistência após reabertura e recuperação de WAL/journal após encerramento abrupto em API 26 e 35.
 
 **Gate D — dados:** round-trip de todas as entidades classificadas e prova de que entidade persistente não classificada falha no teste.
 
@@ -95,7 +95,7 @@ O importador não deve executar I/O externo, pedir permissões, navegar SAF ou a
 ## 7. Critérios de não regressão
 
 - Backup inválido, frase-senha incorreta, tag/AAD alterada, ficheiro truncado ou versão desconhecida nunca altera a base ativa.
-- Qualquer falha/interrupção durante restore deixa o banco anterior recuperável e disponível após recovery.
+- Qualquer falha antes do commit da transação de restore deixa todas as tabelas anteriores intactas; crash-recovery SQLite/WAL deve ser comprovado em API 26 e 35.
 - Não há logs de frases-senha, chaves, payload ou conteúdo pessoal.
 - Não há alterações a regras de estoque, saldos ou movimentos.
 - Não há APK/release experimental durante esta fase.
