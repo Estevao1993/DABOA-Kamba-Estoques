@@ -112,10 +112,53 @@ class BackupSnapshotStager(
         database: AppDatabase,
         expected: BackupSnapshotCodec.Snapshot
     ) {
-        check(database.authUserDao().listAllForBackup().size == expected.users.size)
-        check(database.authAuditEventDao().listAllForBackup().size == expected.auditEvents.size)
-        check(database.categoryDao().listAllForBackup().size == expected.categories.size)
-        check(database.sectorDao().listAllForBackup().size == expected.sectors.size)
+        val users = database.authUserDao().listAllForBackup()
+        val events = database.authAuditEventDao().listAllForBackup()
+        val categories = database.categoryDao().listAllForBackup()
+        val sectors = database.sectorDao().listAllForBackup()
+
+        check(users.size == expected.users.size)
+        expected.users.forEach { item ->
+            val actual = users.singleOrNull { it.id == item.id }
+                ?: error("Staged database is missing a user")
+            check(actual.displayName == item.displayName)
+            check(actual.loginNormalized == item.loginNormalized)
+            check(actual.passwordHash.contentEquals(item.passwordHash))
+            check(actual.passwordSalt.contentEquals(item.passwordSalt))
+            check(actual.passwordScheme == item.passwordScheme && actual.passwordCost == item.passwordCost)
+            check(actual.isActive == item.isActive && actual.isInitialAdmin == item.isInitialAdmin)
+            check(actual.createdAtUtcMillis == item.createdAtUtcMillis)
+            check(actual.updatedAtUtcMillis == item.updatedAtUtcMillis)
+        }
+
+        check(events.size == expected.auditEvents.size)
+        expected.auditEvents.forEach { item ->
+            val actual = events.singleOrNull { it.id == item.id }
+                ?: error("Staged database is missing an audit event")
+            check(actual.eventType == item.eventType && actual.userId == item.userId)
+            check(actual.occurredAtUtcMillis == item.occurredAtUtcMillis)
+            check(actual.resultCode == item.resultCode)
+        }
+
+        check(categories.size == expected.categories.size)
+        expected.categories.forEach { item ->
+            val actual = categories.singleOrNull { it.id == item.id }
+                ?: error("Staged database is missing a category")
+            check(actual.name == item.name && actual.nameNormalized == item.nameNormalized)
+            check(actual.isActive == item.isActive)
+            check(actual.createdAtUtcMillis == item.createdAtUtcMillis)
+            check(actual.updatedAtUtcMillis == item.updatedAtUtcMillis)
+        }
+
+        check(sectors.size == expected.sectors.size)
+        expected.sectors.forEach { item ->
+            val actual = sectors.singleOrNull { it.id == item.id }
+                ?: error("Staged database is missing a sector")
+            check(actual.name == item.name && actual.nameNormalized == item.nameNormalized)
+            check(actual.isActive == item.isActive)
+            check(actual.createdAtUtcMillis == item.createdAtUtcMillis)
+            check(actual.updatedAtUtcMillis == item.updatedAtUtcMillis)
+        }
 
         val integrity = database.openHelper.writableDatabase.query("PRAGMA integrity_check")
         integrity.use {
