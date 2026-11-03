@@ -2,7 +2,7 @@
 
 **Estado:** DECISÃO DE ENGENHARIA ADOTADA PARA IMPLEMENTAÇÃO CONTROLADA  
 **Branch:** `feat/backup-restore-v1`  
-**Base:** Room 3, aplicação Android nativa  
+**Base:** Room 4, aplicação Android nativa  
 **Data:** 2026-11-03  
 **Limite:** esta decisão não declara a funcionalidade implementada nem autoriza publicação.
 
@@ -21,14 +21,14 @@
 11. Dados locais de utilizadores e verificadores (hash, salt, esquema e custo) serão incluídos para preservar o acesso administrativo entre instalações; PIN/senha em texto simples, sessões, tokens, estado transitório de bloqueio, chaves Keystore e caches serão excluídos.
 12. A lista de tabelas/entidades será uma allowlist explícita e testada. A adição de entidade persistente sem classificação deve fazer o teste de cobertura falhar.
 
-## 2. Conteúdo inicial conhecido (Room 3)
+## 2. Conteúdo atual conhecido (Room 4)
 
 A implementação inicial deve classificar explicitamente:
 - `auth_users`: incluir os verificadores criptográficos e metadados de conta; nunca credenciais em claro.
 - `auth_audit_events`: incluir como histórico local de auditoria, sem segredos.
 - `auth_security_state`: excluir; estado de bloqueio/relógio anti-abuso é transitório e específico da instalação.
 - `stock_categories`: incluir.
-- `stock_sectors`: incluir.
+- `stock_sectors`: incluir.\n- `stock_products`: incluir, preservando código opcional, categoria referenciada, unidade-base, tipo de quantidade e estado ativo/inativo.
 
 Qualquer tabela que apareça depois desta decisão exige atualização do contrato lógico, adaptador, validação e testes antes de ser considerada abrangida pelo backup.
 
@@ -88,7 +88,7 @@ O importador não deve executar I/O externo, pedir permissões, navegar SAF ou a
 
 **Gate C — restore/crash:** prova de rollback com falha injetada antes do commit, persistência após reabertura e recuperação de WAL/journal após encerramento abrupto em API 26 e 35.
 
-**Gate D — dados:** round-trip de todas as entidades classificadas e prova de que entidade persistente não classificada falha no teste.
+**Gate D — dados:** round-trip de utilizadores, auditoria, categorias, setores e produtos; validar FK produto→categoria e prova CI de que entidade persistente não classificada falha.
 
 **Gate E — Android CI:** instrumentação em API 26 e API 35, mais testes unitários determinísticos e artefactos/logs auditáveis.
 
