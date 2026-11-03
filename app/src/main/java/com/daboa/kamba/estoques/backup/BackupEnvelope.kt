@@ -3,6 +3,7 @@ package com.daboa.kamba.estoques.backup
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.security.SecureRandom
+import java.text.Normalizer
 import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
 import javax.crypto.SecretKeyFactory
@@ -36,34 +37,38 @@ object BackupEnvelope {
         profile: KdfProfile,
         random: SecureRandom = SecureRandom()
     ): ByteArray {
-        require(plaintext.size <= MAX_CIPHERTEXT_BYTES - TAG_BYTES) { "Payload too large" }
-        require(passphrase.isNotEmpty()) { "Backup passphrase is required" }
+        try {
+            require(plaintext.size <= MAX_CIPHERTEXT_BYTES - TAG_BYTES) { "Payload too large" }
+            require(passphrase.isNotEmpty()) { "Backup passphrase is required" }
 
-        val salt = ByteArray(SALT_BYTES).also(random::nextBytes)
-        val nonce = ByteArray(NONCE_BYTES).also(random::nextBytes)
-        val ciphertextLength = plaintext.size + TAG_BYTES
-        val header = buildHeader(profile, salt, nonce, ciphertextLength)
-        val keyBytes = deriveKey(passphrase, salt, profile.iterations)
+            val salt = ByteArray(SALT_BYTES).also(random::nextBytes)
+            val nonce = ByteArray(NONCE_BYTES).also(random::nextBytes)
+            var keyBytes: ByteArray? = null
+            try {
+                val ciphertextLength = plaintext.size + TAG_BYTES
+                val header = buildHeader(profile, salt, nonce, ciphertextLength)
+                keyBytes = deriveKey(passphrase, salt, profile.iterations)
 
-        return try {
-            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-            cipher.init(
-                Cipher.ENCRYPT_MODE,
-                SecretKeySpec(keyBytes, "AES"),
-                GCMParameterSpec(TAG_BYTES * 8, nonce)
-            )
-            cipher.updateAAD(header)
-            val ciphertext = cipher.doFinal(plaintext)
-            require(ciphertext.size == ciphertextLength) { "Unexpected GCM output length" }
-            ByteBuffer.allocate(header.size + ciphertext.size)
-                .put(header)
-                .put(ciphertext)
-                .array()
+                val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+                cipher.init(
+                    Cipher.ENCRYPT_MODE,
+                    SecretKeySpec(keyBytes, "AES"),
+                    GCMParameterSpec(TAG_BYTES * 8, nonce)
+                )
+                cipher.updateAAD(header)
+                val ciphertext = cipher.doFinal(plaintext)
+                require(ciphertext.size == ciphertextLength) { "Unexpected GCM output length" }
+                return ByteBuffer.allocate(header.size + ciphertext.size)
+                    .put(header)
+                    .put(ciphertext)
+                    .array()
+            } finally {
+                keyBytes?.fill(0)
+                salt.fill(0)
+                nonce.fill(0)
+            }
         } finally {
-            keyBytes.fill(0)
-            passphrase.fill('\u0000')
-            salt.fill(0)
-            nonce.fill(0)
+            passphrase.fill('\\u0000')
         }
     }
 
@@ -103,8 +108,9 @@ object BackupEnvelope {
             }
 
             val ciphertext = envelope.copyOfRange(HEADER_BYTES, envelope.size)
-            val keyBytes = deriveKey(passphrase, salt, profile.iterations)
-            return try {
+            var keyBytes: ByteArray? = null
+            try {
+                keyBytes = deriveKey(passphrase, salt, profile.iterations)
                 val cipher = Cipher.getInstance("AES/GCM/NoPadding")
                 cipher.init(
                     Cipher.DECRYPT_MODE,
@@ -116,7 +122,7 @@ object BackupEnvelope {
             } catch (e: AEADBadTagException) {
                 throw SecurityException("Backup authentication failed", e)
             } finally {
-                keyBytes.fill(0)
+                keyBytes?.fill(0)
                 salt.fill(0)
                 nonce.fill(0)
                 ciphertext.fill(0)
@@ -145,13 +151,15 @@ object BackupEnvelope {
         .array()
 
     private fun deriveKey(passphrase: CharArray, salt: ByteArray, iterations: Int): ByteArray {
-        val spec = PBEKeySpec(passphrase, salt, iterations, KEY_BITS)
+        val normalizedPassphrase = Normalizer.normalize(String(passphrase), Normalizer.Form.NFC).toCharArray()
+        val spec = PBEKeySpec(normalizedPassphrase, salt, iterations, KEY_BITS)
         return try {
             SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
                 .generateSecret(spec)
                 .encoded
         } finally {
             spec.clearPassword()
+            normalizedPassphrase.fill('\\u0000')
         }
     }
 }
