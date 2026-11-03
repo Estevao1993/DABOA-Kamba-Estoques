@@ -21,6 +21,7 @@ class BackupSnapshotCodecTest {
         assertEquals(original.auditEvents, decoded.auditEvents)
         assertEquals(original.categories, decoded.categories)
         assertEquals(original.sectors, decoded.sectors)
+        assertEquals(original.products, decoded.products)
     }
 
     @Test
@@ -30,7 +31,8 @@ class BackupSnapshotCodecTest {
             users = first.users.reversed(),
             auditEvents = first.auditEvents.reversed(),
             categories = first.categories.reversed(),
-            sectors = first.sectors.reversed()
+            sectors = first.sectors.reversed(),
+            products = first.products.reversed()
         )
         assertArrayEquals(BackupSnapshotCodec.encode(first), BackupSnapshotCodec.encode(second))
     }
@@ -120,6 +122,21 @@ class BackupSnapshotCodecTest {
                 id = "sector-1",
                 name = "Armazém",
                 nameNormalized = "armazem",
+                isActive = true,
+                createdAtUtcMillis = 1_700_000_000_000,
+                updatedAtUtcMillis = 1_700_000_000_000
+            )
+        ),
+        products = listOf(
+            BackupSnapshotCodec.ProductRecord(
+                id = "product-1",
+                name = "Arroz integral",
+                nameNormalized = "arroz integral",
+                code = "SKU-1",
+                codeNormalized = "sku-1",
+                categoryId = "category-1",
+                baseUnit = "kg",
+                quantityType = "MENSURAVEL",
                 isActive = true,
                 createdAtUtcMillis = 1_700_000_000_000,
                 updatedAtUtcMillis = 1_700_000_000_000
