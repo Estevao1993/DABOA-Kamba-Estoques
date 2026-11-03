@@ -26,8 +26,8 @@ class BackupEnvelopePlatformTest {
     @Test
     fun androidProvider_normalizesUnicodePassphraseToNfc() {
         val payload = byteArrayOf(4, 5, 6)
-        val encrypted = BackupEnvelope.encrypt(payload, "caf\\u00e9".toCharArray(), profile)
-        val restored = BackupEnvelope.decrypt(encrypted, "cafe\\u0301".toCharArray(), profiles)
+        val encrypted = BackupEnvelope.encrypt(payload, "caf\u00e9".toCharArray(), profile)
+        val restored = BackupEnvelope.decrypt(encrypted, "cafe\u0301".toCharArray(), profiles)
         assertArrayEquals(payload, restored)
     }
 
