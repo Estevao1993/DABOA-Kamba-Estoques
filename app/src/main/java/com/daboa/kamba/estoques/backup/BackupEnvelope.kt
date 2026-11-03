@@ -109,7 +109,7 @@ object BackupEnvelope {
 
             val ciphertext = envelope.copyOfRange(HEADER_BYTES, envelope.size)
             var keyBytes: ByteArray? = null
-            try {
+            return try {
                 keyBytes = deriveKey(passphrase, salt, profile.iterations)
                 val cipher = Cipher.getInstance("AES/GCM/NoPadding")
                 cipher.init(
