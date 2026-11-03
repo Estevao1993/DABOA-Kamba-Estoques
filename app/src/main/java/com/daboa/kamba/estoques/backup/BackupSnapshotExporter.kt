@@ -58,6 +58,21 @@ class BackupSnapshotExporter(
                 updatedAtUtcMillis = it.updatedAtUtcMillis
             )
         }
+        val products = database.productDao().listAllForBackup().map {
+            BackupSnapshotCodec.ProductRecord(
+                id = it.id,
+                name = it.name,
+                nameNormalized = it.nameNormalized,
+                code = it.code,
+                codeNormalized = it.codeNormalized,
+                categoryId = it.categoryId,
+                baseUnit = it.baseUnit,
+                quantityType = it.quantityType,
+                isActive = it.isActive,
+                createdAtUtcMillis = it.createdAtUtcMillis,
+                updatedAtUtcMillis = it.updatedAtUtcMillis
+            )
+        }
 
         BackupSnapshotCodec.Snapshot(
             backupId = newBackupId(),
@@ -65,7 +80,8 @@ class BackupSnapshotExporter(
             users = users,
             auditEvents = auditEvents,
             categories = categories,
-            sectors = sectors
+            sectors = sectors,
+            products = products
         )
     }
 }
