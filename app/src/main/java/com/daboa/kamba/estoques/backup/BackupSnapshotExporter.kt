@@ -66,6 +66,6 @@ class BackupSnapshotExporter(
             auditEvents = auditEvents,
             categories = categories,
             sectors = sectors
-        ).also { BackupSnapshotCodec.encode(it) }
+        )
     }
 }
