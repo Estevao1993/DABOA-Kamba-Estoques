@@ -10,6 +10,9 @@ interface AuthUserDao {
     @Query("SELECT COUNT(*) FROM auth_users")
     suspend fun countUsers(): Int
 
+    @Query("SELECT * FROM auth_users ORDER BY id ASC")
+    suspend fun listAllForBackup(): List<AuthUserEntity>
+
     @Query("SELECT * FROM auth_users WHERE id = :id LIMIT 1")
     suspend fun findById(id: String): AuthUserEntity?
 
@@ -38,6 +41,9 @@ interface AuthUserDao {
 interface AuthAuditEventDao {
     @Insert
     suspend fun insert(event: AuthAuditEventEntity)
+
+    @Query("SELECT * FROM auth_audit_events ORDER BY id ASC")
+    suspend fun listAllForBackup(): List<AuthAuditEventEntity>
 
     @Query("SELECT * FROM auth_audit_events ORDER BY occurred_at_utc_millis DESC LIMIT :limit")
     suspend fun latest(limit: Int): List<AuthAuditEventEntity>
