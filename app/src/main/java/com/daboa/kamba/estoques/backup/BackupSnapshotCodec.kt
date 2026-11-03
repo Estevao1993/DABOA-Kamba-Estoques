@@ -208,12 +208,7 @@ object BackupSnapshotCodec {
         requireUnique(snapshot.sectors.map { it.id }, "sector ID")
         requireUnique(snapshot.sectors.map { it.nameNormalized }, "normalized sector name")
         requireUnique(snapshot.auditEvents.map { it.id }, "audit event ID")
-        val userIds = snapshot.users.map { it.id }.toSet()
-        snapshot.auditEvents.forEach { event ->
-            require(event.userId == null || event.userId in userIds) { "Audit event references an unknown user" }
-        }
-
-        snapshot.users.forEach {
+         snapshot.users.forEach {
             require(it.id.isNotBlank() && it.displayName.isNotBlank() && it.loginNormalized.isNotBlank())
             require(it.passwordHash.isNotEmpty() && it.passwordHash.size <= MAX_SECRET_BYTES)
             require(it.passwordSalt.isNotEmpty() && it.passwordSalt.size <= MAX_SECRET_BYTES)
