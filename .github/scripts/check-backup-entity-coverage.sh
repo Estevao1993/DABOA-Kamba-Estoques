@@ -10,7 +10,7 @@ expected_entities="$(printf '%s\n' \
   AuthSecurityStateEntity \
   AuthUserEntity \
   CategoryEntity \
-  SectorEntity | sort)"
+  SectorEntity \\\n  ProductEntity | sort)"
 
 actual_entities="$(
   sed -n '/entities = \[/,/^[[:space:]]*]/p' "$database_file" \
