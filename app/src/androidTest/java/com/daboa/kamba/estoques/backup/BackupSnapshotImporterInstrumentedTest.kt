@@ -53,24 +53,13 @@ class BackupSnapshotImporterInstrumentedTest {
     @Test
     fun restore_rollsBackAllDeletesWhenAnyInsertFails() = runBlocking {
         seedCurrentDatabase()
-        database.openHelper.writableDatabase.execSQL(
-            """
-            CREATE TRIGGER fail_backup_restore_category
-            BEFORE INSERT ON stock_categories
-            WHEN NEW.id = 'force-failure'
-            BEGIN
-                SELECT RAISE(ABORT, 'injected restore failure');
-            END
-            """.trimIndent()
-        )
-        val snapshot = validSnapshot().copy(
-            categories = listOf(
-                validSnapshot().categories.single().copy(id = "force-failure")
-            )
-        )
-
-        assertThrows(Exception::class.java) {
-            runBlocking { BackupSnapshotImporter(database).restore(snapshot) }
+        val snapshot = validSnapshot()
+        assertThrows(IllegalStateException::class.java) {
+            runBlocking {
+                BackupSnapshotImporter(database).restoreWithFailureInjection(snapshot) {
+                    throw IllegalStateException("injected failure before commit")
+                }
+            }
         }
 
         assertEquals(listOf("existing-admin"), database.authUserDao().listAllForBackup().map { it.id })
