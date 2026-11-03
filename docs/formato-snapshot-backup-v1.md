@@ -12,7 +12,7 @@ Este formato descreve o plaintext que será cifrado pelo envelope do backup. Nun
 - Inteiros: big-endian, complemento de dois, largura fixa indicada pelo campo.
 - Booleanos: um byte, `0x00` ou `0x01` (DataOutputStream).
 - Strings: comprimento int32 big-endian seguido de UTF-8 estrito; comprimento máximo 1 MiB.
-- Campo binário: comprimento int32 big-endian seguido dos bytes; hash/salt limitados a 4 KiB.
+- Campo binário: comprimento int32 big-endian seguido dos bytes; hash de 32 bytes e salt de 16 bytes, conforme ao autenticador atual.
 - Coleções: contagem int32 big-endian, máximo 100.000 itens por coleção.
 - Tamanho total máximo: 64 MiB.
 - Strings UTF-8 malformadas, comprimentos negativos/fora do limite e dados finais adicionais são rejeitados.
