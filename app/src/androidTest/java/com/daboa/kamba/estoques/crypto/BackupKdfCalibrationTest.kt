@@ -7,7 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.security.spec.PBEKeySpec
+import javax.crypto.spec.PBEKeySpec
 import javax.crypto.SecretKeyFactory
 
 @RunWith(AndroidJUnit4::class)
