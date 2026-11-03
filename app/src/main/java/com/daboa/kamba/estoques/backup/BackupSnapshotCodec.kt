@@ -8,6 +8,8 @@ import java.io.EOFException
 import java.nio.ByteBuffer
 import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
+import com.daboa.kamba.estoques.domain.catalog.CategoryNamePolicy
+import com.daboa.kamba.estoques.domain.catalog.SectorNamePolicy
 
 /**
  * Canonical plaintext snapshot codec. The returned bytes must only be persisted
@@ -221,10 +223,16 @@ object BackupSnapshotCodec {
         }
         snapshot.categories.forEach {
             require(it.id.isNotBlank() && it.name.isNotBlank() && it.nameNormalized.isNotBlank())
+            require(CategoryNamePolicy.validate(it.name) == null)
+            require(CategoryNamePolicy.displayName(it.name) == it.name)
+            require(CategoryNamePolicy.normalizedName(it.name) == it.nameNormalized)
             require(it.createdAtUtcMillis >= 0 && it.updatedAtUtcMillis >= 0)
         }
         snapshot.sectors.forEach {
             require(it.id.isNotBlank() && it.name.isNotBlank() && it.nameNormalized.isNotBlank())
+            require(SectorNamePolicy.validate(it.name) == null)
+            require(SectorNamePolicy.displayName(it.name) == it.name)
+            require(SectorNamePolicy.normalizedName(it.name) == it.nameNormalized)
             require(it.createdAtUtcMillis >= 0 && it.updatedAtUtcMillis >= 0)
         }
     }
