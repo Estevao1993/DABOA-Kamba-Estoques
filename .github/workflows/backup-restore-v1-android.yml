@@ -39,6 +39,9 @@ jobs:
       - name: Checkout exact commit
         uses: actions/checkout@v4
 
+      - name: Verify Room entity backup coverage
+        run: bash .github/scripts/check-backup-entity-coverage.sh
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
