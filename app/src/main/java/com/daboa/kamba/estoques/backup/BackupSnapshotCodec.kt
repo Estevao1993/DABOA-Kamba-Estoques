@@ -5,6 +5,8 @@ import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.EOFException
+import java.nio.ByteBuffer
+import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
 
 /**
@@ -70,7 +72,7 @@ object BackupSnapshotCodec {
 
     fun encode(snapshot: Snapshot): ByteArray {
         validate(snapshot)
-        val bytes = ByteArrayOutputStream()
+        val bytes = BoundedByteArrayOutputStream(MAX_SNAPSHOT_BYTES)
         DataOutputStream(bytes).use { out ->
             out.write(MAGIC)
             out.writeInt(CURRENT_VERSION)
@@ -206,6 +208,10 @@ object BackupSnapshotCodec {
         requireUnique(snapshot.sectors.map { it.id }, "sector ID")
         requireUnique(snapshot.sectors.map { it.nameNormalized }, "normalized sector name")
         requireUnique(snapshot.auditEvents.map { it.id }, "audit event ID")
+        val userIds = snapshot.users.map { it.id }.toSet()
+        snapshot.auditEvents.forEach { event ->
+            require(event.userId == null || event.userId in userIds) { "Audit event references an unknown user" }
+        }
 
         snapshot.users.forEach {
             require(it.id.isNotBlank() && it.displayName.isNotBlank() && it.loginNormalized.isNotBlank())
@@ -244,7 +250,15 @@ object BackupSnapshotCodec {
         require(size in 0..MAX_STRING_BYTES) { "Invalid string length" }
         val bytes = ByteArray(size)
         readFully(bytes)
-        return String(bytes, StandardCharsets.UTF_8)
+        return try {
+            StandardCharsets.UTF_8.newDecoder()
+                .onMalformedInput(CodingErrorAction.REPORT)
+                .onUnmappableCharacter(CodingErrorAction.REPORT)
+                .decode(ByteBuffer.wrap(bytes))
+                .toString()
+        } catch (e: Exception) {
+            throw IllegalArgumentException("Invalid UTF-8 string", e)
+        }
     }
 
     private fun DataOutputStream.writeNullableString(value: String?) {
@@ -271,5 +285,19 @@ object BackupSnapshotCodec {
         val count = readInt()
         require(count in 0..MAX_COLLECTION_ITEMS) { "Invalid collection count" }
         return count
+    }
+
+    private class BoundedByteArrayOutputStream(private val limit: Int) : ByteArrayOutputStream() {
+        override fun write(value: Int) {
+            check(size() < limit) { "Snapshot exceeds the maximum supported size" }
+            super.write(value)
+        }
+
+        override fun write(buffer: ByteArray, offset: Int, length: Int) {
+            check(length >= 0 && size().toLong() + length <= limit) {
+                "Snapshot exceeds the maximum supported size"
+            }
+            super.write(buffer, offset, length)
+        }
     }
 }
