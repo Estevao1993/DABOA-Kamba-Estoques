@@ -22,6 +22,12 @@ interface AuthUserDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertUser(user: AuthUserEntity)
 
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertAllForRestore(users: List<AuthUserEntity>)
+
+    @Query("DELETE FROM auth_users")
+    suspend fun deleteAllForRestore()
+
     @Query(
         "UPDATE auth_users SET password_hash = :passwordHash, password_salt = :passwordSalt, " +
             "password_scheme = :passwordScheme, password_cost = :passwordCost, " +
@@ -41,6 +47,12 @@ interface AuthUserDao {
 interface AuthAuditEventDao {
     @Insert
     suspend fun insert(event: AuthAuditEventEntity)
+
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertAllForRestore(events: List<AuthAuditEventEntity>)
+
+    @Query("DELETE FROM auth_audit_events")
+    suspend fun deleteAllForRestore()
 
     @Query("SELECT * FROM auth_audit_events ORDER BY id ASC")
     suspend fun listAllForBackup(): List<AuthAuditEventEntity>

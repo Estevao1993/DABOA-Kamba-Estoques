@@ -23,6 +23,12 @@ interface SectorDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(sector: SectorEntity)
 
+    @Insert(onConflict = OnConflictStrategy.ABORT)
+    suspend fun insertAllForRestore(sectors: List<SectorEntity>)
+
+    @Query("DELETE FROM stock_sectors")
+    suspend fun deleteAllForRestore()
+
     @Update
     suspend fun update(sector: SectorEntity)
 
