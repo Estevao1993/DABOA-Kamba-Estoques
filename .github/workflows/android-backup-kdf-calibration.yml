@@ -1,0 +1,86 @@
+name: Android backup KDF calibration (emulator)
+
+on:
+  push:
+    branches:
+      - test/backup-restore-feasibility
+  pull_request:
+    branches:
+      - test/backup-restore-feasibility
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kdf-calibration:
+    name: PBKDF2 timing probe (API ${{ matrix.api-level }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - api-level: 26
+            target: default
+            cores: 4
+            ram-size: 4096M
+          - api-level: 35
+            target: google_apis
+            cores: 2
+            ram-size: 2048M
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Install Android SDK platform and build tools
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Build app and instrumented tests
+        run: gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+
+      - name: Run timing probe on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          disable-animations: true
+          emulator-boot-timeout: 900
+          cores: ${{ matrix.cores }}
+          ram-size: ${{ matrix.ram-size }}
+          emulator-options: -no-window -noaudio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -wipe-data
+          script: |
+            set -eu
+            adb wait-for-device
+            test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = "1"
+            gradle --no-daemon :app:connectedDebugAndroidTest
+            adb logcat -d -s DABOA_KDF_CALIBRATION:I > kdf-calibration-api-${{ matrix.api-level }}.txt
+            grep -q "PBKDF2_RESULT" kdf-calibration-api-${{ matrix.api-level }}.txt
+
+      - name: Upload calibration measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kdf-calibration-api-${{ matrix.api-level }}
+          path: kdf-calibration-api-${{ matrix.api-level }}.txt
+          if-no-files-found: warn
+          retention-days: 14
