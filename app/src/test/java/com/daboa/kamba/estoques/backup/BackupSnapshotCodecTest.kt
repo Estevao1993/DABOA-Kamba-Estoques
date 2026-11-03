@@ -72,6 +72,33 @@ class BackupSnapshotCodecTest {
     }
 
     @Test
+    fun encode_rejectsProductReferencingUnknownCategory() {
+        val snapshot = sampleSnapshot()
+        val invalid = snapshot.products.single().copy(categoryId = "missing-category")
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupSnapshotCodec.encode(snapshot.copy(products = listOf(invalid)))
+        }
+    }
+
+    @Test
+    fun encode_rejectsProductCodeWithIncorrectNormalization() {
+        val snapshot = sampleSnapshot()
+        val invalid = snapshot.products.single().copy(codeNormalized = "other-code")
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupSnapshotCodec.encode(snapshot.copy(products = listOf(invalid)))
+        }
+    }
+
+    @Test
+    fun encode_rejectsIncompatibleProductUnitAndQuantityType() {
+        val snapshot = sampleSnapshot()
+        val invalid = snapshot.products.single().copy(quantityType = "CONTAVEL")
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupSnapshotCodec.encode(snapshot.copy(products = listOf(invalid)))
+        }
+    }
+
+    @Test
     fun encode_rejectsDuplicateNormalizedCategoryNames() {
         val snapshot = sampleSnapshot()
         val duplicate = snapshot.categories.first().copy(id = "category-2")
