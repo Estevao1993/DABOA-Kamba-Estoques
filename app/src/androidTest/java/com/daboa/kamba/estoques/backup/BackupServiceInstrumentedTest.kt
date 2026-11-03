@@ -1,7 +1,6 @@
 package com.daboa.kamba.estoques.backup
 
 import android.content.Context
-import android.net.Uri
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -19,7 +18,6 @@ import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class BackupServiceInstrumentedTest {
@@ -78,24 +76,14 @@ class BackupServiceInstrumentedTest {
             )
         )
 
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val backupFile = File(context.cacheDir, "daboa-service-roundtrip-test.dab")
-        val backupUri = Uri.fromFile(backupFile)
+        val encrypted = service.createEncryptedBackup(
+            "portable secret".toCharArray(),
+            profile.id
+        )
         try {
-            service.createBackupDocument(
-                context.contentResolver,
-                backupUri,
-                "portable secret".toCharArray(),
-                profile.id
-            )
-            val encrypted = BackupDocumentStore.readDocument(context.contentResolver, backupUri)
-            try {
-                val encryptedText = String(encrypted, Charsets.ISO_8859_1)
-                assertFalse(encryptedText.contains("Bebidas"))
-                assertFalse(encryptedText.contains("Administrador"))
-            } finally {
-                encrypted.fill(0)
-            }
+            val encryptedText = String(encrypted, Charsets.ISO_8859_1)
+            assertFalse(encryptedText.contains("Bebidas"))
+            assertFalse(encryptedText.contains("Administrador"))
 
             database.categoryDao().deactivate("category-1", 30)
             database.sectorDao().deactivate("sector-1", 30)
@@ -106,26 +94,18 @@ class BackupServiceInstrumentedTest {
 
             assertThrows(SecurityException::class.java) {
                 runBlocking {
-                    service.restoreBackupDocument(
-                        context.contentResolver,
-                        backupUri,
-                        "wrong secret".toCharArray()
-                    )
+                    service.restoreEncryptedBackup(encrypted, "wrong secret".toCharArray())
                 }
             }
             assertFalse(database.categoryDao().findById("category-1")!!.isActive)
 
-            service.restoreBackupDocument(
-                context.contentResolver,
-                backupUri,
-                "portable secret".toCharArray()
-            )
+            service.restoreEncryptedBackup(encrypted, "portable secret".toCharArray())
             assertEquals(true, database.categoryDao().findById("category-1")!!.isActive)
             assertEquals(true, database.sectorDao().findById("sector-1")!!.isActive)
             assertEquals(true, database.productDao().findById("product-1")!!.isActive)
             assertNotNull(database.authUserDao().findById("admin-1"))
         } finally {
-            backupFile.delete()
+            encrypted.fill(0)
         }
     }
 }
