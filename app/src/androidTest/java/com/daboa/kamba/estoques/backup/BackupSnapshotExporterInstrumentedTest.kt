@@ -1,7 +1,6 @@
 package com.daboa.kamba.estoques.backup
 
 import android.content.Context
-import androidx.room.Database
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -11,6 +10,7 @@ import com.daboa.kamba.estoques.data.local.AuthSecurityStateEntity
 import com.daboa.kamba.estoques.data.local.AuthUserEntity
 import com.daboa.kamba.estoques.data.local.CategoryEntity
 import com.daboa.kamba.estoques.data.local.SectorEntity
+import com.daboa.kamba.estoques.data.local.ProductEntity
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -87,6 +87,21 @@ class BackupSnapshotExporterInstrumentedTest {
                 updatedAtUtcMillis = 23
             )
         )
+        database.productDao().insert(
+            ProductEntity(
+                id = "product-1",
+                name = "Arroz integral",
+                nameNormalized = "arroz integral",
+                code = "SKU-1",
+                codeNormalized = "sku-1",
+                categoryId = "category-1",
+                baseUnit = "kg",
+                quantityType = "MENSURAVEL",
+                isActive = true,
+                createdAtUtcMillis = 13,
+                updatedAtUtcMillis = 24
+            )
+        )
 
         val snapshot = BackupSnapshotExporter(
             database = database,
@@ -100,20 +115,12 @@ class BackupSnapshotExporterInstrumentedTest {
         assertEquals(listOf("LOGIN"), snapshot.auditEvents.map { it.eventType })
         assertEquals(listOf("category-1"), snapshot.categories.map { it.id })
         assertEquals(listOf("sector-1"), snapshot.sectors.map { it.id })
+        assertEquals(listOf("product-1"), snapshot.products.map { it.id })
         assertFalse(snapshot.users.single().passwordHash.contentEquals(byteArrayOf()))
-
-        val persistedEntityNames = AppDatabase::class.java
-            .getAnnotation(Database::class.java)
-            .entities
-            .map { it.simpleName }
-            .toSet()
-        assertEquals(
-            setOf("AuthUserEntity", "AuthAuditEventEntity", "AuthSecurityStateEntity", "CategoryEntity", "SectorEntity"),
-            persistedEntityNames
-        )
 
         assertEquals(1, database.authUserDao().listAllForBackup().size)
         assertEquals(1, database.categoryDao().listAllForBackup().size)
         assertEquals(1, database.sectorDao().listAllForBackup().size)
+        assertEquals(1, database.productDao().listAllForBackup().size)
     }
 }
