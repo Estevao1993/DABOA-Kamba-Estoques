@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: backup-restore-v1-snapshot-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   snapshot-codec:
     name: Unit tests and Android compilation (no APK publication)
