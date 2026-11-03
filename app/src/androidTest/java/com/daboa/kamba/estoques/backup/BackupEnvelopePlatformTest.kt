@@ -8,7 +8,7 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class BackupEnvelopePlatformTest {
-    private val profile = BackupEnvelope.KdfProfile(id = 9, iterations = 2)
+    private val profile = BackupEnvelope.KdfProfile(id = 9, iterations = 100_000)
     private val profiles = mapOf(profile.id to profile)
 
     @Test
