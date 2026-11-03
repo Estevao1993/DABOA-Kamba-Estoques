@@ -8,6 +8,9 @@ import androidx.room.Update
 
 @Dao
 interface SectorDao {
+    @Query("SELECT * FROM stock_sectors ORDER BY id ASC")
+    suspend fun listAllForBackup(): List<SectorEntity>
+
     @Query("SELECT * FROM stock_sectors WHERE is_active = 1 ORDER BY name_normalized ASC")
     suspend fun listActive(): List<SectorEntity>
 
