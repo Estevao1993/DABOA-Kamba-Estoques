@@ -9,6 +9,7 @@ import com.daboa.kamba.estoques.data.local.AppDatabase
 import com.daboa.kamba.estoques.data.local.AuthUserEntity
 import com.daboa.kamba.estoques.data.local.CategoryEntity
 import com.daboa.kamba.estoques.data.local.SectorEntity
+import com.daboa.kamba.estoques.data.local.ProductEntity
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -61,6 +62,21 @@ class BackupServiceInstrumentedTest {
         database.sectorDao().insert(
             SectorEntity("sector-1", "Armazém", "armazem", true, 10, 20)
         )
+        database.productDao().insert(
+            ProductEntity(
+                id = "product-1",
+                name = "Arroz integral",
+                nameNormalized = "arroz integral",
+                code = "SKU-1",
+                codeNormalized = "sku-1",
+                categoryId = "category-1",
+                baseUnit = "kg",
+                quantityType = "MENSURAVEL",
+                isActive = true,
+                createdAtUtcMillis = 10,
+                updatedAtUtcMillis = 20
+            )
+        )
 
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val backupFile = File(context.cacheDir, "daboa-service-roundtrip-test.dab")
@@ -83,8 +99,10 @@ class BackupServiceInstrumentedTest {
 
             database.categoryDao().deactivate("category-1", 30)
             database.sectorDao().deactivate("sector-1", 30)
+            database.productDao().deactivate("product-1", 30)
             assertFalse(database.categoryDao().findById("category-1")!!.isActive)
             assertFalse(database.sectorDao().findById("sector-1")!!.isActive)
+            assertFalse(database.productDao().findById("product-1")!!.isActive)
 
             assertThrows(SecurityException::class.java) {
                 runBlocking {
@@ -104,6 +122,7 @@ class BackupServiceInstrumentedTest {
             )
             assertEquals(true, database.categoryDao().findById("category-1")!!.isActive)
             assertEquals(true, database.sectorDao().findById("sector-1")!!.isActive)
+            assertEquals(true, database.productDao().findById("product-1")!!.isActive)
             assertNotNull(database.authUserDao().findById("admin-1"))
         } finally {
             backupFile.delete()
