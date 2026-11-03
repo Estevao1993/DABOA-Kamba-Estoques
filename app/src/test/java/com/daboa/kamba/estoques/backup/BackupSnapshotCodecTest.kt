@@ -52,6 +52,24 @@ class BackupSnapshotCodecTest {
     }
 
     @Test
+    fun decode_rejectsMalformedUtf8() {
+        val encoded = BackupSnapshotCodec.encode(sampleSnapshot())
+        encoded[16] = 0xff.toByte()
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupSnapshotCodec.decode(encoded)
+        }
+    }
+
+    @Test
+    fun encode_rejectsCategoryNameThatDoesNotMatchNormalizationPolicy() {
+        val snapshot = sampleSnapshot()
+        val invalid = snapshot.categories.single().copy(nameNormalized = "bebida")
+        assertThrows(IllegalArgumentException::class.java) {
+            BackupSnapshotCodec.encode(snapshot.copy(categories = listOf(invalid)))
+        }
+    }
+
+    @Test
     fun encode_rejectsDuplicateNormalizedCategoryNames() {
         val snapshot = sampleSnapshot()
         val duplicate = snapshot.categories.first().copy(id = "category-2")
