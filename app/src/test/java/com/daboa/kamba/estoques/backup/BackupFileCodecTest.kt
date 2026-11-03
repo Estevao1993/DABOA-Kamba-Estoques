@@ -14,7 +14,8 @@ class BackupFileCodecTest {
             users = emptyList(),
             auditEvents = emptyList(),
             categories = emptyList(),
-            sectors = emptyList()
+            sectors = emptyList(),
+            products = emptyList()
         )
 
         val file = BackupFileCodec.encode(snapshot, "unique backup passphrase".toCharArray(), profile)
@@ -31,5 +32,6 @@ class BackupFileCodecTest {
         assertTrue(restored.auditEvents.isEmpty())
         assertTrue(restored.categories.isEmpty())
         assertTrue(restored.sectors.isEmpty())
+        assertTrue(restored.products.isEmpty())
     }
 }
