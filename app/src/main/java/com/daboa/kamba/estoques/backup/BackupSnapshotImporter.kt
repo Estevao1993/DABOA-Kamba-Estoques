@@ -81,19 +81,26 @@ class BackupSnapshotImporter(private val database: AppDatabase) {
             )
         }
 
-        database.withTransaction {
-            database.authAuditEventDao().deleteAllForRestore()
-            database.categoryDao().deleteAllForRestore()
-            database.sectorDao().deleteAllForRestore()
-            database.authUserDao().deleteAllForRestore()
+        try {
+            database.withTransaction {
+                database.authAuditEventDao().deleteAllForRestore()
+                database.categoryDao().deleteAllForRestore()
+                database.sectorDao().deleteAllForRestore()
+                database.authUserDao().deleteAllForRestore()
 
-            database.authUserDao().insertAllForRestore(users)
-            database.authAuditEventDao().insertAllForRestore(events)
-            database.categoryDao().insertAllForRestore(categories)
-            database.sectorDao().insertAllForRestore(sectors)
+                database.authUserDao().insertAllForRestore(users)
+                database.authAuditEventDao().insertAllForRestore(events)
+                database.categoryDao().insertAllForRestore(categories)
+                database.sectorDao().insertAllForRestore(sectors)
 
-            verifyRestoredRows(snapshot)
-            beforeCommit()
+                verifyRestoredRows(snapshot)
+                beforeCommit()
+            }
+        } finally {
+            users.forEach {
+                it.passwordHash.fill(0)
+                it.passwordSalt.fill(0)
+            }
         }
     }
 
