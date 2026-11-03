@@ -10,6 +10,7 @@ import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
 import com.daboa.kamba.estoques.domain.catalog.CategoryNamePolicy
 import com.daboa.kamba.estoques.domain.catalog.SectorNamePolicy
+import com.daboa.kamba.estoques.domain.catalog.ProductNamePolicy
 import com.daboa.kamba.estoques.security.PasswordHasher
 import java.util.Locale
 
@@ -31,7 +32,8 @@ object BackupSnapshotCodec {
         val users: List<UserRecord>,
         val auditEvents: List<AuditRecord>,
         val categories: List<CategoryRecord>,
-        val sectors: List<SectorRecord>
+        val sectors: List<SectorRecord>,
+        val products: List<ProductRecord>
     )
 
     data class UserRecord(
@@ -69,6 +71,20 @@ object BackupSnapshotCodec {
         val id: String,
         val name: String,
         val nameNormalized: String,
+        val isActive: Boolean,
+        val createdAtUtcMillis: Long,
+        val updatedAtUtcMillis: Long
+    )
+
+    data class ProductRecord(
+        val id: String,
+        val name: String,
+        val nameNormalized: String,
+        val code: String?,
+        val codeNormalized: String?,
+        val categoryId: String,
+        val baseUnit: String,
+        val quantityType: String,
         val isActive: Boolean,
         val createdAtUtcMillis: Long,
         val updatedAtUtcMillis: Long
@@ -125,6 +141,21 @@ object BackupSnapshotCodec {
                 out.writeBoolean(sector.isActive)
                 out.writeLong(sector.createdAtUtcMillis)
                 out.writeLong(sector.updatedAtUtcMillis)
+            }
+
+            out.writeInt(snapshot.products.size)
+            snapshot.products.sortedBy { it.id }.forEach { product ->
+                out.writeString(product.id)
+                out.writeString(product.name)
+                out.writeString(product.nameNormalized)
+                out.writeNullableString(product.code)
+                out.writeNullableString(product.codeNormalized)
+                out.writeString(product.categoryId)
+                out.writeString(product.baseUnit)
+                out.writeString(product.quantityType)
+                out.writeBoolean(product.isActive)
+                out.writeLong(product.createdAtUtcMillis)
+                out.writeLong(product.updatedAtUtcMillis)
             }
         }
         return bytes.toByteArray().also {
@@ -188,8 +219,23 @@ object BackupSnapshotCodec {
                     updatedAtUtcMillis = input.readLong()
                 )
             }
+            val products = List(input.readCount()) {
+                ProductRecord(
+                    id = input.readString(),
+                    name = input.readString(),
+                    nameNormalized = input.readString(),
+                    code = input.readNullableString(),
+                    codeNormalized = input.readNullableString(),
+                    categoryId = input.readString(),
+                    baseUnit = input.readString(),
+                    quantityType = input.readString(),
+                    isActive = input.readBoolean(),
+                    createdAtUtcMillis = input.readLong(),
+                    updatedAtUtcMillis = input.readLong()
+                )
+            }
             require(input.available() == 0) { "Unexpected trailing snapshot data" }
-            Snapshot(backupId, createdAt, users, events, categories, sectors)
+            Snapshot(backupId, createdAt, users, events, categories, sectors, products)
         } catch (e: EOFException) {
             throw IllegalArgumentException("Truncated snapshot", e)
         }
@@ -204,6 +250,7 @@ object BackupSnapshotCodec {
         require(snapshot.auditEvents.size <= MAX_COLLECTION_ITEMS)
         require(snapshot.categories.size <= MAX_COLLECTION_ITEMS)
         require(snapshot.sectors.size <= MAX_COLLECTION_ITEMS)
+        require(snapshot.products.size <= MAX_COLLECTION_ITEMS)
 
         requireUnique(snapshot.users.map { it.id }, "user ID")
         requireUnique(snapshot.users.map { it.loginNormalized }, "normalized login")
@@ -212,6 +259,9 @@ object BackupSnapshotCodec {
         requireUnique(snapshot.sectors.map { it.id }, "sector ID")
         requireUnique(snapshot.sectors.map { it.nameNormalized }, "normalized sector name")
         requireUnique(snapshot.auditEvents.map { it.id }, "audit event ID")
+        requireUnique(snapshot.products.map { it.id }, "product ID")
+        requireUnique(snapshot.products.mapNotNull { it.codeNormalized }, "normalized product code")
+        val categoryIds = snapshot.categories.map { it.id }.toSet()
          snapshot.users.forEach {
             require(it.id.isNotBlank())
             require(it.displayName == it.displayName.trim() && it.displayName.length in 2..80)
@@ -240,6 +290,27 @@ object BackupSnapshotCodec {
             require(SectorNamePolicy.validate(it.name) == null)
             require(SectorNamePolicy.displayName(it.name) == it.name)
             require(SectorNamePolicy.normalizedName(it.name) == it.nameNormalized)
+            require(it.createdAtUtcMillis >= 0 && it.updatedAtUtcMillis >= 0)
+        }
+        snapshot.products.forEach {
+            require(it.id.isNotBlank())
+            require(it.name.isNotBlank() && it.name == ProductNamePolicy.displayName(it.name))
+            require(ProductNamePolicy.validateName(it.name) == null)
+            require(ProductNamePolicy.normalized(it.name) == it.nameNormalized)
+            require(it.categoryId in categoryIds)
+            require(it.baseUnit in setOf("un", "kg", "g", "L", "mL", "m"))
+            require(it.quantityType in setOf("CONTAVEL", "MENSURAVEL"))
+            require(
+                (it.quantityType == "CONTAVEL" && it.baseUnit == "un") ||
+                    (it.quantityType == "MENSURAVEL" && it.baseUnit != "un")
+            )
+            if (it.code == null) {
+                require(it.codeNormalized == null)
+            } else {
+                require(it.code.isNotBlank() && it.code == it.code.trim())
+                require(ProductNamePolicy.validateCode(it.code) == null)
+                require(it.codeNormalized == ProductNamePolicy.normalized(it.code))
+            }
             require(it.createdAtUtcMillis >= 0 && it.updatedAtUtcMillis >= 0)
         }
     }
