@@ -10,6 +10,8 @@ import java.nio.charset.CodingErrorAction
 import java.nio.charset.StandardCharsets
 import com.daboa.kamba.estoques.domain.catalog.CategoryNamePolicy
 import com.daboa.kamba.estoques.domain.catalog.SectorNamePolicy
+import com.daboa.kamba.estoques.security.PasswordHasher
+import java.util.Locale
 
 /**
  * Canonical plaintext snapshot codec. The returned bytes must only be persisted
@@ -211,10 +213,15 @@ object BackupSnapshotCodec {
         requireUnique(snapshot.sectors.map { it.nameNormalized }, "normalized sector name")
         requireUnique(snapshot.auditEvents.map { it.id }, "audit event ID")
          snapshot.users.forEach {
-            require(it.id.isNotBlank() && it.displayName.isNotBlank() && it.loginNormalized.isNotBlank())
-            require(it.passwordHash.isNotEmpty() && it.passwordHash.size <= MAX_SECRET_BYTES)
-            require(it.passwordSalt.isNotEmpty() && it.passwordSalt.size <= MAX_SECRET_BYTES)
-            require(it.passwordScheme.isNotBlank() && it.passwordCost > 0)
+            require(it.id.isNotBlank())
+            require(it.displayName == it.displayName.trim() && it.displayName.length in 2..80)
+            require(it.loginNormalized == it.loginNormalized.trim().lowercase(Locale.ROOT))
+            require(it.loginNormalized.length in 3..32)
+            require(it.loginNormalized.all { char -> char.isLetterOrDigit() || char == '.' || char == '_' || char == '-' })
+            require(it.passwordHash.size == PasswordHasher.KEY_BITS / 8)
+            require(it.passwordSalt.size == PasswordHasher.SALT_BYTES)
+            require(it.passwordScheme == PasswordHasher.SCHEME)
+            require(it.passwordCost in 10_000..1_000_000)
             require(it.createdAtUtcMillis >= 0 && it.updatedAtUtcMillis >= 0)
         }
         snapshot.auditEvents.forEach {
