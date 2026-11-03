@@ -1,5 +1,7 @@
 package com.daboa.kamba.estoques.backup
 
+import android.content.ContentResolver
+import android.net.Uri
 import com.daboa.kamba.estoques.data.local.AppDatabase
 
 /**
@@ -24,6 +26,33 @@ class BackupService(
                 it.passwordHash.fill(0)
                 it.passwordSalt.fill(0)
             }
+        }
+    }
+
+    suspend fun createBackupDocument(
+        contentResolver: ContentResolver,
+        destination: Uri,
+        passphrase: CharArray,
+        profileId: Int
+    ) {
+        val encrypted = createEncryptedBackup(passphrase, profileId)
+        try {
+            BackupDocumentStore.writeNewDocument(contentResolver, destination, encrypted)
+        } finally {
+            encrypted.fill(0)
+        }
+    }
+
+    suspend fun restoreBackupDocument(
+        contentResolver: ContentResolver,
+        source: Uri,
+        passphrase: CharArray
+    ) {
+        val encrypted = BackupDocumentStore.readDocument(contentResolver, source)
+        try {
+            restoreEncryptedBackup(encrypted, passphrase)
+        } finally {
+            encrypted.fill(0)
         }
     }
 
