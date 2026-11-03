@@ -7,7 +7,7 @@ import org.junit.Test
 class BackupFileCodecTest {
     @Test
     fun completeFileRoundTrip_encryptsAndRestoresLogicalSnapshot() {
-        val profile = BackupEnvelope.KdfProfile(id = 3, iterations = 2)
+        val profile = BackupEnvelope.KdfProfile(id = 3, iterations = 100_000)
         val snapshot = BackupSnapshotCodec.Snapshot(
             backupId = "portable-backup-1",
             createdAtUtcMillis = 1_800_000_000_000,
