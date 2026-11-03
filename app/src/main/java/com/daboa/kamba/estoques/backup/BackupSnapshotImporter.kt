@@ -8,15 +8,29 @@ import com.daboa.kamba.estoques.data.local.CategoryEntity
 import com.daboa.kamba.estoques.data.local.SectorEntity
 
 /**
- * Replaces all backup-managed tables in one SQLite transaction.
+ * Replaces backup-managed rows inside one Room/SQLite transaction.
  *
- * The encrypted envelope must already have been authenticated and decoded before
- * calling this class. Device-local auth_security_state is intentionally untouched.
- * SQLite/Room transaction rollback preserves the previous database on any failure.
+ * SQLite's transaction journal/WAL is the rollback mechanism: if the process is
+ * interrupted before commit, recovery restores the previous complete table set.
+ * Device-local auth_security_state is intentionally preserved.
  */
 class BackupSnapshotImporter(private val database: AppDatabase) {
 
     suspend fun restore(snapshot: BackupSnapshotCodec.Snapshot) {
+        restoreInternal(snapshot) { }
+    }
+
+    internal suspend fun restoreWithFailureInjection(
+        snapshot: BackupSnapshotCodec.Snapshot,
+        beforeCommit: suspend () -> Unit
+    ) {
+        restoreInternal(snapshot, beforeCommit)
+    }
+
+    private suspend fun restoreInternal(
+        snapshot: BackupSnapshotCodec.Snapshot,
+        beforeCommit: suspend () -> Unit
+    ) {
         BackupSnapshotCodec.validate(snapshot)
         require(snapshot.users.any { it.isActive && it.isInitialAdmin }) {
             "Backup must contain an active initial administrator"
@@ -77,6 +91,68 @@ class BackupSnapshotImporter(private val database: AppDatabase) {
             database.authAuditEventDao().insertAllForRestore(events)
             database.categoryDao().insertAllForRestore(categories)
             database.sectorDao().insertAllForRestore(sectors)
+
+            verifyRestoredRows(snapshot)
+            beforeCommit()
+        }
+    }
+
+    private suspend fun verifyRestoredRows(expected: BackupSnapshotCodec.Snapshot) {
+        val users = database.authUserDao().listAllForBackup()
+        val events = database.authAuditEventDao().listAllForBackup()
+        val categories = database.categoryDao().listAllForBackup()
+        val sectors = database.sectorDao().listAllForBackup()
+
+        check(users.size == expected.users.size)
+        expected.users.forEach { item ->
+            val actual = users.singleOrNull { it.id == item.id }
+                ?: error("Restored user is missing")
+            check(actual.displayName == item.displayName)
+            check(actual.loginNormalized == item.loginNormalized)
+            check(actual.passwordHash.contentEquals(item.passwordHash))
+            check(actual.passwordSalt.contentEquals(item.passwordSalt))
+            check(actual.passwordScheme == item.passwordScheme && actual.passwordCost == item.passwordCost)
+            check(actual.isActive == item.isActive && actual.isInitialAdmin == item.isInitialAdmin)
+            check(actual.createdAtUtcMillis == item.createdAtUtcMillis)
+            check(actual.updatedAtUtcMillis == item.updatedAtUtcMillis)
+        }
+
+        check(events.size == expected.auditEvents.size)
+        expected.auditEvents.forEach { item ->
+            val actual = events.singleOrNull { it.id == item.id }
+                ?: error("Restored audit event is missing")
+            check(actual.eventType == item.eventType && actual.userId == item.userId)
+            check(actual.occurredAtUtcMillis == item.occurredAtUtcMillis)
+            check(actual.resultCode == item.resultCode)
+        }
+
+        check(categories.size == expected.categories.size)
+        expected.categories.forEach { item ->
+            val actual = categories.singleOrNull { it.id == item.id }
+                ?: error("Restored category is missing")
+            check(actual.name == item.name && actual.nameNormalized == item.nameNormalized)
+            check(actual.isActive == item.isActive)
+            check(actual.createdAtUtcMillis == item.createdAtUtcMillis)
+            check(actual.updatedAtUtcMillis == item.updatedAtUtcMillis)
+        }
+
+        check(sectors.size == expected.sectors.size)
+        expected.sectors.forEach { item ->
+            val actual = sectors.singleOrNull { it.id == item.id }
+                ?: error("Restored sector is missing")
+            check(actual.name == item.name && actual.nameNormalized == item.nameNormalized)
+            check(actual.isActive == item.isActive)
+            check(actual.createdAtUtcMillis == item.createdAtUtcMillis)
+            check(actual.updatedAtUtcMillis == item.updatedAtUtcMillis)
+        }
+
+        val integrity = database.openHelper.writableDatabase.query("PRAGMA integrity_check")
+        integrity.use {
+            check(it.moveToFirst() && it.getString(0) == "ok") { "SQLite integrity check failed during restore" }
+        }
+        val foreignKeys = database.openHelper.writableDatabase.query("PRAGMA foreign_key_check")
+        foreignKeys.use {
+            check(!it.moveToFirst()) { "SQLite foreign key check failed during restore" }
         }
     }
 }
