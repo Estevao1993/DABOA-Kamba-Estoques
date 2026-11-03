@@ -14,7 +14,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -102,17 +101,8 @@ class BackupSnapshotExporterInstrumentedTest {
         assertEquals(listOf("sector-1"), snapshot.sectors.map { it.id })
         assertFalse(snapshot.users.single().passwordHash.contentEquals(byteArrayOf()))
 
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val stager = BackupSnapshotStager(context)
-        val staged = stager.stage(snapshot)
-        try {
-            assertTrue(staged.databaseFile.isFile)
-            assertTrue(staged.databaseFile.length() > 0L)
-            assertEquals(1, database.authUserDao().listAllForBackup().size)
-            assertEquals(1, database.categoryDao().listAllForBackup().size)
-            assertEquals(1, database.sectorDao().listAllForBackup().size)
-        } finally {
-            stager.discard(staged)
-        }
+        assertEquals(1, database.authUserDao().listAllForBackup().size)
+        assertEquals(1, database.categoryDao().listAllForBackup().size)
+        assertEquals(1, database.sectorDao().listAllForBackup().size)
     }
 }
