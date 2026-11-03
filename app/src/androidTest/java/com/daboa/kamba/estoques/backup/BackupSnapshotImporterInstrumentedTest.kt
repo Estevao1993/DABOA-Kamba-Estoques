@@ -10,6 +10,7 @@ import com.daboa.kamba.estoques.data.local.AuthSecurityStateEntity
 import com.daboa.kamba.estoques.data.local.AuthUserEntity
 import com.daboa.kamba.estoques.data.local.CategoryEntity
 import com.daboa.kamba.estoques.data.local.SectorEntity
+import com.daboa.kamba.estoques.data.local.ProductEntity
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -44,6 +45,7 @@ class BackupSnapshotImporterInstrumentedTest {
         assertEquals(listOf(42L), database.authAuditEventDao().listAllForBackup().map { it.id })
         assertEquals(listOf("restored-category"), database.categoryDao().listAllForBackup().map { it.id })
         assertEquals(listOf("restored-sector"), database.sectorDao().listAllForBackup().map { it.id })
+        assertEquals(listOf("restored-product"), database.productDao().listAllForBackup().map { it.id })
         val securityState = database.authSecurityStateDao().getState()
         assertNotNull(securityState)
         assertEquals(3, securityState!!.failedAttempts)
@@ -65,6 +67,7 @@ class BackupSnapshotImporterInstrumentedTest {
         assertEquals(listOf("existing-admin"), database.authUserDao().listAllForBackup().map { it.id })
         assertEquals(listOf("existing-category"), database.categoryDao().listAllForBackup().map { it.id })
         assertEquals(listOf("existing-sector"), database.sectorDao().listAllForBackup().map { it.id })
+        assertEquals(listOf("existing-product"), database.productDao().listAllForBackup().map { it.id })
         assertEquals(listOf(1L), database.authAuditEventDao().listAllForBackup().map { it.id })
     }
 
@@ -107,6 +110,21 @@ class BackupSnapshotImporterInstrumentedTest {
         database.sectorDao().insert(
             SectorEntity("existing-sector", "Antigo", "antigo", true, 1, 1)
         )
+        database.productDao().insert(
+            ProductEntity(
+                id = "existing-product",
+                name = "Produto antigo",
+                nameNormalized = "produto antigo",
+                code = "OLD-1",
+                codeNormalized = "old-1",
+                categoryId = "existing-category",
+                baseUnit = "un",
+                quantityType = "CONTAVEL",
+                isActive = true,
+                createdAtUtcMillis = 1,
+                updatedAtUtcMillis = 1
+            )
+        )
     }
 
     private fun validSnapshot() = BackupSnapshotCodec.Snapshot(
@@ -135,6 +153,21 @@ class BackupSnapshotImporterInstrumentedTest {
         ),
         sectors = listOf(
             BackupSnapshotCodec.SectorRecord("restored-sector", "Armazém", "armazem", true, 10, 20)
+        ),
+        products = listOf(
+            BackupSnapshotCodec.ProductRecord(
+                id = "restored-product",
+                name = "Arroz integral",
+                nameNormalized = "arroz integral",
+                code = "SKU-1",
+                codeNormalized = "sku-1",
+                categoryId = "restored-category",
+                baseUnit = "kg",
+                quantityType = "MENSURAVEL",
+                isActive = true,
+                createdAtUtcMillis = 11,
+                updatedAtUtcMillis = 21
+            )
         )
     )
 }
