@@ -18,6 +18,14 @@ class BackupEnvelopeTest {
     }
 
     @Test
+    fun encryptDecrypt_normalizesPassphraseToUnicodeNfc() {
+        val payload = byteArrayOf(10, 20, 30)
+        val encrypted = BackupEnvelope.encrypt(payload, "caf\u00e9".toCharArray(), profile)
+        val restored = BackupEnvelope.decrypt(encrypted, "cafe\u0301".toCharArray(), profiles)
+        assertArrayEquals(payload, restored)
+    }
+
+    @Test
     fun decrypt_rejectsWrongPassphrase() {
         val encrypted = BackupEnvelope.encrypt(byteArrayOf(1, 2, 3), "correct".toCharArray(), profile)
         assertThrows(SecurityException::class.java) {
