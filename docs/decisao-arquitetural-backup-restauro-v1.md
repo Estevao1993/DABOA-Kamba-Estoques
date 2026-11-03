@@ -37,7 +37,7 @@ Qualquer tabela que apareça depois desta decisão exige atualização do contra
 - O snapshot terá versão própria, independente de `AppDatabase.version`.
 - Serialização determinística UTF-8, com campos e ordenação definidos pelo formato.
 - Cada coleção terá limites explícitos de contagem e tamanho; o parser nunca alocará memória usando comprimentos não validados.
-- Validar IDs únicos, índices únicos normalizados, referências, tipos, limites temporais e campos obrigatórios antes de criar qualquer base temporária.
+- Validar IDs únicos, índices únicos normalizados, referências, tipos, limites temporais e campos obrigatórios antes de iniciar a transação de restauro.
 - O snapshot deve ser capturado num ponto consistente. A implementação deve impedir operações concorrentes de escrita durante a exportação ou usar transação de leitura consistente comprovada.
 - Payload desconhecido, entidade não classificada, versão futura ou campo obrigatório ausente resulta em rejeição.
 
@@ -56,7 +56,7 @@ Contrato de alto nível:
 
 O parser valida magic, versão, IDs, perfil KDF, limites de tamanho, comprimentos e ausência de bytes finais antes de derivar a chave ou iniciar a cifra. A versão maior desconhecida é rejeitada. A autenticação falhada não revela se a causa foi frase-senha incorreta ou adulteração.
 
-A codificação exata dos inteiros, campos e offsets será fixada por constantes e vetores binários golden tests antes da implementação do leitor/escritor.
+A codificação exata dos inteiros, campos e offsets está fixada em `docs/formato-envelope-backup-v1.md` e `docs/formato-snapshot-backup-v1.md`; os vetores golden e a interoperabilidade continuam como gate de teste.
 
 ## 5. Restauração transacional e recuperação após crash
 
