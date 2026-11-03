@@ -68,7 +68,7 @@ object BackupEnvelope {
                 nonce.fill(0)
             }
         } finally {
-            passphrase.fill('\\u0000')
+            passphrase.fill('\u0000')
         }
     }
 
@@ -159,7 +159,7 @@ object BackupEnvelope {
                 .encoded
         } finally {
             spec.clearPassword()
-            normalizedPassphrase.fill('\\u0000')
+            normalizedPassphrase.fill('\u0000')
         }
     }
 }
