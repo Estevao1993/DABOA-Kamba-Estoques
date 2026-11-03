@@ -1,9 +1,9 @@
 # Política proposta — unidades de medida e precisão de quantidades
 
-**Estado:** recomendação técnica selecionada sob delegação do proprietário; proposta documental sujeita à aprovação da arquitetura. Não implementada, testada ou homologada. Não define esquema físico.
-**Referência de governança:** aplica-se a [Convenção de estados documentais](decisoes-pendentes.md#convenção-de-estados-documentais); a direção aceite deste tema não equivale a arquitetura aprovada.
+**Estado:** direção funcional aceite pelo proprietário; arquitetura-base aprovada em 25 de outubro de 2026. Esta política documenta regras funcionais para unidades e precisão; os critérios UM-* ainda não foram implementados, testados ou homologados. Este documento não define, por si só, o esquema físico.
+**Referência de governança:** aplica-se a [Convenção de estados documentais](decisoes-pendentes.md#convenção-de-estados-documentais). A aprovação da arquitetura-base não significa que todas as decisões operacionais desta política estejam fechadas.
 
-**Limite de maturidade:** a aceitação desta direção funcional não aprova SQLite/Room, tipos de coluna, codificação decimal, esquema físico ou migrações. Esses elementos dependem da aprovação arquitetural e da modelagem autorizada. Os critérios UM-* permanecem propostos até existir aprovação e evidência de execução.
+**Limite de maturidade:** a arquitetura-base está aprovada, incluindo a utilização de Room/SQLite. Essa aprovação não fecha automaticamente todos os detalhes de armazenamento, conversão ou regras operacionais descritos aqui. As decisões ainda pendentes permanecem explícitas; os critérios UM-* só serão considerados concluídos após implementação, testes e homologação com evidências.
 
 ## 1. Decisão recomendada para a V1.0
 
@@ -54,7 +54,7 @@ Todos os critérios são propostas, não executados, testados ou homologados.
 
 ## 6. Limites e decisões em aberto
 
-Esta proposta não aprova SQLite, Room, tipos de coluna, tabelas, migrações ou código. Antes de fechar a arquitetura, confirmar se existem produtos reais que exigem precisão superior a três casas decimais, unidades específicas por setor, embalagens fracionáveis e requisitos regulatórios específicos. Preços, moedas e respetiva precisão permanecem decisão separada.
+A arquitetura-base do projeto, incluindo o uso de Room/SQLite, foi aprovada. Esta política não fecha, por si só, os detalhes do esquema físico, da representação decimal ou de migrações específicas para unidades e precisão. Esses detalhes devem seguir a arquitetura aprovada e a modelagem autorizada, mantendo explícitas as decisões operacionais ainda pendentes. Antes de fechar essas decisões, confirmar se existem produtos reais que exigem precisão superior a três casas decimais, unidades específicas por setor, embalagens fracionáveis e requisitos regulatórios específicos. Preços, moedas e respetiva precisão permanecem decisão separada.
 
 **Princípio:** unidade explícita, quantidade previsível, conversão declarada e nenhum arredondamento escondido.
 
@@ -63,6 +63,8 @@ Esta proposta não aprova SQLite, Room, tipos de coluna, tabelas, migrações ou
 
 O proprietário aceitou a recomendação geral: unidade-base explícita; inteiros para itens contáveis; até três casas decimais para unidades mensuráveis; rejeição de precisão excedente sem arredondamento silencioso; conversões apenas quando configuradas e validadas por produto.
 
-**Estado atualizado:** direção funcional aceite documentalmente, sujeita à aprovação do pacote arquitetural. Não é aprovação de tipo de armazenamento nem autorização de implementação.
+**Estado histórico em 13 de outubro de 2026:** a direção funcional foi aceite documentalmente, permanecendo então pendente a aprovação arquitetural.
+
+**Estado atualizado em 25 de outubro de 2026:** a arquitetura-base foi aprovada pelo proprietário. Essa aprovação não autoriza automaticamente a implementação de conversões, não fecha o esquema específico de unidades e precisão, nem resolve decisões operacionais pendentes. Os critérios UM-* continuam por implementar, testar e homologar.
 
 **Risco/pendência preservada:** antes de fechar o modelo de dados, confirmar se existe produto real, requisito regulatório ou processo de medição que exija precisão superior a três casas decimais. Se existir, o caso deve ser analisado explicitamente; não se arredonda nem se altera a regra em silêncio. A representação futura deverá preservar aritmética decimal exata.

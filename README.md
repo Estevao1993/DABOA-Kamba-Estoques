@@ -11,7 +11,8 @@ Destinado a farmácias, restaurantes, bares, esplanadas, hotéis, lojas e armaz�
 - **Branch `main`:** mantém a linha documental e a consolidação da arquitetura global da V1.0. A sua natureza documental não significa que o repositório inteiro esteja sem código.
 - **Branch `feat/apk-01-auth-implementation`:** contém a fundação Android da APK 0.1 e o fluxo de autenticação local implementado, com Kotlin, Jetpack Compose, Room, configuração inicial do administrador, login, sessão, logout, proteção contra tentativas repetidas e eventos de auditoria.
 - **APK experimental:** existe uma release de debug destinada a instalação e testes, não a produção. A existência da release não equivale a homologação da aplicação completa.
-- **Módulos de gestão de estoque:** cadastro de categorias, setores e produtos, movimentações, validades, inventário, conferência diária e relatórios ainda não estão integrados na área protegida mínima consultada.
+- **Fase 2 — cadastro mestre:** categorias e setores estão integrados na branch-base `feat/fase-02-categorias`. A branch de trabalho `feat/fase-02-produtos-arquitetura` acrescenta o cadastro de produtos; a conclusão depende da revisão e do CI desta branch.
+- **Movimentações, validades, inventário, conferência diária e relatórios:** não declarar implementados nesta etapa.
 - **Arquitetura global da V1.0:** continua sujeita aos gates de revisão e aprovação previstos na documentação. A implementação limitada da APK 0.1 não aprova automaticamente a arquitetura completa.
 
 A compilação/testes e a instalação no aparelho devem ser descritos apenas com a evidência correspondente ao commit e ao artefacto efetivamente verificados. Consultar o código, por si só, não prova que todos os testes funcionam em todos os dispositivos.
@@ -34,7 +35,7 @@ A compilação/testes e a instalação no aparelho devem ser descritos apenas co
 - [Banco de dados — proposta](docs/banco-dados.md)
 - [Roadmap](docs/roadmap.md)
 - [Identidade institucional — em elaboração](docs/identidade-institucional.md)
-- [Arquitetura técnica — em elaboração](docs/arquitetura-tecnica.md)
+- [Arquitetura técnica — base aprovada; detalhes pendentes](docs/arquitetura-tecnica.md)
 - [Pacote de revisão e aprovação da arquitetura](docs/pacote-aprovacao-arquitetura.md)
 - [Registo de decisões pendentes](docs/decisoes-pendentes.md)
 - [Auditoria cruzada de coerência documental](docs/auditoria-coerencia-documental.md)

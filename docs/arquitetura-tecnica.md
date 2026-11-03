@@ -1,9 +1,9 @@
 # Arquitetura Técnica — DABOA Kamba Estoques v1.0
 
-**Estado do documento:** Em elaboração; arquitetura global **NÃO APROVADA**  
+**Estado do documento:** arquitetura-base aprovada pelo proprietário em 2026-10-25; decisões operacionais específicas pendentes  
 **Decisão registada:** aplicação Android nativa com Kotlin + Jetpack Compose  
-**Âmbito:** consolidar as decisões técnicas antes do modelo de dados  
-**Limite:** este documento não autoriza implementação de código, criação da base de dados definitiva ou desenvolvimento de telas finais.
+**Âmbito:** registar a arquitetura-base aprovada e delimitar decisões operacionais ainda abertas  
+**Limite:** a aprovação da arquitetura-base não equivale à aprovação de todos os detalhes operacionais, nem a testes, homologação ou distribuição.
 
 ## 1. Objetivo
 
@@ -67,12 +67,12 @@ A API 26 procura equilibrar o suporte a aparelhos antigos com a manutenção de 
 |---|---|---|
 | Linguagem | Kotlin | **Decidido** |
 | Interface Android | Jetpack Compose | **Decidido** |
-| Arquitetura por camadas | Apresentação, aplicação, domínio e dados | Proposta arquitetural a consolidar |
-| Armazenamento local | SQLite | Proposta |
-| Camada de persistência | Room | Proposta |
-| Operações assíncronas | Coroutines | Proposta |
-| Estado observável | StateFlow | Proposta |
-| Navegação | Navigation Compose | Proposta |
+| Arquitetura por camadas | Apresentação, aplicação, domínio e dados | Base aprovada; contratos concretos refinados por módulo |
+| Armazenamento local | SQLite | Aprovado como base técnica; esquema global sujeito à modelagem |
+| Camada de persistência | Room | Aprovado como base técnica; migrações continuam sujeitas a testes |
+| Operações assíncronas | Coroutines | Base aprovada; uso concreto conforme o módulo |
+| Estado observável | StateFlow | Base aprovada; uso concreto conforme o módulo |
+| Navegação | Navigation Compose | Base aprovada; dependência confirmada no build |
 | Versão mínima | minSdk 26 | Recomendação técnica registada; validação pendente |
 | Versão-alvo inicial | targetSdk 36 | Referência inicial; confirmar antes de configurar/publicar |
 | Leitura por câmara | CameraX ou alternativa compatível | Pendente de confirmação de âmbito |
