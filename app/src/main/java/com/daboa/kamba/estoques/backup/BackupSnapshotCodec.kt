@@ -195,7 +195,7 @@ object BackupSnapshotCodec {
         return decoded
     }
 
-    private fun validate(snapshot: Snapshot) {
+    fun validate(snapshot: Snapshot) {
         require(snapshot.backupId.isNotBlank()) { "Backup ID is required" }
         require(snapshot.createdAtUtcMillis >= 0) { "Invalid snapshot timestamp" }
         require(snapshot.users.size <= MAX_COLLECTION_ITEMS)
