@@ -77,8 +77,8 @@ object BackupEnvelope {
         passphrase: CharArray,
         allowedProfiles: Map<Int, KdfProfile>
     ): ByteArray {
-        require(passphrase.isNotEmpty()) { "Backup passphrase is required" }
         return try {
+            require(passphrase.isNotEmpty()) { "Backup passphrase is required" }
             require(envelope.size in (HEADER_BYTES + TAG_BYTES)..(HEADER_BYTES + MAX_CIPHERTEXT_BYTES)) {
                 "Invalid backup envelope size"
             }
