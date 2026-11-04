@@ -104,3 +104,8 @@ O importador não deve executar I/O externo, pedir permissões, navegar SAF ou a
 ## 8. Estado
 
 A decisão de engenharia fecha os princípios arquiteturais para prosseguir com implementação e testes controlados. Não equivale a aprovação funcional final, nem prova que backup/restauro já funciona. A fase só será concluída depois de todos os gates e evidências GitHub Actions estarem verdes.
+
+
+## 9. Pré-condições do emulador Android na CI
+
+A validação instrumentada só pode instalar e executar testes depois de o emulador concluir o boot e o serviço Android `package` estar efetivamente disponível. O check deve rejeitar explicitamente `not found` e confirmar que `cmd package list packages` responde antes de iniciar a instalação/testes. Falhas de arranque do serviço devem preservar logcat e diagnóstico de `dumpsys package`; não devem ser classificadas como falhas dos testes criptográficos ou de restauro. Este gate é exercitado nas APIs 26 e 35.
