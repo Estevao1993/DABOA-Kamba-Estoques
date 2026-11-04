@@ -77,15 +77,23 @@ object BackupEnvelope {
         passphrase: CharArray,
         allowedProfiles: Map<Int, KdfProfile>
     ): ByteArray {
-        return try {
+        var header: ByteArray? = null
+        var magic: ByteArray? = null
+        var salt: ByteArray? = null
+        var nonce: ByteArray? = null
+        var ciphertext: ByteArray? = null
+        var keyBytes: ByteArray? = null
+        try {
             require(passphrase.isNotEmpty()) { "Backup passphrase is required" }
             require(envelope.size in (HEADER_BYTES + TAG_BYTES)..(HEADER_BYTES + MAX_CIPHERTEXT_BYTES)) {
                 "Invalid backup envelope size"
             }
-            val header = envelope.copyOfRange(0, HEADER_BYTES)
-            val fields = ByteBuffer.wrap(header).order(ByteOrder.BIG_ENDIAN)
-            val magic = ByteArray(MAGIC.size).also(fields::get)
-            require(magic.contentEquals(MAGIC)) { "Invalid backup magic" }
+            val parsedHeader = envelope.copyOfRange(0, HEADER_BYTES)
+            header = parsedHeader
+            val fields = ByteBuffer.wrap(parsedHeader).order(ByteOrder.BIG_ENDIAN)
+            val parsedMagic = ByteArray(MAGIC.size).also(fields::get)
+            magic = parsedMagic
+            require(parsedMagic.contentEquals(MAGIC)) { "Invalid backup magic" }
             val major = fields.get().toInt() and 0xff
             val minor = fields.get().toInt() and 0xff
             val payloadFormat = fields.get().toInt() and 0xff
@@ -99,35 +107,37 @@ object BackupEnvelope {
                 ?: throw IllegalArgumentException("Unsupported backup KDF profile")
             require(iterations == profile.iterations) { "Backup KDF profile parameters do not match" }
 
-            val salt = ByteArray(SALT_BYTES).also(fields::get)
-            val nonce = ByteArray(NONCE_BYTES).also(fields::get)
+            val parsedSalt = ByteArray(SALT_BYTES).also(fields::get)
+            salt = parsedSalt
+            val parsedNonce = ByteArray(NONCE_BYTES).also(fields::get)
+            nonce = parsedNonce
             val ciphertextLength = fields.int
             require(ciphertextLength in TAG_BYTES..MAX_CIPHERTEXT_BYTES) { "Invalid ciphertext length" }
             require(envelope.size.toLong() == HEADER_BYTES.toLong() + ciphertextLength) {
                 "Truncated backup or unexpected trailing bytes"
             }
 
-            val ciphertext = envelope.copyOfRange(HEADER_BYTES, envelope.size)
-            var keyBytes: ByteArray? = null
-            try {
-                keyBytes = deriveKey(passphrase, salt, profile.iterations)
-                val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-                cipher.init(
-                    Cipher.DECRYPT_MODE,
-                    SecretKeySpec(keyBytes, "AES"),
-                    GCMParameterSpec(TAG_BYTES * 8, nonce)
-                )
-                cipher.updateAAD(header)
-                cipher.doFinal(ciphertext)
-            } catch (e: AEADBadTagException) {
-                throw SecurityException("Backup authentication failed", e)
-            } finally {
-                keyBytes?.fill(0)
-                salt.fill(0)
-                nonce.fill(0)
-                ciphertext.fill(0)
-            }
+            val parsedCiphertext = envelope.copyOfRange(HEADER_BYTES, envelope.size)
+            ciphertext = parsedCiphertext
+            val derivedKey = deriveKey(passphrase, parsedSalt, profile.iterations)
+            keyBytes = derivedKey
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(
+                Cipher.DECRYPT_MODE,
+                SecretKeySpec(derivedKey, "AES"),
+                GCMParameterSpec(TAG_BYTES * 8, parsedNonce)
+            )
+            cipher.updateAAD(parsedHeader)
+            return cipher.doFinal(parsedCiphertext)
+        } catch (e: AEADBadTagException) {
+            throw SecurityException("Backup authentication failed", e)
         } finally {
+            keyBytes?.fill(0)
+            ciphertext?.fill(0)
+            salt?.fill(0)
+            nonce?.fill(0)
+            magic?.fill(0)
+            header?.fill(0)
             passphrase.fill('\u0000')
         }
     }

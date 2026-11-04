@@ -163,10 +163,22 @@ object BackupSnapshotCodec {
         }
     }
 
-    fun decode(encoded: ByteArray): Snapshot {
+    fun decode(encoded: ByteArray): Snapshot = decodeInternal(encoded, {})
+
+    internal fun decodeWithFailureInjection(
+        encoded: ByteArray,
+        afterUsersDecoded: (List<UserRecord>) -> Unit
+    ): Snapshot = decodeInternal(encoded, afterUsersDecoded)
+
+    private fun decodeInternal(
+        encoded: ByteArray,
+        afterUsersDecoded: (List<UserRecord>) -> Unit
+    ): Snapshot {
         require(encoded.size in (MAGIC.size + 4)..MAX_SNAPSHOT_BYTES) { "Invalid snapshot size" }
         val input = DataInputStream(ByteArrayInputStream(encoded))
-        val decoded = try {
+        val users = mutableListOf<UserRecord>()
+        var ownershipTransferred = false
+        try {
             val magic = ByteArray(MAGIC.size)
             input.readFully(magic)
             require(magic.contentEquals(MAGIC)) { "Invalid snapshot magic" }
@@ -175,21 +187,43 @@ object BackupSnapshotCodec {
             val backupId = input.readString()
             val createdAt = input.readLong()
 
-            val users = List(input.readCount()) {
-                UserRecord(
-                    id = input.readString(),
-                    displayName = input.readString(),
-                    loginNormalized = input.readString(),
-                    passwordHash = input.readBytesField(MAX_SECRET_BYTES),
-                    passwordSalt = input.readBytesField(MAX_SECRET_BYTES),
-                    passwordScheme = input.readString(),
-                    passwordCost = input.readInt(),
-                    isActive = input.readStrictBoolean(),
-                    isInitialAdmin = input.readStrictBoolean(),
-                    createdAtUtcMillis = input.readLong(),
-                    updatedAtUtcMillis = input.readLong()
-                )
+            repeat(input.readCount()) {
+                var passwordHash: ByteArray? = null
+                var passwordSalt: ByteArray? = null
+                try {
+                    val id = input.readString()
+                    val displayName = input.readString()
+                    val loginNormalized = input.readString()
+                    passwordHash = input.readBytesField(MAX_SECRET_BYTES)
+                    passwordSalt = input.readBytesField(MAX_SECRET_BYTES)
+                    val passwordScheme = input.readString()
+                    val passwordCost = input.readInt()
+                    val isActive = input.readStrictBoolean()
+                    val isInitialAdmin = input.readStrictBoolean()
+                    val createdAtUtcMillis = input.readLong()
+                    val updatedAtUtcMillis = input.readLong()
+                    users += UserRecord(
+                        id = id,
+                        displayName = displayName,
+                        loginNormalized = loginNormalized,
+                        passwordHash = passwordHash,
+                        passwordSalt = passwordSalt,
+                        passwordScheme = passwordScheme,
+                        passwordCost = passwordCost,
+                        isActive = isActive,
+                        isInitialAdmin = isInitialAdmin,
+                        createdAtUtcMillis = createdAtUtcMillis,
+                        updatedAtUtcMillis = updatedAtUtcMillis
+                    )
+                    passwordHash = null
+                    passwordSalt = null
+                } finally {
+                    passwordHash?.fill(0)
+                    passwordSalt?.fill(0)
+                }
             }
+            afterUsersDecoded(users)
+
             val events = List(input.readCount()) {
                 AuditRecord(
                     id = input.readLong(),
@@ -235,12 +269,20 @@ object BackupSnapshotCodec {
                 )
             }
             require(input.available() == 0) { "Unexpected trailing snapshot data" }
-            Snapshot(backupId, createdAt, users, events, categories, sectors, products)
+            val decoded = Snapshot(backupId, createdAt, users.toList(), events, categories, sectors, products)
+            validate(decoded)
+            ownershipTransferred = true
+            return decoded
         } catch (e: EOFException) {
             throw IllegalArgumentException("Truncated snapshot", e)
+        } finally {
+            if (!ownershipTransferred) {
+                users.forEach {
+                    it.passwordHash.fill(0)
+                    it.passwordSalt.fill(0)
+                }
+            }
         }
-        validate(decoded)
-        return decoded
     }
 
     fun validate(snapshot: Snapshot) {

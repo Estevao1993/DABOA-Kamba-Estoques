@@ -18,86 +18,97 @@ import com.daboa.kamba.estoques.data.local.ProductEntity
 class BackupSnapshotImporter(private val database: AppDatabase) {
 
     suspend fun restore(snapshot: BackupSnapshotCodec.Snapshot) {
-        restoreInternal(snapshot) { }
+        restoreInternal(snapshot, {}, {})
     }
 
     internal suspend fun restoreWithFailureInjection(
         snapshot: BackupSnapshotCodec.Snapshot,
         beforeCommit: suspend () -> Unit
     ) {
-        restoreInternal(snapshot, beforeCommit)
+        restoreInternal(snapshot, {}, beforeCommit)
+    }
+
+    internal suspend fun restoreWithMappingFailureInjection(
+        snapshot: BackupSnapshotCodec.Snapshot,
+        afterUsersMapped: (List<AuthUserEntity>) -> Unit
+    ) {
+        restoreInternal(snapshot, afterUsersMapped, {})
     }
 
     private suspend fun restoreInternal(
         snapshot: BackupSnapshotCodec.Snapshot,
+        afterUsersMapped: (List<AuthUserEntity>) -> Unit,
         beforeCommit: suspend () -> Unit
     ) {
-        BackupSnapshotCodec.validate(snapshot)
-        require(snapshot.users.any { it.isActive && it.isInitialAdmin }) {
-            "Backup must contain an active initial administrator"
-        }
-
-        val users = snapshot.users.map {
-            AuthUserEntity(
-                id = it.id,
-                displayName = it.displayName,
-                loginNormalized = it.loginNormalized,
-                passwordHash = it.passwordHash.copyOf(),
-                passwordSalt = it.passwordSalt.copyOf(),
-                passwordScheme = it.passwordScheme,
-                passwordCost = it.passwordCost,
-                isActive = it.isActive,
-                isInitialAdmin = it.isInitialAdmin,
-                createdAtUtcMillis = it.createdAtUtcMillis,
-                updatedAtUtcMillis = it.updatedAtUtcMillis
-            )
-        }
-        val events = snapshot.auditEvents.map {
-            AuthAuditEventEntity(
-                id = it.id,
-                eventType = it.eventType,
-                userId = it.userId,
-                occurredAtUtcMillis = it.occurredAtUtcMillis,
-                resultCode = it.resultCode
-            )
-        }
-        val categories = snapshot.categories.map {
-            CategoryEntity(
-                id = it.id,
-                name = it.name,
-                nameNormalized = it.nameNormalized,
-                isActive = it.isActive,
-                createdAtUtcMillis = it.createdAtUtcMillis,
-                updatedAtUtcMillis = it.updatedAtUtcMillis
-            )
-        }
-        val sectors = snapshot.sectors.map {
-            SectorEntity(
-                id = it.id,
-                name = it.name,
-                nameNormalized = it.nameNormalized,
-                isActive = it.isActive,
-                createdAtUtcMillis = it.createdAtUtcMillis,
-                updatedAtUtcMillis = it.updatedAtUtcMillis
-            )
-        }
-        val products = snapshot.products.map {
-            ProductEntity(
-                id = it.id,
-                name = it.name,
-                nameNormalized = it.nameNormalized,
-                code = it.code,
-                codeNormalized = it.codeNormalized,
-                categoryId = it.categoryId,
-                baseUnit = it.baseUnit,
-                quantityType = it.quantityType,
-                isActive = it.isActive,
-                createdAtUtcMillis = it.createdAtUtcMillis,
-                updatedAtUtcMillis = it.updatedAtUtcMillis
-            )
-        }
-
+        var users: List<AuthUserEntity> = emptyList()
         try {
+            BackupSnapshotCodec.validate(snapshot)
+            require(snapshot.users.any { it.isActive && it.isInitialAdmin }) {
+                "Backup must contain an active initial administrator"
+            }
+
+            users = snapshot.users.map {
+                AuthUserEntity(
+                    id = it.id,
+                    displayName = it.displayName,
+                    loginNormalized = it.loginNormalized,
+                    passwordHash = it.passwordHash.copyOf(),
+                    passwordSalt = it.passwordSalt.copyOf(),
+                    passwordScheme = it.passwordScheme,
+                    passwordCost = it.passwordCost,
+                    isActive = it.isActive,
+                    isInitialAdmin = it.isInitialAdmin,
+                    createdAtUtcMillis = it.createdAtUtcMillis,
+                    updatedAtUtcMillis = it.updatedAtUtcMillis
+                )
+            }
+            afterUsersMapped(users)
+
+            val events = snapshot.auditEvents.map {
+                AuthAuditEventEntity(
+                    id = it.id,
+                    eventType = it.eventType,
+                    userId = it.userId,
+                    occurredAtUtcMillis = it.occurredAtUtcMillis,
+                    resultCode = it.resultCode
+                )
+            }
+            val categories = snapshot.categories.map {
+                CategoryEntity(
+                    id = it.id,
+                    name = it.name,
+                    nameNormalized = it.nameNormalized,
+                    isActive = it.isActive,
+                    createdAtUtcMillis = it.createdAtUtcMillis,
+                    updatedAtUtcMillis = it.updatedAtUtcMillis
+                )
+            }
+            val sectors = snapshot.sectors.map {
+                SectorEntity(
+                    id = it.id,
+                    name = it.name,
+                    nameNormalized = it.nameNormalized,
+                    isActive = it.isActive,
+                    createdAtUtcMillis = it.createdAtUtcMillis,
+                    updatedAtUtcMillis = it.updatedAtUtcMillis
+                )
+            }
+            val products = snapshot.products.map {
+                ProductEntity(
+                    id = it.id,
+                    name = it.name,
+                    nameNormalized = it.nameNormalized,
+                    code = it.code,
+                    codeNormalized = it.codeNormalized,
+                    categoryId = it.categoryId,
+                    baseUnit = it.baseUnit,
+                    quantityType = it.quantityType,
+                    isActive = it.isActive,
+                    createdAtUtcMillis = it.createdAtUtcMillis,
+                    updatedAtUtcMillis = it.updatedAtUtcMillis
+                )
+            }
+
             database.withTransaction {
                 database.authAuditEventDao().deleteAllForRestore()
                 database.productDao().deleteAllForRestore()
