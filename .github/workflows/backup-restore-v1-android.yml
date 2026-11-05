@@ -32,8 +32,8 @@ jobs:
             ram-size: 4096M
           - api-level: 35
             target: google_apis
-            cores: 2
-            ram-size: 2048M
+            cores: 4
+            ram-size: 4096M
 
     steps:
       - name: Checkout exact commit
