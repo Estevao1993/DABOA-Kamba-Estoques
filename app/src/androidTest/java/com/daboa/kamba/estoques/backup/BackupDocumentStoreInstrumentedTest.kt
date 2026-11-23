@@ -2,27 +2,26 @@ package com.daboa.kamba.estoques.backup
 
 import android.content.Context
 import android.net.Uri
-import android.provider.DocumentsContract
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class BackupDocumentStoreInstrumentedTest {
     @Test
-    fun writeAndRead_verifiesOpaqueEncryptedDocumentBytesThroughDocumentsProvider() = runBlocking {
+    fun writeAndRead_verifiesOpaqueEncryptedDocumentBytesThroughContentProvider() = runBlocking {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val testContext: Context = instrumentation.context
-        val authority = "${testContext.packageName}.backup-test-documents"
-        val uri: Uri = DocumentsContract.buildDocumentUri(
-            authority,
-            BackupTestDocumentsProvider.DOCUMENT_ID
-        )
+        val authority = "${testContext.packageName}${BackupTestDocumentsProvider.AUTHORITY_SUFFIX}"
+        val uri = Uri.Builder()
+            .scheme("content")
+            .authority(authority)
+            .path(BackupTestDocumentsProvider.DOCUMENT_PATH)
+            .build()
         val encryptedBytes = ByteArray(256) { (it * 31).toByte() }
 
         try {
@@ -35,7 +34,6 @@ class BackupDocumentStoreInstrumentedTest {
             } finally {
                 readBack.fill(0)
             }
-            assertTrue("The provider must persist a non-empty document", true)
         } finally {
             encryptedBytes.fill(0)
         }
