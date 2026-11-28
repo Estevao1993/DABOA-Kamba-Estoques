@@ -106,15 +106,43 @@ jobs:
         run: |
           find app/build/outputs/androidTest-results/connected -type f -name '*.xml' -print -exec cat {} \; || true
 
+      - name: Collect Android CI environment diagnostics
+        if: always()
+        run: |
+          mkdir -p ci-diagnostics
+          {
+            echo "commit=${GITHUB_SHA}"
+            echo "ref=${GITHUB_REF}"
+            echo "api_level=${{ matrix.api-level }}"
+            echo "runner_os=${RUNNER_OS}"
+            echo "runner_arch=${RUNNER_ARCH}"
+            echo "java_version:"
+            java -version 2>&1
+            echo "gradle_version:"
+            gradle --version 2>&1
+            echo "disk:"
+            df -h 2>&1
+            echo "android_sdk:"
+            sdkmanager --list_installed 2>&1
+            echo "adb_devices:"
+            adb devices -l 2>&1
+          } > ci-diagnostics/environment.txt
+          find app/build -type f -print 2>/dev/null > ci-diagnostics/generated-files.txt || true
+          find app/build -type f -name '*.xml' -exec cp --parents {} ci-diagnostics/ \\; 2>/dev/null || true
+          find app/build -type f -name '*.log' -exec cp --parents {} ci-diagnostics/ \\; 2>/dev/null || true
+          find "$HOME/.gradle/daemon/8.13" -type f -name '*.out.log' -exec cp {} ci-diagnostics/ \\; 2>/dev/null || true
+
       - name: Upload Android test reports and emulator diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: backup-restore-api-${{ matrix.api-level }}-reports
           path: |
+            ci-diagnostics/**
             app/build/reports/androidTests/connected/debug/**
             app/build/outputs/androidTest-results/connected/**
+            app/build/outputs/apk/**
             emulator-logcat.txt
             package-service.txt
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 14
