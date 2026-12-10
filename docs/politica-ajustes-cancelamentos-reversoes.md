@@ -1,5 +1,7 @@
 # Política proposta — ajustes, cancelamentos e reversões
 
+> **Atualização normativa (10-12-2026):** a matriz aprovada determina stock negativo proibido por padrão. A cláusula histórica que permitia saídas/perdas com saldo negativo está supersedida e não deve orientar implementação. Movimentos confirmados são imutáveis; correções são eventos compensatórios auditáveis. Transferências exigem saldo disponível suficiente na origem e seguem duas fases.
+
 **Estado por assunto:** direção geral aceite documentalmente para cancelar antes da confirmação e usar evento compensatório auditável após persistência; transferências e reversões de transferência atómicas; reversão parcial não permitida por omissão. Os detalhes operacionais e efeitos sobre movimentos dependentes continuam pendentes. Não implementada, testada ou homologada; não autoriza código nem base de dados física.
 
 ## 1. Objetivo
@@ -13,7 +15,7 @@ Unificar três situações diferentes sem apagar o histórico nem criar burocrac
 3. **Contagem não é ajuste:** inventário/confirmação regista o físico e a diferença; não altera o saldo automaticamente.
 4. **Ajuste é um evento separado:** após revisão, um utilizador com permissão confirma o ajuste necessário, ligado à conferência e com motivo. A interface deve reduzir passos, sem contornar autorização.
 5. **Transferência é atómica:** débito e crédito são confirmados juntos. A transferência normal exige saldo suficiente na origem no momento da confirmação.
-6. **Saída efetivamente ocorrida:** segundo a política diferenciada de saldo negativo, uma saída, perda, extravio ou desperdício realmente ocorrido pode ser registado mesmo que produza saldo negativo, com alerta e rastreabilidade. Isto não autoriza uma transferência normal sem saldo.
+6. **Stock negativo:** proibido por padrão. Saídas, perdas, extravios e desperdícios devem validar disponibilidade segundo a política aprovada; não criar saldo negativo por omissão.
 7. **Não corrigir o passado por inferência:** entrada posterior não apaga uma divergência, não encerra automaticamente uma investigação e não reescreve o motivo de um movimento anterior.
 
 ## 3. Ajustes de inventário — fluxo simples
