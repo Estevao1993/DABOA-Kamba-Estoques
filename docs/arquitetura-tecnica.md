@@ -5,7 +5,9 @@
 **Âmbito:** registar a arquitetura-base aprovada e remeter as regras operacionais vigentes para a matriz v1.0  
 **Limite:** a aprovação documental não equivale a implementação, testes executados, homologação ou distribuição. Para decisões operacionais, prevalece `docs/decisoes-operacionais-tecnicas-v1.0.md`.
 
-> **Nota de precedência (10-12-2026):** este documento contém propostas e registos históricos. A matriz `decisoes-operacionais-tecnicas-v1.0.md` é a referência normativa para as decisões operacionais/técnicas já aprovadas. A navegação Navigation Compose não foi adotada na fundação atual e a dependência foi removida por ausência de uso comprovado; não a reintroduzir sem necessidade técnica demonstrada. O modelo físico Room v5.0 continua por especificar.\n\n## 1. Objetivo
+> **Nota de precedência (10-12-2026):** este documento contém propostas e registos históricos. A matriz `decisoes-operacionais-tecnicas-v1.0.md` é a referência normativa para as decisões operacionais/técnicas já aprovadas. A navegação Navigation Compose não foi adotada na fundação atual e a dependência foi removida por ausência de uso comprovado; não a reintroduzir sem necessidade técnica demonstrada. O modelo físico Room v5.0 continua por especificar.
+
+## 1. Objetivo
 
 Definir a arquitetura técnica do DABOA Kamba Estoques v1.0 antes de iniciar a implementação. A aplicação deverá ser instalável em Android, funcionar offline, guardar os dados localmente e preservar a integridade das movimentações de estoque, dos inventários e dos registos de auditoria.
 
