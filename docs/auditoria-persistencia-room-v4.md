@@ -1,5 +1,8 @@
 # Auditoria da persistência Room/SQLite — fase 02
 
+> **Estado documental:** registo técnico/histórico de uma etapa anterior. Não representa, por si só, o estado atual nem substitui as decisões aprovadas em `decisoes-operacionais-tecnicas-v1.0.md`. Para o estado do código, consultar `README.md` e o commit auditado; para o próximo trabalho, consultar `roadmap.md`. Propostas antigas só podem ser reutilizadas após reconciliação com as decisões vigentes.
+
+
 **Auditoria inicial:** 2026-10-26  
 **Atualização de evidências:** 2026-10-28  
 **Branch de referência:** `feat/fase-02-categorias`  
