@@ -1,4 +1,4 @@
-# Auditoria cruzada de coerência documental — DABOA Kamba Estoques v1.0
+# Auditoria cruzada de coerência documental — DABOA Kamba Estoques v1.0\n\n> **REGISTO HISTÓRICO — 13-10-2026.** Esta auditoria é uma fotografia documental da data indicada e foi parcialmente supersedida pelas decisões aprovadas em 10-12-2026. Não utilizar as pendências históricas aqui descritas como estado atual. A referência vigente é `docs/decisoes-operacionais-tecnicas-v1.0.md`, seguida de `docs/decisoes-pendentes.md` para o trabalho ainda aberto. O histórico é preservado para rastreabilidade.
 
 **Data da inspeção:** 13 de outubro de 2026  
 **Estado:** revisão documental preliminar concluída; não é aprovação da arquitetura nem homologação do produto.  
