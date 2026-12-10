@@ -91,3 +91,7 @@ jobs:
           echo "base_bytes=$BASE_BYTES" >> "$GITHUB_OUTPUT"
           echo "candidate_bytes=$CANDIDATE_BYTES" >> "$GITHUB_OUTPUT"
           echo "delta_bytes=$DELTA_BYTES" >> "$GITHUB_OUTPUT"
+          echo "APK_BASE_BYTES=$BASE_BYTES"
+          echo "APK_CANDIDATE_BYTES=$CANDIDATE_BYTES"
+          echo "APK_DELTA_BYTES=$DELTA_BYTES"
+          echo "APK_DELTA_PERCENT=$DELTA_PERCENT"
