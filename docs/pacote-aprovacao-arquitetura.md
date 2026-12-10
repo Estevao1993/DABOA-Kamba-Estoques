@@ -1,4 +1,4 @@
-# Pacote de revisão e aprovação da arquitetura — DABOA Kamba Estoques v1.0
+# Pacote de revisão e aprovação da arquitetura — DABOA Kamba Estoques v1.0\n\n> **Estado atualizado em 10-12-2026:** a arquitetura-base foi aprovada em 25-10-2026 e a Matriz Final de Decisões Operacionais e Técnicas v1.0 foi aprovada em 10-12-2026. As secções abaixo preservam o histórico da revisão anterior; qualquer referência a decisões ainda pendentes deve ser lida à luz da matriz atual, que prevalece. O próximo gate é a especificação física Room v5.0, não uma nova ronda para reabrir decisões já aprovadas.
 
 **Estado:** arquitetura-base aprovada explicitamente pelo proprietário em 2026-10-25; detalhes operacionais específicos continuam pendentes.  
 **Origem histórica:** consolidação documental iniciada na branch `docs/consolidacao-regras-criticas-2026-10-14`, a partir de `docs/reconciliacao-identidade-e-sequencia`; o estado de implementação foi atualizado pela adenda de 2026-10-24.  
