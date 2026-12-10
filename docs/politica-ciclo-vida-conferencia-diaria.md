@@ -1,5 +1,7 @@
 # Política proposta — ciclo de vida da conferência diária
 
+> **Enquadramento atualizado em 10-12-2026:** a conferência diária é uma capacidade integrada no módulo de Inventário, não um módulo independente. A matriz v1.0 aprova o fluxo-base de contagem, divergência, revisão, aprovação e ajuste separado. Os estados e detalhes operacionais deste documento permanecem referência de trabalho onde não contradizem a matriz; não são implementação nem esquema físico aprovado.
+
 **Estado por assunto:** a direção geral do corte temporal, da separação entre contagem e ajuste, da revalidação do saldo corrente e do encerramento operacional como “Encerrada com pendências” foi aceite documentalmente. Os critérios operacionais aqui consolidados continuam sujeitos à aprovação do pacote arquitetural e das permissões por capacidade. Não implementada, testada ou homologada; não aprova esquema físico nem código.
 
 ## 1. Objetivo
