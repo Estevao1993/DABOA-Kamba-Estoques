@@ -1,49 +1,64 @@
-# DABOA Kamba Estoques v1.0
+# DABOA Kamba Estoques
 
-Sistema profissional de gestão de estoque para Android, com funcionamento **offline-first** e persistência local.
+Aplicação Android nativa de gestão de stock, concebida para funcionar **offline-first**, com persistência local e rastreabilidade operacional.
 
-## Visão
+## Objetivo do produto
 
-Destinado a farmácias, restaurantes, bares, esplanadas, hotéis, lojas e armazéns. O objetivo é controlar produtos, setores, movimentações, validades, inventários e conferências diárias com rastreabilidade e interface empresarial intuitiva.
+Uma aplicação única, adaptável a supermercados, farmácias, lojas, bares, restaurantes, roulottes, armazéns e outros negócios que gerem produtos e stock.
 
-## Estado atual — leitura por âmbito
+## Estado real do projeto
 
-- **Branch `main`:** mantém a linha documental e a consolidação da arquitetura global da V1.0. A sua natureza documental não significa que o repositório inteiro esteja sem código.
-- **Branch `feat/apk-01-auth-implementation`:** contém a fundação Android da APK 0.1 e o fluxo de autenticação local implementado, com Kotlin, Jetpack Compose, Room, configuração inicial do administrador, login, sessão, logout, proteção contra tentativas repetidas e eventos de auditoria.
-- **APK experimental:** existe uma release de debug destinada a instalação e testes, não a produção. A existência da release não equivale a homologação da aplicação completa.
-- **Fase 2 — cadastro mestre:** categorias e setores estão integrados na branch-base `feat/fase-02-categorias`. A branch de trabalho `feat/fase-02-produtos-arquitetura` acrescenta o cadastro de produtos; a conclusão depende da revisão e do CI desta branch.
-- **Movimentações, validades, inventário, conferência diária e relatórios:** não declarar implementados nesta etapa.
-- **Arquitetura global da V1.0:** continua sujeita aos gates de revisão e aprovação previstos na documentação. A implementação limitada da APK 0.1 não aprova automaticamente a arquitetura completa.
+O repositório contém uma fundação Android funcional em evolução, não a aplicação comercial completa.
 
-A compilação/testes e a instalação no aparelho devem ser descritos apenas com a evidência correspondente ao commit e ao artefacto efetivamente verificados. Consultar o código, por si só, não prova que todos os testes funcionam em todos os dispositivos.
+**Implementado no código atualmente auditado:**
+- Kotlin, Jetpack Compose, Room/SQLite e configuração Android.
+- Autenticação local, preparação inicial do administrador, sessão, logout e controlos de segurança.
+- Cadastro local de categorias, setores e produtos.
+- Base Room v4, com migrações v1→v2, v2→v3 e v3→v4.
+- Componentes de backup/restauro V1 em desenvolvimento, sujeitos a validação e fecho do contrato.
 
-## Princípios
+**Planeado/aprovado, mas ainda não deve ser apresentado como implementado:**
+- Motor transacional de stock e ledger de movimentos.
+- Localizações, saldos derivados, lotes, validade e FEFO.
+- Entradas, saídas, transferências em duas fases e receções parciais.
+- Inventário, ajustes autorizados e conferência diária integrada no inventário.
+- Consultas avançadas, leitura de códigos de barras e relatórios PDF.
+- Dashboard operacional completo, auditoria de stock e backup/restauro integral homologado.
 
-- APK Android instalável; funções essenciais independentes de internet, servidores e serviços na nuvem.
-- Dados operacionais armazenados localmente, com backup e restauração seguros.
-- Separação entre interface, regras de negócio e persistência.
-- Movimentações consistentes; transferências atômicas por produto e setor.
-- Divergências de inventário não ajustam automaticamente o estoque; ajustes exigem autorização e auditoria.
-- Implementação incremental, revisão, testes e evidências por etapa.
-- Projeto novo e independente do antigo DABOA KAMBA ESTOQUE V1.0.
+A presença de requisitos ou testes propostos não prova implementação ou execução. O estado deve ser confirmado pelo código e pelos resultados de CI do commit específico.
 
-## Documentação
+## Princípios obrigatórios
+
+- Offline-first; operações essenciais sem internet.
+- Histórico de movimentos confirmados como fonte oficial da verdade.
+- Saldos derivados e reconstruíveis; nunca saldo editável no produto.
+- Stock negativo proibido por padrão.
+- Contagem física não ajusta stock automaticamente.
+- Transferência em duas fases com stock em trânsito.
+- Movimentos confirmados imutáveis; correções por eventos compensatórios.
+- Operações críticas transacionais, idempotentes e auditáveis.
+- Backup/restauro validado antes de ser considerado concluído.
+
+## Decisões aprovadas
+
+Consultar [Matriz Final de Decisões Operacionais e Técnicas v1.0](docs/decisoes-operacionais-tecnicas-v1.0.md). Esta matriz aprova regras e princípios documentais, não o esquema Room futuro nem a implementação.
+
+## Estrutura documental
 
 - [Visão geral](docs/visao-geral.md)
-- [Requisitos](docs/requisitos.md)
-- [Módulos](docs/modulos.md)
-- [Banco de dados — proposta](docs/banco-dados.md)
-- [Roadmap](docs/roadmap.md)
-- [Identidade institucional — em elaboração](docs/identidade-institucional.md)
-- [Arquitetura técnica — base aprovada; detalhes pendentes](docs/arquitetura-tecnica.md)
-- [Pacote de revisão e aprovação da arquitetura](docs/pacote-aprovacao-arquitetura.md)
-- [Registo de decisões pendentes](docs/decisoes-pendentes.md)
-- [Auditoria cruzada de coerência documental](docs/auditoria-coerencia-documental.md)
-- [Plano APK 0.1 — fundação e autenticação](docs/plano-apk-01-fundacao-autenticacao.md)
-- [Modelo mínimo de dados APK 0.1](docs/modelo-minimo-dados-apk-01.md)
-- [Registo de aprovações APK 0.1](docs/apk-01-registo-de-aprovacoes.md)
-- [Reconciliação do estado da APK 0.1 — 2026-10-19](docs/reconciliacao-estado-apk-2026-10-19.md)
+- [Requisitos e âmbito](docs/requisitos.md)
+- [Módulos e capacidades](docs/modulos.md)
+- [Roadmap e gates](docs/roadmap.md)
+- [Arquitetura técnica](docs/arquitetura-tecnica.md)
+- [Matriz de decisões aprovada](docs/decisoes-operacionais-tecnicas-v1.0.md)
+- [Modelo de dados — proposta anterior](docs/banco-dados.md)
+- [Auditoria de persistência Room v4](docs/auditoria-persistencia-room-v4.md)
+- [Identidade institucional](docs/identidade-institucional.md)
 
-## Governação
+## Desenvolvimento e governação
 
-Proprietário aprova visão, decisões e aceitação. ChatGPT propõe arquitetura, documentação, implementação e revisão; GitHub Copilot auxilia sob revisão. GitHub mantém histórico do código e Termux apoia o desenvolvimento e os testes. Nenhum requisito planeado deve ser apresentado como implementado ou homologado.
+O proprietário define o produto e aprova a aceitação. O trabalho técnico é realizado incrementalmente em branches, com revisão, testes e evidências. Nenhuma branch de limpeza deve apagar histórico de dados, migrações, testes ou funcionalidades aprovadas. Não integrar alterações sem CI e revisão adequados.
+
+## Fora do âmbito atual
+
+Sincronização cloud, ERP externo, BI avançado, CSV como módulo de exportação, preços/moeda como módulo independente e automações não essenciais.
