@@ -1,11 +1,11 @@
 # Arquitetura Técnica — DABOA Kamba Estoques v1.0
 
-**Estado do documento:** arquitetura-base aprovada pelo proprietário em 2026-10-25; decisões operacionais específicas pendentes  
+**Estado do documento:** arquitetura-base aprovada em 2026-10-25; decisões operacionais e técnicas de domínio consolidadas na matriz v1.0 em 2026-12-10  
 **Decisão registada:** aplicação Android nativa com Kotlin + Jetpack Compose  
 **Âmbito:** registar a arquitetura-base aprovada e delimitar decisões operacionais ainda abertas  
-**Limite:** a aprovação da arquitetura-base não equivale à aprovação de todos os detalhes operacionais, nem a testes, homologação ou distribuição.
+**Limite:** a aprovação documental não equivale a implementação, testes executados, homologação ou distribuição. Para decisões operacionais, prevalece `docs/decisoes-operacionais-tecnicas-v1.0.md`.
 
-## 1. Objetivo
+> **Nota de precedência (10-12-2026):** este documento contém propostas e registos históricos. A matriz `decisoes-operacionais-tecnicas-v1.0.md` é a referência normativa para as decisões operacionais/técnicas já aprovadas. A navegação Navigation Compose não foi adotada na fundação atual e a dependência foi removida por ausência de uso comprovado; não a reintroduzir sem necessidade técnica demonstrada. O modelo físico Room v5.0 continua por especificar.\n\n## 1. Objetivo
 
 Definir a arquitetura técnica do DABOA Kamba Estoques v1.0 antes de iniciar a implementação. A aplicação deverá ser instalável em Android, funcionar offline, guardar os dados localmente e preservar a integridade das movimentações de estoque, dos inventários e dos registos de auditoria.
 
@@ -72,7 +72,7 @@ A API 26 procura equilibrar o suporte a aparelhos antigos com a manutenção de 
 | Camada de persistência | Room | Aprovado como base técnica; migrações continuam sujeitas a testes |
 | Operações assíncronas | Coroutines | Base aprovada; uso concreto conforme o módulo |
 | Estado observável | StateFlow | Base aprovada; uso concreto conforme o módulo |
-| Navegação | Navigation Compose | Base aprovada; dependência confirmada no build |
+| Navegação | Solução mínima nativa/Compose conforme o fluxo atual | Navigation Compose removida por ausência de uso comprovado; adicionar apenas quando necessária e testada |
 | Versão mínima | minSdk 26 | Recomendação técnica registada; validação pendente |
 | Versão-alvo inicial | targetSdk 36 | Referência inicial; confirmar antes de configurar/publicar |
 | Leitura por câmara | CameraX ou alternativa compatível | Pendente de confirmação de âmbito |
@@ -83,7 +83,7 @@ A API 26 procura equilibrar o suporte a aparelhos antigos com a manutenção de 
 | Migrações de dados | Estratégia de evolução segura do esquema | Pendente |
 | Testes | Unidade, integração, persistência, concorrência e aceitação | Critérios finais pendentes |
 
-A aprovação de Kotlin e Jetpack Compose não aprova automaticamente as restantes propostas.
+A aprovação da arquitetura-base e da matriz operacional v1.0 não transforma propostas de bibliotecas ou detalhes de implementação em dependências obrigatórias. O build deve conter apenas dependências efetivamente usadas.
 
 ## 5. Invariantes operacionais a preservar
 
