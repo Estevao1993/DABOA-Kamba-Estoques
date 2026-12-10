@@ -1,9 +1,9 @@
 # Visão geral — DABOA Kamba Estoques v1.0
 
-**Estado:** especificação inicial para inspeção; não constitui homologação técnica.
+**Estado:** visão do produto alinhada com as decisões aprovadas em 2026-12-10; não constitui homologação técnica.
 
 ## Produto
-Aplicativo Android instalável para gestão profissional de estoque, com funcionamento offline nas funções essenciais e persistência local no dispositivo. A tecnologia concreta de armazenamento será confirmada após a consolidação da arquitetura e a aprovação do modelo de dados.
+Aplicativo Android instalável para gestão profissional de estoque, com funcionamento offline nas funções essenciais e persistência local no dispositivo. A base técnica aprovada é Room sobre SQLite; o esquema físico global continua por especificar no modelo Room v5.0.
 
 ## Público-alvo
 Farmácias, restaurantes, bares, esplanadas, hotéis, lojas e armazéns.
@@ -25,6 +25,8 @@ Identidade DABOA Kamba Estoques; interface empresarial moderna, legível e adequ
 
 ## Limites da V1
 Não implementar nesta versão módulos completos de clientes, fornecedores, compras, vendas, caixa, faturação, contas a pagar/receber, multiempresa, sincronização online, IA, web ou desktop. Motivos de entrada/saída podem referir compra ou venda sem constituir módulos comerciais. A inclusão de preços no cadastro de produtos continua pendente de confirmação; exportação CSV também não está aprovada como requisito.
+
+Consultar a [Matriz Final de Decisões Operacionais e Técnicas v1.0](decisoes-operacionais-tecnicas-v1.0.md), que prevalece sobre formulações históricas deste documento.
 
 ## Processo de aprovação
 Repositório → consolidação documental → arquitetura técnica e decisões necessárias → fluxos funcionais e maquetes para revisão → aprovação explícita da arquitetura/fluxos → modelo de dados documental → estrutura técnica do projeto → implementação gradual autorizada → testes e homologação. Propostas técnicas não equivalem a decisões aprovadas; a sequência não autoriza automaticamente qualquer etapa de implementação.

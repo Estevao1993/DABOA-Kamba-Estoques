@@ -1,5 +1,7 @@
 # Matriz proposta — perfis e permissões da V1.0
 
+> **Proposta histórica, não normativa.** Em 10-12-2026 foram aprovados os perfis Administrador, Gerente, Operador e Auditor. A lista de três perfis abaixo (Operador, Supervisor/Responsável e Administrador) está desatualizada e não deve orientar implementação. A matriz concreta de permissões por ação continua por especificar, respeitando o princípio de menor privilégio e a validação no serviço/repositório. Prevalece `decisoes-operacionais-tecnicas-v1.0.md`.
+
 **Estado por assunto:** o princípio de menor privilégio e a exigência de permissões explícitas para operações críticas foram aceites como direção geral; esta matriz concreta continua proposta e por aprovar. Autoaprovação do conferente não está autorizada por omissão. Não cria contas, permissões técnicas nem implementação.
 
 ## 1. Objetivo
@@ -8,7 +10,7 @@ Evitar que qualquer utilizador possa, por omissão, alterar dados críticos. Ao 
 
 ## 2. Perfis iniciais aceites e matriz ainda proposta
 
-O proprietário aceitou documentalmente três perfis iniciais para a V1.0: **Operador, Supervisor/Responsável e Administrador**. A matriz concreta de ações abaixo continua proposta e por aprovar; a aceitação dos nomes não concede permissões automaticamente.
+A lista de perfis apresentada nesta secção é histórica e foi substituída pelos quatro perfis aprovados: **Administrador, Gerente, Operador e Auditor**. A tabela seguinte é apenas material de discussão e não deve ser usada como matriz vigente. A matriz concreta de ações abaixo continua proposta e por aprovar; a aceitação dos nomes não concede permissões automaticamente.
 
 | Ação | Operador | Supervisor/Responsável | Administrador |
 |---|---|---|---|

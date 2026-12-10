@@ -1,0 +1,97 @@
+name: APK release size comparison
+
+on:
+  pull_request:
+    branches:
+      - feat/backup-restore-v1
+    paths:
+      - 'app/**'
+      - 'gradle/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - '.github/workflows/apk-size-comparison.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-size-comparison-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  compare-release-apk:
+    name: Build equivalent release APKs and compare sizes
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout base commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: baseline
+
+      - name: Checkout proposed commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: candidate
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Install Android platform
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Build baseline release APK
+        run: gradle --no-daemon -p baseline :app:assembleRelease
+
+      - name: Build candidate release APK
+        run: gradle --no-daemon -p candidate :app:assembleRelease
+
+      - name: Compare APK sizes
+        id: compare
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE_APK="$(find baseline/app/build/outputs/apk/release -type f -name '*.apk' -print -quit)"
+          CANDIDATE_APK="$(find candidate/app/build/outputs/apk/release -type f -name '*.apk' -print -quit)"
+          test -n "$BASE_APK"
+          test -n "$CANDIDATE_APK"
+          BASE_BYTES="$(stat -c '%s' "$BASE_APK")"
+          CANDIDATE_BYTES="$(stat -c '%s' "$CANDIDATE_APK")"
+          DELTA_BYTES="$((CANDIDATE_BYTES - BASE_BYTES))"
+          DELTA_PERCENT="$(awk -v d="$DELTA_BYTES" -v b="$BASE_BYTES" 'BEGIN { if (b == 0) print "n/a"; else printf "%.2f", (d / b) * 100 }')"
+          {
+            echo "## Release APK size comparison"
+            echo
+            echo "| Build | APK | Bytes | MiB |"
+            echo "|---|---|---:|---:|"
+            awk -v b="$BASE_BYTES" 'BEGIN { printf "| Base commit | baseline | %d | %.2f |\n", b, b/1048576 }'
+            awk -v b="$CANDIDATE_BYTES" 'BEGIN { printf "| Candidate commit | candidate | %d | %.2f |\n", b, b/1048576 }'
+            echo
+            echo "**Delta:** $DELTA_BYTES bytes ($DELTA_PERCENT%). Negative means the candidate is smaller."
+            echo
+            echo "Both APKs were built as unsigned release artifacts with the same runner, JDK, Android SDK and Gradle version. This comparison does not change minification or resource-shrinking settings."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "base_bytes=$BASE_BYTES" >> "$GITHUB_OUTPUT"
+          echo "candidate_bytes=$CANDIDATE_BYTES" >> "$GITHUB_OUTPUT"
+          echo "delta_bytes=$DELTA_BYTES" >> "$GITHUB_OUTPUT"
+          echo "APK_BASE_BYTES=$BASE_BYTES"
+          echo "APK_CANDIDATE_BYTES=$CANDIDATE_BYTES"
+          echo "APK_DELTA_BYTES=$DELTA_BYTES"
+          echo "APK_DELTA_PERCENT=$DELTA_PERCENT"

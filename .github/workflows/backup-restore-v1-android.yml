@@ -19,7 +19,7 @@ concurrency:
 jobs:
   android-tests:
     name: Backup/restore instrumented tests (API ${{ matrix.api-level }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -128,9 +128,9 @@ jobs:
             adb devices -l 2>&1
           } > ci-diagnostics/environment.txt
           find app/build -type f -print 2>/dev/null > ci-diagnostics/generated-files.txt || true
-          find app/build -type f -name '*.xml' -exec cp --parents {} ci-diagnostics/ \\; 2>/dev/null || true
-          find app/build -type f -name '*.log' -exec cp --parents {} ci-diagnostics/ \\; 2>/dev/null || true
-          find "$HOME/.gradle/daemon/8.13" -type f -name '*.out.log' -exec cp {} ci-diagnostics/ \\; 2>/dev/null || true
+          while IFS= read -r file; do cp --parents "$file" ci-diagnostics/ || true; done < <(find app/build -type f -name '*.xml' -print 2>/dev/null)
+          while IFS= read -r file; do cp --parents "$file" ci-diagnostics/ || true; done < <(find app/build -type f -name '*.log' -print 2>/dev/null)
+          while IFS= read -r file; do cp "$file" ci-diagnostics/ || true; done < <(find "$HOME/.gradle/daemon/8.13" -type f -name '*.out.log' -print 2>/dev/null)
 
       - name: Upload Android test reports and emulator diagnostics
         if: always()

@@ -1,5 +1,7 @@
 # Propostas de política — estoque negativo, cancelamentos e correções
 
+> **Regra normativa atualizada em 10-12-2026:** stock negativo é proibido por padrão, conforme a Matriz Final de Decisões Operacionais e Técnicas v1.0. Qualquer formulação divergente neste documento é proposta/histórico e não autoriza saldo negativo. Prevalece `decisoes-operacionais-tecnicas-v1.0.md`.
+
 **Estado por assunto:** a política diferenciada de saldo negativo da secção 2 está selecionada e registada após delegação explícita do proprietário; a direção funcional do tratamento operacional do alerta (secção 2.7) foi aceite pelo proprietário, permanecendo pendentes permissões e detalhes de encerramento; cancelamentos, reversões e correções (secção 3) continuam em proposta e não estão decididos integralmente. Nada neste documento autoriza implementação.  
 **Finalidade:** explicitar decisões que afetam a integridade do estoque e o futuro modelo de dados.  
 **Limite:** este documento não autoriza implementação, criação de esquema físico, alteração de regras já aprovadas ou homologação.

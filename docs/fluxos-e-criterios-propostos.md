@@ -1,5 +1,7 @@
 # Propostas de fluxos funcionais e critérios de aceitação — DABOA Kamba Estoques v1.0
 
+> **Aviso de precedência (10-12-2026):** documento de propostas e critérios históricos. Decisões aprovadas constam em `decisoes-operacionais-tecnicas-v1.0.md` e prevalecem sobre qualquer formulação contraditória aqui. A conferência diária está integrada no Inventário. Critérios não explicitamente aprovados continuam candidatos e não devem reabrir decisões fechadas.
+
 
 > **Estados dos critérios:** aplica-se a [Convenção de estados documentais](decisoes-pendentes.md#convenção-de-estados-documentais). Os critérios NEG-*, CONF-*, UM-*, REV-* e demais identificadores continuam candidatos até aprovação explícita. A aprovação documental de um critério não prova implementação, execução ou homologação. Em cada execução futura, registar ambiente/versão, passos, resultado e evidência. Nenhum critério deste documento é declarado executado ou homologado nesta revisão.
 

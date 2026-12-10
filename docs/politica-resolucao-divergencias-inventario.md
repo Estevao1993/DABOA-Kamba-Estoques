@@ -1,5 +1,7 @@
 # Política proposta — resolução simples de divergências de inventário
 
+> **Enquadramento atualizado (10-12-2026):** a separação entre contagem, revisão e ajuste autorizado foi aprovada como regra do inventário. Este documento continua uma proposta de experiência/fluxo; não altera a matriz de permissões nem define esquema físico. A matriz v1.0 prevalece em caso de divergência.
+
 **Estado:** recomendação selecionada documentalmente sob delegação técnica do proprietário; aguarda revisão no gate da arquitetura. **Não implementada, testada ou homologada.**  
 **Objetivo:** permitir resolver diferenças comuns de contagem no local de trabalho com poucos passos, sem sacrificar rastreabilidade nem alterar o saldo silenciosamente.
 

@@ -1,5 +1,7 @@
 # Banco de dados — modelo global proposto e estado da APK 0.1
 
+> **Atualização de autoridade:** Room sobre SQLite está aprovado como base técnica. Este documento é uma proposta conceptual anterior, não o esquema físico vigente. A Matriz Final de Decisões Operacionais e Técnicas v1.0 prevalece para regras de domínio; o próximo artefacto normativo será a Especificação Física Room v5.0. Não implementar tabelas a partir desta proposta sem reconciliar o modelo novo.
+
 **Estado do modelo global:** proposta documental; arquitetura-base aprovada pelo proprietário em 2026-10-25. O esquema global da V1.0 ainda precisa de modelagem e revisão antes de ser considerado fechado.  
 **Estado de implementação parcial nesta branch de produtos:** `AppDatabase` usa Room sobre SQLite, está na versão 4 e declara entidades de autenticação, categorias, setores e produtos, com migrações 1→2, 2→3 e 3→4. Isto não significa que todas as entidades candidatas listadas abaixo existam no código.  
 **Nome da base local configurada:** `daboa_kamba_estoques.db` (referência confirmada no código desta branch).  
@@ -27,7 +29,7 @@
 6. Integridade referencial, validação de quantidades e versionamento de esquema.
 7. Operações de backup e restauração devem considerar transações pendentes e integridade.
 
-## Questões a decidir antes de criar tabelas
+## Detalhes técnicos a fechar na especificação física Room v5.0
 - Modelagem física global, índices, migrações futuras e estratégia de backup; a tecnologia-base SQLite + Room já foi aprovada, mas cada esquema e migração continuam sujeitos a revisão e testes.
 - Tipos e precisão de quantidades e unidades de medida.
 - **Preços:** decidir primeiro se pertencem ao âmbito funcional da V1.0; só depois definir tipos e precisão, caso sejam aprovados.
