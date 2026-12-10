@@ -1,5 +1,7 @@
 # Contrato funcional — alerta de saldo negativo e reconciliação da conferência
 
+> **Documento histórico parcialmente supersedido (10-12-2026):** a matriz aprovada estabelece stock negativo proibido por padrão. As cláusulas abaixo que autorizam operações a gerar saldo negativo não são normativas e não podem ser implementadas. Este documento só pode servir como referência histórica para investigação/reconciliação de anomalias, sujeito a especificação futura.
+
 **Estado:** consolidação documental de direções já aceites; detalhes de permissões e estados finais ainda pendentes. **Não aprova a arquitetura, não define esquema físico e não autoriza implementação, testes ou homologação.**
 
 ## 1. Objetivo e âmbito
