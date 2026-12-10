@@ -48,3 +48,15 @@ Cloud sync, ERP externo, BI avançado, CSV como módulo independente, preços/mo
 ## 6. Regra de estado
 
 “Decidido”, “especificado”, “implementado”, “testado” e “homologado” são estados diferentes. Uma decisão aprovada não prova implementação. Um teste escrito não prova execução. Cada conclusão deve apontar para commit, workflow e resultado verificáveis.
+
+
+## Convenção de estados documentais
+
+- **Aprovado/decidido:** direção explicitamente aceite pelo proprietário; não prova implementação.
+- **Especificado:** contrato ou modelo detalhado e revisto; não prova código.
+- **Implementado:** existe código identificável no commit indicado.
+- **Testado:** existe execução verificável, com ambiente, versão e resultado.
+- **Homologado:** capacidade aceite formalmente após validação funcional.
+- **Pendente:** detalhe ainda não fechado ou atividade ainda não executada.
+
+Em caso de conflito, prevalece a Matriz Final de Decisões Operacionais e Técnicas v1.0 para regras já aprovadas. Documentos antigos preservam contexto histórico, mas não reabrem decisões fechadas.
