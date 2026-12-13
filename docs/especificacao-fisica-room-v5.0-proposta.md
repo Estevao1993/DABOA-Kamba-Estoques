@@ -1360,3 +1360,211 @@ A primeira entrada de stock após migração deve ser uma operação SALDO_INICI
 - Restaurar backup e confirmar preservação das sequências e das contas de trânsito.
 
 **Conclusão v0.6:** a dependência circular passa a ter uma solução estrutural proposta: conta de trânsito própria referenciada pelo ledger, sem FK direta da linha de movimento à linha de transferência. A sequência monotónica também fornece base técnica para snapshots de inventário. Ambas continuam sujeitas a validação em protótipo Room/SQLite e testes instrumentados antes de aprovação.
+
+
+---
+
+## 16. Revisão de consistência transversal e errata normativa (v0.7)
+
+**Estado:** revisão técnica aplicada ao documento. Esta secção prevalece sobre qualquer SQL ou descrição anterior que a contradiga. Ainda não é autorização para implementar a migração nem aprovação final do modelo.
+
+### 16.1 Resultado da revisão
+
+A leitura integral das secções 13–15 identificou divergências que impediam tratar o contrato físico como coerente:
+
+1. O dicionário de tabelas não incluía `stock_transit_accounts`.
+2. O DDL do ledger ainda usava `transfer_line_id`, apesar de a secção 15 substituir essa identidade por `transit_account_id`.
+3. A secção 15 exigia `ledger_sequence` e `source_entity_type/source_entity_id`, ausentes do DDL de `stock_movements`.
+4. `dispatch_movement_id` era mencionado, mas não tinha definição física.
+5. O DDL de inventário não continha o cutoff e o instante do snapshot exigidos pela própria política.
+6. A proveniência de `final_count_atoms` não estava ligada a um evento de contagem identificável.
+7. O índice único de reversão permanecia no SQL, embora a secção 14 já tivesse determinado que reversões parciais múltiplas são legítimas.
+8. A aprovação de ajustes, a idempotência e o movimento ainda não tinham uma cadeia de FKs e estados suficientemente definida.
+9. O exemplo de `ALTER TABLE ... ADD COLUMN ... REFERENCES` não era adequado como contrato de migração portátil para a FK do trânsito.
+10. A projeção de saldo continuava sem DDL nem decisão de unicidade para lotes nulos.
+
+Estas divergências são documentais e estruturais. Não significam que dados da aplicação tenham sido alterados.
+
+### 16.2 Contrato corrigido do ledger
+
+A tabela `stock_movements` deve incluir:
+
+- `ledger_sequence INTEGER UNIQUE`, anulável apenas enquanto o movimento não estiver confirmado;
+- `source_entity_type TEXT` e `source_entity_id TEXT`, ambos nulos ou ambos preenchidos;
+- `operation_request_id TEXT NOT NULL`, com FK para `operation_requests(id)`;
+- `reverses_movement_id` com índice normal, nunca índice único.
+
+Regra de estado: DRAFT e CANCELLED têm `ledger_sequence IS NULL`; CONFIRMED tem sequência não nula. Esta regra deve ser expressa por CHECK na tabela e validada também no serviço. A atribuição da sequência, a confirmação, as linhas, a atualização da projeção e a conclusão da operação pertencem à mesma transação de escrita.
+
+A secção 13.5 deve ser interpretada com estas alterações:
+
+```sql
+-- Campos adicionais no CREATE TABLE stock_movements:
+ledger_sequence INTEGER UNIQUE,
+source_entity_type TEXT,
+source_entity_id TEXT,
+
+FOREIGN KEY(operation_request_id) REFERENCES operation_requests(id)
+  ON UPDATE RESTRICT ON DELETE RESTRICT,
+
+CHECK (
+  (status = 'CONFIRMED' AND ledger_sequence IS NOT NULL)
+  OR
+  (status IN ('DRAFT','CANCELLED') AND ledger_sequence IS NULL)
+),
+CHECK (
+  (source_entity_type IS NULL AND source_entity_id IS NULL)
+  OR
+  (source_entity_type IS NOT NULL AND source_entity_id IS NOT NULL)
+);
+
+CREATE INDEX ix_stock_movements_reverses
+  ON stock_movements(reverses_movement_id);
+```
+
+O fragmento acima é uma lista de alterações ao DDL original, não uma segunda criação da tabela. A FK para `operation_requests` exige que essa tabela seja criada antes de `stock_movements`. O movimento pode referenciar a operação; a operação não deve ter FK polimórfica de retorno ao movimento. O resultado é guardado em `result_entity_type/result_entity_id`, validados no serviço.
+
+### 16.3 Contrato corrigido do trânsito
+
+A tabela `stock_transit_accounts` passa a constar no dicionário da secção 13.3, entre transferências e movimentos. A sua criação ocorre depois de `stock_transfer_lines` e antes de `stock_movement_lines`.
+
+A coluna `transit_account_id` deve fazer parte do CREATE TABLE inicial de `stock_movement_lines`, com FK declarada nesse momento. Não usar o ALTER TABLE ilustrativo da secção 15.2 como instrução de migração. O DDL de movimento deve remover integralmente `transfer_line_id`.
+
+A constraint de dimensão do bucket fica:
+
+```sql
+CHECK (
+  (bucket_type = 'IN_TRANSIT'
+    AND transit_account_id IS NOT NULL
+    AND location_id IS NULL)
+  OR
+  (bucket_type IN ('AVAILABLE','QUARANTINE')
+    AND location_id IS NOT NULL
+    AND transit_account_id IS NULL)
+)
+```
+
+A tabela `stock_transfer_lines` deve declarar `dispatch_movement_id TEXT` como FK opcional para `stock_movements(id)`, com índice não único apenas se as consultas o justificarem. A referência é atualizada depois da criação do movimento, dentro da mesma transação. Não deve existir FK inversa de `stock_movements` para `stock_transfer_lines`.
+
+A conta de trânsito deve preservar produto, lote e escala da linha expedida. A igualdade entre esses atributos e os da linha de transferência deve ser validada no serviço transacional; uma FK simples não consegue impor igualdade entre tabelas.
+
+### 16.4 Projeções: separar buckets locais e trânsito
+
+A proposta de uma única tabela com dimensões locais e de trânsito mistura duas chaves naturais diferentes. Para reduzir ambiguidades e evitar depender de um índice por expressão no primeiro contrato, a proposta v0.7 separa:
+
+- `stock_local_balance_projection`: chave lógica produto + localização + bucket + lote opcional;
+- `stock_transit_balance_projection`: chave lógica conta de trânsito.
+
+Na projeção local, a unicidade de lote deve ser implementada por dois índices parciais: um para `lot_id IS NULL`, outro para `lot_id IS NOT NULL`. Assim não é necessário um token reservado nem um índice por expressão:
+
+```sql
+CREATE UNIQUE INDEX ux_local_balance_without_lot
+  ON stock_local_balance_projection(product_id, location_id, bucket_type)
+  WHERE lot_id IS NULL;
+
+CREATE UNIQUE INDEX ux_local_balance_with_lot
+  ON stock_local_balance_projection(product_id, location_id, bucket_type, lot_id)
+  WHERE lot_id IS NOT NULL;
+
+CREATE UNIQUE INDEX ux_transit_balance_account
+  ON stock_transit_balance_projection(transit_account_id);
+```
+
+A tabela local deve ter FKs para produto, localização e lote; a tabela de trânsito deve ter FK para a conta de trânsito. Ambas guardam quantidade em átomos e escala. A projeção de trânsito não deve permitir mais de uma linha por conta.
+
+Esta separação é uma decisão de desenho proposta, não uma alegação de que Room já a validou. A implementação deverá verificar se o schema exportado pelo Room representa os índices parciais. Se o Room não conseguir validar os índices criados manualmente sem divergência de schema, a equipa deve testar uma representação suportada pelo Room antes de aprovar o contrato. Não remover os índices para contornar uma falha de validação.
+
+O nome antigo `stock_balance_projection` e os índices candidatos que usam `transfer_line_id` ficam supersedidos por estas duas projeções e por `transit_account_id`.
+
+### 16.5 Inventário: cutoff, snapshot e proveniência
+
+O cabeçalho `stock_inventories` deve incluir, obrigatoriamente:
+
+- `cutoff_ledger_sequence INTEGER NOT NULL`;
+- `snapshot_created_at_utc_millis INTEGER NOT NULL`.
+
+A abertura do inventário captura o maior ledger confirmado e calcula o snapshot numa transação consistente. A sequência zero representa uma base sem movimentos confirmados. Não se pode capturar o cutoff numa consulta e calcular o saldo noutra transação independente.
+
+Cada `stock_inventory_count_events` conserva `counted_at_utc_millis` e pode guardar `observed_ledger_sequence INTEGER`. A linha de inventário deve guardar `final_count_event_id TEXT` como FK para o evento escolhido na consolidação, ou uma relação equivalente que identifique inequivocamente todos os eventos que fundamentaram a contagem final. Se houver várias contagens usadas em conjunto, a relação deve ser uma tabela associativa; não concatenar IDs em texto.
+
+A reconciliação deve calcular, por produto/lote/local, o saldo no instante físico de cada linha contada. A fórmula simplificada da secção 15.3 só é válida quando a contagem tem um instante/cutoff identificável e todos os movimentos posteriores relevantes podem ser atribuídos sem ambiguidade. Se não existir correspondência fiável entre instante e sequência, exigir janela controlada de contagem. Não gerar ajuste a partir de uma comparação entre snapshot inicial e contagem feita num instante desconhecido.
+
+### 16.6 Aprovações e operação idempotente sem ciclo
+
+A ordem de criação das tabelas deve ser:
+
+1. `operation_requests`;
+2. `stock_movements`;
+3. `stock_adjustment_approvals`;
+4. tabela de eventos de decisão de aprovação;
+5. `stock_movement_lines`.
+
+`stock_adjustment_approvals.operation_request_id` deve ter FK para `operation_requests(id)`. A aprovação é criada antes do movimento confirmado. O movimento usa a mesma operação e só pode ser confirmado se existir decisão APPROVED válida, emitida por utilizador diferente do solicitante e com autorização efetiva no instante da decisão.
+
+Para preservar histórico, separar o pedido atual da sequência imutável de decisões. Introduzir `stock_adjustment_approval_events` com ID, approval_id, decision_code, decided_by_user_id, decided_at_utc_millis, note e referência à operação. Uma rejeição ou revogação posterior é novo evento; não sobrescreve a decisão anterior. O estado atual do pedido pode ser projeção do último evento, mas a fonte histórica são os eventos.
+
+`stock_adjustment_approvals.movement_id` permanece opcional e é preenchido após a criação do movimento aprovado, na mesma transação. Não é necessário FK circular entre aprovação e movimento. A operação não pode ficar COMPLETED se o movimento, a projeção e a auditoria de sucesso não forem confirmados em conjunto.
+
+Para `operation_requests`:
+- COMPLETED significa que o efeito de domínio e o resultado foram confirmados;
+- REJECTED significa que a tentativa foi recusada sem movimento confirmado;
+- IN_PROGRESS não pode ficar abandonado sem política de recuperação;
+- a recuperação deve verificar, dentro de transação, se já existe efeito confirmado para a chave/fase antes de repetir;
+- uma mesma chave/fase com fingerprint diferente é conflito definitivo;
+- falha técnica antes do commit não pode deixar movimento confirmado nem pedido COMPLETED.
+
+O armazenamento de falhas técnicas e tentativas rejeitadas deve ser distinguido do registo idempotente da operação de domínio. Não reutilizar uma chave rejeitada para executar uma intenção diferente.
+
+### 16.7 Integridade numérica e limites de SQLite
+
+Não usar CHECK de soma como única proteção para acumulados potencialmente grandes, por exemplo `accepted_available_atoms + accepted_quarantine_atoms <= presented_atoms`. A soma pode exceder o intervalo inteiro de 64 bits. O serviço deve validar com aritmética de precisão arbitrária e limites explícitos antes de persistir. As colunas persistidas continuam limitadas ao intervalo Long.
+
+Definir antes do código:
+- limite máximo absoluto de quantidade em átomos por linha;
+- limite máximo de dígitos para numerador/denominador em TEXT;
+- formato decimal canónico, sem sinal positivo, zeros supérfluos ou notação científica;
+- denominador estritamente positivo;
+- redução da fração pelo máximo divisor comum;
+- regra de overflow para soma, produto, conversão e agregação.
+
+A validação em Kotlin não substitui constraints locais como quantidade positiva, escala não negativa e vocabulário fechado. Por outro lado, não transferir para CHECK SQLite cálculos que possam sofrer overflow.
+
+### 16.8 Compatibilidade Room/SQLite e sequência de validação
+
+O projeto declara `minSdk 26`, Room `2.8.3` e compile/target SDK 36 na branch de referência consultada. Isso identifica a configuração Gradle, mas não comprova o comportamento do SQLite/Room no dispositivo mínimo.
+
+Antes de aprovar o DDL:
+1. executar um protótipo isolado com as entidades e índices parciais propostos;
+2. gerar o schema exportado pelo Room;
+3. abrir a base com Room e verificar validação de identidade/schema;
+4. executar os mesmos testes num dispositivo/emulador API 26 e num Android recente;
+5. executar `PRAGMA foreign_key_check` e `PRAGMA integrity_check`;
+6. testar inserção, atualização, rollback e concorrência;
+7. confirmar que a migração real não depende de ALTER TABLE para adicionar FKs;
+8. validar os índices reais com `EXPLAIN QUERY PLAN` nas consultas críticas.
+
+Não afirmar compatibilidade apenas com base na versão nominal do Room ou na versão SQLite normalmente associada a uma API. A evidência aceite é o teste instrumentado no ambiente mínimo suportado.
+
+### 16.9 Dicionário e índices supersedidos
+
+Atualizar o dicionário da secção 13.3 para incluir:
+- `stock_transit_accounts`;
+- `stock_local_balance_projection`;
+- `stock_transit_balance_projection`;
+- `stock_adjustment_approval_events`.
+
+Remover do dicionário o nome genérico `stock_balance_projection`, caso se adote a separação da secção 16.4. Atualizar o índice de linhas do ledger de `transfer_line_id` para `transit_account_id`. Os índices das duas projeções devem corresponder às chaves descritas na secção 16.4.
+
+### 16.10 Pendências que continuam abertas
+
+A revisão v0.7 corrige contradições do documento, mas não fecha decisões que exigem prova ou validação operacional:
+
+1. Limites definitivos de quantidade, escala e conversão racional.
+2. Política exata de contagem por linha quando há movimentos concorrentes.
+3. Vocabulário final de estados e transições para transferências, ocorrências, inventários e aprovações.
+4. Política de retenção, exportação e proteção contra adulteração da auditoria.
+5. Regra de bootstrap e atribuição inicial do papel ADMIN sem conversão automática de `is_initial_admin`.
+6. Representação dos índices parciais no schema validado pelo Room 2.8.3.
+7. Testes instrumentados de migração v4→v5, backup/restore e concorrência em API 26 e Android recente.
+
+**Conclusão v0.7:** a revisão identificou e registou as correções necessárias para que o contrato não mantenha simultaneamente dois modelos incompatíveis de trânsito, duas identidades de projeção ou ciclos de dependências. A secção 16 prevalece em caso de conflito com as secções 13–15. O documento continua em estado de proposta: nenhum código de produção, entidade Room, schema v5 ou migração foi criado nesta etapa.
