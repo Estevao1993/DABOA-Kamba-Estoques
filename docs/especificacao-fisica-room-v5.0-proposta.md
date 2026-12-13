@@ -628,3 +628,346 @@ A matriz de compatibilidade deve declarar, por versão de aplicação e formato,
 | V5-08 | adaptadores versionados; V5 rejeitado por app antiga | perda silenciosa ou corrupção de dados | Proposta |
 
 **Conclusão v0.3:** as cinco decisões têm agora uma recomendação concreta e respetiva justificação técnica. Continuam pendentes de aprovação formal e de validação cruzada com a matriz de decisões operacionais. A especificação não deve ser marcada como aprovada nem convertida em código antes dessa revisão.
+
+
+---
+
+## 13. Contrato físico preliminar — tabelas, chaves e constraints (v0.4)
+
+**Estado:** proposta para revisão. Não constitui ainda SQL aprovado para migração nem entidades Kotlin implementadas.
+
+### 13.1 Princípios Room/SQLite
+
+1. IDs de negócio são TEXT NOT NULL gerados pela aplicação; não depender de rowid como identidade.
+2. Instantes de evento são INTEGER em epoch millis UTC; fabrico/validade são INTEGER epoch day.
+3. Quantidades são INTEGER em átomos. Cálculos intermédios usam BigInteger/BigDecimal e persistem apenas resultados exatos dentro do intervalo Long.
+4. FKs usam ON UPDATE RESTRICT; entidades com histórico usam ON DELETE RESTRICT. Desativar em vez de apagar.
+5. Estados têm vocabulário fechado validado no domínio e CHECK quando estável.
+6. Projeções são reconstruíveis; o ledger é a fonte de verdade.
+7. FKs e CHECK protegem invariantes locais. Saldos não negativos, receções acumuladas, segregação e ciclos hierárquicos exigem serviço transacional e testes concorrentes.
+
+### 13.2 Evolução de stock_products
+
+Preservar a tabela v4 e os seus IDs, códigos, categoria, unidade-base, tipo de quantidade e timestamps.
+
+Colunas adicionais propostas:
+- quantity_scale INTEGER NOT NULL DEFAULT 0 CHECK(quantity_scale >= 0);
+- lot_tracking_enabled INTEGER NOT NULL DEFAULT 0 CHECK(lot_tracking_enabled IN (0,1));
+- expiry_tracking_enabled INTEGER NOT NULL DEFAULT 0 CHECK(expiry_tracking_enabled IN (0,1)).
+
+Produtos existentes recebem escala zero, pois não existem movimentos históricos que justifiquem inferir casas decimais. Escala configurável antes do primeiro movimento confirmado e imutável depois. CONTAVEL exige escala zero. Não criar lotes nem saldos fictícios na migração. Preservar os índices existentes de categoria, nome e código normalizado.
+
+### 13.3 Dicionário de tabelas v5
+
+| Tabela | Finalidade | Relações essenciais |
+|---|---|---|
+| stock_locations | hierarquia de locais | parent_location_id autorreferente |
+| stock_product_units | conversões por produto | stock_products |
+| stock_lots | lote, fabrico e validade | stock_products |
+| stock_movements | cabeçalho imutável do evento | auth_users, movimento compensado |
+| stock_movement_lines | pernas assinadas do ledger | movimento, produto, lote, local ou trânsito |
+| stock_balance_projection | saldo derivado por bucket | produto, lote, local ou trânsito |
+| stock_transfers | cabeçalho de transferência | locais e utilizadores |
+| stock_transfer_lines | quantidade expedida por produto/lote | transferência, produto, lote |
+| stock_transfer_receipts | eventos de receção parcial | transferência, utilizador |
+| stock_transfer_receipt_lines | quantidades apresentadas/aceites | receção, linha expedida |
+| stock_transfer_occurrences | falta, dano e investigação | transferência, linha, receção |
+| stock_inventories | sessão de inventário | localização e responsáveis |
+| stock_inventory_lines | snapshot contado | inventário, produto, lote |
+| stock_inventory_count_events | contagens/recontagens imutáveis | linha, contador |
+| stock_adjustment_approvals | aprovação segregada | operação, solicitante, aprovador |
+| operation_requests | idempotência por operação/fase | ator e resultado |
+| stock_audit_events | auditoria append-only | ator, entidade, operação |
+| user_role_assignments | papéis e âmbito | utilizador e localização opcional |
+
+### 13.4 SQL de referência — localizações, unidades e lotes
+
+O SQL é ilustrativo. A ordem de criação, os índices e a validação Room ainda precisam de testes na versão SQLite realmente suportada.
+
+```sql
+CREATE TABLE stock_locations (
+  id TEXT NOT NULL PRIMARY KEY,
+  parent_location_id TEXT,
+  name TEXT NOT NULL,
+  name_normalized TEXT NOT NULL,
+  location_type TEXT NOT NULL,
+  is_active INTEGER NOT NULL CHECK (is_active IN (0,1)),
+  created_at_utc_millis INTEGER NOT NULL,
+  updated_at_utc_millis INTEGER NOT NULL,
+  FOREIGN KEY(parent_location_id)
+    REFERENCES stock_locations(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  CHECK (parent_location_id IS NULL OR parent_location_id <> id)
+);
+
+CREATE UNIQUE INDEX ux_stock_locations_root_name
+  ON stock_locations(name_normalized)
+  WHERE parent_location_id IS NULL;
+
+CREATE UNIQUE INDEX ux_stock_locations_child_name
+  ON stock_locations(parent_location_id, name_normalized)
+  WHERE parent_location_id IS NOT NULL;
+
+CREATE TABLE stock_product_units (
+  id TEXT NOT NULL PRIMARY KEY,
+  product_id TEXT NOT NULL,
+  unit_code TEXT NOT NULL,
+  unit_name TEXT NOT NULL,
+  factor_numerator TEXT NOT NULL,
+  factor_denominator TEXT NOT NULL,
+  is_base_unit INTEGER NOT NULL CHECK (is_base_unit IN (0,1)),
+  is_active INTEGER NOT NULL CHECK (is_active IN (0,1)),
+  created_at_utc_millis INTEGER NOT NULL,
+  FOREIGN KEY(product_id) REFERENCES stock_products(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  UNIQUE(product_id, unit_code),
+  CHECK (length(factor_numerator) > 0),
+  CHECK (length(factor_denominator) > 0)
+);
+
+CREATE UNIQUE INDEX ux_stock_product_units_one_base
+  ON stock_product_units(product_id)
+  WHERE is_base_unit = 1;
+
+CREATE TABLE stock_lots (
+  id TEXT NOT NULL PRIMARY KEY,
+  product_id TEXT NOT NULL,
+  lot_code TEXT NOT NULL,
+  lot_code_normalized TEXT NOT NULL,
+  manufactured_on_epoch_day INTEGER,
+  expires_on_epoch_day INTEGER,
+  created_at_utc_millis INTEGER NOT NULL,
+  FOREIGN KEY(product_id) REFERENCES stock_products(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  UNIQUE(product_id, lot_code_normalized),
+  CHECK (
+    manufactured_on_epoch_day IS NULL OR
+    expires_on_epoch_day IS NULL OR
+    expires_on_epoch_day >= manufactured_on_epoch_day
+  )
+);
+```
+
+### 13.5 SQL de referência — ledger
+
+```sql
+CREATE TABLE stock_movements (
+  id TEXT NOT NULL PRIMARY KEY,
+  movement_type TEXT NOT NULL,
+  status TEXT NOT NULL,
+  occurred_at_utc_millis INTEGER NOT NULL,
+  created_at_utc_millis INTEGER NOT NULL,
+  created_by_user_id TEXT NOT NULL,
+  reason_code TEXT NOT NULL,
+  reference_text TEXT,
+  reverses_movement_id TEXT,
+  operation_request_id TEXT NOT NULL,
+  FOREIGN KEY(created_by_user_id) REFERENCES auth_users(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(reverses_movement_id) REFERENCES stock_movements(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  CHECK (status IN ('DRAFT','CONFIRMED','CANCELLED')),
+  CHECK (movement_type IN (
+    'OPENING_BALANCE','RECEIPT','ISSUE','TRANSFER_DISPATCH',
+    'TRANSFER_RECEIPT','QUARANTINE_RELEASE','LOSS','ADJUSTMENT',
+    'REVERSAL'
+  ))
+);
+
+CREATE UNIQUE INDEX ux_stock_movements_one_reversal
+  ON stock_movements(reverses_movement_id)
+  WHERE reverses_movement_id IS NOT NULL;
+
+CREATE TABLE stock_movement_lines (
+  id TEXT NOT NULL PRIMARY KEY,
+  movement_id TEXT NOT NULL,
+  product_id TEXT NOT NULL,
+  lot_id TEXT,
+  location_id TEXT,
+  transfer_line_id TEXT,
+  bucket_type TEXT NOT NULL,
+  quantity_atoms INTEGER NOT NULL,
+  quantity_scale INTEGER NOT NULL CHECK (quantity_scale >= 0),
+  input_unit_code TEXT,
+  input_quantity_text TEXT,
+  conversion_numerator TEXT,
+  conversion_denominator TEXT,
+  created_at_utc_millis INTEGER NOT NULL,
+  FOREIGN KEY(movement_id) REFERENCES stock_movements(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(product_id) REFERENCES stock_products(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(lot_id) REFERENCES stock_lots(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(location_id) REFERENCES stock_locations(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  CHECK (quantity_atoms <> 0),
+  CHECK (bucket_type IN ('AVAILABLE','QUARANTINE','IN_TRANSIT')),
+  CHECK (
+    (bucket_type = 'IN_TRANSIT' AND transfer_line_id IS NOT NULL
+      AND location_id IS NULL)
+    OR
+    (bucket_type IN ('AVAILABLE','QUARANTINE')
+      AND location_id IS NOT NULL AND transfer_line_id IS NULL)
+  )
+);
+```
+
+**Dependência circular identificada:** movement_lines referencia transfer_lines para identificar trânsito, enquanto transfer_lines poderá precisar de referenciar o movimento de expedição. A implementação deve quebrar o ciclo com uma tabela de referência de trânsito independente ou removendo a FK inversa do cabeçalho da transferência. Não aceitar FK circular como detalhe incidental.
+
+### 13.6 SQL de referência — transferências e receções
+
+```sql
+CREATE TABLE stock_transfers (
+  id TEXT NOT NULL PRIMARY KEY,
+  origin_location_id TEXT NOT NULL,
+  destination_location_id TEXT NOT NULL,
+  status TEXT NOT NULL,
+  created_at_utc_millis INTEGER NOT NULL,
+  created_by_user_id TEXT NOT NULL,
+  dispatched_at_utc_millis INTEGER,
+  dispatched_by_user_id TEXT,
+  FOREIGN KEY(origin_location_id) REFERENCES stock_locations(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(destination_location_id) REFERENCES stock_locations(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(created_by_user_id) REFERENCES auth_users(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(dispatched_by_user_id) REFERENCES auth_users(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  CHECK (origin_location_id <> destination_location_id),
+  CHECK (status IN (
+    'DRAFT','DISPATCHED','PARTIALLY_RECEIVED','RECEIVED',
+    'UNDER_INVESTIGATION','CLOSED','CANCELLED'
+  ))
+);
+
+CREATE TABLE stock_transfer_lines (
+  id TEXT NOT NULL PRIMARY KEY,
+  transfer_id TEXT NOT NULL,
+  product_id TEXT NOT NULL,
+  lot_id TEXT,
+  dispatched_atoms INTEGER NOT NULL CHECK (dispatched_atoms > 0),
+  quantity_scale INTEGER NOT NULL CHECK (quantity_scale >= 0),
+  created_at_utc_millis INTEGER NOT NULL,
+  FOREIGN KEY(transfer_id) REFERENCES stock_transfers(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(product_id) REFERENCES stock_products(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(lot_id) REFERENCES stock_lots(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT
+);
+
+CREATE TABLE stock_transfer_receipts (
+  id TEXT NOT NULL PRIMARY KEY,
+  transfer_id TEXT NOT NULL,
+  received_at_utc_millis INTEGER NOT NULL,
+  received_by_user_id TEXT NOT NULL,
+  reference_text TEXT,
+  operation_request_id TEXT NOT NULL,
+  FOREIGN KEY(transfer_id) REFERENCES stock_transfers(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(received_by_user_id) REFERENCES auth_users(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT
+);
+
+CREATE TABLE stock_transfer_receipt_lines (
+  id TEXT NOT NULL PRIMARY KEY,
+  receipt_id TEXT NOT NULL,
+  transfer_line_id TEXT NOT NULL,
+  presented_atoms INTEGER NOT NULL CHECK (presented_atoms >= 0),
+  accepted_available_atoms INTEGER NOT NULL CHECK (accepted_available_atoms >= 0),
+  accepted_quarantine_atoms INTEGER NOT NULL CHECK (accepted_quarantine_atoms >= 0),
+  quantity_scale INTEGER NOT NULL CHECK (quantity_scale >= 0),
+  FOREIGN KEY(receipt_id) REFERENCES stock_transfer_receipts(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(transfer_line_id) REFERENCES stock_transfer_lines(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  CHECK (
+    accepted_available_atoms + accepted_quarantine_atoms
+      <= presented_atoms
+  )
+);
+
+CREATE TABLE stock_transfer_occurrences (
+  id TEXT NOT NULL PRIMARY KEY,
+  transfer_id TEXT NOT NULL,
+  transfer_line_id TEXT,
+  receipt_id TEXT,
+  occurrence_type TEXT NOT NULL,
+  status TEXT NOT NULL,
+  reported_atoms INTEGER,
+  reason_text TEXT NOT NULL,
+  reported_at_utc_millis INTEGER NOT NULL,
+  reported_by_user_id TEXT NOT NULL,
+  resolved_at_utc_millis INTEGER,
+  resolved_by_user_id TEXT,
+  resolution_reference TEXT,
+  FOREIGN KEY(transfer_id) REFERENCES stock_transfers(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(transfer_line_id) REFERENCES stock_transfer_lines(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(receipt_id) REFERENCES stock_transfer_receipts(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(reported_by_user_id) REFERENCES auth_users(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(resolved_by_user_id) REFERENCES auth_users(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT
+);
+```
+
+A soma aceite por linha expedida deve ser verificada dentro de transação: SUM(accepted_available_atoms + accepted_quarantine_atoms) não pode exceder dispatched_atoms. Excesso físico apresentado gera ocorrência e não crédito automático. A soma deve ser calculada com proteção contra overflow; não confiar numa agregação SQLite sem limites formais.
+
+### 13.7 Projeção de saldos e chaves nullable
+
+A projeção tem de representar produto, lote opcional, bucket e localização ou linha de trânsito. SQLite permite múltiplas linhas com NULL em índices UNIQUE; logo, índice simples com lot_id nullable não garante unicidade para produtos sem lote.
+
+Alternativas a validar:
+1. índices únicos por expressão IFNULL(lot_id, token reservado), separados por buckets locais e trânsito;
+2. dimensão explícita de lote não rastreado com ID reservado e FK;
+3. duas tabelas de projeção: local e trânsito.
+
+A opção 1 é compacta, mas índices por expressão podem exigir criação manual e validação específica no Room. A opção 2 exige contrato rigoroso para o ID reservado. A opção 3 é mais explícita, mas duplica parte da estrutura. A decisão fica aberta até testes com a versão SQLite mínima.
+
+### 13.8 Índices mínimos candidatos
+
+- Localizações: unicidade parcial de raízes/irmãos; índice por parent_location_id.
+- Unidades: UNIQUE(product_id, unit_code), um registo-base por produto.
+- Lotes: UNIQUE(product_id, lot_code_normalized), índice (product_id, expires_on_epoch_day) para FEFO.
+- Movimentos: occurred_at_utc_millis; (movement_type, occurred_at_utc_millis); (created_by_user_id, occurred_at_utc_millis).
+- Linhas: movement_id; (product_id, lot_id); (location_id, product_id, bucket_type); (transfer_line_id, bucket_type).
+- Transferências: (status, created_at_utc_millis), (origin_location_id, status), (destination_location_id, status).
+- Receções: (transfer_id, received_at_utc_millis); linhas por transfer_line_id.
+- Ocorrências: (transfer_id, status).
+- Inventários: localização/estado; linhas por inventário/produto; contagens por linha/instante.
+- Auditoria: instante, ator e entidade.
+- Idempotência: chave de operação e fase únicas.
+
+Cada índice deverá corresponder a uma consulta real e ser revisto contra redundância.
+
+### 13.9 Migração v4→v5 — sequência segura
+
+1. Validar integridade e FKs da base v4 antes da migração.
+2. Capturar contagens e IDs das seis tabelas existentes em testes de migração.
+3. Adicionar colunas de configuração em stock_products com defaults seguros; reconstruir a tabela apenas se necessário e com cópia/verificação integral.
+4. Criar novas tabelas sem inserir localizações, lotes, movimentos ou saldos artificiais.
+5. Criar FKs e índices numa ordem que evite dependências circulares.
+6. Não gerar movimentos SALDO_INICIAL automaticamente.
+7. Executar PRAGMA foreign_key_check e PRAGMA integrity_check.
+8. Atualizar Room para versão 5 apenas quando schema exportado corresponder às entidades e índices reais.
+9. Testar base vazia e base representativa, códigos nulos, categorias, produtos inativos, CONTAVEL e MENSURAVEL.
+10. Testar rollback e confirmar que nenhuma falha deixa migração parcial.
+11. Não usar fallbackToDestructiveMigration.
+
+**Condição de aprovação:** MigrationTestHelper v4→v5, validação de todas as FKs/índices, preservação de dados antigos e arranque instrumentado em API mínima e Android recente.
+
+### 13.10 Pendências encontradas nesta passagem
+
+- Resolver a dependência circular entre linha do ledger e linha de transferência.
+- Fechar estratégia da projeção para lotes nulos e unicidade.
+- Definir limites máximos para numerador/denominador, ou manter TEXT canónico com limites de tamanho e parser estrito.
+- Detalhar DDL de inventários, aprovações, auditoria, idempotência e papéis.
+- Confirmar vocabulário final dos estados e tipos contra os serviços e decisões operacionais existentes.
+- Validar suporte dos índices parciais/por expressão no SQLite real e a compatibilidade do schema exportado Room.
+
+**Conclusão v0.4:** existe agora um primeiro contrato físico com tabelas, colunas, FKs, constraints, índices candidatos e sequência de migração. Foram registados explicitamente os riscos ainda não resolvidos. Nenhum código da aplicação ou schema Room foi alterado nesta fase.
