@@ -1229,3 +1229,134 @@ Há três políticas possíveis para movimentos durante inventário:
 - A auditoria exige definição de canonicalização e limite para details_json e de proteção contra inserção fora dos serviços autorizados.
 
 **Conclusão v0.5:** foram acrescentados contratos preliminares para inventários, aprovações, idempotência, auditoria e papéis. Também foi corrigida a restrição excessiva de uma compensação única por movimento. O desenho físico está mais completo, mas ainda existem decisões transacionais e de ciclo de vida que devem ser resolvidas antes de gerar entidades Room ou a migração v4→v5.
+
+
+---
+
+## 15. Resolução proposta do ciclo de trânsito e sequência do ledger (v0.6)
+
+**Estado:** proposta corretiva para revisão. Esta secção substitui a referência direta de movement_lines para transfer_lines descrita como pendência nas secções 13 e 14.
+
+### 15.1 Separar a identidade do trânsito da linha expedida
+
+A linha de movimento não deve referenciar diretamente stock_transfer_lines. Introduzir uma entidade explícita stock_transit_accounts, criada para cada linha expedida e responsável pela identidade do saldo em trânsito.
+
+Contrato proposto:
+- stock_transfer_lines é criada antes da expedição e não precisa de FK para stock_movements;
+- ao confirmar a expedição, criar stock_transit_accounts para as linhas expedidas;
+- stock_transit_accounts referencia stock_transfer_lines por FK;
+- stock_movement_lines referencia stock_transit_accounts por FK, em vez de stock_transfer_lines;
+- stock_movements guarda source_entity_type/source_entity_id como referência auditável genérica à transferência/receção, sem FK polimórfica;
+- stock_transfer_lines pode guardar dispatch_movement_id como FK opcional para o cabeçalho do movimento, mas a criação deve ocorrer em duas fases dentro da mesma transação: inserir movimento, depois atualizar a referência da linha. O movimento não aponta de volta para a linha, eliminando o ciclo.
+
+DDL candidato:
+
+```sql
+CREATE TABLE stock_transit_accounts (
+  id TEXT NOT NULL PRIMARY KEY,
+  transfer_line_id TEXT NOT NULL,
+  product_id TEXT NOT NULL,
+  lot_id TEXT,
+  quantity_scale INTEGER NOT NULL CHECK (quantity_scale >= 0),
+  opened_atoms INTEGER NOT NULL CHECK (opened_atoms > 0),
+  created_at_utc_millis INTEGER NOT NULL,
+  FOREIGN KEY(transfer_line_id) REFERENCES stock_transfer_lines(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(product_id) REFERENCES stock_products(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(lot_id) REFERENCES stock_lots(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  UNIQUE(transfer_line_id)
+);
+
+ALTER TABLE stock_movement_lines
+  ADD COLUMN transit_account_id TEXT
+  REFERENCES stock_transit_accounts(id)
+  ON UPDATE RESTRICT ON DELETE RESTRICT;
+```
+
+A tabela de movimento deve usar exatamente uma dimensão de destino:
+- AVAILABLE/QUARANTINE: location_id obrigatório, transit_account_id nulo;
+- IN_TRANSIT: transit_account_id obrigatório, location_id nulo.
+
+A constraint CHECK correspondente deve ser ajustada para transit_account_id. Não manter simultaneamente transfer_line_id e transit_account_id como duas fontes de identidade do mesmo bucket.
+
+A criação/expedição passa a ser:
+1. criar transferência e linhas em DRAFT;
+2. iniciar transação;
+3. validar saldo disponível e autorização;
+4. criar contas de trânsito para as linhas a expedir;
+5. criar movimento confirmado com pernas negativas em AVAILABLE e positivas em IN_TRANSIT, apontando para as contas;
+6. atualizar stock_transfer_lines.dispatch_movement_id, se esse campo for mantido;
+7. atualizar projeções, idempotência e auditoria;
+8. commit único.
+
+A receção debita a conta de trânsito e credita os buckets locais AVAILABLE/QUARANTINE. O identificador da conta acompanha toda a cadeia de movimentos e ocorrências. Uma conta de trânsito encerrada mantém-se como registo histórico; não se apaga.
+
+### 15.2 Sequência monotónica do ledger
+
+Para suportar snapshots consistentes de inventário, relatórios e reconstrução determinística, cada movimento confirmado recebe ledger_sequence INTEGER NOT NULL UNIQUE.
+
+Regras:
+- a sequência é atribuída apenas na transação de confirmação;
+- a atribuição ocorre na mesma transação que o movimento e as suas linhas;
+- a ordem é monotónica dentro da base de dados, sem exigir que timestamps de relógio sejam monotónicos;
+- rascunhos não recebem sequência;
+- uma compensação recebe nova sequência; nunca reutiliza a sequência do original;
+- reconstrução do saldo ordena por ledger_sequence, não por timestamp;
+- a sequência não é recalculada nem renumerada após backup/restauro.
+
+A atribuição deve ser serializada por transação de escrita SQLite. O serviço consulta o maior ledger_sequence e atribui o seguinte dentro da mesma transação; deve testar concorrência e overflow. Se o volume exigir uma tabela de contador, essa tabela será singleton, atualizada atomicamente e incluída no backup. Não usar timestamp como substituto da sequência.
+
+### 15.3 Política recomendada para inventário com cutoff
+
+**Recomendação técnica:** inventário por cutoff de ledger_sequence, sem bloquear globalmente a operação do armazém.
+
+No início efetivo da contagem:
+1. registar cutoff_ledger_sequence = maior sequência confirmada;
+2. calcular expected_atoms_snapshot usando apenas movimentos até esse cutoff;
+3. gravar o cutoff no cabeçalho do inventário;
+4. contar fisicamente;
+5. ao rever a contagem, considerar os movimentos posteriores ao cutoff para reconciliar o saldo esperado no instante da aprovação.
+
+Fórmula conceptual:
+
+saldo esperado ajustado = saldo no cutoff + movimentos líquidos posteriores ao cutoff até ao instante de reconciliação.
+
+A contagem física representa o observado no instante real de contagem, que deve ser registado por linha/evento. Para cada linha, o serviço deve definir se a contagem é feita com pausa local de movimentação, ou se recolhe timestamp/cutoff individual. Uma sessão longa não pode assumir que todas as linhas foram contadas no mesmo instante.
+
+Adicionar ao cabeçalho:
+- cutoff_ledger_sequence INTEGER NOT NULL;
+- snapshot_created_at_utc_millis INTEGER NOT NULL.
+
+Adicionar a cada evento de contagem:
+- counted_at_utc_millis INTEGER NOT NULL (já previsto);
+- optional observed_ledger_sequence INTEGER, quando for possível obter o cutoff exato no momento da contagem.
+
+A reconciliação precisa de tratar movimentos posteriores e anteriores à contagem de cada linha sem duplicar nem omitir quantidades. O cutoff global da sessão é base de snapshot; o instante de observação por linha é a referência física. Se não for possível estabelecer uma correspondência fiável entre o instante e o ledger, a aplicação deve exigir contagem numa janela controlada, em vez de produzir ajuste ambíguo.
+
+### 15.4 Ajuste de migração ao DDL proposto
+
+A migração v4→v5 não tem dados de ledger; por isso:
+- não inserir stock_transit_accounts;
+- não inserir stock_movements;
+- não inserir stock_movement_lines;
+- não criar ledger_sequence fictícia;
+- stock_products.quantity_scale inicia em zero;
+- flags de lote/validade iniciam desativadas, sem inventar rastreabilidade retroativa.
+
+A primeira entrada de stock após migração deve ser uma operação SALDO_INICIAL explicitamente autorizada, com localização, quantidade, lote quando aplicável, autor, motivo e sequência real atribuída no commit.
+
+### 15.5 Testes de aceitação adicionais
+
+- Criar transferência com múltiplas linhas, gerar contas de trânsito e confirmar expedição sem FK circular.
+- Verificar que cada conta de trânsito pertence a exatamente uma linha expedida e que produto/lote/escala coincidem.
+- Receber parcialmente em AVAILABLE e QUARANTINE; confirmar saldo remanescente por transit_account_id.
+- Impedir duas contas de trânsito para a mesma linha expedida.
+- Rejeitar movimento IN_TRANSIT sem transit_account_id e movimento local com transit_account_id.
+- Testar rollback integral se falhar atualização da projeção ou da idempotência após criação das pernas.
+- Criar movimentos concorrentes e comprovar ledger_sequence único, crescente e sem duplicação.
+- Abrir inventário no cutoff N, registar movimentos N+1 e posteriores, contar e reconciliar sem duplicar entradas/saídas.
+- Restaurar backup e confirmar preservação das sequências e das contas de trânsito.
+
+**Conclusão v0.6:** a dependência circular passa a ter uma solução estrutural proposta: conta de trânsito própria referenciada pelo ledger, sem FK direta da linha de movimento à linha de transferência. A sequência monotónica também fornece base técnica para snapshots de inventário. Ambas continuam sujeitas a validação em protótipo Room/SQLite e testes instrumentados antes de aprovação.
