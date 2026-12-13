@@ -352,3 +352,148 @@ A especificação só poderá ser marcada como **aprovada para implementação**
 - a revisão cruzada não encontrar contradições com a matriz de decisões v1.0.
 
 **Conclusão v0.1:** a estrutura proposta cobre os domínios necessários e preserva a fundação v4, mas ainda não é um contrato físico final. Não iniciar implementação de entidades ou migrações com base nesta versão.
+
+
+---
+
+## 11. Aprofundamento técnico v0.2 — quantidades, conversões, ledger e trânsito
+
+**Estado desta secção:** proposta técnica para revisão; não autoriza implementação. As regras abaixo fecham a semântica matemática e contabilística proposta, mas os limites operacionais e a política de configuração continuam sujeitos à aprovação do produto.
+
+### 11.1 V5-01 — representação canónica da quantidade
+
+**Proposta preferencial: inteiro escalado por produto (Long/SQLite INTEGER)**, sem Float ou Double em qualquer fronteira de domínio, persistência, cálculo ou serialização.
+
+Cada produto terá uma quantity_scale imutável depois do primeiro movimento confirmado. A quantidade física é armazenada em átomos inteiros:
+
+quantidade = quantity_atoms / 10^quantity_scale
+
+Exemplo meramente ilustrativo: escala 3 significa que 1 unidade-base corresponde a 1 000 átomos; 12,375 unidades correspondem a 12 375 átomos. A escala não é global: é uma propriedade contratual do produto, copiada para as linhas históricas. Para produtos CONTAVEL, a escala deve ser zero, salvo decisão explícita em contrário; para MENSURAVEL, a escala é escolhida no cadastro segundo a precisão operacional necessária. **Não fixar ainda um máximo universal de casas decimais** sem validar os produtos e instrumentos de medição reais.
+
+Campos a consolidar no modelo:
+- stock_products.quantity_scale INTEGER NOT NULL: escala ativa do produto, imutável após o primeiro movimento;
+- stock_movement_lines.quantity_atoms INTEGER NOT NULL: delta assinado em átomos;
+- stock_movement_lines.quantity_scale INTEGER NOT NULL: snapshot da escala usada;
+- stock_transfer_lines.dispatched_atoms INTEGER NOT NULL: quantidade expedida imutável;
+- stock_transfer_receipt_lines.received_atoms INTEGER NOT NULL: quantidade aceite naquela receção;
+- stock_balance_projection.quantity_atoms INTEGER NOT NULL: soma na escala contratual do produto.
+
+A escala tem de ser validada como valor inteiro não negativo e limitada por uma constante técnica documentada, para que a potência de dez seja calculável e para que a entrada não crie quantidades impraticáveis. O valor máximo concreto permanece pendente de ensaios e decisão.
+
+**Limites e overflow**
+- O armazenamento final em SQLite INTEGER e Kotlin Long é limitado a -9 223 372 036 854 775 808 até 9 223 372 036 854 775 807.
+- Nunca calcular multiplicações, somas de agregação ou conversões diretamente em Long sem verificação prévia.
+- Fazer cálculos intermédios com BigInteger (e decimais de entrada com BigDecimal); converter para Long apenas por operação exata equivalente a longValueExact().
+- Qualquer overflow, valor fora dos limites, escala incompatível ou resultado fracionário não representável rejeita a operação integralmente, antes de gravar movimentos, projeções ou auditoria de sucesso.
+- Somas da projeção devem usar acumulação verificada. Uma projeção que exceda o limite é erro de integridade, nunca saturação, wraparound ou arredondamento.
+- Não aceitar NaN, infinito, notação locale-dependente, separadores ambíguos nem números negativos em campos de entrada que representem quantidades positivas.
+
+A escolha de Long é adequada apenas se os limites de negócio forem formalmente definidos e testados. Se a operação exigir quantidades fora desse domínio, a alternativa é rever o modelo antes de produção — não trocar silenciosamente para Double.
+
+### 11.2 V5-02 — conversões racionais exatas
+
+Cada conversão de unidade será uma fração positiva reduzida:
+- factor_numerator > 0;
+- factor_denominator > 0;
+- gcd(numerator, denominator) = 1;
+- unidade de origem e produto identificados;
+- unidade-base do produto não pode ter conversão diferente de 1/1.
+
+Exemplo: 1 caixa = 12 unidades é guardado como 12/1; 1 unidade de uma embalagem que corresponda a 0,75 kg pode ser 3/4 kg, se o domínio permitir essa conversão e a precisão do produto representar o resultado.
+
+**Algoritmo normativo proposto**
+1. Interpretar a entrada decimal como texto canónico e construir BigDecimal, nunca Double.
+2. Converter a entrada para uma fração decimal exata (inteiro não escalado / potência de dez).
+3. Multiplicar numerador pelo fator de conversão, mantendo o denominador; reduzir a fração por MDC.
+4. Multiplicar pela potência de dez da escala-base do produto.
+5. Exigir que a divisão pelo denominador tenha resto zero.
+6. Exigir que o resultado esteja no intervalo Long; só então persistir os átomos.
+7. Guardar na linha do movimento a unidade de entrada, texto decimal original normalizado, numerador e denominador efetivamente usados e a escala. A alteração futura da tabela de conversões não reescreve movimentos antigos.
+
+Se o resultado não for inteiro em átomos, rejeitar e explicar que a quantidade não é representável na precisão configurada. **Não arredondar, truncar, aproximar nem distribuir restos automaticamente.** Uma futura função explícita de arredondamento exigiria regra de negócio, modo de arredondamento, autorização e registo auditável próprios; não faz parte desta proposta.
+
+A fração deve ser validada e reduzida no serviço de domínio e protegida por CHECK/constraints sempre que SQLite o permita. Para evitar overflow ao multiplicar fatores, usar BigInteger no cálculo. Os campos persistidos da fração podem ser INTEGER positivos apenas se o limite máximo dos fatores for definido; caso contrário, avaliar texto decimal canónico para numerador/denominador, com validação de domínio. Não assumir que Long é suficiente para fatores sem validar embalagens e conversões reais.
+
+### 11.3 Regras de contabilização do ledger
+
+Uma linha do ledger é uma alteração assinada num bucket de stock para um produto/lote. A quantidade de uma linha nunca é zero. Os movimentos de entrada/saída externos alteram o total físico; transferências internas apenas deslocam quantidade entre buckets.
+
+| Operação confirmada | Bucket origem | Bucket destino | Efeito |
+|---|---|---|---|
+| Entrada/receção externa | externo (não é stock) | AVAILABLE ou QUARANTINE | aumenta stock |
+| Saída/consumo externo | AVAILABLE | externo (não é stock) | diminui stock |
+| Saldo inicial aprovado | externo (não é stock) | AVAILABLE ou QUARANTINE | abre saldo real |
+| Transferência expedida | AVAILABLE na origem | IN_TRANSIT da linha | desloca para trânsito |
+| Receção aceite | IN_TRANSIT da linha | AVAILABLE no destino | desloca para disponível |
+| Receção em quarentena | IN_TRANSIT da linha | QUARANTINE no destino | desloca para quarentena |
+| Libertação de quarentena | QUARANTINE | AVAILABLE na mesma localização | reclassifica |
+| Rejeição/perda aprovada | bucket afetado | externo/perda | reduz stock por evento autorizado |
+| Ajuste aprovado positivo/negativo | externo ou AVAILABLE | AVAILABLE ou externo | corrige por movimento explícito |
+
+As pernas externas são conceptuais e não precisam de ser persistidas como bucket de stock. O movimento deve, contudo, guardar tipo, motivo, referência e linhas suficientes para explicar a variação. Para transferência e reclassificação interna, a soma algébrica das pernas internas do mesmo produto/lote deve ser zero. Para entrada/saída/ajuste, o movimento declara explicitamente a natureza externa e a quantidade total alterada.
+
+**Invariantes do ledger**
+- Só movimentos confirmados são contabilizados; rascunhos e pedidos não alteram saldo.
+- Cabeçalho e todas as linhas, atualização das projeções, reserva/conclusão de idempotência e auditoria de sucesso são gravados na mesma transação.
+- Movimento confirmado e linhas correspondentes são imutáveis. Correção cria movimento compensatório ligado ao original.
+- Uma compensação não apaga nem altera o evento original; deve impedir compensação duplicada acima da quantidade ainda reversível.
+- O saldo de cada bucket é a soma de todos os deltas confirmados aplicáveis à sua chave.
+- Não pode haver saldo AVAILABLE negativo. Regras para QUARANTINE e IN_TRANSIT também impedem saldo negativo.
+- A validação de disponibilidade e a gravação têm de ocorrer dentro da mesma transação serializável/efetivamente exclusiva no SQLite, para impedir duas saídas concorrentes de consumirem o mesmo saldo.
+- O ledger é a fonte de verdade; reconstruir a projeção deve produzir exatamente os mesmos saldos, por produto, localização, lote e bucket.
+
+### 11.4 Identidade e projeção dos buckets
+
+A identidade lógica proposta é:
+- AVAILABLE e QUARANTINE: (product_id, location_id, lot_id, stock_bucket);
+- IN_TRANSIT: (product_id, transfer_line_id, lot_id, stock_bucket).
+
+Não depender de índice único com colunas nullable para garantir esta regra: em SQLite, valores NULL em índices únicos podem permitir duplicados. Duas alternativas seguras:
+1. tabela de projeção com location_id NOT NULL e transfer_line_id NOT NULL em todas as linhas, usando um identificador técnico reservado para a dimensão não aplicável; ou
+2. dois índices únicos parciais, um para buckets locais (stock_bucket IN ('AVAILABLE','QUARANTINE')) e outro para trânsito (stock_bucket='IN_TRANSIT'), cada um com as colunas obrigatórias correspondentes.
+
+**Preferência:** índices únicos parciais, se a versão SQLite efetivamente suportada pelo minSdk/Room os aceitar e os testes de migração confirmarem. Caso contrário, usar tabelas separadas de projeção local e trânsito, ou chave técnica não nula com constraints explícitas. Não usar strings vazias ou IDs sentinela sem contrato e validação.
+
+### 11.5 V5-05 — trânsito e receções parciais
+
+O trânsito é propriedade de uma linha de transferência expedida, não uma localização genérica. A quantidade em trânsito de uma linha é:
+
+em_transito = expedido - soma(receções aceites) - soma(regularizações finais aprovadas)
+
+As receções são eventos incrementais e imutáveis. Cada receção indica, por linha, a quantidade efetivamente apresentada e a quantidade aceite, podendo dividir a quantidade aceite entre AVAILABLE e QUARANTINE. A soma aceite numa receção não pode exceder a quantidade ainda em trânsito. Excesso físico observado é uma ocorrência, não uma receção acima do expedido sem autorização.
+
+**Fluxo formal**
+1. Antes da expedição, a transferência é rascunho e não reserva nem movimenta stock, salvo se uma futura decisão aprovar reserva separada.
+2. A confirmação da expedição valida disponibilidade, regista movimento de transferência e, na mesma transação, debita AVAILABLE na origem e credita IN_TRANSIT na linha de transferência.
+3. Cada receção parcial cria um evento de receção e movimento que debita IN_TRANSIT e credita AVAILABLE e/ou QUARANTINE no destino. A soma de todas as receções não pode exceder o expedido.
+4. O remanescente continua IN_TRANSIT e a transferência permanece parcialmente recebida.
+5. A conclusão só ocorre quando a quantidade em trânsito for zero e todas as ocorrências obrigatórias estiverem resolvidas ou formalmente encerradas segundo a política aprovada.
+6. Falta ou dano não reduz trânsito automaticamente. Até decisão, a quantidade não reconciliada continua em trânsito/estado sob investigação.
+7. Uma perda confirmada exige decisão autorizada e movimento explícito que debita IN_TRANSIT para uma conta externa de perda, mantendo ocorrência, responsável, motivo e prova/referência.
+8. Uma devolução à origem é outra transferência/evento rastreável; não editar a expedição original.
+9. A mesma operação/fase repetida com a mesma chave e payload devolve o resultado original; chave igual com payload diferente é conflito.
+
+**Exemplo de controlo (não é regra de escala):** expedem-se 100 unidades; a primeira receção aceita 60; ficam 40 em trânsito. A segunda aceita 35 e coloca 5 em quarentena; ficam 0 em trânsito, com 95 recebidas no destino e 5 sob quarentena. Se apenas 35 fossem apresentadas e aceites na segunda receção, 5 continuariam em trânsito até investigação/regularização; não se consideram perda automaticamente.
+
+### 11.6 Constraints e testes adicionais obrigatórios
+
+- quantity_scale >= 0; quantity_atoms <> 0 nas linhas de movimento.
+- Numerador e denominador da conversão estritamente positivos; conversão-base 1/1; fator reduzido validado no domínio.
+- IN_TRANSIT exige transfer_line_id; buckets locais exigem location_id; trânsito não pode ser associado a localização física.
+- Linha de trânsito referencia uma linha expedida e o mesmo produto/lote; transferência não pode ter origem igual ao destino.
+- Quantidade recebida não negativa; quantidade aceite acumulada não excede expedido; estas verificações exigem transação e consulta agregada, não apenas CHECK local.
+- Receção e expedição têm chave de idempotência por fase; duas fases distintas podem pertencer à mesma operação global.
+- Testar limites Long.MIN_VALUE/Long.MAX_VALUE, overflow de soma, produto de fatores grandes, denominador não divisível, decimal com zeros finais, entrada com vírgula/ponto conforme locale, escala zero, escala alta e conversão que produz fração de átomo.
+- Testar duas saídas concorrentes, duas receções concorrentes para a mesma linha, repetição após timeout e crash antes/depois do commit.
+- Testar reconstrução integral do ledger incluindo trânsito parcial, quarentena, perdas aprovadas e compensações.
+- Testar índices únicos parciais no SQLite real usado pelo Android API mínimo suportado, não apenas numa base SQLite de desktop.
+
+### 11.7 Atualização do estado das decisões
+
+| ID | Estado após aprofundamento v0.2 |
+|---|---|
+| V5-01 | **Proposta preferencial definida:** inteiro escalado por produto, cálculo intermédio BigInteger/BigDecimal, overflow rejeitado. Escala máxima e limites operacionais ainda pendentes. |
+| V5-02 | **Semântica definida:** conversões racionais exatas, sem arredondamento implícito. Limites de armazenamento dos fatores ainda pendentes. |
+| V5-05 | **Fluxo formalizado:** bucket por linha expedida, receção parcial incremental, remanescente permanece em trânsito, perda só por regularização autorizada. Requer revisão contra a matriz operacional. |
+
+**Conclusão v0.2:** o modelo matemático e o fluxo contabilístico ficam suficientemente definidos para revisão técnica, mas não para implementação. Permanecem pendentes os limites numéricos de produto/fator, a escolha final de índices compatíveis com a SQLite mínima, e as decisões V5-03, V5-04, V5-06, V5-07 e V5-08. A proposta continua em rascunho.
