@@ -497,3 +497,134 @@ As receções são eventos incrementais e imutáveis. Cada receção indica, por
 | V5-05 | **Fluxo formalizado:** bucket por linha expedida, receção parcial incremental, remanescente permanece em trânsito, perda só por regularização autorizada. Requer revisão contra a matriz operacional. |
 
 **Conclusão v0.2:** o modelo matemático e o fluxo contabilístico ficam suficientemente definidos para revisão técnica, mas não para implementação. Permanecem pendentes os limites numéricos de produto/fator, a escolha final de índices compatíveis com a SQLite mínima, e as decisões V5-03, V5-04, V5-06, V5-07 e V5-08. A proposta continua em rascunho.
+
+
+---
+
+## 12. Propostas para fechar as decisões V5-03, V5-04, V5-06, V5-07 e V5-08
+
+Esta secção apresenta recomendações para revisão. Nenhuma destas políticas deve ser tratada como decisão aprovada até ser confrontada com a operação real e registada na matriz normativa.
+
+### 12.1 V5-03 — unicidade e hierarquia de localizações
+
+**Proposta preferencial: nome normalizado único entre irmãos, não global.**
+
+Razão: nomes como “Armazém”, “Loja” ou “Frio” podem repetir-se legitimamente em instalações diferentes. A identidade é o ID; o nome é único apenas dentro do mesmo pai. Localizações de topo (sem pai) formam um único conjunto de irmãos.
+
+Contrato proposto:
+- guardar name como apresentação e name_normalized para comparação;
+- normalizar com Unicode NFC, trim, colapso de espaços internos e regra de comparação case-insensitive estável;
+- definir explicitamente se acentos são significativos; proposta: preservar acentos, ignorar apenas diferenças de maiúsculas/minúsculas;
+- impedir parent_location_id = id;
+- impedir ciclos na hierarquia, incluindo ciclos indiretos, no serviço transacional;
+- impedir desativar uma localização que tenha stock disponível/quarentena, trânsito associado ou operações abertas, salvo fluxo explícito de transferência/encerramento;
+- não apagar localizações referenciadas por movimentos ou inventários;
+- mudança de nome não altera snapshots históricos que precisem de reproduzir documentos antigos.
+
+No SQLite, a unicidade de raízes e filhos pode ser protegida por índices únicos parciais:
+- índice único em name_normalized para parent_location_id IS NULL;
+- índice único em (parent_location_id, name_normalized) para parent_location_id IS NOT NULL.
+
+A criação de hierarquia deve validar ciclos no domínio dentro da transação. FK e índice não bastam para detetar ciclos arbitrários.
+
+### 12.2 V5-04 — validade como data civil
+
+**Proposta preferencial: armazenar validade como data civil, sem hora e sem fuso horário.**
+
+A validade de lote é normalmente uma data de calendário impressa na embalagem; converter para instante UTC pode deslocar o dia conforme o fuso do dispositivo.
+
+Contrato proposto:
+- expires_on_epoch_day INTEGER NULL, número de dias desde 1970-01-01 segundo calendário ISO/Gregoriano;
+- manufactured_on_epoch_day INTEGER NULL, com a mesma semântica, quando aplicável;
+- camada Kotlin usa LocalDate e converte com toEpochDay()/ofEpochDay();
+- não usar meia-noite UTC nem timestamp local para validade;
+- preservar o texto original do rótulo apenas se houver necessidade operacional de auditoria;
+- validar expires_on >= manufactured_on quando ambos existirem, salvo exceção documentada;
+- política FEFO ordena primeiro lotes com validade conhecida mais próxima; lotes sem validade ficam depois dos lotes datados e a política de utilização deve ser explícita;
+- produto sem controlo de validade mantém expires_on NULL; não inventar datas.
+
+Datas de criação, atualização, expedição e auditoria continuam a ser instantes UTC em epoch millis. Data civil e instante são conceitos distintos e não devem partilhar a mesma coluna/semântica.
+
+### 12.3 V5-06 — papéis, permissões e segregação de funções
+
+**Proposta preferencial:** autorização centralizada no serviço de domínio, com permissões por ação e contexto, e não condicionada apenas pelo nome do ecrã ou botão.
+
+Matriz inicial proposta para revisão:
+
+| Ação | Administrador | Gerente | Operador | Auditor |
+|---|---:|---:|---:|---:|
+| Consultar stock e histórico | Sim | Sim | Sim | Sim |
+| Gerir utilizadores e papéis | Sim | Não | Não | Não |
+| Gerir categorias e localizações | Sim | Sim | Não | Não |
+| Criar/editar rascunho de operação | Sim | Sim | Sim | Não |
+| Confirmar entrada/saída normal | Sim | Sim | Sim, dentro do limite atribuído | Não |
+| Expedir transferência | Sim | Sim | Sim, se autorizado | Não |
+| Confirmar receção | Sim | Sim | Sim, se autorizado | Não |
+| Abrir ocorrência/divergência | Sim | Sim | Sim | Não |
+| Aprovar ajuste de stock | Sim, sem aprovar o próprio | Sim, sem aprovar o próprio | Não | Não |
+| Encerrar perda/regularização | Sim, com segregação | Sim, com segregação | Não | Não |
+| Iniciar/rever inventário | Sim | Sim | Sim, para contagem | Consulta |
+| Aprovar divergência de inventário | Sim, sem aprovar a própria contagem | Sim, sem aprovar a própria contagem | Não | Não |
+| Consultar/exportar auditoria | Sim | Sim | Não, salvo permissão | Sim |
+| Executar backup/restauro | Sim | Não por padrão | Não | Não |
+
+Regras obrigatórias:
+- o autor de um ajuste não pode aprovar o próprio ajuste;
+- o operador que efetuou a contagem não aprova a divergência dessa mesma contagem;
+- a segregação deve ser verificada no serviço, usando identidade autenticada atual;
+- permissões específicas podem ser restringidas por localização, valor/quantidade e tipo de operação, mas os limites ainda precisam de decisão;
+- papel desconhecido, utilizador desativado ou sessão inválida resulta em negação;
+- alterações de papéis são auditadas e não reescrevem a autoria histórica;
+- se não existir segundo utilizador autorizado, o sistema deve bloquear a aprovação segregada e apresentar o procedimento de exceção aprovado; não deve permitir autoaprovação silenciosa.
+
+A tabela user_role_assignments deve ter estado e intervalo de validade quando necessário. O papel efetivo resulta das atribuições ativas; não duplicar um campo role em auth_users sem uma estratégia de migração e compatibilidade.
+
+### 12.4 V5-07 — retenção e integridade da auditoria
+
+**Proposta preferencial: não eliminar automaticamente eventos de auditoria operacional.**
+
+Sem requisito legal/contratual confirmado para prazos menores, a aplicação não deve apagar auditoria por idade, limite de armazenamento ou limpeza automática. A auditoria deve ser exportável e incluída no backup integral.
+
+Contrato proposto:
+- eventos append-only, sem UPDATE/DELETE pela aplicação;
+- guardar ator, ação, entidade, ID, instante UTC, resultado, motivo, operation_id e referências relevantes;
+- não guardar PIN, password, hash de credenciais, tokens, segredos ou conteúdo pessoal desnecessário;
+- correção de erro de auditoria é novo evento de retificação, nunca alteração retroativa;
+- exportação deve incluir intervalo, filtros, contagem, versão do formato e integridade verificável;
+- backups devem preservar ordem lógica e IDs; a restauração não pode duplicar eventos se for repetida;
+- política de arquivo externo e proteção do ficheiro exportado deve ser definida antes de produção;
+- qualquer futura retenção limitada exige requisito legal/operacional, aprovação, exportação verificável, trilho de eliminação e testes de recuperação.
+
+A auditoria de autenticação existente (auth_audit_events) e a auditoria de domínio (stock_audit_events) devem manter responsabilidades separadas, ainda que os relatórios possam apresentá-las numa visão unificada.
+
+### 12.5 V5-08 — compatibilidade entre versões do backup
+
+**Proposta preferencial: importadores versionados e migração explícita; nunca reinterpretar um snapshot silenciosamente.**
+
+Política proposta:
+- cada ficheiro declara format_version, app/database schema version, versão do codec e metadados de integridade;
+- o importador valida a versão antes de ler os dados;
+- snapshot V1 (sem ledger/localizações) pode ser importado numa aplicação V5 através de adaptador V1→modelo atual, preservando utilizadores, auditoria de autenticação, categorias, setores e produtos;
+- esse adaptador não cria stock, localizações, lotes ou movimentos históricos que não existam no snapshot;
+- após importação V1, a base V5 mantém-se sem saldo até ser executada abertura explícita e aprovada de stock;
+- snapshot V2/V5 não pode ser restaurado por uma aplicação antiga que não reconheça o formato; deve ser rejeitado antes de alterar a base, com mensagem de versão incompatível;
+- não fazer downgrade automático de backup V5 para V1, porque isso perderia ledger, transferências, inventários e auditoria;
+- validação completa do ficheiro, hashes, estrutura, limites e relações ocorre antes de iniciar a transação de restauro;
+- restauro aplica-se integralmente ou não aplica nada; falha reverte todas as alterações;
+- preservar auth_security_state local do dispositivo, conforme política V1, salvo decisão de produto futura e explícita;
+- após restauro, reconstruir/validar projeções a partir do ledger e executar verificações de integridade;
+- o formato deve permitir migração sequencial (por exemplo V1→V2→V3) com testes próprios para cada adaptador suportado.
+
+A matriz de compatibilidade deve declarar, por versão de aplicação e formato, se a operação é suportada, migrável ou rejeitada. Não confiar apenas no número da versão da base de dados Room para inferir a versão do ficheiro de backup.
+
+### 12.6 Quadro de decisões para revisão
+
+| ID | Recomendação | Risco se não for fechado | Estado |
+|---|---|---|---|
+| V5-03 | nome normalizado único por localização-pai | duplicados ambíguos e hierarquia inconsistente | Proposta |
+| V5-04 | validade em LocalDate/epoch day | alteração de dia por fuso horário | Proposta |
+| V5-06 | matriz por ação e segregação de funções | autoaprovação e operações não autorizadas | Proposta |
+| V5-07 | auditoria append-only sem eliminação automática | perda de rastreabilidade | Proposta |
+| V5-08 | adaptadores versionados; V5 rejeitado por app antiga | perda silenciosa ou corrupção de dados | Proposta |
+
+**Conclusão v0.3:** as cinco decisões têm agora uma recomendação concreta e respetiva justificação técnica. Continuam pendentes de aprovação formal e de validação cruzada com a matriz de decisões operacionais. A especificação não deve ser marcada como aprovada nem convertida em código antes dessa revisão.
