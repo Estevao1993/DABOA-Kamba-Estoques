@@ -971,3 +971,261 @@ Cada índice deverá corresponder a uma consulta real e ser revisto contra redun
 - Validar suporte dos índices parciais/por expressão no SQLite real e a compatibilidade do schema exportado Room.
 
 **Conclusão v0.4:** existe agora um primeiro contrato físico com tabelas, colunas, FKs, constraints, índices candidatos e sequência de migração. Foram registados explicitamente os riscos ainda não resolvidos. Nenhum código da aplicação ou schema Room foi alterado nesta fase.
+
+
+---
+
+## 14. Contratos físicos complementares — inventário, idempotência, auditoria e permissões (v0.5)
+
+**Estado:** proposta de revisão. Esta secção completa os grupos de tabelas ainda sem DDL e corrige uma restrição identificada na primeira passagem.
+
+### 14.1 Correção necessária — movimentos compensatórios
+
+A proposta anterior indicou um índice único em reverses_movement_id. Essa unicidade é demasiado restritiva: impediria mais de uma compensação parcial do mesmo movimento, mesmo quando a soma das compensações ainda fosse inferior ou igual ao montante reversível.
+
+**Correção:** não criar índice UNIQUE em reverses_movement_id. Criar índice normal para consulta e impor no serviço transacional que:
+- todas as compensações referenciam o movimento original;
+- produto, lote, bucket e dimensões coincidem com as linhas originais compensadas;
+- a soma absoluta já compensada, mais a nova compensação, nunca excede o valor reversível;
+- a compensação total não pode ser repetida;
+- compensação de compensação segue política explícita e cria novo evento relacionado, sem editar eventos anteriores.
+
+A validação agregada usa BigInteger e ocorre na mesma transação que insere o movimento compensatório.
+
+### 14.2 Inventários
+
+O inventário regista um snapshot lógico da sessão e eventos de contagem imutáveis. Não altera saldos até à aprovação e confirmação dos ajustes correspondentes.
+
+```sql
+CREATE TABLE stock_inventories (
+  id TEXT NOT NULL PRIMARY KEY,
+  location_id TEXT NOT NULL,
+  status TEXT NOT NULL,
+  scope_type TEXT NOT NULL,
+  started_at_utc_millis INTEGER NOT NULL,
+  started_by_user_id TEXT NOT NULL,
+  closed_at_utc_millis INTEGER,
+  closed_by_user_id TEXT,
+  reference_text TEXT,
+  FOREIGN KEY(location_id) REFERENCES stock_locations(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(started_by_user_id) REFERENCES auth_users(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(closed_by_user_id) REFERENCES auth_users(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  CHECK (status IN (
+    'DRAFT','COUNTING','REVIEW','PENDING_APPROVAL',
+    'ADJUSTED','CLOSED','CANCELLED'
+  )),
+  CHECK (scope_type IN ('FULL_LOCATION','SELECTED_PRODUCTS','SELECTED_CATEGORIES'))
+);
+
+CREATE TABLE stock_inventory_lines (
+  id TEXT NOT NULL PRIMARY KEY,
+  inventory_id TEXT NOT NULL,
+  product_id TEXT NOT NULL,
+  lot_id TEXT,
+  expected_atoms_snapshot INTEGER NOT NULL,
+  quantity_scale INTEGER NOT NULL CHECK (quantity_scale >= 0),
+  count_status TEXT NOT NULL,
+  final_count_atoms INTEGER,
+  FOREIGN KEY(inventory_id) REFERENCES stock_inventories(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(product_id) REFERENCES stock_products(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(lot_id) REFERENCES stock_lots(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  CHECK (count_status IN ('PENDING','COUNTED','RECOUNT_REQUIRED','REVIEWED'))
+);
+
+CREATE TABLE stock_inventory_count_events (
+  id TEXT NOT NULL PRIMARY KEY,
+  inventory_line_id TEXT NOT NULL,
+  count_sequence INTEGER NOT NULL CHECK (count_sequence > 0),
+  counted_atoms INTEGER NOT NULL CHECK (counted_atoms >= 0),
+  counted_by_user_id TEXT NOT NULL,
+  counted_at_utc_millis INTEGER NOT NULL,
+  note TEXT,
+  FOREIGN KEY(inventory_line_id) REFERENCES stock_inventory_lines(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(counted_by_user_id) REFERENCES auth_users(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  UNIQUE(inventory_line_id, count_sequence)
+);
+
+CREATE INDEX ix_stock_inventories_location_status
+  ON stock_inventories(location_id, status, started_at_utc_millis);
+
+CREATE INDEX ix_stock_inventory_lines_inventory_product
+  ON stock_inventory_lines(inventory_id, product_id);
+
+CREATE INDEX ix_stock_inventory_count_events_line_time
+  ON stock_inventory_count_events(inventory_line_id, counted_at_utc_millis);
+```
+
+Regras:
+- expected_atoms_snapshot é o saldo esperado no instante de abertura/congelamento do inventário, não uma cópia mutável da projeção.
+- Cada recontagem cria novo count_event; não sobrescreve o evento anterior.
+- final_count_atoms é resultado consolidado de revisão e deve apontar para os eventos que o justificam (a relação de proveniência detalhada será fechada no modelo de auditoria).
+- Linhas de inventário não geram movimento por si. A diferença só é aplicada após aprovação e movimento ADJUSTMENT associado.
+- Um inventário fechado não pode ser reaberto para editar contagens; correções exigem nova sessão ou evento de retificação rastreável.
+- O inventário precisa de definir como trata movimentos ocorridos durante a contagem: congelamento operacional, corte por instante/ledger sequence, ou contagem com reconciliação de movimentos concorrentes. Esta política é obrigatória antes de implementar.
+
+### 14.3 Aprovação segregada de ajustes
+
+```sql
+CREATE TABLE stock_adjustment_approvals (
+  id TEXT NOT NULL PRIMARY KEY,
+  operation_request_id TEXT NOT NULL,
+  movement_id TEXT,
+  approval_status TEXT NOT NULL,
+  requested_by_user_id TEXT NOT NULL,
+  approved_by_user_id TEXT,
+  requested_at_utc_millis INTEGER NOT NULL,
+  approved_at_utc_millis INTEGER,
+  reason_text TEXT NOT NULL,
+  decision_note TEXT,
+  FOREIGN KEY(movement_id) REFERENCES stock_movements(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(requested_by_user_id) REFERENCES auth_users(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(approved_by_user_id) REFERENCES auth_users(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  CHECK (approval_status IN ('PENDING','APPROVED','REJECTED','CANCELLED')),
+  CHECK (
+    (approval_status = 'APPROVED'
+      AND approved_by_user_id IS NOT NULL
+      AND approved_at_utc_millis IS NOT NULL)
+    OR approval_status <> 'APPROVED'
+  ),
+  CHECK (
+    approved_by_user_id IS NULL OR
+    approved_by_user_id <> requested_by_user_id
+  )
+);
+
+CREATE INDEX ix_stock_adjustment_approvals_status_time
+  ON stock_adjustment_approvals(approval_status, requested_at_utc_millis);
+```
+
+A constraint de não autoaprovação é repetida no serviço, usando a identidade autenticada efetiva. O registo de aprovação deve ser append-only na prática: uma decisão posterior é novo evento de decisão, não UPDATE que apaga o histórico anterior. O DDL acima é uma fotografia do estado atual e requer tabela de eventos de decisão se forem permitidas reavaliações.
+
+### 14.4 Idempotência por operação e fase
+
+```sql
+CREATE TABLE operation_requests (
+  id TEXT NOT NULL PRIMARY KEY,
+  operation_key TEXT NOT NULL,
+  phase_key TEXT NOT NULL,
+  request_fingerprint TEXT NOT NULL,
+  operation_type TEXT NOT NULL,
+  status TEXT NOT NULL,
+  actor_user_id TEXT NOT NULL,
+  created_at_utc_millis INTEGER NOT NULL,
+  completed_at_utc_millis INTEGER,
+  result_entity_type TEXT,
+  result_entity_id TEXT,
+  failure_code TEXT,
+  FOREIGN KEY(actor_user_id) REFERENCES auth_users(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  UNIQUE(operation_key, phase_key),
+  CHECK (status IN ('IN_PROGRESS','COMPLETED','REJECTED'))
+);
+
+CREATE INDEX ix_operation_requests_actor_time
+  ON operation_requests(actor_user_id, created_at_utc_millis);
+```
+
+A chave de operação é criada pelo cliente uma vez por intenção lógica; phase_key identifica a fase concreta (por exemplo DISPATCH ou RECEIVE:<receipt-id>). request_fingerprint é hash canónico dos campos relevantes, não credenciais nem dados secretos.
+
+Semântica:
+- mesma chave/fase e mesmo fingerprint em estado COMPLETED devolve o resultado persistido;
+- mesma chave/fase com fingerprint diferente retorna conflito e não altera dados;
+- pedido IN_PROGRESS recuperado após crash exige regra de reconciliação transacional;
+- movimento, projeção, estado COMPLETED e auditoria de sucesso são confirmados na mesma transação. Não deixar registo COMPLETED se a operação de stock falhar.
+- erros rejeitados podem ser guardados fora da transação de stock ou como resultado de tentativa; não podem fingir que houve movimento confirmado.
+
+### 14.5 Auditoria de domínio append-only
+
+```sql
+CREATE TABLE stock_audit_events (
+  id TEXT NOT NULL PRIMARY KEY,
+  occurred_at_utc_millis INTEGER NOT NULL,
+  actor_user_id TEXT,
+  action_code TEXT NOT NULL,
+  entity_type TEXT NOT NULL,
+  entity_id TEXT NOT NULL,
+  operation_request_id TEXT,
+  result_code TEXT NOT NULL,
+  reason_text TEXT,
+  details_json TEXT,
+  FOREIGN KEY(actor_user_id) REFERENCES auth_users(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(operation_request_id) REFERENCES operation_requests(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT
+);
+
+CREATE INDEX ix_stock_audit_events_time
+  ON stock_audit_events(occurred_at_utc_millis);
+
+CREATE INDEX ix_stock_audit_events_actor_time
+  ON stock_audit_events(actor_user_id, occurred_at_utc_millis);
+
+CREATE INDEX ix_stock_audit_events_entity
+  ON stock_audit_events(entity_type, entity_id, occurred_at_utc_millis);
+```
+
+A aplicação não disponibiliza UPDATE/DELETE para eventos. A proteção deve existir também no desenho dos DAOs/repositórios e, se adequado, em triggers SQLite; triggers não substituem testes de autorização nem devem impedir migrações legítimas. details_json tem schema versionado, tamanho máximo e allowlist; não guardar PIN, hashes de senha, tokens, segredos ou dados pessoais desnecessários. Eventos de autenticação existentes permanecem em auth_audit_events, sem migração destrutiva ou mistura de responsabilidades.
+
+### 14.6 Atribuições de papéis
+
+```sql
+CREATE TABLE user_role_assignments (
+  id TEXT NOT NULL PRIMARY KEY,
+  user_id TEXT NOT NULL,
+  role_code TEXT NOT NULL,
+  location_id TEXT,
+  is_active INTEGER NOT NULL CHECK (is_active IN (0,1)),
+  valid_from_utc_millis INTEGER NOT NULL,
+  valid_until_utc_millis INTEGER,
+  assigned_by_user_id TEXT NOT NULL,
+  created_at_utc_millis INTEGER NOT NULL,
+  FOREIGN KEY(user_id) REFERENCES auth_users(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(location_id) REFERENCES stock_locations(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  FOREIGN KEY(assigned_by_user_id) REFERENCES auth_users(id)
+    ON UPDATE RESTRICT ON DELETE RESTRICT,
+  CHECK (role_code IN ('ADMIN','MANAGER','OPERATOR','AUDITOR')),
+  CHECK (valid_until_utc_millis IS NULL OR
+         valid_until_utc_millis > valid_from_utc_millis)
+);
+
+CREATE INDEX ix_user_role_assignments_user_active
+  ON user_role_assignments(user_id, is_active, valid_from_utc_millis);
+
+CREATE INDEX ix_user_role_assignments_location_role
+  ON user_role_assignments(location_id, role_code, is_active);
+```
+
+A tabela permite múltiplas atribuições e âmbito por localização. A regra para impedir atribuições sobrepostas/contraditórias deve ser fechada no serviço e testada; índice simples não resolve intervalos temporais. Não migrar automaticamente is_initial_admin para ADMIN sem confirmar a política de bootstrap e o vínculo entre o administrador atual e a matriz de papéis. Preservar a autenticação atual; autorização v5 deve ser camada nova, não reescrita do login.
+
+### 14.7 Inventário e concorrência — decisão obrigatória antes do código
+
+Há três políticas possíveis para movimentos durante inventário:
+1. bloquear entradas/saídas/transferências na localização durante a contagem;
+2. registar um cutoff consistente no ledger e reconciliar movimentos posteriores;
+3. contar com movimentos ativos e ajustar a contagem por delta temporal.
+
+**Recomendação preliminar:** cutoff consistente com sequência monotónica de ledger e reconciliação de movimentos posteriores. Contudo, isso exige um ledger_sequence atribuído transacionalmente a cada movimento confirmado. A opção de congelamento é mais simples, mas pode parar operações reais. A decisão deve ser operacional, não escolhida apenas por facilidade de código.
+
+### 14.8 Revisão de consistência da proposta v0.4
+
+- Remover o índice único de compensação sugerido na secção 13.5; permitir compensações parciais múltiplas, com limite agregado verificado transacionalmente.
+- Adicionar índice normal em stock_movements(reverses_movement_id).
+- O SQL de stock_movement_lines ainda não define FK para transfer_line_id porque a dependência circular não está resolvida; não criar a coluna com FK até escolher o desenho final.
+- A relação entre stock_adjustment_approvals e movimentos precisa de ciclo de vida definido: aprovação deve preceder confirmação do movimento, ou o pedido deve referenciar operation_request_id e o movimento ser associado após aprovação. Não permitir ajuste confirmado antes da aprovação exigida.
+- O DDL de inventário requer decisão sobre cutoff/ledger_sequence antes de ser considerado fechado.
+- A auditoria exige definição de canonicalização e limite para details_json e de proteção contra inserção fora dos serviços autorizados.
+
+**Conclusão v0.5:** foram acrescentados contratos preliminares para inventários, aprovações, idempotência, auditoria e papéis. Também foi corrigida a restrição excessiva de uma compensação única por movimento. O desenho físico está mais completo, mas ainda existem decisões transacionais e de ciclo de vida que devem ser resolvidas antes de gerar entidades Room ou a migração v4→v5.
