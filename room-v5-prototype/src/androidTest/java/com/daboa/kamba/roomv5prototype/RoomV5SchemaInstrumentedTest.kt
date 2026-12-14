@@ -1,6 +1,7 @@
 package com.daboa.kamba.roomv5prototype
 
 import android.content.Context
+import android.database.sqlite.SQLiteConstraintException
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -39,6 +40,7 @@ class RoomV5SchemaInstrumentedTest {
         sqlDb.execSQL("INSERT INTO prototype_products(id) VALUES ('p1')")
         sqlDb.execSQL("INSERT INTO prototype_locations(id) VALUES ('l1')")
         sqlDb.execSQL("INSERT INTO prototype_lots(id, product_id) VALUES ('lot1', 'p1')")
+        sqlDb.execSQL("INSERT INTO prototype_lots(id, product_id) VALUES ('lot2', 'p1')")
 
         sqlDb.execSQL(
             """
@@ -56,7 +58,7 @@ class RoomV5SchemaInstrumentedTest {
                 VALUES ('b2', 'p1', 'l1', 'AVAILABLE', NULL, 5, 0)
                 """.trimIndent()
             )
-        } catch (_: Exception) {
+        } catch (_: SQLiteConstraintException) {
             nullDuplicateRejected = true
         }
         assertTrue("duplicate NULL-lot bucket must be rejected", nullDuplicateRejected)
@@ -77,10 +79,18 @@ class RoomV5SchemaInstrumentedTest {
                 VALUES ('b4', 'p1', 'l1', 'AVAILABLE', 'lot1', 3, 0)
                 """.trimIndent()
             )
-        } catch (_: Exception) {
+        } catch (_: SQLiteConstraintException) {
             nonNullDuplicateRejected = true
         }
         assertTrue("duplicate non-NULL-lot bucket must be rejected", nonNullDuplicateRejected)
+
+        sqlDb.execSQL(
+            """
+            INSERT INTO prototype_local_balance_projection
+            (id, product_id, location_id, bucket_type, lot_id, quantity_atoms, quantity_scale)
+            VALUES ('b5', 'p1', 'l1', 'AVAILABLE', 'lot2', 4, 0)
+            """.trimIndent()
+        )
 
         val indexSql = sqlDb.query(
             "SELECT sql FROM sqlite_master WHERE type='index' AND name='ux_local_balance_without_lot'"
@@ -96,7 +106,7 @@ class RoomV5SchemaInstrumentedTest {
         val count = reopened.openHelper.writableDatabase.query(
             "SELECT COUNT(*) FROM prototype_local_balance_projection"
         ).use { cursor -> cursor.moveToFirst(); cursor.getInt(0) }
-        assertEquals(2, count)
+        assertEquals(3, count)
     }
 
     @Test
@@ -110,7 +120,7 @@ class RoomV5SchemaInstrumentedTest {
         var duplicateRejected = false
         try {
             sqlDb.execSQL("INSERT INTO prototype_transit_balance_projection(id, transit_account_id, quantity_atoms) VALUES ('tb2', 'ta1', 10)")
-        } catch (_: Exception) {
+        } catch (_: SQLiteConstraintException) {
             duplicateRejected = true
         }
         assertTrue("one projection row per transit account", duplicateRejected)
@@ -118,7 +128,7 @@ class RoomV5SchemaInstrumentedTest {
         var missingForeignKeyRejected = false
         try {
             sqlDb.execSQL("INSERT INTO prototype_transit_balance_projection(id, transit_account_id, quantity_atoms) VALUES ('tb3', 'missing', 1)")
-        } catch (_: Exception) {
+        } catch (_: SQLiteConstraintException) {
             missingForeignKeyRejected = true
         }
         assertTrue("foreign key must reject missing transit account", missingForeignKeyRejected)
@@ -135,7 +145,7 @@ class RoomV5SchemaInstrumentedTest {
         var duplicateRejected = false
         try {
             sqlDb.execSQL("INSERT INTO prototype_movements(id, movement_status, ledger_sequence) VALUES ('m2', 'CONFIRMED', 1)")
-        } catch (_: Exception) {
+        } catch (_: SQLiteConstraintException) {
             duplicateRejected = true
         }
         assertTrue("ledger sequence must be unique", duplicateRejected)
