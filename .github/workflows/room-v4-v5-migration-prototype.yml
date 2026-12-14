@@ -33,14 +33,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
-      - name: Run Room v4 baseline tests
-        run: |
-          chmod +x ./gradlew
-          ./gradlew :room-v4-v5-migration-prototype:connectedDebugAndroidTest
-        env:
-          ANDROID_SERIAL: emulator-5554
+      - name: Run Room v4 baseline on API ${{ matrix.api-level }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: default
+          arch: x86_64
+          profile: pixel_2
+          script: ./gradlew :room-v4-v5-migration-prototype:connectedDebugAndroidTest
       - name: Upload baseline reports
         if: always()
         uses: actions/upload-artifact@v4
