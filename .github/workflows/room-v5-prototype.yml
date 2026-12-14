@@ -32,7 +32,7 @@ jobs:
           - api-level: 26
             target: default
           - api-level: 35
-            target: google_apis
+            target: default
 
     steps:
       - name: Checkout exact commit
