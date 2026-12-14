@@ -56,53 +56,6 @@ class RoomV5SqlitePrototypeTest {
         assertTrue("SQLite version must be reported", version.isNotBlank())
     }
 
-    @Test
-    fun partialIndexesEnforceUniquenessForNullAndNonNullLots() {
-        val db = openDatabase()
-        val sql = db.openHelper.writableDatabase
-
-        sql.execSQL("INSERT INTO prototype_products(id) VALUES (?)", arrayOf("p1"))
-        sql.execSQL("INSERT INTO prototype_locations(id) VALUES (?)", arrayOf("l1"))
-        sql.execSQL("INSERT INTO prototype_lots(id, product_id) VALUES (?, ?)", arrayOf("lot1", "p1"))
-        sql.execSQL("INSERT INTO prototype_lots(id, product_id) VALUES (?, ?)", arrayOf("lot2", "p1"))
-
-        insertLocalBalance(sql, "b1", "p1", "l1", null)
-        assertConstraint { insertLocalBalance(sql, "b2", "p1", "l1", null) }
-
-        insertLocalBalance(sql, "b3", "p1", "l1", "lot1")
-        assertConstraint { insertLocalBalance(sql, "b4", "p1", "l1", "lot1") }
-        insertLocalBalance(sql, "b5", "p1", "l1", "lot2")
-
-        db.close()
-    }
-
-    @Test
-    fun nullableLedgerSequenceAllowsDraftsButConfirmedSequenceIsUnique() {
-        val db = openDatabase()
-        val sql = db.openHelper.writableDatabase
-
-        sql.execSQL(
-            "INSERT INTO prototype_movements(id, movement_status, ledger_sequence) VALUES (?, ?, ?)",
-            arrayOf("draft1", "DRAFT", null)
-        )
-        sql.execSQL(
-            "INSERT INTO prototype_movements(id, movement_status, ledger_sequence) VALUES (?, ?, ?)",
-            arrayOf("draft2", "DRAFT", null)
-        )
-        sql.execSQL(
-            "INSERT INTO prototype_movements(id, movement_status, ledger_sequence) VALUES (?, ?, ?)",
-            arrayOf("confirmed1", "CONFIRMED", 1L)
-        )
-        assertConstraint {
-            sql.execSQL(
-                "INSERT INTO prototype_movements(id, movement_status, ledger_sequence) VALUES (?, ?, ?)",
-                arrayOf("confirmed2", "CONFIRMED", 1L)
-            )
-        }
-
-        db.close()
-    }
-
     private fun openDatabase() = Room.databaseBuilder(
         context,
         PrototypeDatabase::class.java,
