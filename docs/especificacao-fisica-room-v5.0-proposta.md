@@ -1568,3 +1568,72 @@ A revisão v0.7 corrige contradições do documento, mas não fecha decisões qu
 7. Testes instrumentados de migração v4→v5, backup/restore e concorrência em API 26 e Android recente.
 
 **Conclusão v0.7:** a revisão identificou e registou as correções necessárias para que o contrato não mantenha simultaneamente dois modelos incompatíveis de trânsito, duas identidades de projeção ou ciclos de dependências. A secção 16 prevalece em caso de conflito com as secções 13–15. O documento continua em estado de proposta: nenhum código de produção, entidade Room, schema v5 ou migração foi criado nesta etapa.
+
+
+---
+
+## 17. Evidência do protótipo Room/SQLite — validação API 26 e API 35 (v0.8)
+
+**Estado:** evidência experimental concluída com sucesso; não equivale à aprovação integral da especificação nem autoriza a migração da aplicação principal.
+
+### 17.1 Execução reproduzível
+
+- Workflow: `.github/workflows/room-v5-prototype.yml`
+- Run: [49334108227](https://github.com/Estevao1993/DABOA-Kamba-Estoques/actions/runs/49334108227)
+- Branch: `test/room-v5-sqlite-prototype`
+- Commit testado: `b42848847073f0c37905dd6cf1bf41b69abd0e2d`
+- Conclusão do workflow: `success`
+- Os dois jobs — API 26 e API 35 — terminaram com `success`, incluindo compilação, execução instrumentada, impressão dos relatórios e publicação dos artefactos.
+
+### 17.2 Resultados dos relatórios XML
+
+Os dois artefactos foram descarregados e os ficheiros XML de instrumentação foram inspecionados diretamente.
+
+| Ambiente | Testes | Falhas | Erros | Ignorados |
+|---|---:|---:|---:|---:|
+| API 26 (Android 8.0.0) | 5 | 0 | 0 | 0 |
+| API 35 (Android 15) | 5 | 0 | 0 | 0 |
+
+Tempo reportado pelo conjunto de testes:
+- API 26: 12,443 segundos.
+- API 35: 54,827 segundos.
+
+Artefactos:
+- API 26: `room-v5-prototype-api-26`, ID `16779643132`, SHA-256 `8235d239c3143d401cd3026b20e267383c8d8271b1caee05d91f7946cf2ab229`.
+- API 35: `room-v5-prototype-api-35`, ID `16784126308`, SHA-256 `873e6581678e6161fa20e19de8a3da1c38a78f2737d75c0a1d337753309b7597`.
+
+Os artefactos incluem relatórios HTML/XML, logs de instrumentação e schema Room gerado. A retenção indicada pelo GitHub é de 14 dias após a publicação; conservar os artefactos fora do workflow se forem necessários como evidência de auditoria de longo prazo.
+
+### 17.3 O que ficou demonstrado
+
+Em ambos os ambientes, o protótipo isolado demonstrou:
+1. Índice único parcial para linhas locais sem lote (`lot_id IS NULL`).
+2. Índice único parcial para linhas locais com lote (`lot_id IS NOT NULL`).
+3. Rejeição de duplicados em ambas as dimensões de lote.
+4. Reabertura da base pelo Room depois da instalação dos índices.
+5. Unicidade de uma projeção por conta de trânsito.
+6. Rejeição de FK para conta de trânsito inexistente.
+7. Sequência do ledger única, permitindo várias linhas de rascunho com sequência nula.
+8. Rollback sem persistência do movimento quando a transação não é concluída.
+
+### 17.4 Limites da evidência — não extrapolar
+
+- O protótipo é uma base experimental isolada, não a base real da aplicação.
+- O teste de rollback é uma prova de atomicidade SQLite numa transação controlada; não valida ainda o serviço de domínio completo, concorrência real entre operações nem idempotência ponta a ponta.
+- Os índices parciais são instalados pelo callback `onCreate` do protótipo. O schema exportado pelo Room não os descreve como índices declarados nas entidades. A reabertura testada comprova que a base abre com esses índices presentes, mas não resolve por si só o ciclo de instalação em bases existentes, migrações ou futuras alterações de schema.
+- Na migração real, os índices terão de ser criados explicitamente no caminho de migração v4→v5 e protegidos por testes de migração/reabertura. Não depender exclusivamente de `onCreate`, pois este callback não é executado numa base já existente.
+- Não foram testados neste workflow a migração real v4→v5, dados de produção, backup/restore V1→V2, reconstrução integral de projeções, concorrência de saídas, nem todos os invariantes do ledger e das transferências.
+- O resultado não fecha os limites máximos de quantidade, escala, conversões, estados, cutoff de inventário ou matriz de permissões.
+
+### 17.5 Decisão técnica após o protótipo
+
+**Decisão:** aceitar o resultado como prova de viabilidade dos índices parciais e das constraints específicas exercitadas em Android API 26 e API 35. Não declarar o modelo físico v5 integralmente validado.
+
+Próximo trabalho autorizado:
+1. Criar um segundo protótipo isolado para migração, usando o schema Room v4 real exportado e dados representativos das seis tabelas existentes.
+2. Implementar apenas nesse protótipo a migração experimental v4→v5, incluindo criação explícita dos índices parciais no caminho de migração.
+3. Testar base v4 vazia e preenchida, preservação de todos os dados e campos, FKs, `PRAGMA foreign_key_check`, `PRAGMA integrity_check`, rollback e reabertura em API 26 e API 35.
+4. Confirmar que nenhuma quantidade ou movimento histórico é inventado e que `auth_security_state` permanece intacto.
+5. Só depois iniciar o plano independente de Backup/Restore V1→V2 e, com evidência completa, propor a migração na aplicação principal.
+
+**Conclusão v0.8:** o protótipo Room/SQLite passou nos dois ambientes Android testados, com 5 testes em cada um e zero falhas, erros ou testes ignorados. Esta evidência reduz o risco técnico dos índices parciais, mas a migração real e o contrato de backup continuam por validar. A aplicação principal e a branch principal não foram alteradas por esta experiência.
