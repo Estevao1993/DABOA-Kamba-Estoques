@@ -61,12 +61,18 @@ class LegacyV4BaselineTest {
         assertEquals(4, after.query("PRAGMA user_version").use { it.moveToFirst(); it.getInt(0) })
         assertEquals("ok", after.query("PRAGMA integrity_check").use { it.moveToFirst(); it.getString(0) })
         assertEquals(0, after.query("PRAGMA foreign_key_check").use { it.count })
+        assertEquals(2, after.query("SELECT id FROM auth_users").use { it.count })
+        assertEquals(2, after.query("SELECT id FROM auth_audit_events").use { it.count })
+        assertEquals(1, after.query("SELECT id FROM auth_security_state").use { it.count })
+        assertEquals(2, after.query("SELECT id FROM stock_categories").use { it.count })
+        assertEquals(2, after.query("SELECT id FROM stock_sectors").use { it.count })
+        assertEquals(2, after.query("SELECT id FROM stock_products").use { it.count })
         val hashAfter = after.query("SELECT password_hash FROM auth_users WHERE id='admin-1'").use { it.moveToFirst(); it.getBlob(0) }
         val saltAfter = after.query("SELECT password_salt FROM auth_users WHERE id='admin-1'").use { it.moveToFirst(); it.getBlob(0) }
         assertTrue(hashBefore.contentEquals(hashAfter))
         assertTrue(saltBefore.contentEquals(saltAfter))
         assertEquals(3, after.query("SELECT failed_attempts FROM auth_security_state WHERE id=1").use { it.moveToFirst(); it.getInt(0) })
-        assertEquals(2, after.query("SELECT id FROM auth_audit_events WHERE user_id IS NULL").use { it.count })
+        assertEquals(1, after.query("SELECT id FROM auth_audit_events WHERE user_id IS NULL").use { it.count })
         reopened.close()
         context.deleteDatabase(name)
     }
