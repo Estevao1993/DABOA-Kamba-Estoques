@@ -18,6 +18,9 @@ concurrency:
 
 jobs:
   instrumented-probe:
+    env:
+      # Current Android Emulator images require explicit opt-in for TCG when KVM is unavailable on hosted runners.
+      ANDROID_I_WANT_MY_TCG: 'yes'
     name: Room v5 prototype — API ${{ matrix.api-level }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -69,7 +72,7 @@ jobs:
           arch: x86_64
           profile: pixel_2
           disable-animations: true
-          emulator-boot-timeout: 900
+          emulator-boot-timeout: 1800
           cores: 4
           ram-size: 4096M
           emulator-options: -no-window -noaudio -no-boot-anim -gpu swiftshader_indirect -no-snapshot -wipe-data
