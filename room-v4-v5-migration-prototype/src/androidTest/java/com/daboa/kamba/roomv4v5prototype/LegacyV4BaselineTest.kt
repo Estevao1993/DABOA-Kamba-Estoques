@@ -37,7 +37,7 @@ class LegacyV4BaselineTest {
         sql.execSQL("INSERT INTO auth_users VALUES(?,?,?,?,?,?,?,?,?,?,?)", arrayOf<Any>("admin-1","Administrador","admin",byteArrayOf(1,3,5,7),byteArrayOf(2,4,6,8),"PBKDF2_TEST",120000,1,1,1000L,2000L))
         sql.execSQL("INSERT INTO auth_users VALUES(?,?,?,?,?,?,?,?,?,?,?)", arrayOf<Any>("user-2","Operador","operador",byteArrayOf(9,8,7),byteArrayOf(6,5,4),"PBKDF2_TEST",120000,1,0,1100L,2100L))
         sql.execSQL("INSERT INTO auth_audit_events(event_type,user_id,occurred_at_utc_millis,result_code) VALUES(?,?,?,?)", arrayOf<Any>("LOGIN","admin-1",2200L,"SUCCESS"))
-        sql.execSQL("INSERT INTO auth_audit_events(event_type,user_id,occurred_at_utc_millis,result_code) VALUES(?,?,?,?)", arrayOf<Any>("BOOTSTRAP",null,2300L,"SYSTEM"))
+        sql.execSQL("INSERT INTO auth_audit_events(event_type,user_id,occurred_at_utc_millis,result_code) VALUES(?,?,?,?)", arrayOf<Any?>("BOOTSTRAP",null,2300L,"SYSTEM"))
         sql.execSQL("INSERT INTO auth_security_state VALUES(1,3,2400,NULL,2500)")
         sql.execSQL("INSERT INTO stock_categories VALUES('cat-1','Alimentos','alimentos',1,2600,2700)")
         sql.execSQL("INSERT INTO stock_categories VALUES('cat-2','Bebidas','bebidas',1,2601,2701)")
