@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "DABOA-Kamba-Estoques"
-include(":app")
+include(":app", ":room-v4-v5-migration-prototype")
