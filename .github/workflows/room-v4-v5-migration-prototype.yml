@@ -39,7 +39,7 @@ jobs:
           - api-level: 26
             target: default
           - api-level: 35
-            target: google_apis
+            target: default
 
     steps:
       - name: Checkout exact commit
@@ -94,7 +94,7 @@ jobs:
       - name: Print instrumentation test reports
         if: always()
         run: |
-          find room-v4-v5-migration-prototype/build/outputs/androidTest-results/connected -type f -name '*.xml' -print -exec cat {} \\; || true
+          find room-v4-v5-migration-prototype/build/outputs/androidTest-results/connected -type f -name '*.xml' -print -exec cat {} + || true
 
       - name: Upload baseline reports and emulator diagnostics
         if: always()
