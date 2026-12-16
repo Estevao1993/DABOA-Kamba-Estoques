@@ -94,7 +94,41 @@ jobs:
       - name: Print instrumentation test reports
         if: always()
         run: |
-          find room-v4-v5-migration-prototype/build/outputs/androidTest-results/connected -type f -name '*.xml' -print -exec cat {} + || true
+          find room-v4-v5-migration-prototype/build/outputs/androidTest-results/connected -type f -name '*.xml' -print -exec cat {} + 2>/dev/null || true
+
+      - name: Verify instrumented test XML results
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import sys
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          results = Path("room-v4-v5-migration-prototype/build/outputs/androidTest-results/connected")
+          reports = sorted(results.rglob("TEST-*.xml")) if results.exists() else []
+          if not reports:
+              print(f"No instrumented JUnit XML reports found under {results}", file=sys.stderr)
+              sys.exit(1)
+
+          totals = {"tests": 0, "failures": 0, "errors": 0, "skipped": 0}
+          for report in reports:
+              root = ET.parse(report).getroot()
+              suites = [root] if root.tag == "testsuite" else list(root.findall("testsuite"))
+              if not suites:
+                  raise SystemExit(f"No testsuite elements in {report}")
+              for suite in suites:
+                  for key in totals:
+                      totals[key] += int(suite.attrib.get(key, 0))
+
+          passed = totals["tests"] - totals["failures"] - totals["errors"] - totals["skipped"]
+          print(
+              "Instrumented test summary: "
+              f"tests={totals['tests']} passed={passed} failures={totals['failures']} "
+              f"errors={totals['errors']} skipped={totals['skipped']}"
+          )
+          if totals["tests"] == 0 or totals["failures"] or totals["errors"] or totals["skipped"]:
+              sys.exit(1)
+          PY
 
       - name: Upload baseline reports and emulator diagnostics
         if: always()
@@ -104,5 +138,5 @@ jobs:
           path: |
             room-v4-v5-migration-prototype/build/reports/androidTests/connected/debug/**
             room-v4-v5-migration-prototype/build/outputs/androidTest-results/connected/**
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14

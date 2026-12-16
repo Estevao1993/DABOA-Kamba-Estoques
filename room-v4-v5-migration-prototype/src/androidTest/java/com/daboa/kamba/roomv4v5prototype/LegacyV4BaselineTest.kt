@@ -1,10 +1,14 @@
 package com.daboa.kamba.roomv4v5prototype
 
+import android.database.sqlite.SQLiteConstraintException
+import android.database.sqlite.SQLiteDatabase
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -15,65 +19,177 @@ class LegacyV4BaselineTest {
     @Test
     fun emptyV4DatabaseOpensAndPassesIntegrityChecks() {
         val name = "legacy-v4-empty.db"
-        context.deleteDatabase(name)
-        val db = Room.databaseBuilder(context, LegacyV4Database::class.java, name).build()
-        val sql = db.openHelper.writableDatabase
-        assertEquals(4, sql.query("PRAGMA user_version").use { it.moveToFirst(); it.getInt(0) })
-        assertEquals("ok", sql.query("PRAGMA integrity_check").use { it.moveToFirst(); it.getString(0) })
-        assertEquals(0, sql.query("PRAGMA foreign_key_check").use { it.count })
-        db.close()
-        val reopened = Room.databaseBuilder(context, LegacyV4Database::class.java, name).build()
-        reopened.openHelper.writableDatabase
-        reopened.close()
-        context.deleteDatabase(name)
+        LegacyV4SqliteFixture.create(context, name, populated = false)
+        try {
+            assertIndependentFixtureSurvivesRoomReopens(name)
+        } finally {
+            context.deleteDatabase(name)
+        }
     }
 
     @Test
     fun populatedV4FixturePreservesLegacyRowsAndAuthenticationBlobsOnReopen() {
         val name = "legacy-v4-populated.db"
-        context.deleteDatabase(name)
-        val db = Room.databaseBuilder(context, LegacyV4Database::class.java, name).build()
-        val sql = db.openHelper.writableDatabase
-        sql.execSQL("INSERT INTO auth_users VALUES(?,?,?,?,?,?,?,?,?,?,?)", arrayOf<Any>("admin-1","Administrador","admin",byteArrayOf(1,3,5,7),byteArrayOf(2,4,6,8),"PBKDF2_TEST",120000,1,1,1000L,2000L))
-        sql.execSQL("INSERT INTO auth_users VALUES(?,?,?,?,?,?,?,?,?,?,?)", arrayOf<Any>("user-2","Operador","operador",byteArrayOf(9,8,7),byteArrayOf(6,5,4),"PBKDF2_TEST",120000,1,0,1100L,2100L))
-        sql.execSQL("INSERT INTO auth_audit_events(event_type,user_id,occurred_at_utc_millis,result_code) VALUES(?,?,?,?)", arrayOf<Any>("LOGIN","admin-1",2200L,"SUCCESS"))
-        sql.execSQL("INSERT INTO auth_audit_events(event_type,user_id,occurred_at_utc_millis,result_code) VALUES(?,?,?,?)", arrayOf<Any?>("BOOTSTRAP",null,2300L,"SYSTEM"))
-        sql.execSQL("INSERT INTO auth_security_state VALUES(1,3,2400,NULL,2500)")
-        sql.execSQL("INSERT INTO stock_categories VALUES('cat-1','Alimentos','alimentos',1,2600,2700)")
-        sql.execSQL("INSERT INTO stock_categories VALUES('cat-2','Bebidas','bebidas',1,2601,2701)")
-        sql.execSQL("INSERT INTO stock_sectors VALUES('sec-1','Armazém A','armazem a',1,2800,2900)")
-        sql.execSQL("INSERT INTO stock_sectors VALUES('sec-2','Loja B','loja b',0,2801,2901)")
-        sql.execSQL("INSERT INTO stock_products VALUES('prod-1','Arroz','arroz','789','789','cat-1','kg','MENSURAVEL',1,3000,3100)")
-        sql.execSQL("INSERT INTO stock_products VALUES('prod-2','Caixa','caixa',NULL,NULL,'cat-2','un','CONTAVEL',1,3001,3101)")
-        val hashBefore = sql.query("SELECT password_hash FROM auth_users WHERE id='admin-1'").use { it.moveToFirst(); it.getBlob(0) }
-        val saltBefore = sql.query("SELECT password_salt FROM auth_users WHERE id='admin-1'").use { it.moveToFirst(); it.getBlob(0) }
-        assertEquals(2, sql.query("SELECT id FROM auth_users").use { it.count })
-        assertEquals(2, sql.query("SELECT id FROM auth_audit_events").use { it.count })
-        assertEquals(1, sql.query("SELECT id FROM auth_security_state").use { it.count })
-        assertEquals(2, sql.query("SELECT id FROM stock_categories").use { it.count })
-        assertEquals(2, sql.query("SELECT id FROM stock_sectors").use { it.count })
-        assertEquals(2, sql.query("SELECT id FROM stock_products").use { it.count })
-        assertTrue(sql.query("PRAGMA foreign_key_check").use { it.count == 0 })
-        db.close()
-
-        val reopened = Room.databaseBuilder(context, LegacyV4Database::class.java, name).build()
-        val after = reopened.openHelper.writableDatabase
-        assertEquals(4, after.query("PRAGMA user_version").use { it.moveToFirst(); it.getInt(0) })
-        assertEquals("ok", after.query("PRAGMA integrity_check").use { it.moveToFirst(); it.getString(0) })
-        assertEquals(0, after.query("PRAGMA foreign_key_check").use { it.count })
-        assertEquals(2, after.query("SELECT id FROM auth_users").use { it.count })
-        assertEquals(2, after.query("SELECT id FROM auth_audit_events").use { it.count })
-        assertEquals(1, after.query("SELECT id FROM auth_security_state").use { it.count })
-        assertEquals(2, after.query("SELECT id FROM stock_categories").use { it.count })
-        assertEquals(2, after.query("SELECT id FROM stock_sectors").use { it.count })
-        assertEquals(2, after.query("SELECT id FROM stock_products").use { it.count })
-        val hashAfter = after.query("SELECT password_hash FROM auth_users WHERE id='admin-1'").use { it.moveToFirst(); it.getBlob(0) }
-        val saltAfter = after.query("SELECT password_salt FROM auth_users WHERE id='admin-1'").use { it.moveToFirst(); it.getBlob(0) }
-        assertTrue(hashBefore.contentEquals(hashAfter))
-        assertTrue(saltBefore.contentEquals(saltAfter))
-        assertEquals(3, after.query("SELECT failed_attempts FROM auth_security_state WHERE id=1").use { it.moveToFirst(); it.getInt(0) })
-        assertEquals(1, after.query("SELECT id FROM auth_audit_events WHERE user_id IS NULL").use { it.count })
-        reopened.close()
-        context.deleteDatabase(name)
+        LegacyV4SqliteFixture.create(context, name, populated = true)
+        try {
+            assertIndependentFixtureSurvivesRoomReopens(name)
+        } finally {
+            context.deleteDatabase(name)
+        }
     }
+
+    @Test
+    fun v4SchemaConstraintsAndAutoincrementMatchTheVersionedSchema() {
+        val name = "legacy-v4-constraints.db"
+        LegacyV4SqliteFixture.create(context, name, populated = false)
+        val db = LegacyV4SqliteFixture.open(context, name)
+        try {
+            val schema = LegacyV4SqliteFixture.readSchema(context)
+            LegacyV4Snapshot.assertMatchesSchema(db, schema)
+
+            val autoIncrementTables = schema.getJSONObject("database").getJSONArray("entities")
+                .let { entities ->
+                    (0 until entities.length()).mapNotNull { index ->
+                        val entity = entities.getJSONObject(index)
+                        if (entity.getJSONObject("primaryKey").getBoolean("autoGenerate")) entity.getString("tableName") else null
+                    }
+                }
+            assertEquals("only the exported AUTOINCREMENT table", listOf("auth_audit_events"), autoIncrementTables)
+
+            db.execSQL("INSERT INTO auth_users VALUES(?,?,?,?,?,?,?,?,?,?,?)", userArgs("user-a", "login-a"))
+            assertConstraintViolation("auth_users primary key") {
+                db.execSQL("INSERT INTO auth_users VALUES(?,?,?,?,?,?,?,?,?,?,?)", userArgs("user-a", "login-b"))
+            }
+            assertConstraintViolation("auth_users unique login_normalized") {
+                db.execSQL("INSERT INTO auth_users VALUES(?,?,?,?,?,?,?,?,?,?,?)", userArgs("user-b", "login-a"))
+            }
+            assertConstraintViolation("auth_users NOT NULL") {
+                db.execSQL(
+                    "INSERT INTO auth_users VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                    arrayOf<Any?>("user-null", "Nome", "login-null", null, byteArrayOf(1), "TEST", 1, 1, 0, 1L, 1L)
+                )
+            }
+
+            db.execSQL("INSERT INTO auth_security_state VALUES(1,1,1,NULL,1)")
+            assertConstraintViolation("auth_security_state primary key") {
+                db.execSQL("INSERT INTO auth_security_state VALUES(1,2,2,3,4)")
+            }
+
+            db.execSQL("INSERT INTO stock_categories VALUES('cat-a','Categoria A','categoria-a',1,1,1)")
+            assertConstraintViolation("stock_categories primary key") {
+                db.execSQL("INSERT INTO stock_categories VALUES('cat-a','Categoria B','categoria-b',1,2,2)")
+            }
+            assertConstraintViolation("stock_categories unique name_normalized") {
+                db.execSQL("INSERT INTO stock_categories VALUES('cat-b','Categoria B','categoria-a',1,1,1)")
+            }
+            db.execSQL("INSERT INTO stock_sectors VALUES('sec-a','Setor A','setor-a',1,1,1)")
+            assertConstraintViolation("stock_sectors primary key") {
+                db.execSQL("INSERT INTO stock_sectors VALUES('sec-a','Setor B','setor-b',1,2,2)")
+            }
+            assertConstraintViolation("stock_sectors unique name_normalized") {
+                db.execSQL("INSERT INTO stock_sectors VALUES('sec-b','Setor B','setor-a',1,1,1)")
+            }
+            assertConstraintViolation("stock_products foreign key") {
+                db.execSQL(
+                    "INSERT INTO stock_products VALUES('prod-invalid','Produto','produto',NULL,NULL,'missing-category','un','CONTAVEL',1,1,1)"
+                )
+            }
+            db.execSQL("INSERT INTO stock_products VALUES('prod-a','Produto A','produto-a','code-a','code-a','cat-a','un','CONTAVEL',1,1,1)")
+            assertConstraintViolation("stock_products primary key") {
+                db.execSQL("INSERT INTO stock_products VALUES('prod-a','Produto B','produto-b','code-b','code-b','cat-a','un','CONTAVEL',1,2,2)")
+            }
+            assertConstraintViolation("stock_products unique code_normalized") {
+                db.execSQL("INSERT INTO stock_products VALUES('prod-b','Produto B','produto-b','code-b','code-a','cat-a','un','CONTAVEL',1,1,1)")
+            }
+            assertConstraintViolation("stock_products ON DELETE RESTRICT") {
+                db.execSQL("DELETE FROM stock_categories WHERE id='cat-a'")
+            }
+            assertConstraintViolation("stock_products ON UPDATE RESTRICT") {
+                db.execSQL("UPDATE stock_categories SET id='cat-renamed' WHERE id='cat-a'")
+            }
+
+            db.execSQL("INSERT INTO auth_audit_events VALUES(500,'TEST',NULL,1,'OK')")
+            assertConstraintViolation("auth_audit_events primary key") {
+                db.execSQL("INSERT INTO auth_audit_events VALUES(500,'DUPLICATE',NULL,2,'FAIL')")
+            }
+            val firstId = scalarLong(db, "SELECT id FROM auth_audit_events")
+            db.execSQL("DELETE FROM auth_audit_events WHERE id=?", arrayOf<Any?>(firstId))
+            db.execSQL("INSERT INTO auth_audit_events(event_type,user_id,occurred_at_utc_millis,result_code) VALUES('TEST',NULL,2,'OK')")
+            val nextId = scalarLong(db, "SELECT id FROM auth_audit_events")
+            assertTrue("AUTOINCREMENT must advance beyond a deleted row id", nextId > firstId)
+        } finally {
+            db.close()
+            context.deleteDatabase(name)
+        }
+    }
+
+    private fun assertIndependentFixtureSurvivesRoomReopens(name: String) {
+        val schema = LegacyV4SqliteFixture.readSchema(context)
+        val independent = LegacyV4SqliteFixture.open(context, name)
+        val initial: DatabaseSnapshot
+        try {
+            LegacyV4Snapshot.assertMatchesSchema(independent, schema)
+            assertIntegrity(independent)
+            initial = LegacyV4Snapshot.capture(independent)
+        } finally {
+            independent.close()
+        }
+
+        val firstOpen = openRoom(name)
+        try {
+            verifyRoomDatabase(firstOpen, schema)
+            LegacyV4Snapshot.assertSameDataAndStructure(initial, LegacyV4Snapshot.capture(firstOpen), "initial Room open")
+        } finally {
+            firstOpen.close()
+        }
+
+        for (reopen in 1..2) {
+            val db = openRoom(name)
+            try {
+                verifyRoomDatabase(db, schema)
+                LegacyV4Snapshot.assertSameDataAndStructure(initial, LegacyV4Snapshot.capture(db), "Room reopen $reopen")
+            } finally {
+                db.close()
+            }
+        }
+    }
+
+    private fun openRoom(name: String) =
+        Room.databaseBuilder(context, LegacyV4Database::class.java, name).build().also {
+            it.openHelper.writableDatabase
+        }
+
+    private fun verifyRoomDatabase(db: LegacyV4Database, schema: JSONObject) {
+        val sql = db.openHelper.writableDatabase
+        LegacyV4Snapshot.assertMatchesSchema(sql, schema)
+        assertIntegrity(sql)
+        val identityHash = sql.query("SELECT identity_hash FROM room_master_table WHERE id=42").use {
+            assertTrue("Room identity hash row must exist", it.moveToFirst())
+            it.getString(0)
+        }
+        assertEquals("Room's v4 identity hash", LegacyV4SqliteFixture.IDENTITY_HASH, identityHash)
+    }
+
+    private fun assertIntegrity(db: SQLiteDatabase) {
+        val integrity = db.rawQuery("PRAGMA integrity_check", null).use {
+            assertTrue("integrity_check must return a result", it.moveToFirst())
+            it.getString(0)
+        }
+        assertEquals("SQLite integrity_check", "ok", integrity)
+        assertEquals("SQLite foreign_key_check", 0, db.rawQuery("PRAGMA foreign_key_check", null).use { it.count })
+    }
+
+    private fun assertConstraintViolation(property: String, operation: () -> Unit) {
+        try {
+            operation()
+            fail("Expected SQLite to reject $property")
+        } catch (_: SQLiteConstraintException) {
+        }
+    }
+
+    private fun userArgs(id: String, login: String): Array<Any?> =
+        arrayOf(id, "Nome", login, byteArrayOf(1, 2), byteArrayOf(3, 4), "TEST", 10, 1, 0, 1L, 2L)
+
+    private fun scalarLong(db: SQLiteDatabase, query: String): Long =
+        db.rawQuery(query, null).use { assertTrue("Expected one row for $query", it.moveToFirst()); it.getLong(0) }
 }

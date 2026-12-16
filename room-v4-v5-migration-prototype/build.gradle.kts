@@ -23,6 +23,12 @@ android {
     testOptions {
         animationsDisabled = true
     }
+
+    sourceSets {
+        getByName("androidTest").assets.srcDir(
+            "${rootProject.projectDir}/app/schemas/com.daboa.kamba.estoques.data.local.AppDatabase"
+        )
+    }
 }
 
 kotlin { jvmToolchain(17) }
